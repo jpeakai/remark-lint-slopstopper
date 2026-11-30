@@ -66,7 +66,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 ## Pointers
 
 - ADR directory: `adrs/`
-- Docs site source: `docs-site/docs/`, with canonical reference documents included at build time by `docs-site/hooks.py`
+- Docs site source: `docs-site/docs/`, with `README.md`, `RULES.md` and the subsystem READMEs included at build time by `docs-site/hooks.py`; `docs/` is never published
 - Project vocabulary for the prose policies: `CONCEPTS.md` in the working directory, per `CONTRIBUTING.md`
 
 ## Required cross-links

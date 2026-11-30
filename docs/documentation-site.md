@@ -56,17 +56,18 @@ To redeploy without a release, run `gh workflow run docs.yml --ref main`.
 | --- | --- |
 | Landing page, guides, examples and API summaries | `docs-site/docs/` |
 | Rule details | `RULES.md` |
-| Package architecture | `docs/ARCHITECTURE.md` |
 | Mermaid subsystem contracts | The relevant `src/**/README.md` |
 | Accepted decisions | The YAML sources under `adrs/`, then `make fix` |
 | Navigation and Markdown extensions | `docs-site/mkdocs.yml` |
 | Theme colours and layout | `docs-site/docs/assets/site.css` |
 | Diagram comparisons and source downloads | `examples/diagrams/*/diagram.md` and `diagram-fixed.md` |
+| Example navigation groups | `FAMILIES` in `docs-site/hooks.py` |
 | Diagram rendering and zoom controls | `docs-site/diagrams.js` |
 
 The `docs-site/hooks.py` hook exposes canonical pages as build-time files while preserving their relative paths.
 Links to other published documents stay local.
 Links to implementation files go to the repository browser.
+Files under `docs/` are contributor references, so the site never publishes them and links to them open on GitHub.
 Generated decision documents are read as inputs and remain untouched.
 
 The MkDocs configuration stays under `docs-site/` to keep site rendering settings scoped to the site.

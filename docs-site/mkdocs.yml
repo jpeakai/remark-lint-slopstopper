@@ -14,7 +14,6 @@ hooks:
 watch:
   - ../README.md
   - ../RULES.md
-  - ../docs
   - ../package.json
   - ../src/mermaid/README.md
   - ../src/mermaid/splitting/README.md
@@ -31,7 +30,6 @@ theme:
   features:
     - navigation.indexes
     - navigation.path
-    - navigation.prune
     - navigation.top
     - navigation.footer
     - search.highlight
@@ -110,24 +108,15 @@ nav:
       - Teach project vocabulary: guides/vocabulary.md
       - Run checks in CI: guides/ci.md
       - Troubleshoot findings: guides/troubleshooting.md
-      - Read diagram findings: guides/diagram-findings.md
   - Examples:
       - examples/index.md
       - Prose before and after: examples/prose.md
   - Reference:
       - reference/index.md
-      - Standalone CLI: docs/cli.md
       - Configuration: reference/configuration.md
       - Document API: reference/document-api.md
-      - Glossary: docs/GLOSSARY.md
   - Internals:
       - internals/index.md
-      - Architecture: docs/ARCHITECTURE.md
       - Mermaid analysis: src/mermaid/README.md
       - Split planning: src/mermaid/splitting/README.md
       - Decisions: adrs/index.md
-  - Contribute:
-      - docs/CONTRIBUTING.md
-      - Coding standards: docs/CODING_STANDARDS.md
-      - Preview this site: docs/documentation-site.md
-      - Documentation conventions: docs/CONVENTIONS.md

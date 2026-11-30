@@ -44,21 +44,36 @@ after(async () => {
   await new Promise((resolve) => server?.close(resolve));
 });
 
-test("Examples lists all 31 diagram pairs as direct child pages", async () => {
+test("Examples groups all 31 diagram pairs by family after the Prose group", async () => {
   const page = await browser.newPage();
   await page.goto(`${base}examples/`);
-  const direct = await page.evaluate(() => {
+  const { direct, groups } = await page.evaluate(() => {
     const nav = [...document.querySelectorAll('nav[data-md-level="1"]')].find(
       (node) => node.querySelector(":scope > label")?.textContent.trim() === "Examples",
     );
+    const pairs = (links) =>
+      [...links].map((link) => new URL(link.href).pathname).filter((path) => /\/examples\/\d{2}-/.test(path));
 
-    return [...nav.querySelectorAll(":scope > ul > li > a")]
-      .map((link) => new URL(link.href).pathname)
-      .filter((path) => /\/examples\/\d{2}-/.test(path));
+    return {
+      direct: pairs(nav.querySelectorAll(":scope > ul > li > a")),
+      groups: [...nav.querySelectorAll('nav[data-md-level="2"]')].map((group) => ({
+        label: group.querySelector(":scope > label")?.textContent.trim(),
+        pairs: pairs(group.querySelectorAll("a")),
+      })),
+    };
   });
+  const paths = groups.flatMap((group) => group.pairs);
 
-  assert.equal(direct.length, 31);
-  assert(direct.every((path) => !path.includes("/gallery/")));
+  assert.deepEqual(direct, []);
+  assert.deepEqual(
+    groups.slice(0, 3).map((group) => group.label),
+    ["Prose", "Flowchart", "Sequence"],
+  );
+  assert.equal(groups[0].pairs.length, 0);
+  assert.equal(groups[1].pairs.length, 6);
+  assert.equal(new Set(paths).size, 31);
+  assert(paths.every((path) => !path.includes("/gallery/")));
+  assert.equal(await page.locator(".md-content h2").count(), groups.length - 1);
   assert.equal(await page.locator(".md-content .grid.cards a").count(), 31);
   await page.screenshot({ path: join(root, "tmp/site-review/examples-index.png") });
   await page.close();
