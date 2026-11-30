@@ -7,6 +7,8 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ## Unreleased
 
+## 0.2.0 - 2026-11-30
+
 ### Added
 
 - `mermaid/contrast-connectors-below-minimum` requires connecting lines and arrowheads to reach 3:1 in both themes.

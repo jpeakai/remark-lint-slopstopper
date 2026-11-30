@@ -1,6 +1,6 @@
 {
   "name": "@jpeakai/remark-lint-slopstopper",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "type": "module",
   "description": "Markdown lint policies and a standalone CLI for prose and Mermaid diagrams",
   "license": "MIT",
