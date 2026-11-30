@@ -33,9 +33,9 @@ theme:
   logo: assets/mark.svg
   favicon: assets/mark.svg
   features:
-    - navigation.tabs
-    - navigation.sections
     - navigation.indexes
+    - navigation.path
+    - navigation.prune
     - navigation.top
     - navigation.footer
     - search.highlight
@@ -69,6 +69,7 @@ extra_css:
   - assets/site.css
 
 extra_javascript:
+  - assets/sidebar.js
   - path: assets/diagrams.js
     type: module
 
