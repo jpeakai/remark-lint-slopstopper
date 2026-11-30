@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>Slopstopper</title>
+  <defs><linearGradient id="o7c-slime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#664096"/><stop offset="1" stop-color="#40315f"/></linearGradient></defs>
+  <path d="M24 6C17.6 6 7.5 10 7.5 18V31C7.5 33.6 9.4 34 9.4 36.4V40a2.2 2.2 0 0 0 4.4 0V38.2C13.8 36.8 17.8 37 17.8 38.8V42.6a1.8 1.8 0 0 0 3.6 0V38H24Z" fill="#a98ff0"/>
+  <path d="M24 8.4C18.56 8.4 9.9 12.4 9.9 19.2V31C9.9 33 10.9 33.4 10.9 36V40a0.7 0.7 0 0 0 1.4 0V36C14.2 34.6 19.2 35 19.2 37V42.4a0.6 0.6 0 0 0 1.2 0V35.6H24Z" fill="url(#o7c-slime)"/>
+  <path d="M11.6 22.5C11.6 13.4 14.08 10.2 20.48 10.4" fill="none" stroke="#c3b0fd" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="12.5" cy="14.32" rx="1" ry="1.5" transform="rotate(35 12.5 14.32)" fill="#fff"/>
+  <circle cx="12.3" cy="39.4" r=".6" fill="#fff"/>
+  <path d="M24 6 27.3 6 24 14Z" fill="#5eead4"/>
+  <path d="M27.3 6 30.6 6 27.3 14Z" fill="#14b8a6"/>
+  <path d="M24 14 27.3 6 27.3 14Z" fill="#2dd4bf"/>
+  <path d="M30.6 6 35.3 10.7 27.3 14Z" fill="#5eead4"/>
+  <path d="M35.3 10.7 40 15.4 32 18.7Z" fill="#2dd4bf"/>
+  <path d="M27.3 14 35.3 10.7 32 18.7Z" fill="#14b8a6"/>
+  <path d="M40 15.4 40 22 32 18.7Z" fill="#5eead4"/>
+  <path d="M40 22 40 28.6 32 25.3Z" fill="#14b8a6"/>
+  <path d="M32 18.7 40 22 32 25.3Z" fill="#0f766e"/>
+  <path d="M40 28.6 35.3 33.3 32 25.3Z" fill="#2dd4bf"/>
+  <path d="M35.3 33.3 30.6 38 27.3 30Z" fill="#14b8a6"/>
+  <path d="M32 25.3 35.3 33.3 27.3 30Z" fill="#0f766e"/>
+  <path d="M30.6 38 27.3 38 27.3 30Z" fill="#5eead4"/>
+  <path d="M27.3 38 24 38 24 30Z" fill="#14b8a6"/>
+  <path d="M27.3 30 27.3 38 24 30Z" fill="#2dd4bf"/>
+  <path d="M24 14 27.3 14 32 18.7 32 25.3 27.3 30 24 30Z" fill="#2dd4bf"/>
+  <path d="M33.72 9.88 34.39 11.61 36.12 12.28 34.39 12.95 33.72 14.68 33.05 12.95 31.32 12.28 33.05 11.61Z" fill="#f0fdfa"/>
+</svg>
