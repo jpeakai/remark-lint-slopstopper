@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { guardExample, guardExamples, loadTranslations, normalFamily } from "./families.ts";
+import { DIAGRAMS, diagramDir, diagramNames } from "./paths.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const translations = loadTranslations(await readFile(join(root, "examples", "translations.yml"), "utf8"));
-const named = async (prefix: string) =>
-  (await readdir(join(root, "examples"))).find((name) => name.startsWith(prefix)) ?? prefix;
+const named = async (prefix: string) => (await diagramNames(root)).find((name) => name.startsWith(prefix)) ?? prefix;
 
 async function scratch(t: { after: (fn: () => Promise<void>) => void }) {
   await mkdir(join(root, "tmp"), { recursive: true });
@@ -16,7 +16,7 @@ async function scratch(t: { after: (fn: () => Promise<void>) => void }) {
   const dir = await mkdtemp(join(root, "tmp", "families-"));
 
   t.after(() => rm(dir, { recursive: true, force: true }));
-  await mkdir(join(dir, "examples"), { recursive: true });
+  await mkdir(join(dir, DIAGRAMS), { recursive: true });
 
   return dir;
 }
@@ -30,9 +30,9 @@ async function tampered(
   const dir = await scratch(t);
   const example = await named(prefix);
 
-  await cp(join(root, "examples", example), join(dir, "examples", example), { recursive: true });
+  await cp(diagramDir(root, example), diagramDir(dir, example), { recursive: true });
 
-  const path = join(dir, "examples", example, "diagram-fixed.md");
+  const path = join(diagramDir(dir, example), "diagram-fixed.md");
   const before = await readFile(path, "utf8");
   const after = change(before);
 
@@ -43,7 +43,7 @@ async function tampered(
 }
 
 test("every example keeps its family or makes an approved, fact-preserving translation", async () => {
-  const examples = (await readdir(join(root, "examples"))).filter((name) => /^\d{2,}-/.test(name)).sort();
+  const examples = await diagramNames(root);
 
   assert.deepEqual(await guardExamples(root, examples), []);
 });
@@ -60,17 +60,19 @@ test("equivalent flowchart, class and state detectors share a family, but ELK st
 test("an unapproved family change and a missing diagram are rejected by file", async (t) => {
   const dir = await scratch(t);
 
-  await mkdir(join(dir, "examples", "01-a"));
-  await writeFile(join(dir, "examples", "01-a", "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
-  await writeFile(join(dir, "examples", "01-a", "diagram-fixed.md"), '```mermaid\npie\n  "A": 1\n```\n');
-  await mkdir(join(dir, "examples", "02-b"));
-  await writeFile(join(dir, "examples", "02-b", "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
-  await writeFile(join(dir, "examples", "02-b", "diagram-fixed.md"), "# The diagram went missing\n");
+  await mkdir(diagramDir(dir, "01-a"));
+  await writeFile(join(diagramDir(dir, "01-a"), "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
+  await writeFile(join(diagramDir(dir, "01-a"), "diagram-fixed.md"), '```mermaid\npie\n  "A": 1\n```\n');
+  await mkdir(diagramDir(dir, "02-b"));
+  await writeFile(join(diagramDir(dir, "02-b"), "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
+  await writeFile(join(diagramDir(dir, "02-b"), "diagram-fixed.md"), "# The diagram went missing\n");
 
   assert.deepEqual(await guardExample(dir, "01-a"), [
-    "examples/01-a/diagram-fixed.md: pie replaces the original flowchart without an approved translation",
+    "examples/diagrams/01-a/diagram-fixed.md: pie replaces the original flowchart without an approved translation",
   ]);
-  assert.deepEqual(await guardExample(dir, "02-b"), ["examples/02-b/diagram-fixed.md: has no Mermaid diagram"]);
+  assert.deepEqual(await guardExample(dir, "02-b"), [
+    "examples/diagrams/02-b/diagram-fixed.md: has no Mermaid diagram",
+  ]);
 });
 
 test("a translated example without its mapping is a family change", async () => {

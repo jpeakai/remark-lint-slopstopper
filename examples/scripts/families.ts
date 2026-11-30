@@ -8,6 +8,7 @@ import { fences } from "../../src/mermaid/markdown.ts";
 import { getMermaidCore } from "../../src/mermaid/parsing/engine.ts";
 import { extractGraph } from "../../src/mermaid/parsing/graph.ts";
 import { extractStats } from "../../src/mermaid/parsing/statistics.ts";
+import { DIAGRAMS } from "./paths.ts";
 
 // A repair keeps each example's diagram family unless an explicit mapping
 // permits a portable translation, and every approved translation must keep the
@@ -239,8 +240,8 @@ async function factProblems(path: string, original: Diagram, comparison: Diagram
 
 // Problems for one example, each naming its file.
 export async function guardExample(root: string, example: string, translation?: Translation): Promise<string[]> {
-  const originalPath = join("examples", example, "diagram.md");
-  const comparisonPath = join("examples", example, "diagram-fixed.md");
+  const originalPath = join(DIAGRAMS, example, "diagram.md");
+  const comparisonPath = join(DIAGRAMS, example, "diagram-fixed.md");
   const [original] = await diagrams(join(root, originalPath));
   const comparison = await diagrams(join(root, comparisonPath));
 

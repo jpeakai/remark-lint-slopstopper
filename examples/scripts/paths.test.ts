@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
-import { assertOwnedLocation, canonicalExample, ownedOutput } from "./paths.ts";
+import { assertOwnedLocation, canonicalExample, diagramDir, diagramName, diagramNames, ownedOutput } from "./paths.ts";
 import { renderExamples } from "./render.ts";
 import { repairExamples } from "./repair.ts";
 
-// Real temporary filesystems: a project root with examples/ and tmp/, and an
+// Real temporary filesystems: a project root with examples/diagrams/ and tmp/, and an
 // outside directory that links try to reach.
 async function project(t: { after: (fn: () => Promise<void>) => void }) {
   const scratch = new URL("../../tmp/", import.meta.url).pathname;
@@ -18,12 +18,12 @@ async function project(t: { after: (fn: () => Promise<void>) => void }) {
   const outside = join(base, "outside");
 
   t.after(() => rm(base, { recursive: true, force: true }));
-  await mkdir(join(root, "examples", "01-real"), { recursive: true });
+  await mkdir(diagramDir(root, "01-real"), { recursive: true });
   await mkdir(join(root, "tmp"), { recursive: true });
   await mkdir(outside, { recursive: true });
   await writeFile(join(root, "examples", "fix-prompt.md"), "Repair the diagrams.");
-  await writeFile(join(root, "examples", "01-real", "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
-  await writeFile(join(root, "examples", "01-real", "diagram-fixed.md"), "reviewed comparison");
+  await writeFile(join(diagramDir(root, "01-real"), "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
+  await writeFile(join(diagramDir(root, "01-real"), "diagram-fixed.md"), "reviewed comparison");
   await writeFile(join(outside, "secret.md"), "outside");
 
   return { root, outside };
@@ -32,15 +32,27 @@ async function project(t: { after: (fn: () => Promise<void>) => void }) {
 test("a real example is accepted and its canonical folder returned", async (t) => {
   const { root } = await project(t);
 
-  assert.match(await canonicalExample(root, "01-real"), /examples\/01-real$/);
+  assert.match(await canonicalExample(root, "01-real"), /examples\/diagrams\/01-real$/);
+});
+
+test("diagram folders are listed and selected only inside examples/diagrams/", async (t) => {
+  const { root } = await project(t);
+
+  await mkdir(diagramDir(root, "02-second"));
+  await mkdir(diagramDir(root, "notes"));
+  await mkdir(join(root, "examples", "03-old-layout"));
+
+  assert.deepEqual(await diagramNames(root), ["01-real", "02-second"]);
+  assert.equal(diagramName("examples/diagrams/02-second/"), "02-second");
+  await assert.rejects(canonicalExample(root, "03-old-layout"), /Unknown example: 03-old-layout/);
 });
 
 test("a linked example folder or file is rejected", async (t) => {
   const { root, outside } = await project(t);
 
-  await symlink(outside, join(root, "examples", "02-linked"));
-  await mkdir(join(root, "examples", "03-file"));
-  await symlink(join(outside, "secret.md"), join(root, "examples", "03-file", "diagram-fixed.md"));
+  await symlink(outside, diagramDir(root, "02-linked"));
+  await mkdir(diagramDir(root, "03-file"));
+  await symlink(join(outside, "secret.md"), join(diagramDir(root, "03-file"), "diagram-fixed.md"));
 
   await assert.rejects(canonicalExample(root, "02-linked"), /Example 02-linked is a filesystem link/);
   await assert.rejects(canonicalExample(root, "03-file"), /03-file\/diagram-fixed.md is a filesystem link/);
@@ -71,7 +83,7 @@ test("paths are checked before a browser is launched", async (t) => {
   const { root, outside } = await project(t);
   const missingBrowser = join(root, "no-such-browser");
 
-  await symlink(outside, join(root, "examples", "02-linked"));
+  await symlink(outside, diagramDir(root, "02-linked"));
   await mkdir(join(root, "tmp", "taken", "comparison"), { recursive: true });
 
   await assert.rejects(
@@ -98,7 +110,7 @@ test("a repair rejects linked examples and foreign run directories before any re
   const { root, outside } = await project(t);
   const missingBrowser = join(root, "no-such-browser");
 
-  await symlink(outside, join(root, "examples", "02-linked"));
+  await symlink(outside, diagramDir(root, "02-linked"));
 
   await assert.rejects(
     repairExamples(root, { example: "02-linked", browser: missingBrowser, skills: [], codexArgs: [] }),
@@ -114,5 +126,5 @@ test("a repair rejects linked examples and foreign run directories before any re
     }),
     /must be inside the project's tmp\//,
   );
-  assert.equal(await readFile(join(root, "examples", "01-real", "diagram-fixed.md"), "utf8"), "reviewed comparison");
+  assert.equal(await readFile(join(diagramDir(root, "01-real"), "diagram-fixed.md"), "utf8"), "reviewed comparison");
 });

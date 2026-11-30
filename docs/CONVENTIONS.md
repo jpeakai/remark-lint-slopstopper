@@ -33,7 +33,8 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | `RULES.md` | Reference for every lint rule, its options and its verified examples | Consumers | A rule, option or default changes |
 | `docs/TICKETING.md` | How work is tracked in GitHub Issues | Contributors and Agents | The ticketing workflow changes |
 | `src/**/README.md` | Architecture of the subsystem in that directory | Contributors | That subsystem's design changes |
-| `examples/` | Runnable remark configs, numbered diagram comparisons and repair guidance | Consumers | An entry point, option or example changes |
+| `examples/` | Runnable remark configs, shared budgets, translations and repair guidance | Consumers | An entry point, option or shared example input changes |
+| `examples/diagrams/` | Numbered diagram comparisons, one `{NN}-*` folder per original and revision | Consumers | A diagram comparison is added, renamed or repaired |
 | `examples/scripts/` | Diagram repair runner and local skill selection | Contributors | The repair workflow changes |
 | `scripts/` | Package verification that runs against the packed archive | Contributors | Release verification changes |
 | `src/mermaid/fixtures/` | Aggregate regression inputs for whole-document analysis | Contributors | A tested contract changes |

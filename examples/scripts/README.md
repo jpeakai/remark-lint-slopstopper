@@ -75,7 +75,7 @@ Use `--out DIR` for another new folder inside `tmp/`.
 
 The scripts check their paths before they reset a comparison or launch a browser:
 
-- a selected example must be a real folder inside `examples/`, and its diagram files real files inside it
+- a selected example must be a real folder inside `examples/diagrams/`, and its diagram files real files inside it
 - output goes to a new folder inside the project's `tmp/`, reached without filesystem links
 - every artifact, manifest and Acceptance Record is created exclusively, so an existing path cannot redirect or overwrite evidence
 

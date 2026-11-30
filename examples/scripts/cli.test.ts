@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { parseOptions } from "./cli.ts";
+import { diagramDir } from "./paths.ts";
 import { failureExitCode, repairExamples } from "./repair.ts";
 
 test("the example selector and installed skill path reach the runner separately", () => {
@@ -37,9 +38,9 @@ test("an invalid selector leaves real comparison files untouched", async (t) => 
   const root = await mkdtemp(join(scratch.pathname, "example-selection-"));
 
   t.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, "examples", "01-flowchart"), { recursive: true });
-  await writeFile(join(root, "examples", "01-flowchart", "diagram.md"), "original");
-  await writeFile(join(root, "examples", "01-flowchart", "diagram-fixed.md"), "reviewed comparison");
+  await mkdir(diagramDir(root, "01-flowchart"), { recursive: true });
+  await writeFile(join(diagramDir(root, "01-flowchart"), "diagram.md"), "original");
+  await writeFile(join(diagramDir(root, "01-flowchart"), "diagram-fixed.md"), "reviewed comparison");
 
   for (const example of ["../01-flowchart", "missing", ".", ".."]) {
     await assert.rejects(
@@ -49,7 +50,7 @@ test("an invalid selector leaves real comparison files untouched", async (t) => 
   }
 
   assert.equal(
-    await readFile(join(root, "examples", "01-flowchart", "diagram-fixed.md"), "utf8"),
+    await readFile(join(diagramDir(root, "01-flowchart"), "diagram-fixed.md"), "utf8"),
     "reviewed comparison",
   );
 });
@@ -67,17 +68,17 @@ test("an unavailable explicit browser stops the run before any reset or login co
   const root = await mkdtemp(join(scratch.pathname, "browser-preflight-"));
 
   t.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, "examples", "01-flowchart"), { recursive: true });
+  await mkdir(diagramDir(root, "01-flowchart"), { recursive: true });
   await writeFile(join(root, "examples", "fix-prompt.md"), "Repair the diagrams.");
-  await writeFile(join(root, "examples", "01-flowchart", "diagram.md"), "original");
-  await writeFile(join(root, "examples", "01-flowchart", "diagram-fixed.md"), "reviewed comparison");
+  await writeFile(join(diagramDir(root, "01-flowchart"), "diagram.md"), "original");
+  await writeFile(join(diagramDir(root, "01-flowchart"), "diagram-fixed.md"), "reviewed comparison");
 
   await assert.rejects(
     repairExamples(root, { browser: join(root, "no-such-chrome"), skills: [], codexArgs: [] }),
     /Browser executable not found or not executable: .*no-such-chrome.*No fixed diagrams were reset/,
   );
   assert.equal(
-    await readFile(join(root, "examples", "01-flowchart", "diagram-fixed.md"), "utf8"),
+    await readFile(join(diagramDir(root, "01-flowchart"), "diagram-fixed.md"), "utf8"),
     "reviewed comparison",
   );
   await assert.rejects(readFile(join(root, "tmp", "codex-runs")), /ENOENT/);

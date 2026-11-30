@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from mkdocs.structure.files import File
 
 ROOT = Path(__file__).resolve().parent.parent
+DIAGRAMS = ROOT / "examples" / "diagrams"
 REPOSITORY = "https://github.com/jpeakai/remark-lint-stopslop"
 ROOT_PAGES = (
     "README.md", "RULES.md", "AGENTS.md",
@@ -55,7 +56,7 @@ def on_files(files, config):
 
 
 def example_folders():
-    return sorted(path for path in (ROOT / "examples").iterdir()
+    return sorted(path for path in DIAGRAMS.iterdir()
                   if path.is_dir() and re.match(r"^\d{2}-", path.name))
 
 

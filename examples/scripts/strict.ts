@@ -4,7 +4,7 @@ import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { VFile } from "vfile";
 import remarkSlopstopper from "../../src/remark/plugin.ts";
-import { canonicalExample } from "./paths.ts";
+import { canonicalExample, diagramDir } from "./paths.ts";
 
 // Strict lint acceptance: every selected comparison, and all of them as one
 // document, must report zero Diagnostics through the package's own remark
@@ -60,7 +60,7 @@ export async function strictLint(root: string, names: readonly string[]): Promis
   for (const name of names) {
     await canonicalExample(root, name);
 
-    const source = await readFile(join(root, "examples", name, "diagram-fixed.md"), "utf8");
+    const source = await readFile(join(diagramDir(root, name), "diagram-fixed.md"), "utf8");
 
     sources.push(source);
     diagnostics.push(...(await lint(name, source)));

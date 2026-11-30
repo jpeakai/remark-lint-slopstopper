@@ -86,7 +86,7 @@ async function verifyPair(page, name) {
 }
 
 test("every Before and After pair renders as SVG", { timeout: 180000 }, async () => {
-  const names = (await readdir(join(root, "examples"))).filter((name) => /^\d{2}-/.test(name));
+  const names = (await readdir(join(root, "examples", "diagrams"))).filter((name) => /^\d{2}-/.test(name));
   const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 
   for (const name of names) {
