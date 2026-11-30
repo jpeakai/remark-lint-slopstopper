@@ -59,6 +59,9 @@ test("Examples groups all 31 diagram pairs by family after the Prose group", asy
       groups: [...nav.querySelectorAll('nav[data-md-level="2"]')].map((group) => ({
         label: group.querySelector(":scope > label")?.textContent.trim(),
         pairs: pairs(group.querySelectorAll("a")),
+        links: [...group.querySelectorAll("a")].map((link) =>
+          new URL(link.href).pathname.replace(/^.*\/examples\//, ""),
+        ),
       })),
     };
   });
@@ -70,6 +73,7 @@ test("Examples groups all 31 diagram pairs by family after the Prose group", asy
     ["Prose", "Flowchart", "Sequence"],
   );
   assert.equal(groups[0].pairs.length, 0);
+  assert.deepEqual(groups[0].links, ["prose/sentences/", "prose/lists/", "prose/punctuation/"]);
   assert.equal(groups[1].pairs.length, 6);
   assert.equal(new Set(paths).size, 31);
   assert(paths.every((path) => !path.includes("/gallery/")));
@@ -133,5 +137,7 @@ test("comparison diagrams support both themes and the enlarged viewer", async ()
   assert.equal(await page.locator(".example-panel svg").count(), 2);
   await page.goto(`${base}examples/mermaid/`);
   await page.waitForURL(`${base}examples/`);
+  await page.goto(`${base}examples/prose/`);
+  await page.waitForURL(`${base}examples/prose/sentences/`);
   await page.close();
 });

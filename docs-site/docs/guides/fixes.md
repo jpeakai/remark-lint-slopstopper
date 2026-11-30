@@ -65,4 +65,4 @@ git diff -- docs/
 
 A settled source produces no further edits.
 Remaining findings can still make the command fail.
-Consult [worked examples](../examples/prose.md) for supported input shapes.
+Consult the worked examples for [sentences](../examples/prose/sentences.md), [lists](../examples/prose/lists.md) and [punctuation](../examples/prose/punctuation.md) for supported input shapes.

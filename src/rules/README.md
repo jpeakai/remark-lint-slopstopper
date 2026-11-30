@@ -145,6 +145,8 @@ Keep the threshold in the policy, and keep parsing and theme work in [`src/merma
 1. Add the identifier to `PolicyRuleId` in [`src/types.ts`](../types.ts).
 2. Add the definition to `PROSE_RULE_DEFINITIONS` or `MERMAID_RULE_DEFINITIONS` in [`index.ts`](index.ts).
 3. For a prose policy with `fixes: true`, add it to the fix sequence in the same file.
+4. Document it in [RULES.md](../../RULES.md), and give a prose policy its worked example section under [`docs-site/docs/examples/prose/`](../../docs-site/docs/examples/prose/).
+   See [contributing](../../docs/CONTRIBUTING.md) for the marker each case needs.
 
 The registry fails to typecheck while an identifier lacks a definition.
 It also fails while the fix sequence and the fixing policies disagree.
@@ -154,5 +156,6 @@ It also fails while the fix sequence and the fixing policies disagree.
 Test a policy through its public behaviour, never through mocks.
 
 - Prose policies are tested beside their definitions, in [`prose/`](prose/), through the remark plugin on real Markdown.
+- The worked prose examples on the documentation site are tested by [`examples.test.ts`](prose/examples.test.ts), which runs each marked case through the remark plugin.
 - Mermaid policies are tested beside the machinery they call, under [`src/mermaid/`](../mermaid/README.md), through `analyzeMermaid`.
 - Adapter behaviour, such as suppression, parse attribution and fix rounds, is tested in [`plugin.test.ts`](../remark/plugin.test.ts).

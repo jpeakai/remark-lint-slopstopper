@@ -30,7 +30,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | `CLAUDE.md` | Exactly `@AGENTS.md`, nothing else | Claude Code | Never |
 | `docs/GLOSSARY.md` | Ubiquitous language, one canonical term per concept | Both | A domain term enters code or conversation |
 | `docs/ARCHITECTURE.md` | Package boundaries, shared models, event and data flow | Contributors | A shared contract changes |
-| `RULES.md` | Reference for every lint rule, its options and its verified examples | Consumers | A rule, option or default changes |
+| `RULES.md` | Reference for every lint rule: what it detects, its options and defaults, what it fixes, its limits and a link to its worked example | Consumers | A rule, option or default changes |
 | `docs/TICKETING.md` | How work is tracked in GitHub Issues | Contributors and Agents | The ticketing workflow changes |
 | `src/**/README.md` | Architecture of the subsystem in that directory | Contributors | That subsystem's design changes |
 | `examples/` | Runnable remark configs, shared budgets, translations and repair guidance | Consumers | An entry point, option or shared example input changes |
@@ -44,7 +44,8 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | `docs/CONVENTIONS.md` | This dialect declaration | Both | A documentation convention changes |
 | `docs/documentation-site.md` | How to build, preview and edit the documentation site | Contributors | The documentation workflow changes |
 | `docs/cli.md` | Standalone CLI flags, inputs, output and exit codes | Consumers | The CLI contract changes |
-| `docs-site/docs/` | Site landing page, task guides, examples and API summaries | Consumers | A user workflow or public contract changes |
+| `docs-site/docs/` | Site landing page, task guides and API summaries | Consumers | A user workflow or public contract changes |
+| `docs-site/docs/examples/` | The examples index and the prose example pages, grouped as `RULES.md` groups the prose policies, holding every worked before-and-after prose case | Consumers | A prose policy's detection or edit changes |
 | `docs-site/mkdocs.yml`, `docs-site/hooks.py` | Site navigation and inclusion of canonical repository documents | Contributors | The reading surface changes |
 | `docs-site/diagrams.js` | Browser rendering and the enlarged diagram viewer | Consumers | Diagram interaction changes |
 | `CHANGELOG.md` | Release notes, one section per version | Consumers | A version is released |

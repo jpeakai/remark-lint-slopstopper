@@ -12,7 +12,11 @@ Adding a custom policy does not automatically enable it in the root preset.
 3. Add the definition to `PROSE_RULE_DEFINITIONS` in the [Rule Registry](../src/rules/index.ts).
    The [prose engine](../src/prose/analyze.ts) then applies its scope and supplies the shared context and every enabled policy's options.
 4. Return `Diagnostic[]` with the full identifier, a useful message and absolute UTF-16 source ranges.
-5. Document the rule and verified examples in [RULES.md](../RULES.md), and update [README](../README.md) for configuration or default changes.
+5. Document what the rule detects, its options, what it fixes and its limits in [RULES.md](../RULES.md), ending its section with a link to its worked example.
+   Update [README](../README.md) for configuration or default changes.
+6. Add a section for the rule to the matching page under [`docs-site/docs/examples/prose/`](../docs-site/docs/examples/prose/), headed like its RULES.md section.
+   Open each case with an `<!-- example: {short-name} -->` marker, adding `lint-only` and JSON options where needed.
+   [`examples.test.ts`](../src/rules/prose/examples.test.ts) fails until every prose policy has a case, and checks each case through the remark plugin.
 
 Keep policy decisions in the rule; put reusable source projections and language models in `src/document/`.
 Every enabled custom rule is an error.
@@ -100,7 +104,8 @@ Missing concepts files are optional, while other read failures remain visible.
 4. Add it to `MERMAID_RULE_DEFINITIONS` in the [Rule Registry](../src/rules/index.ts); the [Mermaid engine](../src/mermaid/analyze.ts) dispatches it per fence with a bound report.
 5. Cover enabled and disabled behaviour, malformed syntax, multiple fences, source positions and style isolation.
 
-Document the policy's identifier, options, example findings, corrections and fixer limits in [RULES.md](../RULES.md).
+Document the policy's identifier, options, thresholds and limits in [RULES.md](../RULES.md).
+End its section with links to the [diagram comparisons](../examples/README.md) under `examples/diagrams/` that demonstrate it, adding a comparison when none does.
 
 Keep official parser access within the serial Mermaid job.
 

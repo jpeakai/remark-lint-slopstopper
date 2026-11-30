@@ -41,67 +41,35 @@ Configuration uses the short policy name after the slash.
 | `mermaid/contrast-connectors-below-minimum` | Connecting lines and arrowheads below 3:1, or connectors that cannot be audited | `canvas` or `viewer` with `host` | None |
 | `mermaid/complexity-visual-score-acceptable-exceeded` | Visual complexity exceeding the acceptable score | `preset`, `complexity` overrides | None |
 
+Worked before-and-after examples live on the [prose example pages](docs-site/docs/examples/prose/sentences.md) and in the [diagram comparisons](docs-site/docs/examples/index.md).
+The package's tests check every prose example against the policy it names.
+
 ### Sentence layout
 
-[`sentence-one-per-line.ts`](src/rules/prose/sentence-one-per-line.ts) finds sentences sharing a line:
-
-```text
-The parser reads the file. The parser returns nodes.
-```
-
-With `fix: true`, safe whitespace becomes:
-
-```text
-The parser reads the file.
-The parser returns nodes.
-```
-
-The rule also joins a soft wrap within one sentence.
+[`sentence-one-per-line.ts`](src/rules/prose/sentence-one-per-line.ts) finds sentences sharing a line, and a soft wrap within one sentence.
+With `fix: true` it splits or joins the lines at safe whitespace.
 Fixes preserve visible words, Markdown structure, surrounding bytes, indentation and line endings.
 Blockquotes, explicit hard breaks and ambiguous structural edits remain lint-only.
 Encoded spaces at sentence boundaries can require manual correction.
 
+Worked example: [Sentence layout](docs-site/docs/examples/prose/sentences.md#sentence-layout).
+
 ### Sentence word budget
 
-[`sentence-word-budget-exceeded.ts`](src/rules/prose/sentence-word-budget-exceeded.ts) reports the count and suggests shorter sentences.
-For an example configured with `maxWords: 8`, this sentence exceeds the budget:
-
-```text
-The parser reads the document and validates every recorded relationship.
-```
-
-A manual revision keeps each assertion short:
-
-```text
-The parser reads the document.
-It validates every recorded relationship.
-```
-
+[`sentence-word-budget-exceeded.ts`](src/rules/prose/sentence-word-budget-exceeded.ts) reports a sentence over its `maxWords` budget, default 25, with the count and suggested shorter sentences.
 The rule does not rewrite or remove words.
 Compromise and clause markers supply guidance, not semantic guarantees.
 The budget counts whitespace-delimited projected words; a multiword domain concept still contains multiple words.
 
+Worked example: [Sentence word budget](docs-site/docs/examples/prose/sentences.md#sentence-word-budget).
+
 ### Paragraph sentence budget
 
-[`paragraph-sentence-budget-exceeded.ts`](src/rules/prose/paragraph-sentence-budget-exceeded.ts) suggests paragraph breaks using lexical-cohesion cues.
-With `maxSentences: 2`, this paragraph exceeds the budget even though each sentence occupies its own line:
+[`paragraph-sentence-budget-exceeded.ts`](src/rules/prose/paragraph-sentence-budget-exceeded.ts) reports a paragraph over its `maxSentences` budget, default 5.
+It counts sentences, not lines, so one sentence per line still counts toward the budget.
+It suggests paragraph breaks using lexical-cohesion cues, without moving text automatically.
 
-```text
-The parser reads the document.
-The parser produces nodes.
-The worker stores results.
-```
-
-A manual revision separates the topics:
-
-```text
-The parser reads the document.
-The parser produces nodes.
-
-The worker stores results.
-```
-
-The rule reports sentence counts and suggested breaks without moving text automatically.
+Worked example: [Paragraph sentence budget](docs-site/docs/examples/prose/sentences.md#paragraph-sentence-budget).
 
 ### List promotion
 
@@ -117,118 +85,53 @@ Each run policy takes a `minItems` option, a whole number of at least 2, read th
 
 [`list-semicolon-delimited-run.ts`](src/rules/prose/list-semicolon-delimited-run.ts) reports a sentence with two or more semicolons.
 A single joining semicolon is allowed.
-With a colon lead-in, this sentence becomes a bullet list:
+With a colon lead-in, the sentence becomes a bullet list, and a joining conjunction leaves the last item.
+Without a colon there is no lead-in to keep, so the sentence stays reported for a manual rewrite.
 
-```text
-A release needs: a signed tag; a changelog entry; and a green build.
-```
-
-```text
-A release needs:
-
-- a signed tag
-- a changelog entry
-- a green build
-```
-
-Without a colon there is no lead-in to keep, so this stays reported for a manual rewrite:
-
-```text
-A release needs a signed tag; a changelog entry; a green build.
-```
+Worked example: [Semicolon-delimited run](docs-site/docs/examples/prose/lists.md#semicolon-delimited-run).
 
 ### Interpunct-joined run
 
 [`list-interpunct-joined-run.ts`](src/rules/prose/list-interpunct-joined-run.ts) reports items joined by interpuncts on one source line.
-It reports three items or more by default:
-
-```text
-Stack: Bun · TypeScript · biome.
-```
-
-With `fix: true` the items follow the label:
-
-```text
-Stack:
-
-- Bun
-- TypeScript
-- biome
-```
+It reports three items or more by default.
+With `fix: true` the items follow the label as a list.
 
 Without a colon the run must be the whole paragraph.
 A shorter run is no list, so the stray-interpunct policy reports its glyphs instead.
 A separator inside a link or emphasis leaves the run lint-only.
 
+Worked example: [Interpunct-joined run](docs-site/docs/examples/prose/lists.md#interpunct-joined-run).
+
 ### Inline enumeration markers
 
 [`list-inline-enumeration-markers.ts`](src/rules/prose/list-inline-enumeration-markers.ts) reports the first two markers of one family inlined in a paragraph.
-The families are letters, numbers and roman numerals in parentheses:
-
-```text
-The engine (a) parses the file, (b) runs each fixer and (c) verifies the result.
-```
-
-A clean sequence becomes a numbered list:
-
-```text
-The engine:
-
-1. parses the file
-2. runs each fixer
-3. verifies the result
-```
+The families are letters, numbers and roman numerals in parentheses.
+A clean sequence becomes a numbered list.
 
 A gap, a mixed family or markers split across sentences stay reported.
-Two markers joined only by a conjunction read as cross-references, so this stays reported:
+Two markers joined only by a conjunction read as cross-references, so they stay reported too.
 
-```text
-See (a) above and (b) below.
-```
+Worked example: [Inline enumeration markers](docs-site/docs/examples/prose/lists.md#inline-enumeration-markers).
 
 ### Comma-joined labelled run
 
 [`list-comma-labelled-run.ts`](src/rules/prose/list-comma-labelled-run.ts) reports three or more comma-joined segments that each open with a label.
-A label is inline code or an identifier with a digit such as `MD025`, and content must follow it:
-
-```text
-Targets: `fix` regenerates the bundle, `ci` asserts a clean tree, and `docs-ci` gates the prose.
-```
-
-The edit keeps each label:
-
-```text
-Targets:
-
-- `fix` regenerates the bundle
-- `ci` asserts a clean tree
-- `docs-ci` gates the prose
-```
+A label is inline code or an identifier with a digit such as `MD025`, and content must follow it.
+The edit keeps each label at the start of its item.
 
 Bare labels with no content form a subject, not a list.
 The edit applies only when every segment of the sentence is labelled.
 
+Worked example: [Comma-joined labelled run](docs-site/docs/examples/prose/lists.md#comma-joined-labelled-run).
+
 ### Comma-joined code run
 
 [`list-comma-code-run.ts`](src/rules/prose/list-comma-code-run.ts) reports three or more inline code spans joined by commas.
-An "and" or "or" may precede the last span, and the check counts a run anywhere in a sentence:
-
-```text
-The release touches `config.yaml`, `schema.json`, `Makefile` and `README.md`.
-```
-
-The edit needs the run to close its sentence after a lead-in:
-
-```text
-The release touches:
-
-- `config.yaml`
-- `schema.json`
-- `Makefile`
-- `README.md`
-```
-
+An "and" or "or" may precede the last span, and the check counts a run anywhere in a sentence.
+The edit needs the run to close its sentence after a lead-in.
 A run in the middle of a sentence, or one opening inside a link or emphasis, stays reported.
+
+Worked example: [Comma-joined code run](docs-site/docs/examples/prose/lists.md#comma-joined-code-run).
 
 ### Comma-joined plain run
 
@@ -238,122 +141,44 @@ A code span, a number, a link or a clause therefore ends the run.
 The run needs a colon before it, or a conjunction before its last item.
 The default is five items, because a short series reads as ordinary English.
 
-```text
-Tags: alpha, beta, rc, next, canary.
-```
+The edit needs the colon lead-in.
+Without a colon there is no telling where the first item starts, so the run stays reported.
 
-The edit needs the colon lead-in:
-
-```text
-Tags:
-
-- alpha
-- beta
-- rc
-- next
-- canary
-```
-
-Without a colon there is no telling where the first item starts, so this stays reported:
-
-```text
-It publishes alpha, beta, rc, next, nightly and canary.
-```
+Worked example: [Comma-joined plain run](docs-site/docs/examples/prose/lists.md#comma-joined-plain-run).
 
 ### Stacked interpunct runs
 
-[`list-stacked-interpunct-runs.ts`](src/rules/prose/list-stacked-interpunct-runs.ts) reports interpunct runs stacked on two or more lines of one paragraph:
-
-```text
-Runtime: Bun · Node
-Tooling: biome · tsc
-```
-
-When every line opens with a label, the edit builds one parent item per label:
-
-```text
-- Runtime
-  - Bun
-  - Node
-- Tooling
-  - biome
-  - tsc
-```
-
+[`list-stacked-interpunct-runs.ts`](src/rules/prose/list-stacked-interpunct-runs.ts) reports interpunct runs stacked on two or more lines of one paragraph.
+When every line opens with a label, the edit builds a nested list with one parent item per label.
 A line without a label has no parent item, so the paragraph stays reported.
 Sentence layout never joins the lines of a stacked run.
+
+Worked example: [Stacked interpunct runs](docs-site/docs/examples/prose/lists.md#stacked-interpunct-runs).
 
 ### Em-dash in prose
 
 [`punctuation-em-dash-in-prose.ts`](src/rules/prose/punctuation-em-dash-in-prose.ts) reports an em-dash in any prose text, including headings and table cells.
-A pair of dashes around an aside becomes parentheses:
-
-```text
-The engine — not the fixer — decides what is kept.
-```
-
-```text
-The engine (not the fixer) decides what is kept.
-```
-
-A lone dash becomes a colon:
-
-```text
-One rule matters — never guess.
-```
-
-```text
-One rule matters: never guess.
-```
-
+A pair of dashes around an aside becomes parentheses, and a lone dash becomes a colon.
 Each aside of a sentence is its own finding.
-A numeric range wants an en-dash instead, so this stays reported:
 
-```text
-Pages 10 — 12 cover it.
-```
-
+A numeric range wants an en-dash instead, so it stays reported.
 A sentence that already holds a colon stays reported, as do three dashes in one sentence.
 So do an aside that reads as a marker and a dash beside markup.
+
+Worked example: [Em-dash in prose](docs-site/docs/examples/prose/punctuation.md#em-dash-in-prose).
 
 ### Interpunct in prose
 
 [`punctuation-interpunct-in-prose.ts`](src/rules/prose/punctuation-interpunct-in-prose.ts) reports a stray interpunct outside a run that a list policy claims.
 It reads headings and table cells too.
-A spaced interpunct becomes a comma:
-
-```text
-Written in TypeScript · run on Bun.
-```
-
-```text
-Written in TypeScript, run on Bun.
-```
-
+A spaced interpunct becomes a comma.
 A glyph with no space beside it, as in a product name, stays reported for a manual decision.
+
+Worked example: [Interpunct in prose](docs-site/docs/examples/prose/punctuation.md#interpunct-in-prose).
 
 ### Mermaid text contrast
 
-[`contrast-text-below-aa.ts`](src/rules/mermaid/contrast-text-below-aa.ts) checks actual text surfaces in light and dark themes.
-The diagram-source examples use `text` fences so intentionally failing source is not treated as a live diagram.
-When checking a real document, place the source inside a `mermaid` fence.
-
-White text on a white node fails:
-
-```text
-flowchart LR
-  A[Queue]:::queue
-  classDef queue fill:#ffffff,color:#ffffff,stroke:#334155
-```
-
-A manual colour correction makes the text readable:
-
-```text
-flowchart LR
-  A[Queue]:::queue
-  classDef queue fill:#ffffff,color:#1e293b,stroke:#334155
-```
-
+[`contrast-text-below-aa.ts`](src/rules/mermaid/contrast-text-below-aa.ts) checks actual text surfaces in light and dark themes against 4.5:1.
 The rule resolves supported styles, theme colours and translucent backgrounds using Color.js.
 The default page canvas follows GitHub; pass the host's opaque `canvas.light` and `canvas.dark` values when different.
 Unsupported CSS or unmodelled surfaces produce unauditable errors instead of passing silently.
@@ -361,7 +186,7 @@ Unsupported CSS or unmodelled surfaces produce unauditable errors instead of pas
 Custom `themeCSS` is unauditable, with one exception: an opaque white text outline for C4 or TreeView text.
 The outline is drawn before each glyph, so the glyph is measured against it at 4.5:1:
 
-```text
+```css
 .treeView-node-label { paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }
 ```
 
@@ -372,7 +197,7 @@ Any other declaration, selector, stroke colour, width or join is reported as una
 Sankey Ribbons are drawn over the node labels, and natively they multiply-blend, which a contrast ratio cannot express.
 A Sankey diagram is auditable only with this normal-blend recipe as its whole `themeCSS`:
 
-```text
+```css
 .link { mix-blend-mode: normal !important; stroke-opacity: 0.16; }
 ```
 
@@ -398,26 +223,21 @@ In a diagram with coloured participant groups (`box`), each label is measured on
 
 Named group titles are measured in the theme's `textColor` on their own fill.
 A group whose participants are declared apart, or a frame with no messages, reports an unauditable error.
+The rule never edits a diagram.
+
+Diagram comparisons:
+
+- [Unreadable label](examples/diagrams/03-flowchart--unreadable-label--text-against-node-fills/) for text against a styled node fill
+- [Legacy returns routing](examples/diagrams/05-flowchart--legacy-returns-routing--legacy-flowchart-theme-colours/) for theme variables
+- [Checkout authorization sequence](examples/diagrams/07-sequenceDiagram--checkout-authorization-sequence--sequence-participants-messages/) for sequence participants
+- [Order disposition volumes](examples/diagrams/24-sankey--order-disposition-volumes--flow-labels-volumes/) for Sankey labels
+- [Checkout repository ownership](examples/diagrams/28-treeView--checkout-repository-ownership--portable-ownership-hierarchy/) for TreeView labels
 
 ### Mermaid connector contrast
 
 [`contrast-connectors-below-minimum.ts`](src/rules/mermaid/contrast-connectors-below-minimum.ts) requires connecting lines and arrowheads to reach 3:1 against what lies behind them, in both themes.
 It reads the same rendered surfaces as text contrast but reports independently, so either policy can be disabled alone.
-This pale link fails on a white page:
-
-```text
-flowchart LR
-  Cart --> Payment
-  linkStyle 0 stroke:#dddddd
-```
-
-A mid-tone stroke stays visible on both the light and the dark page:
-
-```text
-flowchart LR
-  Cart --> Payment
-  linkStyle 0 stroke:#64748b
-```
+It takes the same `canvas` or `viewer` options and never edits a diagram.
 
 Each edge is measured over every container it crosses, from each end up to their closest shared container.
 `stroke-opacity` dims only the line, while `opacity` dims the line and its arrowhead.
@@ -437,6 +257,12 @@ Block edges inside a composite block report that they cannot be audited.
 
 Families that draw no relationship lines, such as pie, gantt and xychart, pass without findings.
 Every other family reports that its connectors cannot be audited.
+
+Diagram comparisons:
+
+- [Checkout system context](examples/diagrams/15-C4Context--checkout-system-context--portable-system-context-view/) for C4 relation arrowheads
+- [Fulfilment readiness checklist](examples/diagrams/20-mindmap--fulfilment-readiness-checklist--mindmap-branches/) for mindmap branch edges
+- [Returns responsibility lanes](examples/diagrams/25-swimlane--returns-responsibility-lanes--swimlane-headers-tasks/) for swimlane edges
 
 ### Mermaid viewer profiles
 
@@ -465,25 +291,16 @@ Colours from inline styles, class definitions and link styles still win over the
 Material repaints every sequence `box` and `rect` with its node fill, and translucent fills are composited before measuring.
 Other families keep Mermaid's default theme in both palettes, so a light pie on Material's dark palette fails.
 
+The diagram comparisons are checked with the default `github` profile.
+Worked configuration: [Match Material for MkDocs](docs-site/docs/guides/configuration.md#match-material-for-mkdocs).
+
 ### Mermaid visual complexity
 
 [`complexity-visual-score-acceptable-exceeded.ts`](src/rules/mermaid/complexity-visual-score-acceptable-exceeded.ts) reports the measured score and offers verified split guidance where possible.
-For `preset: "low-density"`, this fan-out exceeds the acceptable score of 25:
-
-```text
-flowchart LR
-  Root --> A & B & C & D & E & F & G & H & I & J & K & L & M & N & O & P & Q & R
-```
-
-The graph has 19 nodes and 18 edges, giving a score of 28 with the default weights.
-A list or sentence can retain this simple relationship more clearly:
-
-```text
-Root routes to A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q and R.
-```
-
-For diagrams with meaningful internal boundaries, guidance can instead contain an overview and detail sources.
+For diagrams with meaningful internal boundaries, guidance can contain an overview and detail sources.
 Plans must pass independent recoverability, source round-trip and declared-loss checks.
+
+A simple fan-out from one node can read more clearly as a list or sentence than as a diagram.
 The rule never applies diagram changes automatically.
 Sequence diagrams are not split because a graph projection would lose message order.
 
@@ -504,25 +321,22 @@ The default weights are:
 The default preset is `high-density`; available preset definitions and accepted overrides live in [`metrics.ts`](src/mermaid/complexity/metrics.ts).
 The policy's error trigger is the acceptable visual score; node targets guide recommendations rather than defining another independently configurable rule.
 
+Diagram comparisons:
+
+- [Shop architecture](examples/diagrams/01-flowchart--shop-architecture--overview-detail-splitting/) for an overview and detail split
+- [Loan underwriting decisions](examples/diagrams/02-flowchart--loan-underwriting-decisions--decision-flow-splitting/) for a decision-flow split
+- [Purchase delivery return and refund lifecycle](examples/diagrams/08-sequenceDiagram--purchase-delivery-return-and-refund-lifecycle--ordered-sequence-phases/) for a manual split of a sequence into ordered phases
+- [Checkout ledger storage detail](examples/diagrams/10-erDiagram--checkout-ledger-storage-detail--entity-rows-recoverable-detail/) for recoverable ER detail
+
 ### Supporting Mermaid parse failure
 
 `mermaid/parse-diagram-unparseable` describes a supporting diagnostic, not a separate configurable policy.
-An unterminated node label cannot be evaluated:
-
-```text
-flowchart LR
-  A[Queue
-```
-
-Correct the syntax before checking contrast or complexity:
-
-```text
-flowchart LR
-  A[Queue]
-```
+A diagram that does not parse, such as a node label left unterminated as `A[Queue`, cannot be evaluated.
+Correct the syntax before checking contrast or complexity.
 
 The remark adapter attributes a parse failure to the selected Mermaid policy as a cannot-evaluate error.
 Disabling both Mermaid policies skips their parse checks.
+Every diagram comparison parses, so none demonstrates this diagnostic.
 
 ## Shared custom-policy behaviour
 

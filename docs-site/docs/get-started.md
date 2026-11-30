@@ -67,4 +67,4 @@ The plugin remains available as `@jpeakai/remark-lint-slopstopper/remark` for an
 
 - [CLI reference](docs/cli.md) covers flags, configuration precedence and exit codes.
 - [Configure policies](guides/configuration.md) shows the plugin's native remark configuration.
-- [Prose examples](examples/prose.md) shows which edits can be applied automatically.
+- [Prose examples](examples/prose/sentences.md) show which edits can be applied automatically.

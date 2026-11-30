@@ -109,7 +109,10 @@ nav:
       - Troubleshoot findings: guides/troubleshooting.md
   - Examples:
       - examples/index.md
-      - Prose before and after: examples/prose.md
+      - Prose:
+          - Sentences: examples/prose/sentences.md
+          - Lists: examples/prose/lists.md
+          - Punctuation: examples/prose/punctuation.md
   - Reference:
       - reference/index.md
       - Configuration: reference/configuration.md

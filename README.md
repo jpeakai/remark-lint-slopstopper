@@ -7,11 +7,12 @@
 
 # remark-lint-slopstopper
 
-Standalone CLI, remark preset and plugin for Markdown linting, concise prose, and Mermaid diagram analysis.
-It provides the upstream recommended remark-lint preset plus opt-in custom policies.
-They cover prose layout, sentence and paragraph budgets, hidden lists, punctuation, Mermaid contrast and visual complexity.
+One stop anti-slop shop.
 
-Requires Node.js 24 or newer, or Bun 1.3 or newer.
+- Writing that is Readable.
+- Diagrams without Clutter.
+
+> _Is that too much to ask for? **Nope**._
 
 ## Install
 
