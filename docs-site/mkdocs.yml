@@ -24,8 +24,8 @@ theme:
   name: material
   language: en
   font: false
-  logo: assets/mark.svg
-  favicon: assets/mark.svg
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
   features:
     - navigation.indexes
     - navigation.path

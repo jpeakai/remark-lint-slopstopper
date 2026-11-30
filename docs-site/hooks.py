@@ -153,6 +153,8 @@ def redirect(target):
 
 def on_page_markdown(markdown, page, files, **kwargs):
     markdown = source_links(markdown, page.file.src_uri, {file.src_uri for file in files})
+    # Repository documents embed site assets by their repository path so they also render on GitHub.
+    markdown = markdown.replace('src="docs-site/docs/', f'src="{"../" * page.url.count("/")}')
     if page.file.src_uri != "examples/index.md":
         return markdown
     sections = []

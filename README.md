@@ -1,3 +1,5 @@
+<p align="center"><img src="docs-site/docs/assets/logo.svg" alt="Slopstopper logo" width="128"></p>
+
 # remark-lint-slopstopper
 
 Standalone CLI, remark preset and plugin for Markdown linting, concise prose, and Mermaid diagram analysis.

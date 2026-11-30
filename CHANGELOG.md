@@ -23,6 +23,9 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ### Changed
 
+- The documentation site has a new logo, a collapsible left-hand navigation, and examples grouped by diagram family.
+  Contributor references under `docs/` and the decision records are no longer published on the site; links to them open on GitHub.
+
 - A Sankey diagram without the normal-blend Ribbon recipe is now reported as unauditable.
   Its Ribbons multiply-blend over the labels, so the earlier per-label results were not what a reader sees.
 
