@@ -60,7 +60,7 @@ To redeploy without a release, run `gh workflow run docs.yml --ref main`.
 | Accepted decisions | The YAML sources under `adrs/`, then `make fix` |
 | Navigation and Markdown extensions | `docs-site/mkdocs.yml` |
 | Theme colours and layout | `docs-site/docs/assets/site.css` |
-| Logo, favicon and wordmark | `docs-site/docs/assets/logo.svg` and `logo-wordmark.svg` |
+| Logo, favicon and wordmark | `docs-site/docs/assets/logo.svg`, plus `logo-wordmark.svg` for dark and `logo-wordmark-light.svg` for light backgrounds |
 | Diagram comparisons and source downloads | `examples/diagrams/*/diagram.md` and `diagram-fixed.md` |
 | Example navigation groups | `FAMILIES` in `docs-site/hooks.py` |
 | Diagram rendering and zoom controls | `docs-site/diagrams.js` |

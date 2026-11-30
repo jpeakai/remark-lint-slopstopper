@@ -1,4 +1,9 @@
-<p align="center"><img src="docs-site/docs/assets/logo.svg" alt="Slopstopper logo" width="128"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs-site/docs/assets/logo-wordmark.svg">
+    <img src="docs-site/docs/assets/logo-wordmark-light.svg" alt="Slopstopper" width="432">
+  </picture>
+</p>
 
 # remark-lint-slopstopper
 
