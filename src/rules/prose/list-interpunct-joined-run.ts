@@ -15,8 +15,9 @@ import {
   sourceParagraph,
   splittableSeparators,
 } from "../../document/source-text.ts";
+import { cleanLeadIn, itemsBetween, minItemsOf, promote, runFinding, withPromotion } from "../../prose/promotion.ts";
 import type { Diagnostic, RuleOptions } from "../../types.ts";
-import { cleanLeadIn, itemsBetween, minItemsOf, promote, runFinding, withPromotion } from "../promotion.ts";
+import { defineProseRule } from "../types.ts";
 
 // A last item this much longer than every other is a sentence that follows
 // the list, not a member of it.
@@ -67,7 +68,7 @@ const promotion = (document: DocumentContext, run: InterpunctRun): DeclaredEdit 
   });
 };
 
-export const checkInterpunctJoinedRun = (document: DocumentContext, options: RuleOptions): Promise<Diagnostic[]> => {
+const checkInterpunctJoinedRun = (document: DocumentContext, options: RuleOptions): Promise<Diagnostic[]> => {
   const minItems = minItemsOf(options, DEFAULT_MIN_INTERPUNCT_ITEMS);
   const findings = interpunctRuns(document)
     .filter((run) => isFlatList(run, minItems))
@@ -87,3 +88,12 @@ export const checkInterpunctJoinedRun = (document: DocumentContext, options: Rul
 
   return Promise.resolve(findings);
 };
+
+export default defineProseRule({
+  id: "prose/list-interpunct-joined-run",
+  description: "Promotes items joined by interpuncts on one source line to a bullet list",
+  scope: "document",
+  options: ["minItems"],
+  fixes: true,
+  check: checkInterpunctJoinedRun,
+});

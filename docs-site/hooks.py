@@ -12,7 +12,9 @@ from mkdocs.structure.files import File
 ROOT = Path(__file__).resolve().parent.parent
 DIAGRAMS = ROOT / "examples" / "diagrams"
 REPOSITORY = "https://github.com/jpeakai/remark-lint-slopstopper"
-ROOT_PAGES = ("README.md", "RULES.md", "src/mermaid/README.md", "src/mermaid/splitting/README.md")
+ROOT_PAGES = (
+    "README.md", "RULES.md", "src/rules/README.md", "src/mermaid/README.md", "src/mermaid/splitting/README.md",
+)
 
 # Navigation label for each diagram family, in the order the groups appear.
 FAMILIES = {

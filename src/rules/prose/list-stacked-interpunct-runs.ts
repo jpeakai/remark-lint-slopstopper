@@ -9,8 +9,9 @@ import {
   sourceParagraph,
   splittableSeparators,
 } from "../../document/source-text.ts";
+import { itemsBetween, type PromotedItem, promote, runFinding, withPromotion } from "../../prose/promotion.ts";
 import type { Diagnostic } from "../../types.ts";
-import { itemsBetween, type PromotedItem, promote, runFinding, withPromotion } from "../promotion.ts";
+import { defineProseRule } from "../types.ts";
 
 const linesOf = ({ start, raw }: SourceParagraph): Range[] => {
   let at = start;
@@ -73,7 +74,7 @@ const promotion = (document: DocumentContext, run: InterpunctRun): DeclaredEdit 
   });
 };
 
-export const checkStackedInterpunctRuns = (document: DocumentContext): Promise<Diagnostic[]> =>
+const checkStackedInterpunctRuns = (document: DocumentContext): Promise<Diagnostic[]> =>
   Promise.resolve(
     interpunctRuns(document)
       .filter(isStacked)
@@ -91,3 +92,12 @@ export const checkStackedInterpunctRuns = (document: DocumentContext): Promise<D
         ),
       ),
   );
+
+export default defineProseRule({
+  id: "prose/list-stacked-interpunct-runs",
+  description: "Promotes interpunct runs stacked over several lines to a nested list",
+  scope: "document",
+  options: [],
+  fixes: true,
+  check: checkStackedInterpunctRuns,
+});

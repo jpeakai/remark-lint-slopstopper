@@ -8,7 +8,7 @@ import { unified } from "unified";
 import { VFile } from "vfile";
 import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
 import remarkSlopstopper from "../../src/remark/plugin.ts";
-import { MERMAID_RULES, PROSE_RULES } from "../../src/rules.ts";
+import { MERMAID_RULES, PROSE_RULES } from "../../src/rules/index.ts";
 import type { Diagnostic } from "../../src/types.ts";
 import { type Budget, checkBudget, knownSurfaces, loadBudgets } from "./budgets.ts";
 import { diagramDir, diagramNames } from "./paths.ts";

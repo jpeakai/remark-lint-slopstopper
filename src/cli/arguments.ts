@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import type { RemarkSlopstopperOptions } from "../remark/plugin.ts";
-import { MERMAID_RULES, PROSE_RULES, RULES } from "../rules.ts";
+import { MERMAID_RULES, PROSE_RULES, RULES } from "../rules/index.ts";
 
 const options = {
   help: { type: "boolean", short: "h" },

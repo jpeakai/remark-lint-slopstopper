@@ -6,7 +6,9 @@ import { unified } from "unified";
 import { VFile } from "vfile";
 import { createDocument } from "../document/context.ts";
 import remarkSlopstopper from "../remark/plugin.ts";
-import { analyzeMermaid, MERMAID_RULES } from "./analyze.ts";
+import complexityVisualScoreAcceptableExceeded from "../rules/mermaid/complexity-visual-score-acceptable-exceeded.ts";
+import contrastTextBelowAa from "../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid, PARSE_RULE } from "./analyze.ts";
 import { diagramFromText } from "./compat/api.ts";
 import type { C4DB, SequenceDB, TreeViewDB } from "./compat/types.ts";
 import { calculateComplexity, thresholdsFrom } from "./complexity/metrics.ts";
@@ -134,7 +136,10 @@ test("complete revised corpus passes every policy except connector contrast", as
     file.messages.map((m) => m.reason),
     [],
   );
-  assert.deepEqual(await analyzeMermaid(improved, { rules: [MERMAID_RULES.contrast, MERMAID_RULES.complexity] }), []);
+  assert.deepEqual(
+    await analyzeMermaid(improved, { rules: [contrastTextBelowAa.id, complexityVisualScoreAcceptableExceeded.id] }),
+    [],
+  );
 });
 
 // Every policy over the whole multi-diagram corpus, so it needs more than the default timeout.
@@ -143,9 +148,9 @@ test("initial feedback includes real complexity and contrast failures without st
 }, async () => {
   const diagnostics = await analyzeMermaid(initial);
 
-  assert.ok(diagnostics.some((d) => d.ruleId === MERMAID_RULES.complexity));
-  assert.ok(diagnostics.some((d) => d.ruleId === MERMAID_RULES.contrast));
-  assert.ok(!diagnostics.some((d) => d.ruleId === MERMAID_RULES.parse));
+  assert.ok(diagnostics.some((d) => d.ruleId === complexityVisualScoreAcceptableExceeded.id));
+  assert.ok(diagnostics.some((d) => d.ruleId === contrastTextBelowAa.id));
+  assert.ok(!diagnostics.some((d) => d.ruleId === PARSE_RULE));
 
   const clean = before[3];
 

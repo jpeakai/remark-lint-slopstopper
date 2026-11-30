@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createDocument } from "../document/context.ts";
-import { analyzeMermaid, MERMAID_RULES } from "./analyze.ts";
+import complexityVisualScoreAcceptableExceeded from "../rules/mermaid/complexity-visual-score-acceptable-exceeded.ts";
+import contrastTextBelowAa from "../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "./analyze.ts";
 
 const source = "```mermaid\nflowchart LR\nA[Invisible]\nstyle A fill:#fff,color:#fff\n```";
 
 test("complexity-only analysis never evaluates contrast styling or canvas", async () => {
   assert.deepEqual(
     await analyzeMermaid(source, {
-      rules: [MERMAID_RULES.complexity],
+      rules: [complexityVisualScoreAcceptableExceeded.id],
       canvas: { light: "invalid" },
     }),
     [],
@@ -16,14 +18,14 @@ test("complexity-only analysis never evaluates contrast styling or canvas", asyn
 });
 test("contrast-only analysis never evaluates complexity options", async () => {
   const diagnostics = await analyzeMermaid(source, {
-    rules: [MERMAID_RULES.contrast],
+    rules: [contrastTextBelowAa.id],
     get complexity(): never {
       throw new Error("disabled complexity evaluated");
     },
   });
 
   assert.equal(diagnostics.length, 2);
-  assert.ok(diagnostics.every((item) => item.ruleId === MERMAID_RULES.contrast));
+  assert.ok(diagnostics.every((item) => item.ruleId === contrastTextBelowAa.id));
 });
 test("actual host trees determine which fences are analyzed", async () => {
   const document = createDocument(source, {

@@ -1,7 +1,8 @@
 import { type DocumentContext, endOf, type ParagraphContext, startOf } from "../../document/context.ts";
 import type { Diagnostic } from "../../types.ts";
+import { defineProseRule } from "../types.ts";
 
-export async function checkSentenceWordBudget(
+async function checkSentenceWordBudget(
   document: DocumentContext,
   { node }: ParagraphContext,
   budget = 25,
@@ -27,3 +28,12 @@ export async function checkSentenceWordBudget(
       };
     });
 }
+
+export default defineProseRule({
+  id: "prose/sentence-word-budget-exceeded",
+  description: "Reports a sentence over its word budget and estimates its clauses",
+  scope: "paragraph",
+  options: ["maxWords"],
+  fixes: false,
+  check: (document, paragraph, options) => checkSentenceWordBudget(document, paragraph, options.maxWords),
+});

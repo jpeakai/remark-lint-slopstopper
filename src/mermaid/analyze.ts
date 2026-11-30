@@ -1,26 +1,20 @@
 import { createDocument, type DocumentContext } from "../document/context.ts";
+import { MERMAID_RULE_DEFINITIONS } from "../rules/index.ts";
+import type { MermaidFence, MermaidRule } from "../rules/types.ts";
 import type { Diagnostic, PolicyRuleId, RuleOptions } from "../types.ts";
-import { COMPLEXITY_RULE, reportComplexity } from "./complexity/policy.ts";
-import { analyzeSurfaces } from "./contrast/analysis.ts";
-import { CONNECTOR_RULE, reportConnectors } from "./contrast/connectors.ts";
-import { CONTRAST_RULE, reportContrast } from "./contrast/policy.ts";
+import { analyzeSurfaces, type SurfaceAnalysis } from "./contrast/analysis.ts";
 import { resolveViewer } from "./contrast/viewer.ts";
 import { type Fence, fences, sourceLocation } from "./markdown.ts";
 import { extractStats } from "./parsing/statistics.ts";
 import type { Report } from "./report.ts";
 
-export const MERMAID_RULES = {
-  contrast: CONTRAST_RULE,
-  connectors: CONNECTOR_RULE,
-  complexity: COMPLEXITY_RULE,
-  parse: "mermaid/parse-diagram-unparseable",
-} as const;
+// Parse failure is reported by the engine, not a policy; the adapter reattributes
+// it to each enabled Mermaid policy, which cannot be evaluated.
+export const PARSE_RULE = "mermaid/parse-diagram-unparseable";
 
 export interface MermaidOptions extends RuleOptions {
   rules?: readonly PolicyRuleId[];
 }
-
-const ANALYSED = new Set<PolicyRuleId>([CONTRAST_RULE, CONNECTOR_RULE, COMPLEXITY_RULE]);
 
 let queue: Promise<unknown> = Promise.resolve();
 
@@ -33,10 +27,22 @@ export function analyzeMermaid(input: string | DocumentContext, options: Mermaid
   return job;
 }
 
+// The enabled policies, statistics readers first so a fence's cheap checks run
+// before its Surface Analysis is built.
+function enabledRules(options: MermaidOptions): MermaidRule[] {
+  const enabled = MERMAID_RULE_DEFINITIONS.filter((rule) => !options.rules || options.rules.includes(rule.id));
+
+  return [
+    ...enabled.filter((rule) => rule.reads === "statistics"),
+    ...enabled.filter((rule) => rule.reads === "surfaces"),
+  ];
+}
+
 async function analyze(document: DocumentContext, options: MermaidOptions): Promise<Diagnostic[]> {
   const out: Diagnostic[] = [];
+  const rules = enabledRules(options);
 
-  if (options.rules && !options.rules.some((rule) => ANALYSED.has(rule))) {
+  if (!rules.length) {
     return out;
   }
 
@@ -47,18 +53,18 @@ async function analyze(document: DocumentContext, options: MermaidOptions): Prom
       out.push({ ruleId, message, ...sourceLocation(source, node, line) });
     };
 
-    await analyzeFence(node, options, report);
+    await analyzeFence(node, rules, options, report);
   }
 
   return out;
 }
 
-async function analyzeFence(node: Fence, options: MermaidOptions, report: Report): Promise<void> {
+async function analyzeFence(node: Fence, rules: MermaidRule[], options: MermaidOptions, report: Report): Promise<void> {
   const stats = await extractStats(node.value);
 
   if (stats.error) {
     report(
-      MERMAID_RULES.parse,
+      PARSE_RULE,
       `Mermaid cannot parse this diagram: ${stats.error}. Correct the Mermaid syntax before checking contrast or complexity.`,
       stats.error_line ?? 1,
     );
@@ -66,25 +72,19 @@ async function analyzeFence(node: Fence, options: MermaidOptions, report: Report
     return;
   }
 
-  if (!options.rules || options.rules.includes(COMPLEXITY_RULE)) {
-    await reportComplexity(node.value, stats, options, report);
-  }
-
-  const text = !options.rules || options.rules.includes(CONTRAST_RULE);
-  const connectors = !options.rules || options.rules.includes(CONNECTOR_RULE);
-
-  if (!(text || connectors)) {
-    return;
-  }
-
   // Both contrast policies read one Surface Analysis of the fence.
-  const analysis = await analyzeSurfaces(node.value, stats, resolveViewer(options));
+  let analysis: Promise<SurfaceAnalysis> | undefined;
+  const fence: MermaidFence = {
+    source: node.value,
+    stats,
+    surfaces: () => {
+      analysis ??= analyzeSurfaces(node.value, stats, resolveViewer(options));
 
-  if (text) {
-    reportContrast(analysis, report);
-  }
+      return analysis;
+    },
+  };
 
-  if (connectors) {
-    reportConnectors(analysis, report);
+  for (const rule of rules) {
+    await rule.check(fence, options, (message, line) => report(rule.id, message, line));
   }
 }

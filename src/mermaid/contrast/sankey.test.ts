@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyzeMermaid, MERMAID_RULES } from "../analyze.ts";
+import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "../analyze.ts";
 import { RIBBON_OVERLAP_LIMIT, SANKEY_RECIPE } from "./surfaces/sankey.ts";
 
-const TEXT = { rules: [MERMAID_RULES.contrast] };
+const TEXT = { rules: [contrastTextBelowAa.id] };
 const COLOURS = { A: "#1d4ed8", B: "#047857", C: "#b91c1c", D: "#7c3aed", E: "#a16207", F: "#0e7490" };
 const sankey = (body: string, config: Record<string, unknown>) =>
   `\`\`\`mermaid\n---\nconfig: ${JSON.stringify(config)}\n---\nsankey-beta\n\n${body}\n\`\`\``;

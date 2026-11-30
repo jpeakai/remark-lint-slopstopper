@@ -33,6 +33,8 @@ flowchart LR
     FBG["Finding Budget"]:::rule
     PTR["Portable Translation"]:::rule
     ACR["Acceptance Record"]:::record
+    RDF["Rule Definition"]:::rule
+    RRG["Rule Registry"]:::record
 
     MNT -- states --> REQ
     REQ -- binds --> AGT
@@ -53,6 +55,8 @@ flowchart LR
     FBG -- bounds --> DIG
     PTR -- complements --> FBG
     ACR -- applies --> FBG
+    RRG -- lists --> RDF
+    RDF -- declares --> POL
 
     linkStyle default color:#0f172a
 
@@ -94,7 +98,7 @@ The Surface Analysis lists Connectors separately from text, and only the connect
 ## Custom Policy
 
 One of this package's own lint rules, enabled through `@jpeakai/remark-lint-slopstopper/remark`.
-Each has a full identifier such as `prose/sentence-one-per-line`, listed in [`src/rules.ts`](../src/rules.ts).
+Each has a full identifier such as `prose/sentence-one-per-line` and one Rule Definition, listed in the Rule Registry.
 
 ## Decision Record
 
@@ -150,6 +154,17 @@ Each one is listed with its reason and fact check in [translations.yml](../examp
 ## Requirement
 
 Something the Maintainer has stated the project must do or must never do.
+
+## Rule Definition
+
+The object one Custom Policy exports from `src/rules/prose/` or `src/rules/mermaid/`, named by its short name.
+It declares the identifier, a one-line description, the options read, scope or input, whether it fixes, and its `check`.
+Its interfaces live in [`src/rules/types.ts`](../src/rules/types.ts).
+
+## Rule Registry
+
+The ordered list of every Rule Definition in [`src/rules/index.ts`](../src/rules/index.ts).
+The identifier lists and the fix order derive from it, and it fails to typecheck while an identifier lacks a definition.
 
 ## Ribbon
 

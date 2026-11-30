@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyzeMermaid, MERMAID_RULES } from "../analyze.ts";
+import contrastConnectorsBelowMinimum from "../../rules/mermaid/contrast-connectors-below-minimum.ts";
+import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "../analyze.ts";
 import { siteConfig } from "../compat/api.ts";
 import { getMermaidCore } from "../parsing/engine.ts";
 import { themeProblem } from "./theme.ts";
@@ -64,9 +66,9 @@ test("checking a theme restores Mermaid's configuration whether or not it is def
 test("a formerly rejected engine theme is scored from its variables and overrides in both modes", async () => {
   const source = pinned("neo", "flowchart LR\n  A --> B", { lineColor: "#eeeeee" });
 
-  const connectors = await analyzeMermaid(source, { rules: [MERMAID_RULES.connectors], canvas: WHITE });
+  const connectors = await analyzeMermaid(source, { rules: [contrastConnectorsBelowMinimum.id], canvas: WHITE });
 
-  const text = await analyzeMermaid(source, { rules: [MERMAID_RULES.contrast], canvas: WHITE });
+  const text = await analyzeMermaid(source, { rules: [contrastTextBelowAa.id], canvas: WHITE });
 
   assert.deepEqual(
     connectors.map((finding) => finding.message.match(/in the (\w+) theme/)?.[1]),
@@ -78,11 +80,11 @@ test("a formerly rejected engine theme is scored from its variables and override
 
 test("unknown and branched themes report explicit unauditable errors", async () => {
   const unknown = await analyzeMermaid(pinned("bogus", "flowchart LR\n  A --> B"), {
-    rules: [MERMAID_RULES.contrast],
+    rules: [contrastTextBelowAa.id],
   });
 
   const branched = await analyzeMermaid(pinned("redux-color", "erDiagram\n  A ||--o{ B : has"), {
-    rules: [MERMAID_RULES.contrast],
+    rules: [contrastTextBelowAa.id],
   });
 
   assert.deepEqual(

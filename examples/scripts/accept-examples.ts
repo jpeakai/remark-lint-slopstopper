@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
-import { MERMAID_RULES } from "../../src/rules.ts";
+import { MERMAID_RULES } from "../../src/rules/index.ts";
 import { type AcceptanceRecord, acceptExample } from "./acceptance.ts";
 import { loadBudgets } from "./budgets.ts";
 import { loadTranslations } from "./families.ts";

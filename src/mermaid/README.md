@@ -42,6 +42,7 @@ It does not infer diagrams from Markdown-looking text inside other code blocks.
 | [`parsing/graph.ts`](parsing/graph.ts) | Canonical graph projections for supported diagram families |
 | [`styling/declarations.ts`](styling/declarations.ts) | Official parser callbacks, supported declarations and source alignment |
 | [`contrast/analysis.ts`](contrast/analysis.ts) | Surface Analysis: resolve text surfaces in both themes and list unauditable styling |
+| [`../rules/mermaid/`](../rules/README.md) | The Rule Definitions that the engine dispatches per fence |
 | [`contrast/policy.ts`](contrast/policy.ts) | Apply the 4.5:1 text threshold and word unauditable findings |
 | [`contrast/connectors.ts`](contrast/connectors.ts) | Apply the 3:1 Connector threshold to edges, arrowheads, message lines and lifelines |
 | [`contrast/colors.ts`](contrast/colors.ts) | Color.js conversion, compositing and WCAG ratios |

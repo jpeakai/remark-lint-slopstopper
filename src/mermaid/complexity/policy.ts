@@ -1,16 +1,14 @@
+import type { MermaidReport } from "../../rules/types.ts";
 import type { RuleOptions } from "../../types.ts";
 import type { DiagramStats } from "../parsing/statistics.ts";
-import type { Report } from "../report.ts";
-import { type SplitOutcome, type SplitPlan, splitOutcome } from "../splitting/index.ts";
+import type { SplitOutcome, SplitPlan } from "../splitting/index.ts";
 import { calculateComplexity, type ThresholdConfig, thresholdsFrom } from "./metrics.ts";
-
-export const COMPLEXITY_RULE = "mermaid/complexity-visual-score-acceptable-exceeded";
 
 export async function reportComplexity(
   source: string,
   stats: DiagramStats,
   options: RuleOptions,
-  report: Report,
+  report: MermaidReport,
 ): Promise<void> {
   const config = thresholdsFrom(options.complexity ?? options);
   const metrics = calculateComplexity(stats, config);
@@ -19,10 +17,12 @@ export async function reportComplexity(
     return;
   }
 
+  // The registry loads this module eagerly, and splitting loads Mermaid, so
+  // it loads only once a diagram exceeds its budget.
+  const { splitOutcome } = await import("../splitting/index.ts");
   const outcome = await splitOutcome(source, config);
 
   report(
-    COMPLEXITY_RULE,
     `VCS ${metrics.visual_complexity_score} exceeds ${config.vcs_acceptable} (${config.preset_name}). Formula: (${stats.nodes} nodes + ${stats.edges} edges × ${config.edge_weight} + ${stats.rows} rows × ${config.row_weight} + ${stats.subgraphs} subgraphs × ${config.subgraph_weight}) × (1 + ${Math.max(stats.max_tree_depth, stats.max_subgraph_depth)} depth × ${config.depth_weight}). ${recommendation(outcome, config)}`,
   );
 }

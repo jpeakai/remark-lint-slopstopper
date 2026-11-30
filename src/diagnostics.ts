@@ -1,4 +1,4 @@
-import { MERMAID_RULES } from "./rules.ts";
+import { MERMAID_RULES } from "./rules/index.ts";
 import type { Diagnostic, PolicyRuleId } from "./types.ts";
 
 export function findingsForRule(diagnostics: Diagnostic[], ruleId: PolicyRuleId): Diagnostic[] {

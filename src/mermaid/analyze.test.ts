@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createDocument } from "../document/context.ts";
-import { analyzeMermaid, MERMAID_RULES } from "./analyze.ts";
+import complexityVisualScoreAcceptableExceeded from "../rules/mermaid/complexity-visual-score-acceptable-exceeded.ts";
+import contrastTextBelowAa from "../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid, PARSE_RULE } from "./analyze.ts";
 import { calculateComplexity, thresholdsFrom } from "./complexity/metrics.ts";
 import { extractStats } from "./parsing/statistics.ts";
 
@@ -13,7 +15,7 @@ test("valid default flowchart reads official model and theme variables", async (
 test("partial fill styles use default dark text color and report both themes", async () => {
   const found = await analyzeMermaid(fenced("flowchart LR\nA\nstyle A fill:#fff"));
 
-  assert(found.some((d) => d.ruleId === MERMAID_RULES.contrast && d.message.includes("dark theme")));
+  assert(found.some((d) => d.ruleId === contrastTextBelowAa.id && d.message.includes("dark theme")));
   assert(found.every((d) => !d.fix));
 });
 test("text-only styles resolve the theme node background", async () => {
@@ -30,7 +32,7 @@ test("parser errors produce diagnostics and no fabricated VCS", async () => {
   const found = await analyzeMermaid(fenced("flowchart LR\nA-->"));
 
   assert.equal(found.length, 1);
-  assert.equal(found[0].ruleId, MERMAID_RULES.parse);
+  assert.equal(found[0].ruleId, PARSE_RULE);
 });
 test("fake Mermaid fences inside HTML and plain code are ignored", async () => {
   assert.deepEqual(await analyzeMermaid("<!--\n```mermaid\nbad\n```\n-->\n\n````text\n```mermaid\nbad\n```\n````"), []);
@@ -49,7 +51,7 @@ test("over-threshold complexity includes verified split-plan recommendations", a
   const found = await analyzeMermaid(fenced(graph), {
     complexity: { preset: "low-density" },
   });
-  const result = found.find((d) => d.ruleId === MERMAID_RULES.complexity);
+  const result = found.find((d) => d.ruleId === complexityVisualScoreAcceptableExceeded.id);
 
   assert(result);
 
@@ -90,7 +92,7 @@ test("sequence note theme variables are audited without declared style statement
 
   const found = await analyzeMermaid(fenced(body));
 
-  assert(found.some((d) => d.ruleId === MERMAID_RULES.contrast && d.message.includes("1.00:1")));
+  assert(found.some((d) => d.ruleId === contrastTextBelowAa.id && d.message.includes("1.00:1")));
 });
 test("ER attribute row backgrounds use actual resolved row theme variables", async () => {
   const body =
@@ -199,17 +201,17 @@ test("a rule list limits findings to the rules it names", async () => {
   const body = "flowchart LR\nA\nstyle A fill:#fff,color:#fff";
 
   const contrast = await analyzeMermaid(fenced(body), {
-    rules: [MERMAID_RULES.complexity],
+    rules: [complexityVisualScoreAcceptableExceeded.id],
   });
 
   assert.deepEqual(contrast, []);
 
   const found = await analyzeMermaid(fenced(body), {
-    rules: [MERMAID_RULES.contrast],
+    rules: [contrastTextBelowAa.id],
   });
 
   assert(found.length > 0);
-  assert(found.every((d) => d.ruleId === MERMAID_RULES.contrast));
+  assert(found.every((d) => d.ruleId === contrastTextBelowAa.id));
 });
 test("a failed analysis rejects and leaves later analyses running", async () => {
   const document = createDocument(fenced("flowchart LR\nA-->B"));

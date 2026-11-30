@@ -1,5 +1,6 @@
 import type { DocumentContext } from "../../document/context.ts";
 import {
+  DEFAULT_MIN_INTERPUNCT_ITEMS,
   GLYPH,
   INTERPUNCT,
   type InterpunctRun,
@@ -9,15 +10,29 @@ import {
 } from "../../document/interpunct-runs.ts";
 import { first, inRanges, last, type Range } from "../../document/ranges.ts";
 import { matchesIn, type SourceText, textBlocks } from "../../document/source-text.ts";
+import { minItemsOf } from "../../prose/promotion.ts";
 import type { Diagnostic, TextEdit } from "../../types.ts";
+import { defineProseRule, type ProseOptions } from "../types.ts";
 
 // Which list policies are enabled to claim an Interpunct Run. A flat run is
 // claimed only when it is long enough for the flat policy's threshold; a
 // shorter run is no list, so its glyphs are stray interpuncts.
-export interface RunOwners {
+interface RunOwners {
   flatMinItems: number | null;
   stacked: boolean;
 }
+
+// The owners come from the enabled policies' options. Without them, every
+// prose policy is enabled with the shared options.
+const runOwners = (options: ProseOptions): RunOwners => {
+  const { policies } = options;
+  const flat = policies ? policies["prose/list-interpunct-joined-run"] : options;
+
+  return {
+    flatMinItems: flat ? minItemsOf(flat, DEFAULT_MIN_INTERPUNCT_ITEMS) : null,
+    stacked: policies ? policies["prose/list-stacked-interpunct-runs"] !== undefined : true,
+  };
+};
 
 // Only a separator reads as a comma: the spaces on both sides make the glyph
 // a joiner rather than part of a name or a unit.
@@ -77,7 +92,7 @@ const textFinding = (document: DocumentContext, text: SourceText): Diagnostic =>
   return finding;
 };
 
-export const checkInterpunctInProse = (document: DocumentContext, owners: RunOwners): Promise<Diagnostic[]> => {
+const checkInterpunctInProse = (document: DocumentContext, owners: RunOwners): Promise<Diagnostic[]> => {
   const reported = interpunctRuns(document)
     .filter((run) => claimed(run, owners))
     .map((run) => run.range);
@@ -89,3 +104,12 @@ export const checkInterpunctInProse = (document: DocumentContext, owners: RunOwn
       .map((text) => textFinding(document, text)),
   );
 };
+
+export default defineProseRule({
+  id: "prose/punctuation-interpunct-in-prose",
+  description: "Replaces a stray interpunct outside a claimed run with a comma",
+  scope: "document",
+  options: ["minItems", "policies"],
+  fixes: true,
+  check: (document, options) => checkInterpunctInProse(document, runOwners(options)),
+});

@@ -19,7 +19,8 @@ Using both entry points combines their checks.
 
 ## Custom policies
 
-The registry is [`src/rules.ts`](src/rules.ts); identifiers and shared options are defined in [`src/types.ts`](src/types.ts).
+The registry is [`src/rules/index.ts`](src/rules/index.ts), and each policy's Rule Definition is `src/rules/{prose,mermaid}/{short-name}.ts`.
+Identifiers and shared options are defined in [`src/types.ts`](src/types.ts).
 Configuration uses the short policy name after the slash.
 
 | Full identifier | Detects | Options | Automatic edit |
@@ -42,7 +43,7 @@ Configuration uses the short policy name after the slash.
 
 ### Sentence layout
 
-[`sentence-one-per-line.ts`](src/prose/rules/sentence-one-per-line.ts) finds sentences sharing a line:
+[`sentence-one-per-line.ts`](src/rules/prose/sentence-one-per-line.ts) finds sentences sharing a line:
 
 ```text
 The parser reads the file. The parser returns nodes.
@@ -62,7 +63,7 @@ Encoded spaces at sentence boundaries can require manual correction.
 
 ### Sentence word budget
 
-[`sentence-word-budget-exceeded.ts`](src/prose/rules/sentence-word-budget-exceeded.ts) reports the count and suggests shorter sentences.
+[`sentence-word-budget-exceeded.ts`](src/rules/prose/sentence-word-budget-exceeded.ts) reports the count and suggests shorter sentences.
 For an example configured with `maxWords: 8`, this sentence exceeds the budget:
 
 ```text
@@ -82,7 +83,7 @@ The budget counts whitespace-delimited projected words; a multiword domain conce
 
 ### Paragraph sentence budget
 
-[`paragraph-sentence-budget-exceeded.ts`](src/prose/rules/paragraph-sentence-budget-exceeded.ts) suggests paragraph breaks using lexical-cohesion cues.
+[`paragraph-sentence-budget-exceeded.ts`](src/rules/prose/paragraph-sentence-budget-exceeded.ts) suggests paragraph breaks using lexical-cohesion cues.
 With `maxSentences: 2`, this paragraph exceeds the budget even though each sentence occupies its own line:
 
 ```text
@@ -114,7 +115,7 @@ Each run policy takes a `minItems` option, a whole number of at least 2, read th
 
 ### Semicolon-delimited run
 
-[`list-semicolon-delimited-run.ts`](src/prose/rules/list-semicolon-delimited-run.ts) reports a sentence with two or more semicolons.
+[`list-semicolon-delimited-run.ts`](src/rules/prose/list-semicolon-delimited-run.ts) reports a sentence with two or more semicolons.
 A single joining semicolon is allowed.
 With a colon lead-in, this sentence becomes a bullet list:
 
@@ -138,7 +139,7 @@ A release needs a signed tag; a changelog entry; a green build.
 
 ### Interpunct-joined run
 
-[`list-interpunct-joined-run.ts`](src/prose/rules/list-interpunct-joined-run.ts) reports items joined by interpuncts on one source line.
+[`list-interpunct-joined-run.ts`](src/rules/prose/list-interpunct-joined-run.ts) reports items joined by interpuncts on one source line.
 It reports three items or more by default:
 
 ```text
@@ -161,7 +162,7 @@ A separator inside a link or emphasis leaves the run lint-only.
 
 ### Inline enumeration markers
 
-[`list-inline-enumeration-markers.ts`](src/prose/rules/list-inline-enumeration-markers.ts) reports the first two markers of one family inlined in a paragraph.
+[`list-inline-enumeration-markers.ts`](src/rules/prose/list-inline-enumeration-markers.ts) reports the first two markers of one family inlined in a paragraph.
 The families are letters, numbers and roman numerals in parentheses:
 
 ```text
@@ -187,7 +188,7 @@ See (a) above and (b) below.
 
 ### Comma-joined labelled run
 
-[`list-comma-labelled-run.ts`](src/prose/rules/list-comma-labelled-run.ts) reports three or more comma-joined segments that each open with a label.
+[`list-comma-labelled-run.ts`](src/rules/prose/list-comma-labelled-run.ts) reports three or more comma-joined segments that each open with a label.
 A label is inline code or an identifier with a digit such as `MD025`, and content must follow it:
 
 ```text
@@ -209,7 +210,7 @@ The edit applies only when every segment of the sentence is labelled.
 
 ### Comma-joined code run
 
-[`list-comma-code-run.ts`](src/prose/rules/list-comma-code-run.ts) reports three or more inline code spans joined by commas.
+[`list-comma-code-run.ts`](src/rules/prose/list-comma-code-run.ts) reports three or more inline code spans joined by commas.
 An "and" or "or" may precede the last span, and the check counts a run anywhere in a sentence:
 
 ```text
@@ -231,7 +232,7 @@ A run in the middle of a sentence, or one opening inside a link or emphasis, sta
 
 ### Comma-joined plain run
 
-[`list-comma-plain-run.ts`](src/prose/rules/list-comma-plain-run.ts) reports a long run of short plain-word items that closes a sentence.
+[`list-comma-plain-run.ts`](src/rules/prose/list-comma-plain-run.ts) reports a long run of short plain-word items that closes a sentence.
 An item is one to three plain words without a verb inside it.
 A code span, a number, a link or a clause therefore ends the run.
 The run needs a colon before it, or a conjunction before its last item.
@@ -261,7 +262,7 @@ It publishes alpha, beta, rc, next, nightly and canary.
 
 ### Stacked interpunct runs
 
-[`list-stacked-interpunct-runs.ts`](src/prose/rules/list-stacked-interpunct-runs.ts) reports interpunct runs stacked on two or more lines of one paragraph:
+[`list-stacked-interpunct-runs.ts`](src/rules/prose/list-stacked-interpunct-runs.ts) reports interpunct runs stacked on two or more lines of one paragraph:
 
 ```text
 Runtime: Bun · Node
@@ -284,7 +285,7 @@ Sentence layout never joins the lines of a stacked run.
 
 ### Em-dash in prose
 
-[`punctuation-em-dash-in-prose.ts`](src/prose/rules/punctuation-em-dash-in-prose.ts) reports an em-dash in any prose text, including headings and table cells.
+[`punctuation-em-dash-in-prose.ts`](src/rules/prose/punctuation-em-dash-in-prose.ts) reports an em-dash in any prose text, including headings and table cells.
 A pair of dashes around an aside becomes parentheses:
 
 ```text
@@ -317,7 +318,7 @@ So do an aside that reads as a marker and a dash beside markup.
 
 ### Interpunct in prose
 
-[`punctuation-interpunct-in-prose.ts`](src/prose/rules/punctuation-interpunct-in-prose.ts) reports a stray interpunct outside a run that a list policy claims.
+[`punctuation-interpunct-in-prose.ts`](src/rules/prose/punctuation-interpunct-in-prose.ts) reports a stray interpunct outside a run that a list policy claims.
 It reads headings and table cells too.
 A spaced interpunct becomes a comma:
 
@@ -333,7 +334,7 @@ A glyph with no space beside it, as in a product name, stays reported for a manu
 
 ### Mermaid text contrast
 
-[`contrast/policy.ts`](src/mermaid/contrast/policy.ts) checks actual text surfaces in light and dark themes.
+[`contrast-text-below-aa.ts`](src/rules/mermaid/contrast-text-below-aa.ts) checks actual text surfaces in light and dark themes.
 The diagram-source examples use `text` fences so intentionally failing source is not treated as a live diagram.
 When checking a real document, place the source inside a `mermaid` fence.
 
@@ -400,7 +401,7 @@ A group whose participants are declared apart, or a frame with no messages, repo
 
 ### Mermaid connector contrast
 
-[`contrast/connectors.ts`](src/mermaid/contrast/connectors.ts) requires connecting lines and arrowheads to reach 3:1 against what lies behind them, in both themes.
+[`contrast-connectors-below-minimum.ts`](src/rules/mermaid/contrast-connectors-below-minimum.ts) requires connecting lines and arrowheads to reach 3:1 against what lies behind them, in both themes.
 It reads the same rendered surfaces as text contrast but reports independently, so either policy can be disabled alone.
 This pale link fails on a white page:
 
@@ -466,7 +467,7 @@ Other families keep Mermaid's default theme in both palettes, so a light pie on 
 
 ### Mermaid visual complexity
 
-[`complexity/policy.ts`](src/mermaid/complexity/policy.ts) reports the measured score and offers verified split guidance where possible.
+[`complexity-visual-score-acceptable-exceeded.ts`](src/rules/mermaid/complexity-visual-score-acceptable-exceeded.ts) reports the measured score and offers verified split guidance where possible.
 For `preset: "low-density"`, this fan-out exceeds the acceptable score of 25:
 
 ```text

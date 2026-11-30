@@ -53,27 +53,30 @@ Prose-only configurations do not initialise Mermaid or install its browser globa
 
 | Policy file | Responsibility |
 | --- | --- |
-| [`prose/rules/sentence-one-per-line.ts`](../src/prose/rules/sentence-one-per-line.ts) | Detect sentence layout and expose verified whitespace edits |
-| [`prose/rules/sentence-word-budget-exceeded.ts`](../src/prose/rules/sentence-word-budget-exceeded.ts) | Enforce the word budget and suggest shorter sentences |
-| [`prose/rules/paragraph-sentence-budget-exceeded.ts`](../src/prose/rules/paragraph-sentence-budget-exceeded.ts) | Enforce the sentence budget and suggest lexical groups |
-| [`prose/rules/list-semicolon-delimited-run.ts`](../src/prose/rules/list-semicolon-delimited-run.ts) | Detect semicolon-delimited lists and promote them after a colon lead-in |
-| [`prose/rules/list-interpunct-joined-run.ts`](../src/prose/rules/list-interpunct-joined-run.ts) | Detect single-line Interpunct Runs and promote them |
-| [`prose/rules/list-inline-enumeration-markers.ts`](../src/prose/rules/list-inline-enumeration-markers.ts) | Detect inline enumeration markers and promote a clean sequence to a numbered list |
-| [`prose/rules/list-comma-labelled-run.ts`](../src/prose/rules/list-comma-labelled-run.ts) | Detect comma-joined labelled items and promote fully labelled sentences |
-| [`prose/rules/list-comma-code-run.ts`](../src/prose/rules/list-comma-code-run.ts) | Detect comma-joined code spans and promote a run that closes its sentence |
-| [`prose/rules/list-comma-plain-run.ts`](../src/prose/rules/list-comma-plain-run.ts) | Detect long plain-word series and promote them after a colon lead-in |
-| [`prose/rules/list-stacked-interpunct-runs.ts`](../src/prose/rules/list-stacked-interpunct-runs.ts) | Detect stacked Interpunct Runs and promote labelled lines to a nested list |
-| [`prose/rules/punctuation-em-dash-in-prose.ts`](../src/prose/rules/punctuation-em-dash-in-prose.ts) | Detect em-dashes and swap unambiguous ones for parentheses or a colon |
-| [`prose/rules/punctuation-interpunct-in-prose.ts`](../src/prose/rules/punctuation-interpunct-in-prose.ts) | Detect stray interpuncts outside claimed runs and swap spaced ones for commas |
+| [`rules/index.ts`](../src/rules/index.ts) | The Rule Registry: every Rule Definition in order, the identifier lists and the fix order |
+| [`rules/types.ts`](../src/rules/types.ts) | The prose and Mermaid Rule Definition interfaces |
+| [`rules/prose/sentence-one-per-line.ts`](../src/rules/prose/sentence-one-per-line.ts) | Detect sentence layout and expose verified whitespace edits |
+| [`rules/prose/sentence-word-budget-exceeded.ts`](../src/rules/prose/sentence-word-budget-exceeded.ts) | Enforce the word budget and suggest shorter sentences |
+| [`rules/prose/paragraph-sentence-budget-exceeded.ts`](../src/rules/prose/paragraph-sentence-budget-exceeded.ts) | Enforce the sentence budget and suggest lexical groups |
+| [`rules/prose/list-semicolon-delimited-run.ts`](../src/rules/prose/list-semicolon-delimited-run.ts) | Detect semicolon-delimited lists and promote them after a colon lead-in |
+| [`rules/prose/list-interpunct-joined-run.ts`](../src/rules/prose/list-interpunct-joined-run.ts) | Detect single-line Interpunct Runs and promote them |
+| [`rules/prose/list-inline-enumeration-markers.ts`](../src/rules/prose/list-inline-enumeration-markers.ts) | Detect inline enumeration markers and promote a clean sequence to a numbered list |
+| [`rules/prose/list-comma-labelled-run.ts`](../src/rules/prose/list-comma-labelled-run.ts) | Detect comma-joined labelled items and promote fully labelled sentences |
+| [`rules/prose/list-comma-code-run.ts`](../src/rules/prose/list-comma-code-run.ts) | Detect comma-joined code spans and promote a run that closes its sentence |
+| [`rules/prose/list-comma-plain-run.ts`](../src/rules/prose/list-comma-plain-run.ts) | Detect long plain-word series and promote them after a colon lead-in |
+| [`rules/prose/list-stacked-interpunct-runs.ts`](../src/rules/prose/list-stacked-interpunct-runs.ts) | Detect stacked Interpunct Runs and promote labelled lines to a nested list |
+| [`rules/prose/punctuation-em-dash-in-prose.ts`](../src/rules/prose/punctuation-em-dash-in-prose.ts) | Detect em-dashes and swap unambiguous ones for parentheses or a colon |
+| [`rules/prose/punctuation-interpunct-in-prose.ts`](../src/rules/prose/punctuation-interpunct-in-prose.ts) | Detect stray interpuncts outside claimed runs and swap spaced ones for commas |
 | [`mermaid/contrast/analysis.ts`](../src/mermaid/contrast/analysis.ts) | Build the Surface Analysis of rendered surfaces in both themes |
-| [`mermaid/contrast/policy.ts`](../src/mermaid/contrast/policy.ts) | Apply the text contrast threshold to the Surface Analysis |
-| [`mermaid/contrast/connectors.ts`](../src/mermaid/contrast/connectors.ts) | Apply the 3:1 Connector threshold to the Surface Analysis |
+| [`rules/mermaid/contrast-text-below-aa.ts`](../src/rules/mermaid/contrast-text-below-aa.ts) | Define the text contrast policy over [`contrast/policy.ts`](../src/mermaid/contrast/policy.ts), which applies its threshold |
+| [`rules/mermaid/contrast-connectors-below-minimum.ts`](../src/rules/mermaid/contrast-connectors-below-minimum.ts) | Define the Connector policy over [`contrast/connectors.ts`](../src/mermaid/contrast/connectors.ts), which applies the 3:1 threshold |
 | [`mermaid/contrast/viewer.ts`](../src/mermaid/contrast/viewer.ts) | Validate the Viewer Profile and its measured host colours |
 | [`mermaid/compat/`](../src/mermaid/compat/types.ts) | Own every Mermaid distribution type, the deprecated API and checked database access |
-| [`mermaid/complexity/policy.ts`](../src/mermaid/complexity/policy.ts) | Calculate VCS and report verified split recommendations |
+| [`rules/mermaid/complexity-visual-score-acceptable-exceeded.ts`](../src/rules/mermaid/complexity-visual-score-acceptable-exceeded.ts) | Define the complexity policy over [`complexity/policy.ts`](../src/mermaid/complexity/policy.ts), which calculates VCS and reports split recommendations |
 
 [`types.ts`](../src/types.ts) defines common options, diagnostics and edits.
-[`rules.ts`](../src/rules.ts) lists the policy identifiers and the order automatic edits land in.
+The [Rule Registry](../src/rules/index.ts) lists every Rule Definition, and derives the policy identifiers and the order automatic edits land in.
+The [Rule Definition map](../src/rules/README.md) explains the interfaces.
 Mermaid parse failures are supporting diagnostics, not a separate configurable policy.
 
 ## Configuration and dispatch
@@ -81,7 +84,7 @@ Mermaid parse failures are supporting diagnostics, not a separate configurable p
 How does one configuration reach each policy?
 
 The [remark adapter](../src/remark/plugin.ts) reads its plugin options from `.remarkrc`, or from flags the [CLI](../src/cli/arguments.ts) maps into the same shape.
-Each registry rule in [`rules.ts`](../src/rules.ts) stays enabled until its short name is turned off.
+Each policy in the [Rule Registry](../src/rules/index.ts) stays enabled until its short name is turned off.
 
 For every enabled rule, the adapter merges the shared `options` with that rule's own settings, so a rule's value wins.
 It runs the matching orchestrator with `rules` set to that one rule, and passes every enabled policy's merged options as `policies`.

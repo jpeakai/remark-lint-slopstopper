@@ -2,6 +2,7 @@ import type { DocumentContext } from "../../document/context.ts";
 import { first, last, type Range } from "../../document/ranges.ts";
 import { matchesIn, type SourceText, textBlocks } from "../../document/source-text.ts";
 import type { Diagnostic, TextEdit } from "../../types.ts";
+import { defineProseRule } from "../types.ts";
 
 const RULE_ID = "prose/punctuation-em-dash-in-prose";
 const MESSAGE = "Em-dash in prose; use a comma, colon, parentheses or two sentences.";
@@ -135,5 +136,14 @@ const blockFindings = (document: DocumentContext, texts: readonly SourceText[]):
   return asidesIn(document.source, texts, dashes).map((aside) => asideFinding(document, aside));
 };
 
-export const checkEmDashInProse = (document: DocumentContext): Promise<Diagnostic[]> =>
+const checkEmDashInProse = (document: DocumentContext): Promise<Diagnostic[]> =>
   Promise.resolve(textBlocks(document.tree).flatMap((texts) => blockFindings(document, texts)));
+
+export default defineProseRule({
+  id: "prose/punctuation-em-dash-in-prose",
+  description: "Replaces an unambiguous em-dash with parentheses or a colon",
+  scope: "document",
+  options: [],
+  fixes: true,
+  check: checkEmDashInProse,
+});

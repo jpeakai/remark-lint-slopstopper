@@ -8,7 +8,7 @@ import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
 import { fences } from "../../src/mermaid/markdown.ts";
 import { extractStats } from "../../src/mermaid/parsing/statistics.ts";
 import remarkSlopstopper from "../../src/remark/plugin.ts";
-import { MERMAID_RULES } from "../../src/rules.ts";
+import { MERMAID_RULES } from "../../src/rules/index.ts";
 import { type Budgets, checkBudget, findingKey, knownSurfaces } from "./budgets.ts";
 import { factProblems } from "./facts.ts";
 import { guardExample, normalFamily, type Translation } from "./families.ts";

@@ -1,7 +1,8 @@
 import type { DeclaredEdit } from "../../document/edits.ts";
 import { collapse, last, type Range, within } from "../../document/ranges.ts";
 import { type SourceParagraph, sentenceSpans } from "../../document/source-text.ts";
-import { cleanLeadIn, promote, sentenceRunCheck } from "../promotion.ts";
+import { cleanLeadIn, promote, sentenceRunCheck } from "../../prose/promotion.ts";
+import { defineProseRule } from "../types.ts";
 
 // The run as the check reads prose, where each code span is one CODE token.
 // Plain words stay with the plain-run policy, because a series such as
@@ -92,10 +93,19 @@ const promotion = (source: string, paragraph: SourceParagraph, minItems: number)
   return null;
 };
 
-export const checkCommaCodeRun = sentenceRunCheck({
+const checkCommaCodeRun = sentenceRunCheck({
   ruleId: "prose/list-comma-code-run",
   defaultMinItems: DEFAULT_MIN_ITEMS,
   items: longestRun,
   message: (items) => `Comma-joined run of ${items} code spans; promote the spans to a bullet list.`,
   promotion,
+});
+
+export default defineProseRule({
+  id: "prose/list-comma-code-run",
+  description: "Promotes a comma-joined run of inline code spans to a bullet list",
+  scope: "paragraph",
+  options: ["minItems"],
+  fixes: true,
+  check: checkCommaCodeRun,
 });
