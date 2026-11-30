@@ -67,7 +67,6 @@ To redeploy without a release, run `gh workflow run docs.yml --ref main`.
 The `docs-site/hooks.py` hook exposes canonical pages as build-time files while preserving their relative paths.
 Links to other published documents stay local.
 Links to implementation files go to the repository browser.
-Files under `docs/` are contributor references, so the site never publishes them and links to them open on GitHub.
-Generated decision documents are read as inputs and remain untouched.
+The site never publishes `docs/` or the decision records under `adrs/`, so links to them open on GitHub.
 
 The MkDocs configuration stays under `docs-site/` to keep site rendering settings scoped to the site.

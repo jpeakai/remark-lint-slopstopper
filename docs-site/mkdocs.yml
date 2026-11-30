@@ -17,7 +17,6 @@ watch:
   - ../package.json
   - ../src/mermaid/README.md
   - ../src/mermaid/splitting/README.md
-  - ../adrs
   - ../examples
   - ../tmp/site-assets
 
@@ -120,4 +119,3 @@ nav:
       - Write a rule: src/rules/README.md
       - Mermaid analysis: src/mermaid/README.md
       - Split planning: src/mermaid/splitting/README.md
-      - Decisions: adrs/index.md

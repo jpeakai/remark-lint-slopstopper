@@ -1,6 +1,6 @@
 """Expose canonical repository documents without maintaining a second copy.
 
-Files under docs/ are contributor references and never become site pages;
+Files under docs/ and the decision records under adrs/ never become site pages;
 links to them, and to any other unpublished repository file, open on GitHub."""
 
 from pathlib import Path
@@ -51,14 +51,9 @@ def source_links(markdown, source, published):
 
 
 def on_files(files, config):
-    pages = [*ROOT_PAGES, *(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "adrs").glob("*.md")))]
-    published = set(pages) | {"adrs/graph.html", "adrs/graph.json"}
-    for source in pages:
-        content = source_links((ROOT / source).read_text(), source, published)
+    for source in ROOT_PAGES:
+        content = source_links((ROOT / source).read_text(), source, set(ROOT_PAGES))
         files.append(File.generated(config, source, content=content))
-    for name in ("graph.html", "graph.json"):
-        source = f"adrs/{name}"
-        files.append(File.generated(config, source, content=(ROOT / source).read_bytes()))
     add_examples(files, config)
     for asset in sorted((ROOT / "tmp/site-assets").iterdir()):
         files.append(File.generated(config, f"assets/{asset.name}", content=asset.read_bytes()))
