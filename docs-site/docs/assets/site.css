@@ -70,8 +70,34 @@ body {
   box-shadow: none;
   border-bottom: 1px solid var(--site-border);
 }
-.md-tabs {
-  border-bottom: 1px solid var(--site-border);
+/* The left navigation folds to a button so wide pages can use the full width. */
+.sidebar-toggle {
+  display: none;
+  margin: 0 0.2rem;
+  padding: 0.4rem;
+  border: 0;
+  border-radius: 0.3rem;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.sidebar-toggle:hover,
+.sidebar-toggle:focus-visible {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.sidebar-toggle svg {
+  display: block;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentColor;
+}
+@media screen and (min-width: 76.25em) {
+  .sidebar-toggle {
+    display: block;
+  }
+  [data-sidebar="collapsed"] .md-sidebar--primary {
+    display: none;
+  }
 }
 .md-typeset .hero {
   padding: 1.6rem 0 0.9rem;

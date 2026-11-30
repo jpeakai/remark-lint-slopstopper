@@ -5,10 +5,10 @@ Shared document models keep source mapping and language work outside individual 
 
 | Topic | Reading |
 | --- | --- |
-| Package boundaries, configuration, execution and failure propagation | [Architecture](../ARCHITECTURE.md) |
+| Package boundaries, configuration, execution and failure propagation | [Architecture](../docs/ARCHITECTURE.md) |
 | Canonical parsing, Surface Analysis, contrast and complexity | [Mermaid analysis](../src/mermaid/README.md) |
-| Domain terms used across these pages | [Glossary](../GLOSSARY.md) |
+| Domain terms used across these pages | [Glossary](../docs/GLOSSARY.md) |
 | Verified overview and detail recommendations | [Split planning](../src/mermaid/splitting/README.md) |
 | Accepted design constraints | [Decision Records](../adrs/index.md) |
 
-To extend the package, follow [Contributing](../CONTRIBUTING.md).
+To extend the package, follow [Contributing](../docs/CONTRIBUTING.md).

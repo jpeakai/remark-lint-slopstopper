@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyzeMermaid, MERMAID_RULES } from "../analyze.ts";
+import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "../analyze.ts";
 import { titleSurface } from "./surfaces.ts";
 import type { ThemeVariables } from "./theme.ts";
 
@@ -38,7 +39,7 @@ function fenced(source: string): string {
 test("block spacer cells are omitted while labelled edges still receive contrast checks", async () => {
   const source = 'block-beta\ncolumns 3\na["A"] space b["B"]\na-- "Connects" -->b';
 
-  const findings = await analyzeMermaid(fenced(source), { rules: [MERMAID_RULES.contrast] });
+  const findings = await analyzeMermaid(fenced(source), { rules: [contrastTextBelowAa.id] });
 
   assert(!findings.some((finding) => /cannot be audited|cannot parse/.test(finding.message)));
   assert(findings.some((finding) => finding.message.startsWith("edge labels:") && finding.message.includes("1.00:1")));
@@ -47,7 +48,7 @@ test("block spacer cells are omitted while labelled edges still receive contrast
 
 test("unknown architecture icons audit their rendered fallback text in both themes", async () => {
   const findings = await analyzeMermaid(fenced("architecture-beta\nservice api(missing)[API]"), {
-    rules: [MERMAID_RULES.contrast],
+    rules: [contrastTextBelowAa.id],
   });
   const icons = findings.filter((finding) => finding.message.startsWith("icon missing:"));
 
@@ -60,7 +61,7 @@ test("nested C4 boundaries resolve inherited backgrounds and include the diagram
   const source =
     'C4Context\ntitle Nested context\nSystem_Boundary(outer,"Outer") {\nSystem_Boundary(inner,"Inner") {\nSystem(app,"Application")\n}\n}\nPerson(user,"User")\nRel(user,app,"Uses")';
 
-  const findings = await analyzeMermaid(fenced(source), { rules: [MERMAID_RULES.contrast] });
+  const findings = await analyzeMermaid(fenced(source), { rules: [contrastTextBelowAa.id] });
 
   assert(!findings.some((finding) => /cannot be audited|cannot parse/.test(finding.message)));
   assert(findings.some((finding) => finding.message.startsWith("outer:") && finding.message.includes("#0d1117")));

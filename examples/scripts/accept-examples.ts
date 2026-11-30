@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
-import { MERMAID_RULES } from "../../src/rules.ts";
+import { MERMAID_RULES } from "../../src/rules/index.ts";
 import { type AcceptanceRecord, acceptExample } from "./acceptance.ts";
 import { loadBudgets } from "./budgets.ts";
 import { loadTranslations } from "./families.ts";
-import { ownedOutput } from "./paths.ts";
+import { diagramDir, ownedOutput } from "./paths.ts";
 import { exampleNames, renderExamples, resolveBrowser } from "./render.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -30,7 +30,7 @@ Options:
 // The selected comparisons as one document must report what each reports alone.
 async function combinedProblems(names: readonly string[]): Promise<string[]> {
   const sources = await Promise.all(
-    names.map((name) => readFile(join(ROOT, "examples", name, "diagram-fixed.md"), "utf8")),
+    names.map((name) => readFile(join(diagramDir(ROOT, name), "diagram-fixed.md"), "utf8")),
   );
   const combined = sources.join("\n\n");
   const together = await analyzeMermaid(combined, { rules: MERMAID_RULES });

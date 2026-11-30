@@ -7,7 +7,8 @@ import {
   type SourceParagraph,
   sentenceSpans,
 } from "../../document/source-text.ts";
-import { cleanLeadIn, itemsBetween, promote, sentenceRunCheck } from "../promotion.ts";
+import { cleanLeadIn, itemsBetween, promote, sentenceRunCheck } from "../../prose/promotion.ts";
+import { defineProseRule } from "../types.ts";
 
 const SEMICOLON = /;/g;
 
@@ -54,11 +55,20 @@ const promotion = (source: string, paragraph: SourceParagraph, minItems: number)
   return null;
 };
 
-export const checkSemicolonDelimitedRun = sentenceRunCheck({
+const checkSemicolonDelimitedRun = sentenceRunCheck({
   ruleId: "prose/list-semicolon-delimited-run",
   defaultMinItems: DEFAULT_MIN_ITEMS,
   items: (sentence) => countOf(sentence, SEMICOLON) + 1,
   message: (items) =>
     `Semicolon-delimited list (${items - 1} semicolons) in one sentence; promote the items to a bullet list.`,
   promotion,
+});
+
+export default defineProseRule({
+  id: "prose/list-semicolon-delimited-run",
+  description: "Promotes a semicolon-delimited run in one sentence to a bullet list",
+  scope: "paragraph",
+  options: ["minItems"],
+  fixes: true,
+  check: checkSemicolonDelimitedRun,
 });

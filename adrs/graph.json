@@ -204,7 +204,7 @@
         "file": "0009-one-module-per-rule.md",
         "title": "Each policy lives in its own module named by its short name",
         "description": "A prose policy is one file under src/prose/rules that returns diagnostics with any edit, listed in one registry",
-        "status": "accepted",
+        "status": "superseded",
         "tags": "architecture, layout"
       }
     },
@@ -665,6 +665,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0045",
+        "label": "0045",
+        "parent": "group-architecture",
+        "colour": "#6366f1",
+        "file": "0045-rule-definitions-live-in-src-rules-with-one-registry.md",
+        "title": "Each policy is one Rule Definition under src/rules, listed in one registry",
+        "description": "Each policy exports a typed Rule Definition from src/rules, and every identifier list derives from one registry",
+        "status": "accepted",
+        "tags": "architecture, layout"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0002-depended_on_by-SLOP-0012",
         "source": "SLOP-0002",
         "target": "SLOP-0012",
@@ -811,6 +824,16 @@
         "label": "depended on by",
         "relation": "depended_on_by",
         "note": "configuration names a policy by its short name"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0009-superseded_by-SLOP-0045",
+        "source": "SLOP-0009",
+        "target": "SLOP-0045",
+        "label": "superseded by",
+        "relation": "superseded_by",
+        "note": "policy modules moved to src/rules, each exporting a Rule Definition listed in one registry"
       }
     },
     {
@@ -1581,6 +1604,26 @@
         "label": "see also",
         "relation": "see_also",
         "note": "an unknown theme or an unmodelled renderer branch is reported, not guessed"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0045-supersedes-SLOP-0009",
+        "source": "SLOP-0045",
+        "target": "SLOP-0009",
+        "label": "supersedes",
+        "relation": "supersedes",
+        "note": "the one-module-per-policy preference stands, and the module moves to src/rules and declares its own definition"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0045-see_also-SLOP-0031",
+        "source": "SLOP-0045",
+        "target": "SLOP-0031",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "a Mermaid Rule Definition declares no fixes, because Mermaid policies never edit a diagram"
       }
     }
   ],

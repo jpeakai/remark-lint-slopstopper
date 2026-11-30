@@ -10,7 +10,7 @@ import { VFile } from "vfile";
 import { createDocument } from "../document/context.ts";
 import { pointAt } from "../document/positions.ts";
 import { fences } from "../mermaid/markdown.ts";
-import { RULES } from "../rules.ts";
+import { RULES } from "../rules/index.ts";
 import type { RemarkRuleSetting, RemarkSlopstopperOptions } from "./plugin.ts";
 import remarkSlopstopper from "./plugin.ts";
 

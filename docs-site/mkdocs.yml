@@ -14,15 +14,9 @@ hooks:
 watch:
   - ../README.md
   - ../RULES.md
-  - ../ARCHITECTURE.md
-  - ../CONTRIBUTING.md
-  - ../CODING_STANDARDS.md
-  - ../GLOSSARY.md
-  - ../docs
   - ../package.json
   - ../src/mermaid/README.md
   - ../src/mermaid/splitting/README.md
-  - ../adrs
   - ../examples
   - ../tmp/site-assets
 
@@ -30,12 +24,11 @@ theme:
   name: material
   language: en
   font: false
-  logo: assets/mark.svg
-  favicon: assets/mark.svg
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
   features:
-    - navigation.tabs
-    - navigation.sections
     - navigation.indexes
+    - navigation.path
     - navigation.top
     - navigation.footer
     - search.highlight
@@ -69,6 +62,7 @@ extra_css:
   - assets/site.css
 
 extra_javascript:
+  - assets/sidebar.js
   - path: assets/diagrams.js
     type: module
 
@@ -113,24 +107,18 @@ nav:
       - Teach project vocabulary: guides/vocabulary.md
       - Run checks in CI: guides/ci.md
       - Troubleshoot findings: guides/troubleshooting.md
-      - Read diagram findings: guides/diagram-findings.md
   - Examples:
       - examples/index.md
-      - Prose before and after: examples/prose.md
+      - Prose:
+          - Sentences: examples/prose/sentences.md
+          - Lists: examples/prose/lists.md
+          - Punctuation: examples/prose/punctuation.md
   - Reference:
       - reference/index.md
-      - Standalone CLI: docs/cli.md
       - Configuration: reference/configuration.md
       - Document API: reference/document-api.md
-      - Glossary: GLOSSARY.md
   - Internals:
       - internals/index.md
-      - Architecture: ARCHITECTURE.md
+      - Write a rule: src/rules/README.md
       - Mermaid analysis: src/mermaid/README.md
       - Split planning: src/mermaid/splitting/README.md
-      - Decisions: adrs/index.md
-  - Contribute:
-      - CONTRIBUTING.md
-      - Coding standards: CODING_STANDARDS.md
-      - Preview this site: docs/documentation-site.md
-      - Documentation conventions: docs/CONVENTIONS.md

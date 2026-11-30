@@ -1,11 +1,32 @@
-import { lstat, mkdir, realpath } from "node:fs/promises";
+import { lstat, mkdir, readdir, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 // Fixed input and owned output contracts for browser validation. Inputs are
-// real example files inside examples/; outputs are fresh directories inside the
-// project's own tmp/, and nothing on either path may be a filesystem link.
+// real example files inside examples/diagrams/; outputs are fresh directories
+// inside the project's own tmp/, and nothing on either path may be a filesystem
+// link.
 
 const EXAMPLE_FILES = ["diagram.md", "diagram-fixed.md"];
+
+// Where the numbered diagram comparison folders live, relative to the root.
+export const DIAGRAMS = join("examples", "diagrams");
+
+const DIAGRAM_NAME = /^\d{2,}-/;
+
+// One diagram comparison folder, by its folder name.
+export const diagramDir = (root: string, name: string): string => join(root, DIAGRAMS, name);
+
+// Every diagram comparison folder name, sorted.
+export async function diagramNames(root: string): Promise<string[]> {
+  return (await readdir(join(root, DIAGRAMS), { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory() && DIAGRAM_NAME.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+}
+
+// A selected example as its folder name, given the name or its examples/diagrams/ path.
+export const diagramName = (selection: string): string =>
+  selection.replace(/^examples\/diagrams\//, "").replace(/\/$/, "");
 
 const inside = (parent: string, child: string): boolean => {
   const path = relative(parent, child);
@@ -21,14 +42,13 @@ async function notLinked(path: string, what: string): Promise<void> {
   }
 }
 
-// An example folder and its files, each a real entry inside examples/.
+// An example folder and its files, each a real entry inside examples/diagrams/.
 export async function canonicalExample(root: string, name: string): Promise<string> {
   if (!name || name === "." || name === ".." || /[/\\]/.test(name)) {
     throw new Error(`Expected an example folder name, not ${name}`);
   }
 
-  const examples = await realpath(join(root, "examples"));
-  const folder = join(examples, name);
+  const folder = join(await realpath(join(root, DIAGRAMS)), name);
   const found = await lstat(folder).catch(() => null);
 
   if (!found) {

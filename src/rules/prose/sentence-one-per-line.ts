@@ -1,6 +1,7 @@
 import { type DocumentContext, endOf, type Leaf, type ParagraphContext, unsafeLayout } from "../../document/context.ts";
 import { interpunctRun, isStacked } from "../../document/interpunct-runs.ts";
 import type { Diagnostic } from "../../types.ts";
+import { defineProseRule } from "../types.ts";
 
 interface Layout {
   boundaries: Set<number | undefined>;
@@ -85,10 +86,7 @@ function entityFindings(
   return findings;
 }
 
-export async function checkSentenceOnePerLine(
-  document: DocumentContext,
-  paragraph: ParagraphContext,
-): Promise<Diagnostic[]> {
+async function checkSentenceOnePerLine(document: DocumentContext, paragraph: ParagraphContext): Promise<Diagnostic[]> {
   const { node } = paragraph;
   const view = document.projection(node);
   const sentences = await document.language(node).sentences;
@@ -106,3 +104,12 @@ export async function checkSentenceOnePerLine(
     ...entityFindings(document, paragraph, layout.boundaries),
   ];
 }
+
+export default defineProseRule({
+  id: "prose/sentence-one-per-line",
+  description: "Puts each sentence on its own line and joins soft wraps inside a sentence",
+  scope: "paragraph",
+  options: [],
+  fixes: true,
+  check: checkSentenceOnePerLine,
+});

@@ -1,19 +1,51 @@
-"""Expose canonical repository documents without maintaining a second copy."""
+"""Expose canonical repository documents without maintaining a second copy.
 
-from pathlib import Path
+Files under docs/ and the decision records under adrs/ never become site pages;
+links to them, and to any other unpublished repository file, open on GitHub.
+A repository link to a site page (docs-site/docs/X, or a diagram comparison
+folder under examples/diagrams/) becomes a local link on the site."""
+
+from pathlib import Path, PurePosixPath
+import posixpath
 import re
 from urllib.parse import urlsplit
 
 from mkdocs.structure.files import File
 
 ROOT = Path(__file__).resolve().parent.parent
-REPOSITORY = "https://github.com/jpeakai/remark-lint-stopslop"
+DIAGRAMS = ROOT / "examples" / "diagrams"
+REPOSITORY = "https://github.com/jpeakai/remark-lint-slopstopper"
 ROOT_PAGES = (
-    "README.md", "RULES.md", "ARCHITECTURE.md", "CONTRIBUTING.md",
-    "CODING_STANDARDS.md", "GLOSSARY.md", "AGENTS.md", "TICKETING.md",
-    "docs/CONVENTIONS.md", "docs/documentation-site.md", "docs/cli.md",
-    "src/mermaid/README.md", "src/mermaid/splitting/README.md",
+    "README.md", "RULES.md", "src/rules/README.md", "src/mermaid/README.md", "src/mermaid/splitting/README.md",
 )
+
+# Navigation label for each diagram family, in the order the groups appear.
+FAMILIES = {
+    "flowchart": "Flowchart", "sequenceDiagram": "Sequence", "erDiagram": "Entity relationship",
+    "classDiagram": "Class", "stateDiagram": "State", "architecture": "Architecture", "block": "Block",
+    "C4Context": "C4", "eventmodeling": "Event modeling", "gantt": "Gantt", "journey": "User journey",
+    "kanban": "Kanban", "mindmap": "Mindmap", "quadrantChart": "Quadrant chart", "radar": "Radar",
+    "requirementDiagram": "Requirement", "sankey": "Sankey", "swimlane": "Swimlane", "timeline": "Timeline",
+    "treemap": "Treemap", "treeView": "Tree view", "venn": "Venn",
+}
+
+# Prose example pages, grouped as RULES.md groups the prose policies; the first
+# page also answers the retired examples/prose/ URL.
+PROSE = (
+    ("Sentences", "examples/prose/sentences.md"),
+    ("Lists", "examples/prose/lists.md"),
+    ("Punctuation", "examples/prose/punctuation.md"),
+)
+
+
+def site_page(relative):
+    """The site page a repository path is published as, if any."""
+    if relative.startswith("docs-site/docs/"):
+        return relative.removeprefix("docs-site/docs/")
+    parts = PurePosixPath(relative).parts
+    if len(parts) >= 3 and parts[:2] == ("examples", "diagrams"):
+        return f"examples/{parts[2]}.md"
+    return None
 
 
 def source_links(markdown, source, published):
@@ -23,39 +55,55 @@ def source_links(markdown, source, published):
         parsed = urlsplit(target)
         if parsed.scheme or parsed.netloc or not parsed.path or parsed.path.startswith("/"):
             return match.group(0)
-        absolute = (ROOT / source).parent / parsed.path
+        absolute = ((ROOT / source).parent / parsed.path).resolve()
         try:
-            relative = absolute.resolve().relative_to(ROOT).as_posix()
+            relative = absolute.relative_to(ROOT).as_posix()
         except ValueError:
             raise ValueError(f"Link leaves the repository: {source}: {target}")
         if relative in published:
             return match.group(0)
+        suffix = f"#{parsed.fragment}" if parsed.fragment else ""
+        page = site_page(relative)
+        if page is not None and page in published:
+            return f"]({posixpath.relpath(page, posixpath.dirname(source) or '.')}{suffix})"
         if not absolute.exists():
             raise ValueError(f"Missing link target: {source}: {target}")
         kind = "tree" if absolute.is_dir() else "blob"
-        suffix = f"#{parsed.fragment}" if parsed.fragment else ""
         return f"]({REPOSITORY}/{kind}/main/{relative}{suffix})"
 
     return re.sub(r"\]\(([^\s)]+)\)", replace, markdown)
 
 
 def on_files(files, config):
-    pages = [*ROOT_PAGES, *(p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "adrs").glob("*.md")))]
-    published = set(pages) | {"adrs/graph.html", "adrs/graph.json"}
-    for source in pages:
-        content = source_links((ROOT / source).read_text(), source, published)
-        files.append(File.generated(config, source, content=content))
-    for name in ("graph.html", "graph.json"):
-        source = f"adrs/{name}"
-        files.append(File.generated(config, source, content=(ROOT / source).read_bytes()))
+    for source in ROOT_PAGES:
+        files.append(File.generated(config, source, content=(ROOT / source).read_text()))
     add_examples(files, config)
     for asset in sorted((ROOT / "tmp/site-assets").iterdir()):
         files.append(File.generated(config, f"assets/{asset.name}", content=asset.read_bytes()))
     return files
 
 
+def family(folder):
+    """The diagram family of a comparison folder, which must have a navigation label."""
+    name = folder.name.split("--", 1)[0].split("-", 1)[1]
+    if name not in FAMILIES:
+        raise ValueError(f"Add a navigation label for diagram family {name!r} to FAMILIES")
+    return name
+
+
+def by_family(folders):
+    groups = {name: [] for name in FAMILIES}
+    for folder in folders:
+        groups[family(folder)].append(folder)
+    return [(FAMILIES[name], members) for name, members in groups.items() if members]
+
+
+def title(folder):
+    return (folder / "diagram.md").read_text().splitlines()[0].removeprefix("# ")
+
+
 def example_folders():
-    return sorted(path for path in (ROOT / "examples").iterdir()
+    return sorted(path for path in DIAGRAMS.iterdir()
                   if path.is_dir() and re.match(r"^\d{2}-", path.name))
 
 
@@ -103,11 +151,8 @@ Demonstrates **{aspect}**.
 
 def add_examples(files, config):
     folders = example_folders()
-    navigation = []
     for position, folder in enumerate(folders):
-        title = (folder / "diagram.md").read_text().splitlines()[0].removeprefix("# ")
         path = f"examples/{folder.name}.md"
-        navigation.append({title: path})
         previous = folders[position - 1].name if position else None
         following = folders[position + 1].name if position + 1 < len(folders) else None
         files.append(File.generated(config, path, content=example_page(folder, previous, following)))
@@ -118,8 +163,12 @@ def add_examples(files, config):
                                         content=(folder / name).read_bytes()))
     files.append(File.generated(config, "examples/gallery/index.html", content=redirect("../")))
     files.append(File.generated(config, "examples/mermaid/index.html", content=redirect("../")))
+    first = PurePosixPath(PROSE[0][1]).stem
+    files.append(File.generated(config, "examples/prose/index.html", content=redirect(f"{first}/")))
     examples = next(section["Examples"] for section in config["nav"] if "Examples" in section)
-    examples[:] = ["examples/index.md", {"Prose before and after": "examples/prose.md"}, *navigation]
+    groups = [{label: [{title(folder): f"examples/{folder.name}.md"} for folder in members]}
+              for label, members in by_family(folders)]
+    examples[:] = ["examples/index.md", {"Prose": [{label: path} for label, path in PROSE]}, *groups]
 
 
 def redirect(target):
@@ -127,14 +176,19 @@ def redirect(target):
             f'<title>Examples</title><a href="{target}">Open examples</a>')
 
 
-def on_page_markdown(markdown, page, **kwargs):
+def on_page_markdown(markdown, page, files, **kwargs):
+    markdown = source_links(markdown, page.file.src_uri, {file.src_uri for file in files})
+    # Repository documents embed site assets by their repository path so they also render on GitHub.
+    root = "../" * page.url.count("/")
+    markdown = markdown.replace('src="docs-site/docs/', f'src="{root}').replace('srcset="docs-site/docs/', f'srcset="{root}')
     if page.file.src_uri != "examples/index.md":
         return markdown
-    cards = ['<div class="grid cards" markdown>', ""]
-    for folder in example_folders():
-        title = (folder / "diagram.md").read_text().splitlines()[0].removeprefix("# ")
-        family, _, aspect = folder.name.split("--", 2)
-        cards.extend([f'- **[{title}]({folder.name}.md)**', "",
-                      f'    {family.split("-", 1)[1]}: {aspect.replace("-", " ")}.', ""])
-    cards.append('</div>')
-    return markdown + "\n\n" + "\n".join(cards)
+    sections = []
+    for label, members in by_family(example_folders()):
+        cards = [f"## {label}", "", '<div class="grid cards" markdown>', ""]
+        for folder in members:
+            aspect = folder.name.split("--", 2)[2].replace("-", " ")
+            cards.extend([f'- **[{title(folder)}]({folder.name}.md)**', "", f'    {aspect.capitalize()}.', ""])
+        cards.append('</div>')
+        sections.append("\n".join(cards))
+    return markdown + "\n\n" + "\n\n".join(sections)

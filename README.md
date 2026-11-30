@@ -1,10 +1,18 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs-site/docs/assets/logo-wordmark.svg">
+    <img src="docs-site/docs/assets/logo-wordmark-light.svg" alt="Slopstopper" width="432">
+  </picture>
+</p>
+
 # remark-lint-slopstopper
 
-Standalone CLI, remark preset and plugin for Markdown linting, concise prose, and Mermaid diagram analysis.
-It provides the upstream recommended remark-lint preset plus opt-in custom policies.
-They cover prose layout, sentence and paragraph budgets, hidden lists, punctuation, Mermaid contrast and visual complexity.
+One stop anti-slop shop.
 
-Requires Node.js 24 or newer, or Bun 1.3 or newer.
+- Writing that is Readable.
+- Diagrams without Clutter.
+
+> _Is that too much to ask for? **Nope**._
 
 ## Install
 
@@ -101,4 +109,4 @@ It includes guides, examples, rules, architecture and Decision Records.
 To preview local edits, run `make site-serve` and open <http://127.0.0.1:8010/>.
 See [the site workflow](docs/documentation-site.md) for build and editing commands.
 
-See [architecture](ARCHITECTURE.md), [contributing](CONTRIBUTING.md), [Mermaid analysis](src/mermaid/README.md), and [split planning](src/mermaid/splitting/README.md).
+See [architecture](docs/ARCHITECTURE.md), [contributing](docs/CONTRIBUTING.md), [Mermaid analysis](src/mermaid/README.md), and [split planning](src/mermaid/splitting/README.md).

@@ -12,7 +12,7 @@
 | [SLOP-0006](0006-configuration-is-remark-plugin-options.md) | Configuration is remark plugin options, and a disabled policy never runs | accepted |
 | [SLOP-0007](0007-a-finding-fails-or-the-policy-is-off.md) | A custom policy's finding is a fatal error, or the policy is off | accepted |
 | [SLOP-0008](0008-rule-id-is-subsystem-category-and-short-name.md) | A policy identifier is its subsystem, then a category word and a short name | accepted |
-| [SLOP-0009](0009-one-module-per-rule.md) | Each policy lives in its own module named by its short name | accepted |
+| [SLOP-0009](0009-one-module-per-rule.md) | Each policy lives in its own module named by its short name | superseded |
 | [SLOP-0010](0010-shared-code-groups-by-the-data-it-takes.md) | Shared code sits in the layer whose data it takes, and layers import downwards | accepted |
 | [SLOP-0011](0011-code-complexity-is-gated-by-biome.md) | Code complexity is gated by Biome rules that fail the build | accepted |
 | [SLOP-0012](0012-edits-splice-source-never-stringify.md) | Fixes splice source ranges and the adapter never stringifies the tree | accepted |
@@ -48,6 +48,7 @@
 | [SLOP-0042](0042-biome-remains-the-only-typescript-linter.md) | Biome remains the only TypeScript linter with a 120-character wrapping target | superseded |
 | [SLOP-0043](0043-eslint-only-enforces-blank-line-placement.md) | ESLint only enforces blank-line placement while Biome owns other TypeScript checks | accepted |
 | [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) | Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family | accepted |
+| [SLOP-0045](0045-rule-definitions-live-in-src-rules-with-one-registry.md) | Each policy is one Rule Definition under src/rules, listed in one registry | accepted |
 # By group
 
 ## architecture
@@ -55,6 +56,7 @@
 * [SLOP-0003](0003-shared-document-context-per-round.md) - Every enabled policy in a reporting round reads one DocumentContext, so derived data is computed once and agrees
 * [SLOP-0009](0009-one-module-per-rule.md) - A prose policy is one file under src/prose/rules that returns diagnostics with any edit, listed in one registry
 * [SLOP-0010](0010-shared-code-groups-by-the-data-it-takes.md) - src/document takes source and trees and imports no policy, and policies import the document layer, never the reverse
+* [SLOP-0045](0045-rule-definitions-live-in-src-rules-with-one-registry.md) - Each policy exports a typed Rule Definition from src/rules, and every identifier list derives from one registry
 ## cli
 
 * [SLOP-0041](0041-standalone-cli-runs-the-native-remark-engine.md) - A scoped binary supplies the remark engine, default policies and verified source edits
@@ -140,6 +142,7 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0007 --depended_on_by--> SLOP-0028
 * SLOP-0008 --extends--> SLOP-0009
 * SLOP-0008 --depended_on_by--> SLOP-0006
+* SLOP-0009 --superseded_by--> SLOP-0045
 * SLOP-0009 --extended_by--> SLOP-0008
 * SLOP-0009 --depended_on_by--> SLOP-0010
 * SLOP-0010 --depends_on--> SLOP-0009
@@ -217,3 +220,5 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0043 --supersedes--> SLOP-0042
 * SLOP-0044 --see_also--> SLOP-0026
 * SLOP-0044 --see_also--> SLOP-0028
+* SLOP-0045 --supersedes--> SLOP-0009
+* SLOP-0045 --see_also--> SLOP-0031

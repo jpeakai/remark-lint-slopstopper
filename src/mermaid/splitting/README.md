@@ -4,7 +4,7 @@ The planner recommends an overview and detail diagrams for a Mermaid diagram tha
 It offers a plan only after independently verifying recoverable facts, emitted source and declared information loss.
 It never replaces the authored Markdown or applies an automatic diagram edit.
 
-Read the [Mermaid subsystem](../README.md) for parsing and policy dispatch and the [package architecture](../../../ARCHITECTURE.md) for shared models.
+Read the [Mermaid subsystem](../README.md) for parsing and policy dispatch and the [package architecture](../../../docs/ARCHITECTURE.md) for shared models.
 
 ## Architecture
 

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { analyzeMermaid, MERMAID_RULES } from "../analyze.ts";
+import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "../analyze.ts";
 import { textOutline } from "./outline.ts";
 
-const TEXT = { rules: [MERMAID_RULES.contrast] };
+const TEXT = { rules: [contrastTextBelowAa.id] };
 const RECIPE = "paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round;";
 const tree = (css?: string) =>
   `\`\`\`mermaid\n${css === undefined ? "" : `---\nconfig:\n  themeCSS: ${JSON.stringify(css)}\n---\n`}treeView-beta\nroot\n  child\n\`\`\``;

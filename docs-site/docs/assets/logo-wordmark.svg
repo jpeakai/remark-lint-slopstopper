@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 48">
+  <title>Slopstopper</title>
+  <defs><linearGradient id="o8-slime" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#664096"/><stop offset="1" stop-color="#40315f"/></linearGradient></defs>
+  <path d="M24 5.4C15.4 5.4 7 9.4 7 18.8V24.6C7 27.6 10 28.2 10 31V40a2.2 2.2 0 0 0 3.8 0V38.2C13.8 36.8 17.8 37 17.8 38.8V42.6a1.8 1.8 0 0 0 3.6 0V38H24Z" fill="#a98ff0"/>
+  <path d="M24 7.8C16.9 7.8 9.4 11.2 9.4 19.2V24.6C9.4 26.8 11.4 27.6 11.4 31V40a0.7 0.7 0 0 0 1.4 0V36C14.2 34.6 19.2 35 19.2 37V42.4a0.6 0.6 0 0 0 1.2 0V35.6H24Z" fill="url(#o8-slime)"/>
+  <path d="M11.2 22.5C11.2 13.6 13.8 10 20.2 9.9" fill="none" stroke="#c3b0fd" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="12.2" cy="14" rx="1" ry="1.5" transform="rotate(35 12.2 14)" fill="#fff"/>
+  <circle cx="12.3" cy="39.4" r=".6" fill="#fff"/>
+  <path d="M14.399999999999999 15.599999999999998 20.0 21.2M20.0 15.599999999999998 14.399999999999999 21.2" fill="none" stroke="#ede9fe" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M24 23.6V30.2H20.4Z" fill="#17141f"/>
+  <path d="M24 23.6 20.4 30.2H24" fill="none" stroke="#c3b0fd" stroke-width=".9" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M24 6 27.3 6 24 14Z" fill="#5eead4"/>
+  <path d="M27.3 6 30.6 6 27.3 14Z" fill="#14b8a6"/>
+  <path d="M24 14 27.3 6 27.3 14Z" fill="#2dd4bf"/>
+  <path d="M30.6 6 35.3 10.7 27.3 14Z" fill="#5eead4"/>
+  <path d="M35.3 10.7 40 15.4 32 18.7Z" fill="#2dd4bf"/>
+  <path d="M27.3 14 35.3 10.7 32 18.7Z" fill="#14b8a6"/>
+  <path d="M40 15.4 40 22 32 18.7Z" fill="#5eead4"/>
+  <path d="M40 22 40 28.6 32 25.3Z" fill="#14b8a6"/>
+  <path d="M32 18.7 40 22 32 25.3Z" fill="#0f766e"/>
+  <path d="M40 28.6 35.3 33.3 32 25.3Z" fill="#2dd4bf"/>
+  <path d="M35.3 33.3 30.6 38 27.3 30Z" fill="#14b8a6"/>
+  <path d="M32 25.3 35.3 33.3 27.3 30Z" fill="#0f766e"/>
+  <path d="M30.6 38 27.3 38 27.3 30Z" fill="#5eead4"/>
+  <path d="M27.3 38 24 38 24 30Z" fill="#14b8a6"/>
+  <path d="M27.3 30 27.3 38 24 30Z" fill="#2dd4bf"/>
+  <path d="M24 14 27.3 14 32 18.7 32 25.3 27.3 30 24 30Z" fill="#2dd4bf"/>
+  <path d="M33.72 9.88 34.39 11.61 36.12 12.28 34.39 12.95 33.72 14.68 33.05 12.95 31.32 12.28 33.05 11.61Z" fill="#f0fdfa"/>
+  <text x="48" y="32.5" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.4"><tspan fill="#c3b0fd">Slop</tspan><tspan fill="#2dd4bf">stopper</tspan></text>
+</svg>

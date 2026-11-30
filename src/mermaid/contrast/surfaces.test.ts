@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { MermaidConfig } from "mermaid";
-import { analyzeMermaid, MERMAID_RULES } from "../analyze.ts";
+import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "../analyze.ts";
 
-const TEXT_ONLY = { rules: [MERMAID_RULES.contrast] };
+const TEXT_ONLY = { rules: [contrastTextBelowAa.id] };
 
 type FamilyFixture = [string, string, NonNullable<MermaidConfig["themeVariables"]>, MermaidConfig?];
 
@@ -63,7 +64,7 @@ for (const [family, body, themeVariables, settings = {}] of fixtures) {
 
     assert(!found.some((d) => /cannot be audited|cannot parse/.test(d.message)), JSON.stringify(found));
     assert(
-      found.some((d) => d.ruleId === MERMAID_RULES.contrast),
+      found.some((d) => d.ruleId === contrastTextBelowAa.id),
       `${family} did not detect deliberately unreadable text`,
     );
   });

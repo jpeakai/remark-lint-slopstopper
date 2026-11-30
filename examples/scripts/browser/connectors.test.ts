@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,7 @@ import { type Browser, chromium, type Page } from "playwright";
 import { analyzeSurfaces } from "../../../src/mermaid/contrast/analysis.ts";
 import { GITHUB_CANVAS } from "../../../src/mermaid/contrast/theme.ts";
 import { extractStats } from "../../../src/mermaid/parsing/statistics.ts";
+import { diagramDir, diagramNames } from "../paths.ts";
 
 // Each family's modelled Connector paint must equal what Mermaid 11.17.2
 // actually paints in a browser, in both themes.
@@ -70,8 +71,8 @@ async function source(family: string): Promise<string> {
   }
 
   const prefix = EXAMPLES[family] ?? "";
-  const name = (await readdir(join(ROOT, "examples"))).find((item) => item.startsWith(prefix)) ?? prefix;
-  const markdown = await readFile(join(ROOT, "examples", name, "diagram.md"), "utf8");
+  const name = (await diagramNames(ROOT)).find((item) => item.startsWith(prefix)) ?? prefix;
+  const markdown = await readFile(join(diagramDir(ROOT, name), "diagram.md"), "utf8");
 
   return markdown.match(/```mermaid\n([\s\S]*?)```/)?.[1] ?? "";
 }

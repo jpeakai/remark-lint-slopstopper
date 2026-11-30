@@ -8,8 +8,9 @@ import {
   type SourceParagraph,
   sentenceSpans,
 } from "../../document/source-text.ts";
+import { cleanLeadIn, itemsBetween, promote, sentenceRunCheck } from "../../prose/promotion.ts";
 import type { Diagnostic, RuleOptions } from "../../types.ts";
-import { cleanLeadIn, itemsBetween, promote, sentenceRunCheck } from "../promotion.ts";
+import { defineProseRule } from "../types.ts";
 
 // A short series such as "parse, fix and verify" is ordinary English, so the
 // default threshold is five items.
@@ -149,7 +150,7 @@ const promotion = (
 };
 
 // Compromise loads with the first check, as the shared language view does.
-export const checkCommaPlainRun = async (
+const checkCommaPlainRun = async (
   document: DocumentContext,
   paragraph: ParagraphContext,
   options: RuleOptions,
@@ -164,3 +165,12 @@ export const checkCommaPlainRun = async (
     promotion: (source, run, minItems) => promotion(source, run, minItems, isItem),
   })(document, paragraph, options);
 };
+
+export default defineProseRule({
+  id: "prose/list-comma-plain-run",
+  description: "Promotes a long comma-joined series of short plain items to a bullet list",
+  scope: "paragraph",
+  options: ["minItems"],
+  fixes: true,
+  check: checkCommaPlainRun,
+});

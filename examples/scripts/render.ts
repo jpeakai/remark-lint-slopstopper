@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
-import { access, mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "htmlparser2";
 import { type Browser, chromium, type Page } from "playwright";
 import { createDocument } from "../../src/document/context.ts";
 import { fences } from "../../src/mermaid/markdown.ts";
-import { canonicalExample, ownedOutput } from "./paths.ts";
+import { canonicalExample, diagramDir, diagramName, diagramNames, ownedOutput } from "./paths.ts";
 
 // Deterministic render verification for the diagram examples. A renderer can
 // exit cleanly and still write an empty or truncated file, so every artifact
@@ -174,12 +174,7 @@ export function scenarios(example: string, sources: readonly DiagramSource[], ma
 }
 
 export async function exampleNames(root: string, selection: readonly string[] = []): Promise<string[]> {
-  const names = selection.length
-    ? selection.map((name) => name.replace(/^examples\//, "").replace(/\/$/, ""))
-    : (await readdir(join(root, "examples"), { withFileTypes: true }))
-        .filter((entry) => entry.isDirectory() && /^\d{2,}-/.test(entry.name))
-        .map((entry) => entry.name)
-        .sort();
+  const names = selection.length ? selection.map(diagramName) : await diagramNames(root);
 
   for (const name of names) {
     await canonicalExample(root, name);
@@ -364,7 +359,7 @@ export async function renderExamples(root: string, options: RenderOptions): Prom
     const page = await newStage(browser, mermaidScript);
 
     for (const example of names) {
-      const path = join(root, "examples", example, SET_FILES[options.set]);
+      const path = join(diagramDir(root, example), SET_FILES[options.set]);
       const markdown = await readFile(path, "utf8");
       const sources = diagramSources(markdown);
       const expected = scenarios(example, sources, manifest.matrix);

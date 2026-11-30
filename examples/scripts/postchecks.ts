@@ -1,7 +1,7 @@
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { guardExamples } from "./families.ts";
-import { assertOwnedLocation } from "./paths.ts";
+import { assertOwnedLocation, diagramDir, diagramNames } from "./paths.ts";
 import type { AgentOutcome } from "./repair.ts";
 import { describeDiagnostic, type LintDiagnostic, strictLint } from "./strict.ts";
 
@@ -41,21 +41,15 @@ export async function runPostChecks(
   return checks;
 }
 
-const exampleDirs = async (root: string) =>
-  (await readdir(join(root, "examples"), { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory() && /^\d{2,}-/.test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
-
 // Each unselected example's repaired output, before the Agent runs.
 export async function snapshotUnselected(root: string, names: readonly string[]): Promise<Map<string, string | null>> {
-  const others = (await exampleDirs(root)).filter((name) => !names.includes(name));
+  const others = (await diagramNames(root)).filter((name) => !names.includes(name));
 
   return new Map(
     await Promise.all(
       others.map(
         async (name) =>
-          [name, await readFile(join(root, "examples", name, "diagram-fixed.md"), "utf8").catch(() => null)] as const,
+          [name, await readFile(join(diagramDir(root, name), "diagram-fixed.md"), "utf8").catch(() => null)] as const,
       ),
     ),
   );
@@ -65,7 +59,7 @@ export async function scopeProblems(root: string, before: ReadonlyMap<string, st
   const problems: string[] = [];
 
   for (const [name, source] of before) {
-    const now = await readFile(join(root, "examples", name, "diagram-fixed.md"), "utf8").catch(() => null);
+    const now = await readFile(join(diagramDir(root, name), "diagram-fixed.md"), "utf8").catch(() => null);
 
     if (now !== source) {
       problems.push(`unselected example ${name} changed`);

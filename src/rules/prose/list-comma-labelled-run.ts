@@ -1,7 +1,8 @@
 import type { DeclaredEdit } from "../../document/edits.ts";
 import { collapse, first, type Range, spansBetween, within } from "../../document/ranges.ts";
 import { colonsIn, matchesInAll, type SourceParagraph, sentenceSpans } from "../../document/source-text.ts";
-import { cleanLeadIn, itemsOf, promote, sentenceRunCheck } from "../promotion.ts";
+import { cleanLeadIn, itemsOf, promote, sentenceRunCheck } from "../../prose/promotion.ts";
+import { defineProseRule } from "../types.ts";
 
 // A labelled segment: an optional joining conjunction, an optional "Rules: "
 // intro on the first segment, the label (inline code or an identifier such
@@ -94,10 +95,19 @@ const promotion = (source: string, paragraph: SourceParagraph, minItems: number)
   return null;
 };
 
-export const checkCommaLabelledRun = sentenceRunCheck({
+const checkCommaLabelledRun = sentenceRunCheck({
   ruleId: "prose/list-comma-labelled-run",
   defaultMinItems: DEFAULT_MIN_ITEMS,
   items: labelledSegments,
   message: (items) => `Comma-joined run of ${items} labelled items; promote the items to a bullet list.`,
   promotion,
+});
+
+export default defineProseRule({
+  id: "prose/list-comma-labelled-run",
+  description: "Promotes comma-joined segments that each open with a label to a bullet list",
+  scope: "paragraph",
+  options: ["minItems"],
+  fixes: true,
+  check: checkCommaLabelledRun,
 });

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import remarkParse from "remark-parse";
@@ -7,11 +8,13 @@ import { unified } from "unified";
 import { VFile } from "vfile";
 import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
 import remarkSlopstopper from "../../src/remark/plugin.ts";
-import { MERMAID_RULES, PROSE_RULES } from "../../src/rules.ts";
+import { MERMAID_RULES, PROSE_RULES } from "../../src/rules/index.ts";
 import type { Diagnostic } from "../../src/types.ts";
 import { type Budget, checkBudget, knownSurfaces, loadBudgets } from "./budgets.ts";
+import { diagramDir, diagramNames } from "./paths.ts";
 
-const examples = fileURLToPath(new URL("../", import.meta.url));
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const examples = join(ROOT, "examples");
 const MERMAID_ONLY = { rules: MERMAID_RULES };
 
 // A deliberate limitation, so budget handling stays tested once every real
@@ -38,14 +41,13 @@ ${AXES.map(
 ).join("\n")}
 `;
 
-const budgets = loadBudgets(await readFile(`${examples}finding-budgets.yml`, "utf8"));
-const names = (await readdir(examples, { withFileTypes: true }))
-  .filter((entry) => entry.isDirectory() && /^\d{2,}-/.test(entry.name))
-  .map((entry) => entry.name)
-  .sort();
+const budgets = loadBudgets(await readFile(join(examples, "finding-budgets.yml"), "utf8"));
+const names = await diagramNames(ROOT);
 const comparisons = new Map(
   await Promise.all(
-    names.map(async (name) => [name, await readFile(`${examples}${name}/diagram-fixed.md`, "utf8")] as const),
+    names.map(
+      async (name) => [name, await readFile(join(diagramDir(ROOT, name), "diagram-fixed.md"), "utf8")] as const,
+    ),
   ),
 );
 const findings = new Map<string, Diagnostic[]>();

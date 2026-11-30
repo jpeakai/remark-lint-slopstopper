@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
+import { DIAGRAMS, diagramDir } from "./paths.ts";
 import { diagramSources, exampleNames, pngDimensions, scenarios, svgDimensions } from "./render.ts";
 
 // A PNG's signature followed by an IHDR chunk header for the given size.
@@ -93,19 +94,20 @@ test("example selection rejects paths, unknown folders and empty trees", async (
   const root = await mkdtemp(join(scratch.pathname, "render-selection-"));
 
   t.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, "examples", "02-b"), { recursive: true });
-  await mkdir(join(root, "examples", "01-a"), { recursive: true });
-  await mkdir(join(root, "examples", "scripts"), { recursive: true });
+  await mkdir(diagramDir(root, "02-b"), { recursive: true });
+  await mkdir(diagramDir(root, "01-a"), { recursive: true });
+  await mkdir(diagramDir(root, "notes"), { recursive: true });
+  await mkdir(join(root, "examples", "03-old-layout"), { recursive: true });
 
   assert.deepEqual(await exampleNames(root), ["01-a", "02-b"]);
-  assert.deepEqual(await exampleNames(root, ["examples/02-b/"]), ["02-b"]);
+  assert.deepEqual(await exampleNames(root, ["examples/diagrams/02-b/"]), ["02-b"]);
 
-  for (const name of ["../01-a", "missing", ".", ".."]) {
+  for (const name of ["../01-a", "examples/01-a", "03-old-layout", "missing", ".", ".."]) {
     await assert.rejects(exampleNames(root, [name]), /Expected an example folder|Unknown example/);
   }
 
-  await rm(join(root, "examples"), { recursive: true });
-  await mkdir(join(root, "examples"));
+  await rm(join(root, DIAGRAMS), { recursive: true });
+  await mkdir(join(root, DIAGRAMS));
   await assert.rejects(exampleNames(root), /No examples found/);
 });
 

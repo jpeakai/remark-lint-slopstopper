@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -7,15 +7,16 @@ import { createDocument } from "../../src/document/context.ts";
 import { fences } from "../../src/mermaid/markdown.ts";
 import { factProblems, numbersOf } from "./facts.ts";
 import { loadTranslations } from "./families.ts";
+import { diagramDir, diagramNames } from "./paths.ts";
 
-const examples = fileURLToPath(new URL("../", import.meta.url));
-const translations = loadTranslations(await readFile(join(examples, "translations.yml"), "utf8"));
-const names = (await readdir(examples)).filter((name) => /^\d{2,}-/.test(name)).sort();
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const translations = loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8"));
+const names = await diagramNames(ROOT);
 
 async function diagrams(prefix: string) {
   const name = names.find((item) => item.startsWith(prefix)) ?? prefix;
   const read = async (file: string) =>
-    fences(createDocument(await readFile(join(examples, name, file), "utf8"))).map((fence) => fence.value);
+    fences(createDocument(await readFile(join(diagramDir(ROOT, name), file), "utf8"))).map((fence) => fence.value);
 
   return { name, original: (await read("diagram.md"))[0] ?? "", comparisons: await read("diagram-fixed.md") };
 }

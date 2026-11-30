@@ -4,6 +4,7 @@ import { appendFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { diagramDir } from "./paths.ts";
 import { repairReport, runPostChecks, snapshotUnselected, writeReport } from "./postchecks.ts";
 import { renderProblems, runAgent } from "./repair.ts";
 import { strictLint } from "./strict.ts";
@@ -11,7 +12,7 @@ import { strictLint } from "./strict.ts";
 // Real files and real processes: scratch copies of two examples, an Agent
 // that is a real child process, and renders that fail for want of a browser.
 
-const REAL = fileURLToPath(new URL("../", import.meta.url));
+const REAL = fileURLToPath(new URL("../../", import.meta.url));
 const TMP = fileURLToPath(new URL("../../tmp/", import.meta.url));
 const FLOW = "03-flowchart--unreadable-label--text-against-node-fills";
 const SEQUENCE = "07-sequenceDiagram--checkout-authorization-sequence--sequence-participants-messages";
@@ -26,16 +27,16 @@ async function scratchRoot(t: Context): Promise<string> {
 
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "tmp"), { recursive: true });
-  await cp(join(REAL, "translations.yml"), join(root, "examples", "translations.yml"));
+  await cp(join(REAL, "examples", "translations.yml"), join(root, "examples", "translations.yml"));
 
   for (const name of [FLOW, SEQUENCE]) {
-    await cp(join(REAL, name), join(root, "examples", name), { recursive: true });
+    await cp(diagramDir(REAL, name), diagramDir(root, name), { recursive: true });
   }
 
   return root;
 }
 
-const fixed = (root: string, name: string) => join(root, "examples", name, "diagram-fixed.md");
+const fixed = (root: string, name: string) => join(diagramDir(root, name), "diagram-fixed.md");
 const noBrowser = (root: string) => () =>
   renderProblems(root, [FLOW], { executablePath: join(root, "no-browser"), out: join(root, "tmp", "renders") });
 

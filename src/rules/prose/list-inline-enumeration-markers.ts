@@ -2,8 +2,9 @@ import { type DocumentContext, endOf, type ParagraphContext, startOf } from "../
 import type { DeclaredEdit } from "../../document/edits.ts";
 import { first, last, type Range } from "../../document/ranges.ts";
 import { type SourceParagraph, type SourceText, sentenceSpan, sourceParagraph } from "../../document/source-text.ts";
+import { cleanLeadIn, itemsBetween, promote, runFinding, withPromotion } from "../../prose/promotion.ts";
 import type { Diagnostic } from "../../types.ts";
-import { cleanLeadIn, itemsBetween, promote, runFinding, withPromotion } from "../promotion.ts";
+import { defineProseRule } from "../types.ts";
 
 // Requiring the first two markers of a family keeps a lone "(a)" reference
 // or a citation from reading as a list.
@@ -123,7 +124,7 @@ const promotion = (source: string, paragraph: SourceParagraph): DeclaredEdit | n
   });
 };
 
-export const checkInlineEnumerationMarkers = (
+const checkInlineEnumerationMarkers = (
   document: DocumentContext,
   paragraph: ParagraphContext,
 ): Promise<Diagnostic[]> => {
@@ -143,3 +144,12 @@ export const checkInlineEnumerationMarkers = (
 
   return Promise.resolve(withPromotion(document, [finding], promotion(source, sourceParagraph(source, paragraph))));
 };
+
+export default defineProseRule({
+  id: "prose/list-inline-enumeration-markers",
+  description: "Promotes inline markers such as (a) and (b) to a numbered list",
+  scope: "paragraph",
+  options: [],
+  fixes: true,
+  check: checkInlineEnumerationMarkers,
+});

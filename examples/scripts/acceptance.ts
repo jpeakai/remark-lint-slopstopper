@@ -8,10 +8,11 @@ import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
 import { fences } from "../../src/mermaid/markdown.ts";
 import { extractStats } from "../../src/mermaid/parsing/statistics.ts";
 import remarkSlopstopper from "../../src/remark/plugin.ts";
-import { MERMAID_RULES } from "../../src/rules.ts";
+import { MERMAID_RULES } from "../../src/rules/index.ts";
 import { type Budgets, checkBudget, findingKey, knownSurfaces } from "./budgets.ts";
 import { factProblems } from "./facts.ts";
 import { guardExample, normalFamily, type Translation } from "./families.ts";
+import { diagramDir } from "./paths.ts";
 import type { Manifest } from "./render.ts";
 
 // Each comparison is accepted on its own evidence, so a change in one example
@@ -115,7 +116,7 @@ async function siteCheck(root: string, example: string, site: string): Promise<C
 
   for (const file of ["diagram.md", "diagram-fixed.md"]) {
     const download = await readFile(join(site, "assets", "examples", example, `${file}.txt`), "utf8").catch(() => null);
-    const source = await readFile(join(root, "examples", example, file), "utf8");
+    const source = await readFile(join(diagramDir(root, example), file), "utf8");
 
     if (download !== source) {
       problems.push(
@@ -128,7 +129,7 @@ async function siteCheck(root: string, example: string, site: string): Promise<C
 }
 
 export async function acceptExample(root: string, example: string, ctx: AcceptanceContext): Promise<AcceptanceRecord> {
-  const read = (file: string) => readFile(join(root, "examples", example, file), "utf8");
+  const read = (file: string) => readFile(join(diagramDir(root, example), file), "utf8");
   const [originalMarkdown, markdown] = await Promise.all([read("diagram.md"), read("diagram-fixed.md")]);
   const original = fences(createDocument(originalMarkdown))[0]?.value ?? "";
   const comparisons = fences(createDocument(markdown)).map((fence) => fence.value);

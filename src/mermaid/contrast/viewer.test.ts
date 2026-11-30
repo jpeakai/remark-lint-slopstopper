@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { analyzeMermaid, MERMAID_RULES } from "../analyze.ts";
+import contrastConnectorsBelowMinimum from "../../rules/mermaid/contrast-connectors-below-minimum.ts";
+import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "../analyze.ts";
 import { resolveViewer } from "./viewer.ts";
 
 const LIGHT = {
@@ -20,8 +22,8 @@ const material = (light: Record<string, string> = LIGHT, dark: Record<string, st
   host: { light, dark },
 });
 
-const TEXT = { rules: [MERMAID_RULES.contrast] };
-const CONNECTORS = { rules: [MERMAID_RULES.connectors] };
+const TEXT = { rules: [contrastTextBelowAa.id] };
+const CONNECTORS = { rules: [contrastConnectorsBelowMinimum.id] };
 
 const fenced = (body: string, config: Record<string, unknown> = {}) =>
   `\`\`\`mermaid\n---\nconfig: ${JSON.stringify(config)}\n---\n${body}\n\`\`\``;

@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { acceptExample } from "../acceptance.ts";
 import { loadBudgets } from "../budgets.ts";
 import { loadTranslations } from "../families.ts";
+import { DIAGRAMS, diagramDir, diagramNames } from "../paths.ts";
 import { repairReport, snapshotUnselected } from "../postchecks.ts";
 import { type Manifest, pngDimensions, renderExamples, resolveBrowser, verifyRenderer } from "../render.ts";
 import { renderProblems, repairExamples, runAgent, verifyRepairRenders } from "../repair.ts";
@@ -13,6 +14,7 @@ import { renderProblems, repairExamples, runAgent, verifyRepairRenders } from ".
 // Real Chromium renders. Playwright's browser is used unless CHROME_PATH names one.
 const executablePath = process.env.CHROME_PATH;
 const browserOption = executablePath ? { executablePath } : {};
+const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 
 const VALID =
   '```mermaid\nflowchart LR\n  A[Order] --> B[Ship]\n```\n\n```mermaid\npie\n  "Kept": 3\n  "Returned": 1\n```\n';
@@ -28,8 +30,8 @@ async function scratchRoot(t: { after: (fn: () => Promise<void>) => void }, file
   t.after(() => rm(root, { recursive: true, force: true }));
 
   for (const [path, content] of Object.entries(files)) {
-    await mkdir(join(root, "examples", path, ".."), { recursive: true });
-    await writeFile(join(root, "examples", path), content);
+    await mkdir(join(root, DIAGRAMS, path, ".."), { recursive: true });
+    await writeFile(join(root, DIAGRAMS, path), content);
   }
 
   return root;
@@ -100,7 +102,7 @@ test("a file without Mermaid fences fails instead of passing with nothing to che
 
   assert.deepEqual(
     manifest.failures.map((failure) => failure.reason),
-    ["examples/01-empty/diagram-fixed.md has no Mermaid fences"],
+    ["examples/diagrams/01-empty/diagram-fixed.md has no Mermaid fences"],
   );
 });
 
@@ -126,7 +128,7 @@ test("a repair passes the browser preflight before failing on its own login", as
     }),
     /ENOENT.*missing-auth\.json/,
   );
-  assert.equal(await readFile(join(root, "examples", "01-valid", "diagram-fixed.md"), "utf8"), "reviewed");
+  assert.equal(await readFile(join(diagramDir(root, "01-valid"), "diagram-fixed.md"), "utf8"), "reviewed");
 });
 
 test("verified repair renders write a manifest and fail on a comparison that cannot render", async (t) => {
@@ -154,11 +156,10 @@ test("verified repair renders write a manifest and fail on a comparison that can
 test("each comparison is accepted on its own evidence, and a broken download rejects it", async (t) => {
   const root = await scratchRoot(t, {});
   const site = join(root, "site");
-  const real = fileURLToPath(new URL("../../", import.meta.url));
-  const names = (await readdir(real)).filter((name) => /^(03|22)-/.test(name)).sort();
+  const names = (await diagramNames(ROOT)).filter((name) => /^(03|22)-/.test(name)).sort();
 
   for (const name of names) {
-    await cp(join(real, name), join(root, "examples", name), { recursive: true });
+    await cp(diagramDir(ROOT, name), diagramDir(root, name), { recursive: true });
   }
 
   const [clean, radar] = names;
@@ -166,7 +167,7 @@ test("each comparison is accepted on its own evidence, and a broken download rej
   assert.ok(clean && radar);
 
   // Radar text the dark theme cannot show, accepted only within a budget.
-  const limited = join(root, "examples", radar, "diagram-fixed.md");
+  const limited = join(diagramDir(root, radar), "diagram-fixed.md");
   const surfaces = ["axis speed", "axis reliability", "axis coverage", "axis cost", "legend current", "legend target"];
 
   await writeFile(
@@ -180,7 +181,7 @@ test("each comparison is accepted on its own evidence, and a broken download rej
     await mkdir(join(site, "assets", "examples", name), { recursive: true });
 
     for (const file of ["diagram.md", "diagram-fixed.md"]) {
-      await cp(join(root, "examples", name, file), join(site, "assets", "examples", name, `${file}.txt`));
+      await cp(join(diagramDir(root, name), file), join(site, "assets", "examples", name, `${file}.txt`));
     }
   }
 
@@ -193,7 +194,7 @@ test("each comparison is accepted on its own evidence, and a broken download rej
         )
         .join("\n")}\n`,
     ),
-    translations: loadTranslations(await readFile(join(real, "translations.yml"), "utf8")),
+    translations: loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8")),
     renders: await renderExamples(root, { set: "comparison", out: join(root, "tmp", "renders"), ...browserOption }),
     site,
   };
@@ -217,13 +218,12 @@ test("each comparison is accepted on its own evidence, and a broken download rej
 
 test("a successful Agent exit followed by a lint failure fails only the lint post-check", async (t) => {
   const root = await scratchRoot(t, {});
-  const real = fileURLToPath(new URL("../../", import.meta.url));
-  const name = (await readdir(real)).find((entry) => entry.startsWith("03-")) ?? "";
-  const fixed = join(root, "examples", name, "diagram-fixed.md");
+  const name = (await diagramNames(ROOT)).find((entry) => entry.startsWith("03-")) ?? "";
+  const fixed = join(diagramDir(root, name), "diagram-fixed.md");
   const agent = join(root, "tmp", "agent.mjs");
 
-  await cp(join(real, name), join(root, "examples", name), { recursive: true });
-  await cp(join(real, "translations.yml"), join(root, "examples", "translations.yml"));
+  await cp(diagramDir(ROOT, name), diagramDir(root, name), { recursive: true });
+  await cp(join(ROOT, "examples", "translations.yml"), join(root, "examples", "translations.yml"));
   await mkdir(join(root, "tmp"), { recursive: true });
   await writeFile(
     agent,

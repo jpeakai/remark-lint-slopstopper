@@ -44,7 +44,7 @@ jobs:
           echo "deploy=$DEPLOY" >> "$GITHUB_OUTPUT"
           echo "::notice::deploy=$DEPLOY (event ${{ github.event_name }})"
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
@@ -56,7 +56,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       # setup-uv publishes no floating major tag, so it is pinned to a release.
-      - uses: astral-sh/setup-uv@v10.3.0
+      - uses: astral-sh/setup-uv@v10.4.0
 
       - name: Build
         run: make site
@@ -79,7 +79,7 @@ jobs:
       - name: Render diagram originals
         run: bun run render:examples --originals
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: diagram-renders

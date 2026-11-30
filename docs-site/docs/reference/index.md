@@ -9,6 +9,6 @@ Start with the [quickstart](../get-started.md) when running the package for the 
 | [Rules](../RULES.md) | Every Custom Policy, the upstream preset and automatic edit limits |
 | [Configuration](configuration.md) | Plugin options, severity settings and shared defaults |
 | [Document API](document-api.md) | Document Context, source projections and lazy language views |
-| [Glossary](../GLOSSARY.md) | Canonical terms used throughout the package |
+| [Glossary](../docs/GLOSSARY.md) | Canonical terms used throughout the package |
 
-The [architecture](../ARCHITECTURE.md) explains how these contracts fit together.
+The [architecture](../docs/ARCHITECTURE.md) explains how these contracts fit together.

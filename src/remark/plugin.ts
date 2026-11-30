@@ -10,7 +10,7 @@ import { createDocument, type DocumentContext } from "../document/context.ts";
 import { applyEdits } from "../document/edits.ts";
 import { pointAt } from "../document/positions.ts";
 import { analyzeProse } from "../prose/analyze.ts";
-import { FIX_ORDER, PROSE_RULES, RULES } from "../rules.ts";
+import { FIX_ORDER, PROSE_RULES, RULES } from "../rules/index.ts";
 import type { Diagnostic, PolicyRuleId, RuleOptions, TextEdit } from "../types.ts";
 
 type ShortRuleId = PolicyRuleId extends `${string}/${infer Name}` ? Name : never;

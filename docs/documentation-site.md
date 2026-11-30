@@ -28,7 +28,7 @@ make site-serve
 Open <http://127.0.0.1:8010/remark-lint-slopstopper/>.
 The server watches authored site pages and the canonical documents it includes.
 Stop it with Control-C.
-Changes to `examples/` regenerate the gallery pages automatically.
+Changes to `examples/diagrams/` regenerate the gallery pages automatically.
 After editing `docs-site/diagrams.js`, run `make site-assets`; the preview watches the resulting bundle.
 
 ## Review diagram examples
@@ -39,7 +39,7 @@ The page theme selects the light or dark Mermaid theme unless a diagram pins its
 The gallery uses Mermaid's own SVG styling rather than Material's text-colour overrides.
 Deliberately malformed originals display a rendering error while leaving their source available.
 
-The numbered folders under `examples/` are canonical gallery inputs.
+The numbered folders under `examples/diagrams/` are canonical gallery inputs.
 The build generates pages in memory; edit `diagram.md` or `diagram-fixed.md`, not generated HTML.
 Use **jpai-essentials:mermaidjs-diagrams** from **jpeakai/skills** for repair guidance.
 See [the example guide](../examples/README.md) for the repair workflow and skill selection.
@@ -56,17 +56,18 @@ To redeploy without a release, run `gh workflow run docs.yml --ref main`.
 | --- | --- |
 | Landing page, guides, examples and API summaries | `docs-site/docs/` |
 | Rule details | `RULES.md` |
-| Package architecture | `ARCHITECTURE.md` |
 | Mermaid subsystem contracts | The relevant `src/**/README.md` |
 | Accepted decisions | The YAML sources under `adrs/`, then `make fix` |
 | Navigation and Markdown extensions | `docs-site/mkdocs.yml` |
 | Theme colours and layout | `docs-site/docs/assets/site.css` |
-| Diagram comparisons and source downloads | `examples/*/diagram.md` and `diagram-fixed.md` |
+| Logo, favicon and wordmark | `docs-site/docs/assets/logo.svg`, plus `logo-wordmark.svg` for dark and `logo-wordmark-light.svg` for light backgrounds |
+| Diagram comparisons and source downloads | `examples/diagrams/*/diagram.md` and `diagram-fixed.md` |
+| Example navigation groups | `FAMILIES` in `docs-site/hooks.py` |
 | Diagram rendering and zoom controls | `docs-site/diagrams.js` |
 
 The `docs-site/hooks.py` hook exposes canonical pages as build-time files while preserving their relative paths.
 Links to other published documents stay local.
 Links to implementation files go to the repository browser.
-Generated decision documents are read as inputs and remain untouched.
+The site never publishes `docs/` or the decision records under `adrs/`, so links to them open on GitHub.
 
 The MkDocs configuration stays under `docs-site/` to keep site rendering settings scoped to the site.

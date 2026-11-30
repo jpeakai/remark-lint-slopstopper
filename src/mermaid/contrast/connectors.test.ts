@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { analyzeMermaid, MERMAID_RULES } from "../analyze.ts";
+import contrastConnectorsBelowMinimum from "../../rules/mermaid/contrast-connectors-below-minimum.ts";
+import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
+import { analyzeMermaid } from "../analyze.ts";
 
-const ONLY = { rules: [MERMAID_RULES.connectors] };
+const ONLY = { rules: [contrastConnectorsBelowMinimum.id] };
 const WHITE = { light: "#ffffff", dark: "#ffffff" };
 
 const fenced = (body: string, variables: Record<string, string> = {}) =>
@@ -21,7 +23,7 @@ test("the connector fixture fails only the sections that say so", async () => {
     [...new Set(findings.map((finding) => section(finding.start)))],
     ["Failing: pale link style", "Failing: default lines inside a dark cluster", "Failing: pale sequence messages"],
   );
-  assert.ok(findings.every((finding) => finding.ruleId === MERMAID_RULES.connectors));
+  assert.ok(findings.every((finding) => finding.ruleId === contrastConnectorsBelowMinimum.id));
 });
 
 test("stroke opacity dims the line but not its arrowhead, and opacity dims both", async () => {
@@ -116,12 +118,12 @@ test("connector and text policies run and stay silent independently", async () =
 
   const connectors = await analyzeMermaid(source, { ...ONLY, canvas: WHITE });
 
-  const text = await analyzeMermaid(source, { rules: [MERMAID_RULES.contrast], canvas: WHITE });
+  const text = await analyzeMermaid(source, { rules: [contrastTextBelowAa.id], canvas: WHITE });
 
   assert.ok(connectors.length > 0);
-  assert.ok(connectors.every((finding) => finding.ruleId === MERMAID_RULES.connectors));
+  assert.ok(connectors.every((finding) => finding.ruleId === contrastConnectorsBelowMinimum.id));
   assert.ok(text.length > 0);
-  assert.ok(text.every((finding) => finding.ruleId === MERMAID_RULES.contrast));
+  assert.ok(text.every((finding) => finding.ruleId === contrastTextBelowAa.id));
 });
 
 test("a styled connector reports at its linkStyle line, and an unreadable stroke is unauditable", async () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import metadata from "../../package.json" with { type: "json" };
-import { RULES } from "../rules.ts";
+import { RULES } from "../rules/index.ts";
 import { argumentsOf } from "./arguments.ts";
 import { HELP } from "./help.ts";
 import { run } from "./run.ts";

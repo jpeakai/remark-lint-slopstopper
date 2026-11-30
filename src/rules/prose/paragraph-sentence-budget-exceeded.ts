@@ -1,8 +1,9 @@
 import { type DocumentContext, endOf, type ParagraphContext, startOf } from "../../document/context.ts";
+import { paragraphPlan } from "../../prose/paragraph-plan.ts";
 import type { Diagnostic } from "../../types.ts";
-import { paragraphPlan } from "../paragraph-plan.ts";
+import { defineProseRule } from "../types.ts";
 
-export async function checkParagraphSentenceBudget(
+async function checkParagraphSentenceBudget(
   document: DocumentContext,
   { node }: ParagraphContext,
   budget = 5,
@@ -31,3 +32,12 @@ export async function checkParagraphSentenceBudget(
     },
   ];
 }
+
+export default defineProseRule({
+  id: "prose/paragraph-sentence-budget-exceeded",
+  description: "Reports a paragraph over its sentence budget and suggests where to break it",
+  scope: "paragraph",
+  options: ["maxSentences"],
+  fixes: false,
+  check: (document, paragraph, options) => checkParagraphSentenceBudget(document, paragraph, options.maxSentences),
+});

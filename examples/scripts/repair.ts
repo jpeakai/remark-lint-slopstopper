@@ -1,29 +1,22 @@
 import { spawn } from "node:child_process";
-import { copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { prepareCodexHome } from "./codex-home.ts";
 import type { Options } from "./options.ts";
-import { assertOwnedLocation, canonicalExample } from "./paths.ts";
+import { assertOwnedLocation, canonicalExample, diagramDir, diagramName, diagramNames } from "./paths.ts";
 import { repairReport, reportFailure, snapshotUnselected, writeReport } from "./postchecks.ts";
 import { type Matrix, renderExamples, resolveBrowser, verifyRenderer } from "./render.ts";
 
 async function exampleNames(root: string, selection?: string): Promise<string[]> {
   if (selection) {
-    const name = selection.replace(/^examples\//, "");
+    const name = diagramName(selection);
 
     await canonicalExample(root, name);
 
     return [name];
   }
 
-  const entries = await readdir(join(root, "examples"), {
-    withFileTypes: true,
-  });
-
-  return entries
-    .filter((entry) => entry.isDirectory() && /^\d{2,}-/.test(entry.name))
-    .map((entry) => entry.name)
-    .sort();
+  return diagramNames(root);
 }
 
 interface CodexRun {
@@ -149,13 +142,13 @@ export async function repairExamples(root: string, options: Options): Promise<vo
   }
 
   if (names.length === 1) {
-    prompt += `\nFor this run, restrict all delegation, edits and verification to examples/${names[0]}/diagram-fixed.md. Leave every other example unchanged.\n`;
+    prompt += `\nFor this run, restrict all delegation, edits and verification to examples/diagrams/${names[0]}/diagram-fixed.md. Leave every other example unchanged.\n`;
   }
 
   const before = await snapshotUnselected(root, names);
 
   for (const name of names) {
-    await copyFile(join(root, "examples", name, "diagram.md"), join(root, "examples", name, "diagram-fixed.md"));
+    await copyFile(join(diagramDir(root, name), "diagram.md"), join(diagramDir(root, name), "diagram-fixed.md"));
   }
 
   const agent = await runCodex(root, {
