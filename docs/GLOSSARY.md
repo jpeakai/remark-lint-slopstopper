@@ -67,18 +67,18 @@ flowchart LR
 ## Acceptance Record
 
 The evidence that one diagram comparison passed its family, facts, findings, renders and site checks on its own.
-`bun run accept:examples` writes one per example; see [the runner guide](examples/scripts/README.md#accept-comparisons).
+`bun run accept:examples` writes one per example; see [the runner guide](../examples/scripts/README.md#accept-comparisons).
 
 ## Agent
 
 An AI coding assistant working in this repo, such as Claude Code or Codex.
-Every Agent is bound by the instructions in [AGENTS.md](AGENTS.md).
+Every Agent is bound by the instructions in [AGENTS.md](../AGENTS.md).
 
 ## Complexity Preset
 
 A named set of visual complexity thresholds for Mermaid diagrams, such as `high-density` or `low-density`.
 It is distinct from the root export, which is an upstream remark-lint preset.
-Definitions live in [`metrics.ts`](src/mermaid/complexity/metrics.ts).
+Definitions live in [`metrics.ts`](../src/mermaid/complexity/metrics.ts).
 
 ## Concepts File
 
@@ -94,32 +94,32 @@ The Surface Analysis lists Connectors separately from text, and only the connect
 ## Custom Policy
 
 One of this package's own lint rules, enabled through `@jpeakai/remark-lint-slopstopper/remark`.
-Each has a full identifier such as `prose/sentence-one-per-line`, listed in [`src/rules.ts`](src/rules.ts).
+Each has a full identifier such as `prose/sentence-one-per-line`, listed in [`src/rules.ts`](../src/rules.ts).
 
 ## Decision Record
 
-One accepted decision in [`adrs/`](adrs/), authored as YAML with its markdown generated.
+One accepted decision in [`adrs/`](../adrs), authored as YAML with its markdown generated.
 It is never rewritten, and a later Decision Record supersedes it through a typed relation.
 
 ## Diagnostic
 
 One finding a Custom Policy reports, carrying its full identifier, a message and a source range.
-Its shape is defined in [`src/types.ts`](src/types.ts).
+Its shape is defined in [`src/types.ts`](../src/types.ts).
 
 ## Dialect
 
-This repo's declared documentation conventions, in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
+This repo's declared documentation conventions, in [docs/CONVENTIONS.md](CONVENTIONS.md).
 
 ## Document Context
 
 The shared, lazily built view of one markdown document that every Custom Policy reads.
-It is created by [`createDocument`](src/document/context.ts).
+It is created by [`createDocument`](../src/document/context.ts).
 
 ## Finding Budget
 
 The most Diagnostics one diagram example may report for a rule, surface and theme, with the reason for the known limitation.
 Budgets bound regression tests only; the plugin still reports every finding.
-They live in [finding-budgets.yml](examples/finding-budgets.yml).
+They live in [finding-budgets.yml](../examples/finding-budgets.yml).
 
 ## Generated File
 
@@ -129,13 +129,13 @@ A file rendered from a source by `make fix`, and never edited by hand.
 
 A running paragraph whose prose joins items with interpuncts.
 On one source line it is a flat list; stacked over several lines it is a two-level structure.
-It is derived in [`interpunct-runs.ts`](src/document/interpunct-runs.ts).
+It is derived in [`interpunct-runs.ts`](../src/document/interpunct-runs.ts).
 
 ## List Promotion
 
 The automatic edit that turns a list hidden in running prose into a lead-in line and a real Markdown list.
 Item text is sliced from the source, and the edit is verified against the list it declares.
-It is built in [`promotion.ts`](src/prose/promotion.ts).
+It is built in [`promotion.ts`](../src/prose/promotion.ts).
 
 ## Maintainer
 
@@ -145,7 +145,7 @@ Only the Maintainer states a Requirement.
 ## Portable Translation
 
 An approved change of a diagram example to another Mermaid family that keeps every label, relationship, order and number of the original.
-Each one is listed with its reason and fact check in [translations.yml](examples/translations.yml).
+Each one is listed with its reason and fact check in [translations.yml](../examples/translations.yml).
 
 ## Requirement
 
@@ -160,27 +160,27 @@ Ribbons are not Connectors.
 ## Split Plan
 
 A verified recommendation for breaking one over-complex Mermaid diagram into smaller ones.
-See [the splitting README](src/mermaid/splitting/README.md).
+See [the splitting README](../src/mermaid/splitting/README.md).
 
 ## Strict Validation
 
 The check that each repaired diagram example keeps its family and facts and reports zero Diagnostics, alone and in one combined document.
 No Finding Budget applies, and lint control comments fail it.
-It is run by `bun run validate:examples` and by the repair runner, from [`strict.ts`](examples/scripts/strict.ts).
+It is run by `bun run validate:examples` and by the repair runner, from [`strict.ts`](../examples/scripts/strict.ts).
 
 ## Surface Analysis
 
 The theme-by-theme list of text surfaces Mermaid paints in one diagram, with each foreground, background and source line.
 Styling it cannot model is listed explicitly instead of guessed.
-Mermaid policies read it and own their thresholds; [`analyzeSurfaces`](src/mermaid/contrast/analysis.ts) builds it.
+Mermaid policies read it and own their thresholds; [`analyzeSurfaces`](../src/mermaid/contrast/analysis.ts) builds it.
 
 ## Viewer Profile
 
 How a host paints Mermaid, set by the contrast policies' `viewer` option: `github` or `mkdocs-material`.
 It decides the theme each mode renders and which host colours replace the theme's.
-See [Mermaid viewer profiles](RULES.md#mermaid-viewer-profiles).
+See [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles).
 
 ## Viewer Scenario
 
 One way a reader sees a rendered diagram: a theme, a page background and an image format.
-The render verifier draws every diagram example in each Viewer Scenario; see [the runner guide](examples/scripts/README.md#verify-renders).
+The render verifier draws every diagram example in each Viewer Scenario; see [the runner guide](../examples/scripts/README.md#verify-renders).

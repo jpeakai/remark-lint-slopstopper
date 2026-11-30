@@ -22,7 +22,7 @@ An accepted record is never rewritten; a later decision supersedes it through a 
 
 ## Language
 
-[GLOSSARY.md](GLOSSARY.md) is the canonical vocabulary for this repo.
+[GLOSSARY.md](docs/GLOSSARY.md) is the canonical vocabulary for this repo.
 Use its terms for every identifier, filename and piece of prose, never an ad-hoc synonym.
 When a new domain term enters the code or the conversation, add it to the glossary in the same change.
 
@@ -38,6 +38,6 @@ When a new domain term enters the code or the conversation, add it to the glossa
 
 ## More
 
-- [CODING_STANDARDS.md](CODING_STANDARDS.md) for how code is written.
-- [CONTRIBUTING.md](CONTRIBUTING.md) for how to add a policy.
-- [ARCHITECTURE.md](ARCHITECTURE.md) for how the package is laid out.
+- [CODING_STANDARDS.md](docs/CODING_STANDARDS.md) for how code is written.
+- [CONTRIBUTING.md](docs/CONTRIBUTING.md) for how to add a policy.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the package is laid out.

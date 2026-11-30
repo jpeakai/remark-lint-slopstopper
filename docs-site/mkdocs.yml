@@ -14,10 +14,6 @@ hooks:
 watch:
   - ../README.md
   - ../RULES.md
-  - ../ARCHITECTURE.md
-  - ../CONTRIBUTING.md
-  - ../CODING_STANDARDS.md
-  - ../GLOSSARY.md
   - ../docs
   - ../package.json
   - ../src/mermaid/README.md
@@ -123,15 +119,15 @@ nav:
       - Standalone CLI: docs/cli.md
       - Configuration: reference/configuration.md
       - Document API: reference/document-api.md
-      - Glossary: GLOSSARY.md
+      - Glossary: docs/GLOSSARY.md
   - Internals:
       - internals/index.md
-      - Architecture: ARCHITECTURE.md
+      - Architecture: docs/ARCHITECTURE.md
       - Mermaid analysis: src/mermaid/README.md
       - Split planning: src/mermaid/splitting/README.md
       - Decisions: adrs/index.md
   - Contribute:
-      - CONTRIBUTING.md
-      - Coding standards: CODING_STANDARDS.md
+      - docs/CONTRIBUTING.md
+      - Coding standards: docs/CODING_STANDARDS.md
       - Preview this site: docs/documentation-site.md
       - Documentation conventions: docs/CONVENTIONS.md

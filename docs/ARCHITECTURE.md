@@ -1,14 +1,14 @@
 # Documentation lint architecture
 
 This package separates its Markdown policies from shared document models, language analysis and Mermaid infrastructure.
-The [remark adapter](src/remark/plugin.ts) owns configuration, native suppression and optional source edits.
+The [remark adapter](../src/remark/plugin.ts) owns configuration, native suppression and optional source edits.
 All models and caches are transient process memory.
 See [contributing](CONTRIBUTING.md) to add a policy.
-The [root export](index.ts) is a separate upstream recommended remark preset; custom policies require `@jpeakai/remark-lint-slopstopper/remark`.
+The [root export](../index.ts) is a separate upstream recommended remark preset; custom policies require `@jpeakai/remark-lint-slopstopper/remark`.
 
 ## Standalone CLI
 
-The [CLI entry point](src/cli/main.ts) supplies both the recommended preset and Custom Policies through `unified-engine`.
+The [CLI entry point](../src/cli/main.ts) supplies both the recommended preset and Custom Policies through `unified-engine`.
 The engine owns file and glob discovery, native remark configuration, ignore files and reporting.
 Convenience flags map into existing plugin options rather than defining another policy configuration format.
 
@@ -19,7 +19,7 @@ The CLI resolves each output path against its VFile working directory.
 
 `bun run build` compiles the CLI and every library entry point into JavaScript with external runtime dependencies, and emits their type declarations.
 Each `exports` entry sends Bun to the TypeScript source, and sends Node and TypeScript to the build.
-See [the CLI reference](docs/cli.md) for user-facing contracts.
+See [the CLI reference](cli.md) for user-facing contracts.
 
 ## Package boundaries
 
@@ -45,54 +45,54 @@ flowchart LR
     classDef data fill:#0f766e,stroke:#99f6e4,color:#ffffff,stroke-width:2px
 ```
 
-The host supplies its actual mdast tree to [`createDocument`](src/document/context.ts).
+The host supplies its actual mdast tree to [`createDocument`](../src/document/context.ts).
 String callers use the shared remark parser with GFM and frontmatter support.
-The [prose orchestrator](src/prose/analyze.ts) and [Mermaid orchestrator](src/mermaid/analyze.ts) dispatch enabled rules without evaluating disabled policies.
+The [prose orchestrator](../src/prose/analyze.ts) and [Mermaid orchestrator](../src/mermaid/analyze.ts) dispatch enabled rules without evaluating disabled policies.
 The remark adapter loads the Mermaid subsystem only when a Mermaid policy runs.
 Prose-only configurations do not initialise Mermaid or install its browser globals.
 
 | Policy file | Responsibility |
 | --- | --- |
-| [`prose/rules/sentence-one-per-line.ts`](src/prose/rules/sentence-one-per-line.ts) | Detect sentence layout and expose verified whitespace edits |
-| [`prose/rules/sentence-word-budget-exceeded.ts`](src/prose/rules/sentence-word-budget-exceeded.ts) | Enforce the word budget and suggest shorter sentences |
-| [`prose/rules/paragraph-sentence-budget-exceeded.ts`](src/prose/rules/paragraph-sentence-budget-exceeded.ts) | Enforce the sentence budget and suggest lexical groups |
-| [`prose/rules/list-semicolon-delimited-run.ts`](src/prose/rules/list-semicolon-delimited-run.ts) | Detect semicolon-delimited lists and promote them after a colon lead-in |
-| [`prose/rules/list-interpunct-joined-run.ts`](src/prose/rules/list-interpunct-joined-run.ts) | Detect single-line Interpunct Runs and promote them |
-| [`prose/rules/list-inline-enumeration-markers.ts`](src/prose/rules/list-inline-enumeration-markers.ts) | Detect inline enumeration markers and promote a clean sequence to a numbered list |
-| [`prose/rules/list-comma-labelled-run.ts`](src/prose/rules/list-comma-labelled-run.ts) | Detect comma-joined labelled items and promote fully labelled sentences |
-| [`prose/rules/list-comma-code-run.ts`](src/prose/rules/list-comma-code-run.ts) | Detect comma-joined code spans and promote a run that closes its sentence |
-| [`prose/rules/list-comma-plain-run.ts`](src/prose/rules/list-comma-plain-run.ts) | Detect long plain-word series and promote them after a colon lead-in |
-| [`prose/rules/list-stacked-interpunct-runs.ts`](src/prose/rules/list-stacked-interpunct-runs.ts) | Detect stacked Interpunct Runs and promote labelled lines to a nested list |
-| [`prose/rules/punctuation-em-dash-in-prose.ts`](src/prose/rules/punctuation-em-dash-in-prose.ts) | Detect em-dashes and swap unambiguous ones for parentheses or a colon |
-| [`prose/rules/punctuation-interpunct-in-prose.ts`](src/prose/rules/punctuation-interpunct-in-prose.ts) | Detect stray interpuncts outside claimed runs and swap spaced ones for commas |
-| [`mermaid/contrast/analysis.ts`](src/mermaid/contrast/analysis.ts) | Build the Surface Analysis of rendered surfaces in both themes |
-| [`mermaid/contrast/policy.ts`](src/mermaid/contrast/policy.ts) | Apply the text contrast threshold to the Surface Analysis |
-| [`mermaid/contrast/connectors.ts`](src/mermaid/contrast/connectors.ts) | Apply the 3:1 Connector threshold to the Surface Analysis |
-| [`mermaid/contrast/viewer.ts`](src/mermaid/contrast/viewer.ts) | Validate the Viewer Profile and its measured host colours |
-| [`mermaid/compat/`](src/mermaid/compat/types.ts) | Own every Mermaid distribution type, the deprecated API and checked database access |
-| [`mermaid/complexity/policy.ts`](src/mermaid/complexity/policy.ts) | Calculate VCS and report verified split recommendations |
+| [`prose/rules/sentence-one-per-line.ts`](../src/prose/rules/sentence-one-per-line.ts) | Detect sentence layout and expose verified whitespace edits |
+| [`prose/rules/sentence-word-budget-exceeded.ts`](../src/prose/rules/sentence-word-budget-exceeded.ts) | Enforce the word budget and suggest shorter sentences |
+| [`prose/rules/paragraph-sentence-budget-exceeded.ts`](../src/prose/rules/paragraph-sentence-budget-exceeded.ts) | Enforce the sentence budget and suggest lexical groups |
+| [`prose/rules/list-semicolon-delimited-run.ts`](../src/prose/rules/list-semicolon-delimited-run.ts) | Detect semicolon-delimited lists and promote them after a colon lead-in |
+| [`prose/rules/list-interpunct-joined-run.ts`](../src/prose/rules/list-interpunct-joined-run.ts) | Detect single-line Interpunct Runs and promote them |
+| [`prose/rules/list-inline-enumeration-markers.ts`](../src/prose/rules/list-inline-enumeration-markers.ts) | Detect inline enumeration markers and promote a clean sequence to a numbered list |
+| [`prose/rules/list-comma-labelled-run.ts`](../src/prose/rules/list-comma-labelled-run.ts) | Detect comma-joined labelled items and promote fully labelled sentences |
+| [`prose/rules/list-comma-code-run.ts`](../src/prose/rules/list-comma-code-run.ts) | Detect comma-joined code spans and promote a run that closes its sentence |
+| [`prose/rules/list-comma-plain-run.ts`](../src/prose/rules/list-comma-plain-run.ts) | Detect long plain-word series and promote them after a colon lead-in |
+| [`prose/rules/list-stacked-interpunct-runs.ts`](../src/prose/rules/list-stacked-interpunct-runs.ts) | Detect stacked Interpunct Runs and promote labelled lines to a nested list |
+| [`prose/rules/punctuation-em-dash-in-prose.ts`](../src/prose/rules/punctuation-em-dash-in-prose.ts) | Detect em-dashes and swap unambiguous ones for parentheses or a colon |
+| [`prose/rules/punctuation-interpunct-in-prose.ts`](../src/prose/rules/punctuation-interpunct-in-prose.ts) | Detect stray interpuncts outside claimed runs and swap spaced ones for commas |
+| [`mermaid/contrast/analysis.ts`](../src/mermaid/contrast/analysis.ts) | Build the Surface Analysis of rendered surfaces in both themes |
+| [`mermaid/contrast/policy.ts`](../src/mermaid/contrast/policy.ts) | Apply the text contrast threshold to the Surface Analysis |
+| [`mermaid/contrast/connectors.ts`](../src/mermaid/contrast/connectors.ts) | Apply the 3:1 Connector threshold to the Surface Analysis |
+| [`mermaid/contrast/viewer.ts`](../src/mermaid/contrast/viewer.ts) | Validate the Viewer Profile and its measured host colours |
+| [`mermaid/compat/`](../src/mermaid/compat/types.ts) | Own every Mermaid distribution type, the deprecated API and checked database access |
+| [`mermaid/complexity/policy.ts`](../src/mermaid/complexity/policy.ts) | Calculate VCS and report verified split recommendations |
 
-[`types.ts`](src/types.ts) defines common options, diagnostics and edits.
-[`rules.ts`](src/rules.ts) lists the policy identifiers and the order automatic edits land in.
+[`types.ts`](../src/types.ts) defines common options, diagnostics and edits.
+[`rules.ts`](../src/rules.ts) lists the policy identifiers and the order automatic edits land in.
 Mermaid parse failures are supporting diagnostics, not a separate configurable policy.
 
 ## Configuration and dispatch
 
 How does one configuration reach each policy?
 
-The [remark adapter](src/remark/plugin.ts) reads its plugin options from `.remarkrc`, or from flags the [CLI](src/cli/arguments.ts) maps into the same shape.
-Each registry rule in [`rules.ts`](src/rules.ts) stays enabled until its short name is turned off.
+The [remark adapter](../src/remark/plugin.ts) reads its plugin options from `.remarkrc`, or from flags the [CLI](../src/cli/arguments.ts) maps into the same shape.
+Each registry rule in [`rules.ts`](../src/rules.ts) stays enabled until its short name is turned off.
 
 For every enabled rule, the adapter merges the shared `options` with that rule's own settings, so a rule's value wins.
 It runs the matching orchestrator with `rules` set to that one rule, and passes every enabled policy's merged options as `policies`.
 A policy can therefore defer to another one, as the comma list rules defer to the plain-run threshold.
 The Mermaid orchestrator loads on first use only, through one shared import, because loading Mermaid installs browser globals.
 
-[`findingsForRule`](src/diagnostics.ts) keeps the rule's own Diagnostics.
+[`findingsForRule`](../src/diagnostics.ts) keeps the rule's own Diagnostics.
 A Mermaid parse failure is reported once and re-attributed to each enabled Mermaid policy as `Cannot evaluate`.
 The adapter emits every finding as a fatal remark message, then native lint comments remove suppressed ones before any edit is chosen.
 
-[`plugin.test.ts`](src/remark/plugin.test.ts) covers enabled and disabled settings, suppression and parse attribution.
+[`plugin.test.ts`](../src/remark/plugin.test.ts) covers enabled and disabled settings, suppression and parse attribution.
 
 ## Shared prose analysis
 
@@ -113,13 +113,13 @@ flowchart LR
     classDef infra fill:#475569,stroke:#cbd5e1,color:#ffffff,stroke-width:2px
 ```
 
-[`DocumentContext`](src/document/context.ts) indexes paragraphs and text nodes, then attaches one `data.language` view to each.
+[`DocumentContext`](../src/document/context.ts) indexes paragraphs and text nodes, then attaches one `data.language` view to each.
 The view exposes projected text without starting NLP.
 Its non-enumerable `sentences` getter dynamically loads Compromise and memoises one Promise per view.
 
-[`LanguageView`](src/document/language-view.ts) supplies sentence boundaries, word counts, clause signals and lexical cohesion cues.
+[`LanguageView`](../src/document/language-view.ts) supplies sentence boundaries, word counts, clause signals and lexical cohesion cues.
 These cues guide edits; they do not guarantee semantic topic boundaries.
-The [paragraph planner](src/prose/paragraph-plan.ts) owns policy-specific lexical grouping and budget-respecting break selection.
+The [paragraph planner](../src/prose/paragraph-plan.ts) owns policy-specific lexical grouping and budget-respecting break selection.
 The document language model supplies sentences without depending on prose policy.
 
 Projection maps decoded text back to original UTF-16 offsets, including escapes and entities.
@@ -127,19 +127,19 @@ Table paragraphs are excluded from running prose; blockquotes and explicit hard 
 The punctuation policies also read headings and table cells.
 
 Every edit is reparsed and compared with the original against the change its fixer declares.
-[`edits.ts`](src/document/edits.ts) proves that a layout edit keeps the tree and a glyph swap keeps its shape and every visible word.
+[`edits.ts`](../src/document/edits.ts) proves that a layout edit keeps the tree and a glyph swap keeps its shape and every visible word.
 A List Promotion must replace only its paragraph, and each policy's edits are also verified as one batch.
-[`source-text.ts`](src/document/source-text.ts) maps text nodes, separators and sentence spans back to source ranges.
+[`source-text.ts`](../src/document/source-text.ts) maps text nodes, separators and sentence spans back to source ranges.
 It refuses any glyph that an entity or escape hides.
 
-[`interpunct-runs.ts`](src/document/interpunct-runs.ts) derives each Interpunct Run once.
+[`interpunct-runs.ts`](../src/document/interpunct-runs.ts) derives each Interpunct Run once.
 The list policies and the stray-glyph policy therefore agree about which glyphs a list claims.
-The [List Promotion builder](src/prose/promotion.ts) slices item text from the source and declares the fragment the verifier must find.
+The [List Promotion builder](../src/prose/promotion.ts) slices item text from the source and declares the fragment the verifier must find.
 
 ## Mermaid analysis and split planning
 
-The [Mermaid subsystem](src/mermaid/README.md) selects actual fences from the host tree.
-Mermaid's parser and theme engine are process-wide singletons, so [`analyzeMermaid`](src/mermaid/analyze.ts) runs one job at a time.
+The [Mermaid subsystem](../src/mermaid/README.md) selects actual fences from the host tree.
+Mermaid's parser and theme engine are process-wide singletons, so [`analyzeMermaid`](../src/mermaid/analyze.ts) runs one job at a time.
 Bounded caches reuse canonical parser results while diagnostics always reflect the current host tree.
 
 Three policies read each fence:
@@ -150,14 +150,14 @@ Three policies read each fence:
 | `mermaid/contrast-text-below-aa` | Text surfaces of the Surface Analysis | 4.5:1 |
 | `mermaid/contrast-connectors-below-minimum` | Connector surfaces of the Surface Analysis | 3:1 |
 
-Both contrast policies share one Surface Analysis per fence, built by [`analyzeSurfaces`](src/mermaid/contrast/analysis.ts).
+Both contrast policies share one Surface Analysis per fence, built by [`analyzeSurfaces`](../src/mermaid/contrast/analysis.ts).
 It renders nothing; it resolves what Mermaid would paint in each viewer mode from official parser models.
-The Viewer Profile in [`viewer.ts`](src/mermaid/contrast/viewer.ts) chooses each mode's theme and canvas, and for Material for MkDocs the host colours.
-[`theme.ts`](src/mermaid/contrast/theme.ts) accepts any theme the pinned engine defines, per SLOP-0044.
+The Viewer Profile in [`viewer.ts`](../src/mermaid/contrast/viewer.ts) chooses each mode's theme and canvas, and for Material for MkDocs the host colours.
+[`theme.ts`](../src/mermaid/contrast/theme.ts) accepts any theme the pinned engine defines, per SLOP-0044.
 Theme resolution restores Mermaid's configuration whether it succeeds or fails.
 
 A Split Plan is a verified recommendation, not an edit.
-The [split planner](src/mermaid/splitting/README.md) runs only above the acceptable score, and offers overview and detail sources after independent recoverability, emitted-source and information-loss checks.
+The [split planner](../src/mermaid/splitting/README.md) runs only above the acceptable score, and offers overview and detail sources after independent recoverability, emitted-source and information-loss checks.
 Mermaid policies never edit diagram source.
 Sequence diagrams are not split because graph extraction would discard message order.
 
@@ -167,14 +167,14 @@ What does a reader see when analysis cannot finish?
 
 | Failure | Result | Implementation | Test |
 | --- | --- | --- | --- |
-| Mermaid syntax error | Each enabled Mermaid policy reports `Cannot evaluate`; that fence gets no other findings | [`diagnostics.ts`](src/diagnostics.ts) | [`plugin.test.ts`](src/remark/plugin.test.ts) |
-| Unmodelled styling, theme or diagram family | An unauditable error, never a guessed ratio | [`analysis.ts`](src/mermaid/contrast/analysis.ts) | [`analysis.test.ts`](src/mermaid/contrast/analysis.test.ts) |
-| A Connector that cannot be modelled | An unauditable connector error; the text audit continues | [`analysis.ts`](src/mermaid/contrast/analysis.ts) | [`connectors.test.ts`](src/mermaid/contrast/connectors.test.ts) |
-| Invalid options, such as an incomplete viewer host | A thrown `TypeError`; remark reports `Cannot process file` and the CLI exits 2 | [`viewer.ts`](src/mermaid/contrast/viewer.ts) | [`viewer.test.ts`](src/mermaid/contrast/viewer.test.ts) |
-| An edit that fails verification | No `fix` is offered and the finding stays | [`edits.ts`](src/document/edits.ts) | [`edits.test.ts`](src/document/edits.test.ts) |
-| Edits that verify alone but not together | The first lands; the next round reports the rest again | [`context.ts`](src/document/context.ts) | [`edits.test.ts`](src/document/edits.test.ts) |
-| A processing exception in fix mode | Nothing is written for that file | [`run.ts`](src/cli/run.ts) | [`run.test.ts`](src/cli/run.test.ts) |
-| A concepts file that exists but cannot be read | The error propagates; only an absent file is optional | [`concepts.ts`](src/document/concepts.ts) | [`concepts.test.ts`](src/document/concepts.test.ts) |
+| Mermaid syntax error | Each enabled Mermaid policy reports `Cannot evaluate`; that fence gets no other findings | [`diagnostics.ts`](../src/diagnostics.ts) | [`plugin.test.ts`](../src/remark/plugin.test.ts) |
+| Unmodelled styling, theme or diagram family | An unauditable error, never a guessed ratio | [`analysis.ts`](../src/mermaid/contrast/analysis.ts) | [`analysis.test.ts`](../src/mermaid/contrast/analysis.test.ts) |
+| A Connector that cannot be modelled | An unauditable connector error; the text audit continues | [`analysis.ts`](../src/mermaid/contrast/analysis.ts) | [`connectors.test.ts`](../src/mermaid/contrast/connectors.test.ts) |
+| Invalid options, such as an incomplete viewer host | A thrown `TypeError`; remark reports `Cannot process file` and the CLI exits 2 | [`viewer.ts`](../src/mermaid/contrast/viewer.ts) | [`viewer.test.ts`](../src/mermaid/contrast/viewer.test.ts) |
+| An edit that fails verification | No `fix` is offered and the finding stays | [`edits.ts`](../src/document/edits.ts) | [`edits.test.ts`](../src/document/edits.test.ts) |
+| Edits that verify alone but not together | The first lands; the next round reports the rest again | [`context.ts`](../src/document/context.ts) | [`edits.test.ts`](../src/document/edits.test.ts) |
+| A processing exception in fix mode | Nothing is written for that file | [`run.ts`](../src/cli/run.ts) | [`run.test.ts`](../src/cli/run.test.ts) |
+| A concepts file that exists but cannot be read | The error propagates; only an absent file is optional | [`concepts.ts`](../src/document/concepts.ts) | [`concepts.test.ts`](../src/document/concepts.test.ts) |
 
 Terms in Title Case, such as Surface Analysis and Connector, are defined in the [glossary](GLOSSARY.md).
 
@@ -228,7 +228,7 @@ Suppression runs before the adapter selects fixes.
 Each round applies the visible edits of one policy, the first in fix order that has any.
 List promotions land before glyph swaps, and sentence layout lands last.
 
-[`applyEdits`](src/document/edits.ts) rejects overlapping ranges and applies edits from the end of the source.
+[`applyEdits`](../src/document/edits.ts) rejects overlapping ranges and applies edits from the end of the source.
 The adapter reparses after each changed round and reports again until stable.
 Its compiler returns the edited source, preserving unrelated formatting instead of serialising the entire Markdown tree.
 
@@ -261,7 +261,7 @@ erDiagram
     class LanguageSentence,Diagnostic,TextEdit data
 ```
 
-`LanguageSentence` is the sentence model from [`document/language-view.ts`](src/document/language-view.ts).
+`LanguageSentence` is the sentence model from [`document/language-view.ts`](../src/document/language-view.ts).
 Each view belongs to one paragraph or text node, and resolves zero or more sentences on demand.
 Each diagnostic contains a rule identifier, message and absolute UTF-16 range; its optional edit contains a replacement range and text.
 Diagnostics are returned results, not stored fields on `DocumentContext`.
@@ -270,7 +270,7 @@ Containment edges summarise descendants rather than immediate mdast parent relat
 
 Each reporting round creates its own document context.
 Node projections and language views live in context-local WeakMaps.
-[`memoBySource`](src/mermaid/parsing/engine.ts) bounds official parser-result caches and returns cloned values.
+[`memoBySource`](../src/mermaid/parsing/engine.ts) bounds official parser-result caches and returns cloned values.
 The adapter recomputes diagnostics from the actual tree; it has no cross-document diagnostic cache.
 No database or message broker participates in these relationships.
 
@@ -305,7 +305,7 @@ sequenceDiagram
     Note over V,N: No global dictionary mutation
 ```
 
-[`concepts.ts`](src/document/concepts.ts) uses `VFile.cwd` through the adapter.
+[`concepts.ts`](../src/document/concepts.ts) uses `VFile.cwd` through the adapter.
 
 Direct `createDocument` callers can pass `cwd`, which defaults to the process working directory.
 Only that directory's `CONCEPTS.md` is inspected; there is no ancestor search.

@@ -2,7 +2,7 @@
 
 This reference covers the custom policies exported by `@jpeakai/remark-lint-slopstopper/remark` and the upstream rules enabled by the root `@jpeakai/remark-lint-slopstopper` preset.
 The root preset does not automatically enable the custom policies.
-See [configuration](README.md#enable-custom-policies), [contributing](CONTRIBUTING.md) and [architecture](ARCHITECTURE.md).
+See [configuration](README.md#enable-custom-policies), [contributing](docs/CONTRIBUTING.md) and [architecture](docs/ARCHITECTURE.md).
 
 ## Entry points and severity
 

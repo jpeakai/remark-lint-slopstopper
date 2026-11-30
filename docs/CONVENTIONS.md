@@ -7,14 +7,15 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 ## Dialect
 
 - **Flavour:** standard, with the ADR surface on `okf-yaml`
-- **Docs taxonomy:** root reference docs (`ARCHITECTURE.md`, `RULES.md`), a `README.md` architecture note beside each subsystem under `src/`, and flat kebab-case topic files under `docs/` *(defaulted)*
-- **Glossary:** `GLOSSARY.md` at root, one H2 per Title Case term in alphabetical order under one relationship diagram, new terms added in the same change
+- **Docs taxonomy:** `RULES.md` is the only root reference doc, and contributor and agent references live under `docs/`.
+  Each subsystem under `src/` keeps a `README.md` architecture note, and topic files under `docs/` stay flat and kebab-case *(defaulted)*
+- **Glossary:** `docs/GLOSSARY.md`, one H2 per Title Case term in alphabetical order under one relationship diagram, new terms added in the same change
 - **ADR layout:** `okf-yaml`, with records authored in `adrs/NNNN-slug.yml` and markdown generated from them
 - **Record ids:** prefixed `SLOP-`, enforced by the id pattern in `adrs/record.schema.json`
 - **Generated paths:** `adrs/*.md` and `adrs/graph.*`
 - **Regenerate:** `make fix`, and `make ci` asserts the tree is clean afterwards
 - **Agent files:** `AGENTS.md` at root is canonical, and `CLAUDE.md` beside it holds only `@AGENTS.md`; no nested agent files
-- **Ticketing:** GitHub Issues, per `TICKETING.md`
+- **Ticketing:** GitHub Issues, per `docs/TICKETING.md`
 - **Changelog:** `CHANGELOG.md` at root, Keep a Changelog with SemVer, and its section for a version is that release's notes
 - **Proposals and RFCs:** not used *(defaulted)*
 
@@ -23,14 +24,14 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | Path | Charter | Audience | Changes when |
 |---|---|---|---|
 | `README.md` | Orientation, install, configuration and routing | Consumers | Purpose or entry points change |
-| `CONTRIBUTING.md` | How to add a policy, extend the document model and verify a change | Contributors | The dev workflow changes |
-| `CODING_STANDARDS.md` | How code is written, with pointers to the tool configs that enforce it | Contributors and Agents | A coding convention is adopted or retired |
+| `docs/CONTRIBUTING.md` | How to add a policy, extend the document model and verify a change | Contributors | The dev workflow changes |
+| `docs/CODING_STANDARDS.md` | How code is written, with pointers to the tool configs that enforce it | Contributors and Agents | A coding convention is adopted or retired |
 | `AGENTS.md` | Agent invariants and pointers, no restated conventions | Agents | Commands or hard boundaries change |
 | `CLAUDE.md` | Exactly `@AGENTS.md`, nothing else | Claude Code | Never |
-| `GLOSSARY.md` | Ubiquitous language, one canonical term per concept | Both | A domain term enters code or conversation |
-| `ARCHITECTURE.md` | Package boundaries, shared models, event and data flow | Contributors | A shared contract changes |
+| `docs/GLOSSARY.md` | Ubiquitous language, one canonical term per concept | Both | A domain term enters code or conversation |
+| `docs/ARCHITECTURE.md` | Package boundaries, shared models, event and data flow | Contributors | A shared contract changes |
 | `RULES.md` | Reference for every lint rule, its options and its verified examples | Consumers | A rule, option or default changes |
-| `TICKETING.md` | How work is tracked in GitHub Issues | Contributors and Agents | The ticketing workflow changes |
+| `docs/TICKETING.md` | How work is tracked in GitHub Issues | Contributors and Agents | The ticketing workflow changes |
 | `src/**/README.md` | Architecture of the subsystem in that directory | Contributors | That subsystem's design changes |
 | `examples/` | Runnable remark configs, numbered diagram comparisons and repair guidance | Consumers | An entry point, option or example changes |
 | `examples/scripts/` | Diagram repair runner and local skill selection | Contributors | The repair workflow changes |
@@ -51,9 +52,14 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 
 ## Naming
 
-- Root meta-files are UPPERCASE.
+- Repository meta-files are UPPERCASE, whether at root or under `docs/`.
+- The root keeps only the agent files and these meta-files, and the rest live in `docs/`:
+  - `README.md`
+  - `RULES.md`
+  - `CHANGELOG.md`
+  - `LICENSE`
 - A subsystem's architecture note is the `README.md` of its directory.
-- Files inside `docs/` are lowercase kebab-case.
+- Topic files inside `docs/` are lowercase kebab-case.
 - Records are `NNNN-slug.yml`, and a number is never reused.
 
 ## Pointers

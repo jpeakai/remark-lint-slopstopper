@@ -6,11 +6,11 @@ Adding a custom policy does not automatically enable it in the root preset.
 
 ## Add a prose rule
 
-1. Add its identifier to `PolicyRuleId` in [`src/types.ts`](src/types.ts) and `PROSE_RULES` in [`src/rules.ts`](src/rules.ts).
+1. Add its identifier to `PolicyRuleId` in [`src/types.ts`](../src/types.ts) and `PROSE_RULES` in [`src/rules.ts`](../src/rules.ts).
 2. Implement the check under `src/prose/rules/` and colocate its behaviour tests.
-3. Register the check in [`src/prose/analyze.ts`](src/prose/analyze.ts), which selects enabled rules and supplies the shared context and every enabled policy's options.
+3. Register the check in [`src/prose/analyze.ts`](../src/prose/analyze.ts), which selects enabled rules and supplies the shared context and every enabled policy's options.
 4. Return `Diagnostic[]` with the full identifier, a useful message and absolute UTF-16 source ranges.
-5. Document the rule and verified examples in [RULES.md](RULES.md), and update [README](README.md) for configuration or default changes.
+5. Document the rule and verified examples in [RULES.md](../RULES.md), and update [README](../README.md) for configuration or default changes.
 
 Keep policy decisions in the rule; put reusable source projections and language models in `src/document/`.
 Every enabled custom rule is an error.
@@ -93,20 +93,20 @@ Missing concepts files are optional, while other read failures remain visible.
 ## Add a Mermaid policy
 
 1. Add the identifier to `PolicyRuleId` and `MERMAID_RULES` in the common registry.
-2. Implement it in the appropriate Mermaid subsystem and register dispatch in [`src/mermaid/analyze.ts`](src/mermaid/analyze.ts).
+2. Implement it in the appropriate Mermaid subsystem and register dispatch in [`src/mermaid/analyze.ts`](../src/mermaid/analyze.ts).
 3. Extend the analyser's enabled-rule guard so a configuration containing only the new policy still executes.
 4. Reuse canonical statistics and the fence reporter for Markdown positions.
 5. Cover enabled and disabled behaviour, malformed syntax, multiple fences, source positions and style isolation.
 
-Document the policy's identifier, options, example findings, corrections and fixer limits in [RULES.md](RULES.md).
+Document the policy's identifier, options, example findings, corrections and fixer limits in [RULES.md](../RULES.md).
 
 Keep official parser access within the serial Mermaid job.
 
-Import Mermaid's internal types from [`compat/types.ts`](src/mermaid/compat/types.ts) and read databases through [`compat/shapes.ts`](src/mermaid/compat/shapes.ts), never from `mermaid/dist/` directly.
+Import Mermaid's internal types from [`compat/types.ts`](../src/mermaid/compat/types.ts) and read databases through [`compat/shapes.ts`](../src/mermaid/compat/shapes.ts), never from `mermaid/dist/` directly.
 Do not extract diagram syntax with regular expressions when the canonical parser model supplies it.
-For colour assertions, read the Surface Analysis from `analyzeSurfaces` in [`contrast/analysis.ts`](src/mermaid/contrast/analysis.ts) and keep thresholds in the policy.
+For colour assertions, read the Surface Analysis from `analyzeSurfaces` in [`contrast/analysis.ts`](../src/mermaid/contrast/analysis.ts) and keep thresholds in the policy.
 Report its `unsupported` entries rather than treating a partial analysis as a pass.
-Consult the [Mermaid README](src/mermaid/README.md) and [split planner README](src/mermaid/splitting/README.md) for their local contracts.
+Consult the [Mermaid README](../src/mermaid/README.md) and [split planner README](../src/mermaid/splitting/README.md) for their local contracts.
 
 ## Add an automatic edit deliberately
 
@@ -120,7 +120,7 @@ Declare the exact change the edit makes:
 | `replace-paragraph` | A List Promotion |
 
 Offer no edit when the input is ambiguous, and leave the finding for a human.
-Add the policy to `FIX_ORDER` in [`src/rules.ts`](src/rules.ts); the adapter applies one policy's visible edits per round in that order.
+Add the policy to `FIX_ORDER` in [`src/rules.ts`](../src/rules.ts); the adapter applies one policy's visible edits per round in that order.
 Preserve the `validateBatch` check in the prose orchestrator, which verifies each policy's edits together.
 
 Source ranges must not overlap.
@@ -136,7 +136,7 @@ The tools have separate responsibilities, described in [Coding standards](CODING
 `bun run lint` checks both without changing files.
 
 For documentation-site changes, run `make site` and review `make site-serve` locally.
-See [the site workflow](docs/documentation-site.md) for the source map and preview address.
+See [the site workflow](documentation-site.md) for the source map and preview address.
 
 For CLI changes, run `bun run build` and `node dist/cli.js --help` as well as the package checks.
 Verify the packed binary when changing dependencies, exports or the `bin` entry.
@@ -156,7 +156,7 @@ Write tests to the [coding standards](CODING_STANDARDS.md).
 For Mermaid changes, use the multi-diagram corpus and independently verify complete split outcomes where affected.
 For documentation diagrams, run the published Mermaid parse, complexity and dual-theme contrast gate.
 
-Update the [package architecture](ARCHITECTURE.md) for shared contract changes, the [Mermaid README](src/mermaid/README.md) for subsystem changes, and the [splitting README](src/mermaid/splitting/README.md) for planner changes.
+Update the [package architecture](ARCHITECTURE.md) for shared contract changes, the [Mermaid README](../src/mermaid/README.md) for subsystem changes, and the [splitting README](../src/mermaid/splitting/README.md) for planner changes.
 
 ## Release a version
 

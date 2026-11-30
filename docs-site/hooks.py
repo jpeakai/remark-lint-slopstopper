@@ -9,9 +9,9 @@ from mkdocs.structure.files import File
 ROOT = Path(__file__).resolve().parent.parent
 REPOSITORY = "https://github.com/jpeakai/remark-lint-stopslop"
 ROOT_PAGES = (
-    "README.md", "RULES.md", "ARCHITECTURE.md", "CONTRIBUTING.md",
-    "CODING_STANDARDS.md", "GLOSSARY.md", "AGENTS.md", "TICKETING.md",
-    "docs/CONVENTIONS.md", "docs/documentation-site.md", "docs/cli.md",
+    "README.md", "RULES.md", "AGENTS.md",
+    "docs/ARCHITECTURE.md", "docs/CONTRIBUTING.md", "docs/CODING_STANDARDS.md",
+    "docs/GLOSSARY.md", "docs/TICKETING.md", "docs/CONVENTIONS.md", "docs/documentation-site.md", "docs/cli.md",
     "src/mermaid/README.md", "src/mermaid/splitting/README.md",
 )
 

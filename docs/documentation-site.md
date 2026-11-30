@@ -56,7 +56,7 @@ To redeploy without a release, run `gh workflow run docs.yml --ref main`.
 | --- | --- |
 | Landing page, guides, examples and API summaries | `docs-site/docs/` |
 | Rule details | `RULES.md` |
-| Package architecture | `ARCHITECTURE.md` |
+| Package architecture | `docs/ARCHITECTURE.md` |
 | Mermaid subsystem contracts | The relevant `src/**/README.md` |
 | Accepted decisions | The YAML sources under `adrs/`, then `make fix` |
 | Navigation and Markdown extensions | `docs-site/mkdocs.yml` |

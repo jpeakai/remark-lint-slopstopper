@@ -4,8 +4,8 @@ This subsystem checks actual Mermaid code fences for visual complexity, readable
 It uses official parser models and reports positioned errors through the custom remark plugin.
 It does not edit diagram source automatically.
 
-Start with the [package architecture](../../ARCHITECTURE.md) for the document and event models, configuration and failure propagation.
-Read [contributing](../../CONTRIBUTING.md) to add a policy.
+Start with the [package architecture](../../docs/ARCHITECTURE.md) for the document and event models, configuration and failure propagation.
+Read [contributing](../../docs/CONTRIBUTING.md) to add a policy.
 The [split planner](splitting/README.md) documents its own architecture and contracts; this page treats it as one component.
 
 ## Architecture

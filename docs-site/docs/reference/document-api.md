@@ -70,4 +70,4 @@ Entities, escapes, links and inline formatting change the mapping.
 Inline code projects as `CODE`.
 Offsets use UTF-16 code units rather than byte positions.
 
-See [Contributing](../CONTRIBUTING.md#reuse-the-document-model) for policy authoring and [vocabulary](../guides/vocabulary.md) for Concepts Files.
+See [Contributing](../docs/CONTRIBUTING.md#reuse-the-document-model) for policy authoring and [vocabulary](../guides/vocabulary.md) for Concepts Files.
