@@ -104,6 +104,11 @@ Anything under `Unreleased` is on `main` but not yet released.
   As SVG text it has no box and sits straight on its lane, and on `mkdocs-material` it keeps an authored colour there.
   It takes only the first declaration of its link style, and a label whose edge crosses lanes is measured on every lane between the edge's ends.
 - A swimlane node outside every lane is measured in the Default Lane Mermaid 12.4 draws for it, with the next palette slot, instead of on the page.
+- A swimlane edge label under `automaticLaneOrdering` is measured on the lanes Mermaid 12.4 stacks between its edge's ends, not on every lane.
+- A swimlane edge label whose edge ends on a lane itself is also measured on those lanes' title strips and on every node and Nested Box they hold, where Mermaid may place it.
+- A `handDrawn` swimlane lane's body is measured as the palette hatching a colour theme gives it, or as what lies behind it, instead of an authored fill that reaches only its title strip.
+- A Nested Box, a subgraph inside a swimlane lane, is measured as the flowchart subgraph box Mermaid draws, with its own `htmlLabels` setting, pen and `neo` shadow.
+  Its title, which the layout leaves no room for, is also measured beneath each of its children, so one hidden by an opaque child now fails.
 - A use case edge label is measured in the theme's text colour, never its edge's authored colour, which Mermaid sets on the line alone.
   As SVG text it sits on one layer of its translucent box, over the line under it.
   `mkdocs-material`: as SVG text it is measured in `text`, on the backdrop and line its cleared box shows.

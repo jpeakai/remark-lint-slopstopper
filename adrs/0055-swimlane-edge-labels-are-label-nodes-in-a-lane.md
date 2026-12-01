@@ -3,7 +3,7 @@ type: Architecture Decision
 title: A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends
 description: Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles
 tags: [mermaid, contrast, accessibility, viewer]
-status: accepted
+status: superseded
 accepted_on: 2026-12-02
 enforced_in:
   - src/mermaid/contrast/rendered.ts, which measures a swimlane edge label through the node's htmlLabels setting and its first link style alone, with no box behind SVG text, on each lane between its edge's ends and over its line, and puts the nodes outside every lane in the Default Lane Mermaid adds
@@ -17,6 +17,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- Superseded by [SLOP-0058](0058-swimlane-labels-are-measured-on-the-lanes-mermaid-stacks-between-their-ends.md) (the Label Node model stands, and the lane order, lane-ended edges, handDrawn lane bodies and nested boxes now follow Chromium's paint)
 - Extends [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the swimlane edge labels its authored fixtures left out follow the Label Colour Precedence as Label Nodes)
 - See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the swimlane edge labels are verified against browser paint like every other surface)
 

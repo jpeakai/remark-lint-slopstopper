@@ -796,7 +796,7 @@
         "file": "0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md",
         "title": "A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends",
         "description": "Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles",
-        "status": "accepted",
+        "status": "superseded",
         "tags": "mermaid, contrast, accessibility, viewer"
       }
     },
@@ -824,6 +824,19 @@
         "description": "Measure use case edge labels as HTML and SVG text as Mermaid draws them",
         "status": "accepted",
         "tags": "mermaid, contrast, accessibility, usecase, viewer"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0058",
+        "label": "0058",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0058-swimlane-labels-are-measured-on-the-lanes-mermaid-stacks-between-their-ends.md",
+        "title": "A swimlane edge label is measured as a Label Node on each lane Mermaid stacks between its edge's ends, and one whose edge ends on a lane on everything those lanes hold",
+        "description": "Swimlane labels follow Mermaid's lane order, lane-ended edges and nested boxes",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, viewer"
       }
     },
     {
@@ -2111,6 +2124,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0055-superseded_by-SLOP-0058",
+        "source": "SLOP-0055",
+        "target": "SLOP-0058",
+        "label": "superseded by",
+        "relation": "superseded_by",
+        "note": "the Label Node model stands, and the lane order, lane-ended edges, handDrawn lane bodies and nested boxes now follow Chromium's paint"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0055-extends-SLOP-0053",
         "source": "SLOP-0055",
         "target": "SLOP-0053",
@@ -2197,6 +2220,36 @@
         "label": "see also",
         "relation": "see_also",
         "note": "use case edge labels are also drawn as SVG text under the deprecated flowchart.htmlLabels setting, which the fixtures now cover"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0058-supersedes-SLOP-0055",
+        "source": "SLOP-0058",
+        "target": "SLOP-0055",
+        "label": "supersedes",
+        "relation": "supersedes",
+        "note": "the Label Node model stands; the lane order, lane-ended edges, handDrawn lane bodies and nested boxes it left unverified now follow Chromium's paint"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0058-see_also-SLOP-0046",
+        "source": "SLOP-0058",
+        "target": "SLOP-0046",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the swimlane paths are verified against browser paint like every other surface"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0058-see_also-SLOP-0051",
+        "source": "SLOP-0058",
+        "target": "SLOP-0051",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "a handDrawn lane's body is measured as the flat colour of the pen a palette rule gives its hatching"
       }
     },
     {
