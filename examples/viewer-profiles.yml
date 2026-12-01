@@ -14,6 +14,8 @@
       accent: "#664096"
       clusterFill: "#e5dee9"
       accentText: "#fff"
+      line: "#746b80"
+      pageText: "#24202c"
     dark:
       canvas: "#101114"
       text: "#e3e0e9"
@@ -22,3 +24,5 @@
       accent: "#c3b0fd"
       clusterFill: "#343039"
       accentText: "#fff"
+      line: "#95909e"
+      pageText: "#e3e0e9"

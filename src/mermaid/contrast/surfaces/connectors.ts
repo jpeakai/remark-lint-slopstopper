@@ -48,15 +48,30 @@ const architecture: FamilyConnectors = (ctx) => {
 };
 
 // .relationshipLine { stroke: relationColor }, and its markers share that colour.
-const requirement: FamilyConnectors = (ctx) =>
-  only(
-    listGetter(ctx.db, "getRelationships").length
+// Material's .relationshipLine and marker rules repaint the line and the
+// arrowhead in its edge colour; its bare line rule paints the cross of a
+// containment marker, whose circle keeps the theme.
+const requirement: FamilyConnectors = (ctx) => {
+  const relations = listGetter<{ type?: string }>(ctx.db, "getRelationships");
+  const { host } = ctx;
+
+  if (!relations.length) {
+    return only([]);
+  }
+
+  return only([
+    surface("requirement relation line", host?.edge ?? ctx.vars.relationColor, ctx.page),
+    ...(relations.some((relation) => relation.type !== "contains")
+      ? [surface("requirement relation arrowhead", host?.edge ?? ctx.vars.relationColor, ctx.page)]
+      : []),
+    ...(host && relations.some((relation) => relation.type === "contains")
       ? [
-          surface("requirement relation line", ctx.vars.relationColor, ctx.page),
-          surface("requirement relation arrowhead", ctx.vars.relationColor, ctx.page),
+          surface("requirement containment circle", ctx.vars.relationColor, ctx.page),
+          surface("requirement containment cross", host.line, ctx.page),
         ]
-      : [],
-  );
+      : []),
+  ]);
+};
 
 // Each branch's edges take its section colour, .section-edge-N { stroke: cScale(N+1) }.
 const mindmap: FamilyConnectors = (ctx) => {
@@ -97,14 +112,21 @@ const treeView: FamilyConnectors = (ctx) => {
 };
 
 // A relation line is its own colour or #444444; its arrowhead has no fill of
-// its own and inherits the diagram's text paint.
+// its own and inherits the diagram's text paint. The renderer draws the first
+// relation as an SVG line and the rest as paths, so Material's bare line rule
+// repaints only the first; its marker rule fills every arrowhead.
 const c4: FamilyConnectors = (ctx) => {
   const rels = listGetter<{ from: string; to: string; lineColor?: string }>(ctx.db, "getRels");
+  const { host } = ctx;
 
   return only(
-    rels.flatMap((rel) => [
-      surface(`relation ${rel.from} → ${rel.to} line`, rel.lineColor ?? "#444444", ctx.page),
-      surface(`relation ${rel.from} → ${rel.to} arrowhead`, ctx.vars.textColor, ctx.page),
+    rels.flatMap((rel, index) => [
+      surface(
+        `relation ${rel.from} → ${rel.to} line`,
+        host && index === 0 ? host.line : (rel.lineColor ?? "#444444"),
+        ctx.page,
+      ),
+      surface(`relation ${rel.from} → ${rel.to} arrowhead`, host?.edge ?? ctx.vars.textColor, ctx.page),
     ]),
   );
 };
@@ -119,7 +141,9 @@ const timeline: FamilyConnectors = (ctx) => {
 
   return only([
     surface("timeline line", colour(styled) ? styled : "black", ctx.page),
-    surface("timeline arrowhead", ctx.vars.textColor, ctx.page),
+
+    // Material's marker rule fills the arrowhead's marker with its edge colour.
+    surface("timeline arrowhead", ctx.host?.edge ?? ctx.vars.textColor, ctx.page),
   ]);
 };
 
@@ -167,8 +191,9 @@ const block: FamilyConnectors = (ctx) => {
   return only(
     edges.length
       ? [
-          surface("block edge line", ctx.vars.lineColor, ctx.page),
-          surface("block edge arrowhead", ctx.vars.lineColor, ctx.page),
+          // Material's .flowchart-link and marker rules use its edge colour.
+          surface("block edge line", ctx.host?.edge ?? ctx.vars.lineColor, ctx.page),
+          surface("block edge arrowhead", ctx.host?.edge ?? ctx.vars.lineColor, ctx.page),
         ]
       : [],
   );

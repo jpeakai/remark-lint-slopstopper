@@ -1,6 +1,6 @@
 import { parse as mermaidParse } from "@mermaid-js/parser";
 import type { ArchitectureDB, BlockDB, C4DB, PacketDB, RequirementDB } from "../../compat/types.ts";
-import { compositeOver } from "../colors.ts";
+import { compositeOver, withOpacity } from "../colors.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
 
 export function packetSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -23,7 +23,7 @@ export function packetSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 }
 
 export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v } = ctx;
+  const { vars: v, host } = ctx;
   const db = ctx.db as RequirementDB;
 
   for (const item of [...db.getRequirements().values(), ...db.getElements().values()]) {
@@ -31,29 +31,42 @@ export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void 
       throw new Error("requirement custom styles are not modeled");
     }
 
-    add(item.name, v.requirementTextColor, v.requirementBackground);
+    // Material's .node shape and .nodeLabel rules repaint each box and its text.
+    add(item.name, host?.text ?? v.requirementTextColor, host?.nodeFill ?? v.requirementBackground);
   }
 
+  // Its .edgeLabel rules set the label box to the canvas and the text to its edge colour.
   if (db.getRelationships().length) {
-    add("relationship labels", v.relationLabelColor, v.relationLabelBackground);
+    add("relationship labels", host?.edge ?? v.relationLabelColor, host?.canvas ?? v.relationLabelBackground);
   }
 }
 
 export function blockSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v } = ctx;
+  const { vars: v, host } = ctx;
   const db = ctx.db as BlockDB;
 
-  for (const block of db.getBlocksFlat()) {
-    if (!visibleBlock(block)) {
-      continue;
+  // A block is drawn over every composite that contains it. A composite keeps
+  // Mermaid's half-faded cluster fill, which outranks Material's .node rect rule;
+  // Material's .node shape and .nodeLabel rules repaint every other block and
+  // all their text.
+  const text = host?.text ?? v.nodeTextColor ?? v.textColor;
+  const visit = (blocks: Block[], behind: string): void => {
+    for (const block of blocks) {
+      const background = compositeOver(blockFill(block, ctx), behind);
+
+      if (visibleBlock(block)) {
+        paintBlock(block, (name) => add(name, text, background));
+      }
+
+      visit(block.children ?? [], visibleBlock(block) ? background : behind);
     }
+  };
 
-    rejectBlockStyles(block);
-    add(block.label ?? block.id, v.nodeTextColor ?? v.textColor, block.children?.length ? v.clusterBkg : v.mainBkg);
-  }
+  visit(db.getBlocks(), ctx.page);
 
+  // Its .edgeLabel rules set the label box to the canvas and the text to its edge colour.
   if (db.getEdges().some((e) => e.label)) {
-    add("edge labels", v.textColor, v.edgeLabelBackground);
+    add("edge labels", host?.edge ?? v.textColor, host?.canvas ?? v.edgeLabelBackground);
   }
 }
 
@@ -61,9 +74,13 @@ export function architectureSurfaces(ctx: SurfaceContext, add: AddSurface): void
   const { vars: v } = ctx;
   const db = ctx.db as ArchitectureDB;
 
+  // Every title is the only text of its group, which Material's
+  // text:not([class]):last-child rule paints in its label colour.
+  const title = ctx.host?.text ?? v.textColor;
+
   for (const item of [...db.getServices(), ...db.getGroups()]) {
     if (item.title) {
-      add(item.title, v.textColor);
+      add(item.title, title);
     }
 
     // Unknown named icons are replaced by their name in a blue square by
@@ -80,7 +97,7 @@ export function architectureSurfaces(ctx: SurfaceContext, add: AddSurface): void
 
   for (const edge of db.getEdges()) {
     if (edge.title) {
-      add(edge.title, v.textColor);
+      add(edge.title, title);
     }
   }
 }
@@ -109,8 +126,15 @@ export function c4Surfaces(ctx: SurfaceContext, add: AddSurface): void {
       : page;
   };
 
+  // Material's text:not([class]):last-child rule reaches the last text drawn
+  // in each boundary, the relationships' group and the root: a boundary's
+  // description, else its type, else its label; the last relationship's
+  // technology, else its label; and the title, drawn last.
+  const { host } = ctx;
+  const last = lastText(host, add);
+
   for (const boundary of boundaries.filter((b) => b.alias !== "global")) {
-    add(boundary.alias, boundary.fontColor ?? "black", backgroundOf(boundary.alias));
+    last(boundary.alias, boundary.fontColor ?? "black", backgroundOf(boundary.alias), boundaryTyped(boundary));
   }
 
   for (const shape of db.getC4ShapeArray()) {
@@ -124,14 +148,48 @@ export function c4Surfaces(ctx: SurfaceContext, add: AddSurface): void {
     );
   }
 
-  for (const rel of db.getRels()) {
-    add(`relationship ${rel.label.text}`, rel.textColor ?? "#444444");
-  }
+  c4Relationships(db.getRels(), page, { add, last });
 
   if (db.getTitle()) {
-    add("C4 title", "black");
+    add("C4 title", host?.text ?? "black");
   }
 }
+
+const boundaryTyped = (boundary: { type?: { text?: string }; descr?: { text?: string } }): boolean =>
+  Boolean(boundary.type?.text || boundary.descr?.text);
+
+type Rel = ReturnType<C4DB["getRels"]>[number];
+
+function c4Relationships(
+  rels: Rel[],
+  page: string,
+  { add, last }: { add: AddSurface; last: ReturnType<typeof lastText> },
+): void {
+  for (const [index, rel] of rels.entries()) {
+    const name = `relationship ${rel.label.text}`;
+    const themed = rel.textColor ?? "#444444";
+
+    if (index === rels.length - 1) {
+      last(name, themed, page, Boolean(rel.techn?.text));
+    } else {
+      add(name, themed);
+    }
+  }
+}
+
+// A group whose last text Material repaints: without a host, or when other
+// texts precede it, the themed text remains too.
+const lastText =
+  (host: SurfaceContext["host"], add: AddSurface) =>
+  (name: string, themed: string, background: string, others: boolean): void => {
+    if (!host || others) {
+      add(name, themed, background);
+    }
+
+    if (host) {
+      add(`${name} last line`, host.text, background);
+    }
+  };
 
 export async function eventmodelingSurfaces(ctx: SurfaceContext, add: AddSurface): Promise<void> {
   const { vars: v, source, page } = ctx;
@@ -166,15 +224,29 @@ export async function eventmodelingSurfaces(ctx: SurfaceContext, add: AddSurface
       throw new Error(`eventmodeling entity type ${frame.modelEntityType} is not modeled`);
     }
 
-    add(frame.entityIdentifier, v.textColor, compositeOver(fill, compositeOver(laneFill, page)));
+    // A card's HTML text sets no colour, so on Material it inherits the page's.
+    add(frame.entityIdentifier, ctx.host?.pageText ?? v.textColor, compositeOver(fill, compositeOver(laneFill, page)));
   }
 
   for (const lane of lanes) {
-    add(`swimlane ${lane}`, v.textColor, laneFill);
+    // Material's text:not([class]):last-child rule reaches each lane title.
+    add(`swimlane ${lane}`, ctx.host?.text ?? v.textColor, laneFill);
   }
 }
 
 type Block = ReturnType<BlockDB["getBlocksFlat"]>[number];
+
+// A composite without a label draws no text.
+function paintBlock(block: Block, label: (name: string) => void): void {
+  rejectBlockStyles(block);
+
+  if (block.type !== "composite" || block.label) {
+    label(block.label ?? block.id);
+  }
+}
+
+const blockFill = (block: Block, ctx: SurfaceContext): string =>
+  block.type === "composite" ? withOpacity(ctx.vars.clusterBkg, 0.5) : (ctx.host?.nodeFill ?? ctx.vars.mainBkg);
 
 function visibleBlock(block: Block): boolean {
   return block.id !== "root" && block.type !== "space";

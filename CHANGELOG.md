@@ -16,7 +16,13 @@ Anything under `Unreleased` is on `main` but not yet released.
 - Flowchart, class and state titles are measured in `textColor`, the colour Mermaid fills them with.
 - Class relation multiplicities are now measured.
 - `mkdocs-material`: number badges sit on the edge colour, state notes use the label colour, and class and sequence arrowheads keep the theme's line colour.
-- `mkdocs-material`: a family Material restyles without a model in this profile is reported as unauditable; RULES.md lists the families it measures.
+- `mkdocs-material`: every family is measured in the colours Material paints, so none is unauditable on Material; RULES.md lists what each family takes.
+- `mkdocs-material`: every host anchor is required, including `accentText` and the new `line` and `pageText`.
+  A numbered sequence diagram is no longer unauditable for a missing one.
+- `mkdocs-material`: a diagram that sets its own `themeCSS` is measured in Mermaid's default theme, because it replaces Material's stylesheet.
+- Timeline titles are now measured, nodes in their own section colour, and events under the brightness Mermaid draws them with.
+  Some timelines that passed before now fail.
+- Block diagram blocks inside a composite are measured over its faded fill, and a composite without a label is no longer measured.
 
 ### Added
 

@@ -16,6 +16,8 @@ const LIGHT = {
   accent: "#526cfe",
   clusterFill: "#00000012",
   accentText: "#ffffff",
+  line: "#5f6b7a",
+  pageText: "#000000de",
 };
 const DARK = { ...LIGHT, canvas: "#1e2129", text: "#d5d8e2", edge: "#d5d8e2", clusterFill: "#e3e5ec1f" };
 
@@ -41,6 +43,10 @@ test("the github viewer keeps the existing canvas defaults and rejects host colo
 test("mkdocs-material requires every measured anchor in both modes", () => {
   assert.throws(() => resolveViewer({ viewer: "mkdocs-material" }), /needs host.light with measured canvas, text/);
   assert.throws(() => resolveViewer(material({ ...LIGHT, edge: undefined } as never)), /host.light is missing edge/);
+  assert.throws(
+    () => resolveViewer(material({ ...LIGHT, accentText: undefined } as never)),
+    /host.light is missing accentText/,
+  );
   assert.throws(
     () => resolveViewer(material(LIGHT, { ...DARK, glow: "#fff" })),
     /host.dark.glow is not a known anchor/,
@@ -87,24 +93,33 @@ test("Material renders unstyled families with the default theme in its dark pale
   assert.ok(hosted.some((finding) => /^diagram title: .* in the dark theme/.test(finding.message)));
 });
 
-test("Material families it restyles without a model cannot be audited", async () => {
-  const findings = await analyzeMermaid(fenced('pie\n  title Orders\n  "Kept": 3'), { ...TEXT, ...material() });
+test("every family Material restyles is measured in its colours, never reported unauditable", async () => {
+  const pale = material({ ...LIGHT, text: "#eeeeee" });
 
-  assert.equal(findings.length, 1);
-  assert.match(findings[0]?.message ?? "", /mkdocs-material restyles pie with CSS that is not modeled/);
+  const findings = await analyzeMermaid(fenced('pie\n  title Orders\n  "Kept": 3'), { ...TEXT, ...pale });
+
+  assert.ok(!findings.some((finding) => /cannot be audited/.test(finding.message)));
+  assert.match(findings.find((finding) => finding.message.startsWith("legend Kept"))?.message ?? "", /text #eeeeee /);
 });
 
-test("Material repaints sequence groups and needs accentText only for numbered messages", async () => {
+test("a diagram's own themeCSS replaces Material's, so the host colours do not apply", async () => {
+  const outlined = fenced('C4Context\n  Person(u, "User")', {
+    themeCSS: "text { paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }",
+  });
+
+  const pale = await analyzeMermaid(outlined, { ...TEXT, ...material({ ...LIGHT, text: "#eeeeee", edge: "#eeeeee" }) });
+
+  assert.deepEqual(pale, await analyzeMermaid(outlined, { ...TEXT, ...material() }));
+  assert.ok(!pale.some((finding) => finding.message.includes("#eeeeee")));
+});
+
+test("Material repaints sequence groups and paints number badges in its accent text", async () => {
   const grouped = fenced(
     "sequenceDiagram\n  box rgb(0,0,0) Shop\n  participant A\n  participant B\n  end\n  A->>B: hi",
   );
   const numbered = fenced("sequenceDiagram\n  autonumber\n  A->>B: hi");
-  const withoutBadgeText = material({ ...LIGHT, accentText: undefined } as never);
 
   assert.deepEqual(await analyzeMermaid(grouped, { ...TEXT, ...material() }), []);
-  assert.deepEqual(names(await analyzeMermaid(numbered, { ...TEXT, ...withoutBadgeText })), [
-    "Contrast cannot be audited for autonumber",
-  ]);
 
   // Material paints the badge in its edge colour, so white text fails on the light slate edge.
   assert.deepEqual(
@@ -155,6 +170,8 @@ const DISTINCT = {
   accent: "#5b2a86",
   clusterFill: "#eadfce",
   accentText: "#fefae0",
+  line: "#4a6fa5",
+  pageText: "#3d2b1f",
 };
 
 const hostSurfaces = async (source: string) =>
@@ -193,4 +210,28 @@ test("Material paints sequence number badges in its edge colour and arrowheads i
     ],
     ["#333333"],
   );
+});
+
+test("Material repaints only the first C4 relationship line, the SVG line its bare line rule reaches", async () => {
+  const surfaces = await hostSurfaces(
+    'C4Context\n  System(a, "A")\n  System(b, "B")\n  System(c, "C")\n  Rel(a, b, "uses")\n  Rel(b, c, "pays")',
+  );
+  const connectors = surfaces.filter((surface) => surface.kind === "connector");
+
+  assert.deepEqual(
+    connectors.map((surface) => [surface.name, surface.foreground]),
+    [
+      ["relation a → b line", DISTINCT.line],
+      ["relation a → b arrowhead", DISTINCT.edge],
+      ["relation b → c line", "#444444"],
+      ["relation b → c arrowhead", DISTINCT.edge],
+    ],
+  );
+});
+
+test("Material event modeling cards inherit the page text colour", async () => {
+  const surfaces = await hostSurfaces("eventmodeling\n  tf 01 ui Basket");
+
+  assert.equal(surfaces.find((surface) => surface.name === "Basket")?.foreground, DISTINCT.pageText);
+  assert.equal(surfaces.find((surface) => surface.name.startsWith("swimlane"))?.foreground, DISTINCT.text);
 });

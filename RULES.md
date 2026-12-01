@@ -281,12 +281,14 @@ Its colours come from the site's palette, so the profile takes measured `host.li
 | Anchor | Material custom property | Paints |
 | --- | --- | --- |
 | `canvas` | `--md-default-bg-color` | The page and label boxes; must be opaque |
-| `text` | `--md-mermaid-label-fg-color` | Node, cluster, title and state note text |
+| `text` | `--md-mermaid-label-fg-color` | Node, cluster, title and state note text, and the last unclassed text of a group |
 | `edge` | `--md-mermaid-edge-color` | Edges, edge labels, messages, notes and number badges |
 | `nodeFill` | `--md-mermaid-node-bg-color` | Nodes, sequence groups and rects |
 | `accent` | `--md-mermaid-node-fg-color` | Sequence frame labels |
-| `clusterFill` | `--md-default-fg-color--lightest` | Flowchart clusters |
-| `accentText` | `--md-accent-bg-color` | Sequence numbers, needed only with `autonumber` |
+| `clusterFill` | `--md-default-fg-color--lightest` | Flowchart clusters and kanban columns |
+| `accentText` | `--md-accent-bg-color` | Sequence number text |
+| `line` | `--md-mermaid-sequence-actor-line-color` | Unclassed SVG lines, such as the first C4 relationship |
+| `pageText` | `--md-typeset-color` | HTML text that sets no colour, such as event modeling cards |
 
 Read each computed value on a page in each palette, for example in the browser console:
 
@@ -297,19 +299,42 @@ getComputedStyle(document.body).getPropertyValue("--md-mermaid-edge-color")
 A missing or invalid anchor is a configuration error that names it.
 Material's label boxes use `--md-mermaid-label-bg-color`, which follows `--md-default-bg-color` unless the site overrides it.
 
-The profile models these families:
+The profile models Material's restyling of every family the contrast analysis supports, so none is unauditable for being on Material.
+Each family's model is checked against a browser's paint of a Material page in both palettes:
 
-- flowchart and swimlane
-- class and state
-- ER and sequence
+- Flowchart, swimlane, class, state, ER and sequence diagrams take the host colours throughout.
+- Mindmap, kanban, requirement and block nodes take `nodeFill` and `text`.
+- Kanban columns take `clusterFill`, and a block keeps the faded fill of the composite it sits in.
+- Requirement and block edge labels sit on `canvas` in `edge`.
+- Their lines and arrowheads take `edge`, as do C4 and timeline arrowheads.
+- The first C4 relationship and a requirement containment marker's cross take `line`.
+- Event modeling cards take `pageText`.
+- Timeline events are drawn brightened by Mermaid, text and node alike, and are measured that way.
+
+Material also paints the last unclassed text of each group in `text`.
+It reaches these texts:
+
+- pie legends and gantt axis labels
+- gitGraph branch labels and timeline nodes
+- quadrant chart texts and architecture titles
+- railroad symbols and event modeling lanes
+- the last label of each xychart axis, data series and legend
+- the last text of each C4 boundary and relationship group, and the C4 title
 
 On those families the host colours replace authored theme variables, as Material's stylesheet does.
 Colours from inline styles, class definitions and link styles still win over the host.
 Material repaints every sequence `box` and `rect` with its node fill, and translucent fills are composited before measuring.
 Class and sequence arrowheads keep the theme's line colour, because Material's marker rules do not reach them.
 
-Radar, treemap, treeView, venn and packet diagrams keep Mermaid's default theme in both palettes, so a light radar on Material's dark palette fails.
-Material's generic rules for text, lines, markers and node shapes reach every other family, which therefore cannot be audited with this profile.
+Material's rules leave some families painted exactly as Mermaid's default theme in both palettes:
+
+- radar, treemap and treeView
+- venn, packet and info
+- wardley, cynefin and ishikawa
+
+So a light radar on Material's dark palette fails.
+A diagram that sets its own `themeCSS` replaces Material's stylesheet, so it is measured in Mermaid's default theme.
+A Sankey with the Ribbon recipe and a C4 text outline are both measured this way.
 
 Diagram comparisons are checked with the default `github` profile unless [viewer-profiles.yml](examples/viewer-profiles.yml) names another.
 The [Warehouse pick confirmation](examples/diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/) comparison is measured with `mkdocs-material` on this documentation site's palettes.

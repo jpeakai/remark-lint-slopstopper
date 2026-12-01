@@ -97,12 +97,14 @@ options: {
     light: {
       canvas: "#ffffff", text: "#36464e", edge: "#36464e",
       nodeFill: "#526cfe1a", accent: "#526cfe",
-      clusterFill: "#00000012", accentText: "#ffffff"
+      clusterFill: "#00000012", accentText: "#ffffff",
+      line: "#00000052", pageText: "#000000de"
     },
     dark: {
       canvas: "#1e2129", text: "#d5d8e2", edge: "#d5d8e2",
       nodeFill: "#526cfe1a", accent: "#526cfe",
-      clusterFill: "#e3e5ec1f", accentText: "#ffffff"
+      clusterFill: "#e3e5ec1f", accentText: "#ffffff",
+      line: "#e2e4e952", pageText: "#e2e4e9d1"
     }
   }
 }
@@ -110,6 +112,6 @@ options: {
 
 These values approximate Material's default indigo palette.
 Replace them with your site's computed values; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles) for each anchor and how to read it.
-Families the profile does not model are reported as unauditable rather than measured in colours Material does not paint.
+The profile models Material's restyling of every family the analysis supports, so no diagram is unauditable for being on Material.
 The [Warehouse pick confirmation](../examples/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads.md) comparison is measured this way, with this site's own palettes.
 See the [configuration reference](../reference/configuration.md) for types and the [rules](../RULES.md) for policy-specific limits.

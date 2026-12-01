@@ -303,7 +303,7 @@ const materialVariables = (host: HostColours): Variables => ({
   labelBoxBkgColor: host.nodeFill,
   textColor: host.edge,
   sequenceNumberBkg: host.edge,
-  ...(host.accentText === undefined ? {} : { sequenceNumberColor: host.accentText }),
+  sequenceNumberColor: host.accentText,
 });
 
 const GITHUB: Viewer = { name: "github", canvas: GITHUB_CANVAS };
@@ -356,8 +356,6 @@ export const scoreSequence = async (source: string, viewer: Viewer = GITHUB): Pr
 
   const host = viewer.name === "mkdocs-material" ? viewer.host : undefined;
 
-  requireBadgeText(host, features, block);
-
   for (const t of THEMES) {
     const vars = modeVariables(variables[t], host?.[t]);
 
@@ -377,21 +375,6 @@ const modeVariables = (vars: Variables, host: HostColours | undefined): Variable
   host
     ? { ...vars, ...materialVariables(host), themeSignalColor: vars.signalColor }
     : { ...vars, sequenceNumberBkg: vars.signalColor };
-
-// Material's number badge text is a palette colour only the host can supply.
-function requireBadgeText(
-  host: Readonly<Record<Theme, HostColours>> | undefined,
-  features: SequenceFeatures,
-  block: (selector: string, reason: string) => ContrastResult,
-): void {
-  if (host && features.numbers.length && THEMES.some((t) => host[t].accentText === undefined)) {
-    block(
-      "autonumber",
-      "mkdocs-material needs host.light.accentText and host.dark.accentText to measure sequence numbers",
-    );
-    features.numbers = [];
-  }
-}
 
 // Material repaints every group box and rect with its node fill, so the model
 // is rebuilt per mode, dropping whatever the shared model already dropped.

@@ -12,6 +12,7 @@ import { walkTree } from "../../parsing/model.ts";
 import { propertiesOf } from "../../styling/properties.ts";
 import { compositeOver } from "../colors.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
+import type { HostColours } from "../viewer.ts";
 
 export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v } = ctx;
@@ -23,6 +24,15 @@ export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
     return;
   }
 
+  // Material's .node shape and .nodeLabel rules repaint every node and its text.
+  if (ctx.host) {
+    hostedMindmap(root, ctx.host, add);
+  } else {
+    themedMindmap(root, v, add);
+  }
+}
+
+function themedMindmap(root: MindmapNode, v: SurfaceContext["vars"], add: AddSurface): void {
   add(root.descr, v.gitBranchLabel0, v.git0);
 
   for (const [index, branch] of root.children.entries()) {
@@ -32,6 +42,14 @@ export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 
       add(node.descr, disabled ? "#efefef" : v[`cScaleLabel${i}`], disabled ? "lightgray" : v[`cScale${i}`]);
     }
+  }
+}
+
+type MindmapNode = NonNullable<ReturnType<MindmapDB["getMindmap"]>>;
+
+function hostedMindmap(root: MindmapNode, host: HostColours, add: AddSurface): void {
+  for (const { node } of walkTree(root)) {
+    add(node.descr, host.text, host.nodeFill);
   }
 }
 
@@ -124,9 +142,15 @@ export function railroadSurfaces(ctx: SurfaceContext, add: AddSurface): void {
     ...config.railroad,
   };
 
+  // Each terminal, nonterminal and special sequence text is the last child of
+  // its group, which Material's text:not([class]):last-child rule paints.
+  const symbols = ctx.host
+    ? { ...options, terminalTextColor: ctx.host.text, nonTerminalTextColor: ctx.host.text }
+    : options;
+
   for (const rule of db.getRules()) {
     add(`rule ${rule.name}`, options.ruleNameColor);
-    visitRailroad(rule.definition, options, add);
+    visitRailroad(rule.definition, symbols, add);
   }
 }
 

@@ -786,11 +786,12 @@ requirementDiagram
 ## Checkout migration milestones
 
 Input family: timeline.
-Use the same white-on-palette pair for each milestone and its section, retaining all dates and events.
+Use one white-on-palette pair for each milestone and its section, dark enough for the brightened events.
+Retain all dates and events.
 
 ```mermaid
 ---
-config: {"themeVariables":{"cScale0":"#2563eb","cScaleLabel0":"#fff","cScale1":"#0f766e","cScaleLabel1":"#fff","cScale2":"#7c3aed","cScaleLabel2":"#fff","cScale3":"#2563eb","cScaleLabel3":"#fff","cScale4":"#0f766e","cScaleLabel4":"#fff","cScale5":"#7c3aed","cScaleLabel5":"#fff","cScale6":"#2563eb","cScaleLabel6":"#fff","cScale7":"#0f766e","cScaleLabel7":"#fff","cScale8":"#7c3aed","cScaleLabel8":"#fff","cScale9":"#2563eb","cScaleLabel9":"#fff","cScale10":"#0f766e","cScaleLabel10":"#fff","cScale11":"#7c3aed","cScaleLabel11":"#fff"}}
+config: {"themeVariables":{"cScale0":"#1d4ed8","cScaleLabel0":"#fff","cScale1":"#115e59","cScaleLabel1":"#fff","cScale2":"#6d28d9","cScaleLabel2":"#fff","cScale3":"#1d4ed8","cScaleLabel3":"#fff","cScale4":"#115e59","cScaleLabel4":"#fff","cScale5":"#6d28d9","cScaleLabel5":"#fff","cScale6":"#1d4ed8","cScaleLabel6":"#fff","cScale7":"#115e59","cScaleLabel7":"#fff","cScale8":"#6d28d9","cScaleLabel8":"#fff","cScale9":"#1d4ed8","cScaleLabel9":"#fff","cScale10":"#115e59","cScaleLabel10":"#fff","cScale11":"#6d28d9","cScaleLabel11":"#fff"}}
 ---
 timeline
   section Foundation
@@ -991,7 +992,7 @@ Distinguish the current and target curves with flat blue and violet palette sett
 
 ```mermaid
 ---
-config: {"themeVariables":{"cScale0":"#2563eb","cScale1":"#7c3aed"}}
+config: {"themeVariables":{"cScale0":"#1d4ed8","cScale1":"#6d28d9"}}
 ---
 radar-beta
   axis speed["Speed"], reliability["Reliability"], coverage["Coverage"], cost["Cost"]
