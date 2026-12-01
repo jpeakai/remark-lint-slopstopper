@@ -776,6 +776,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0055",
+        "label": "0055",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md",
+        "title": "A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends",
+        "description": "Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, viewer"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0002-depended_on_by-SLOP-0012",
         "source": "SLOP-0002",
         "target": "SLOP-0012",
@@ -1946,6 +1959,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0053-extended_by-SLOP-0055",
+        "source": "SLOP-0053",
+        "target": "SLOP-0055",
+        "label": "extended by",
+        "relation": "extended_by",
+        "note": "swimlane edge labels are measured as Label Nodes there"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0053-extends-SLOP-0046",
         "source": "SLOP-0053",
         "target": "SLOP-0046",
@@ -1972,6 +1995,26 @@
         "label": "see also",
         "relation": "see_also",
         "note": "agentflow and requirement styles are now modelled rather than reported as unmodelled"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0055-extends-SLOP-0053",
+        "source": "SLOP-0055",
+        "target": "SLOP-0053",
+        "label": "extends",
+        "relation": "extends",
+        "note": "the swimlane edge labels its authored fixtures left out follow the Label Colour Precedence as Label Nodes"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0055-see_also-SLOP-0046",
+        "source": "SLOP-0055",
+        "target": "SLOP-0046",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the swimlane edge labels are verified against browser paint like every other surface"
       }
     }
   ],

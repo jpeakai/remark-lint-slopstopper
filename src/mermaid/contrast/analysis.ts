@@ -2,12 +2,12 @@ import type { MermaidConfig } from "mermaid";
 import { parseDocument } from "yaml";
 import { createDocument } from "../../document/context.ts";
 import { diagramFromText } from "../compat/api.ts";
-import type { Diagram, FlowDB, SequenceDB } from "../compat/types.ts";
+import type { Diagram, FlowDB, LayoutData, SequenceDB } from "../compat/types.ts";
 import { getMermaidCore, type MermaidCore } from "../parsing/engine.ts";
 import type { DiagramStats } from "../parsing/statistics.ts";
 import { readStyles } from "../styling/declarations.ts";
 import { outlined, textOutline } from "./outline.ts";
-import { styledConnectors, styledSurfaces } from "./rendered.ts";
+import { styledConnectors, styledSurfaces, withDefaultLane } from "./rendered.ts";
 import { scoreSequence } from "./sequence.ts";
 import { FAMILY_CONNECTORS } from "./surfaces/connectors.ts";
 import { familySurfaces, titleSurface } from "./surfaces.ts";
@@ -332,8 +332,20 @@ async function collectSequence(
   }
 }
 
+// The layout data of a family the styled model measures. A swimlane's nodes
+// outside every lane sit in its Default Lane.
+function styledData(run: SurfaceRun): LayoutData | undefined {
+  if (!STYLED_FAMILIES.includes(run.kind)) {
+    return;
+  }
+
+  const data = (run.diagram.db as FlowDB).getData();
+
+  return run.type === "swimlane" ? withDefaultLane(data) : data;
+}
+
 async function collectFamily(run: SurfaceRun, analysis: SurfaceAnalysis, collect: Collect): Promise<void> {
-  const data = STYLED_FAMILIES.includes(run.kind) ? (run.diagram.db as FlowDB).getData() : undefined;
+  const data = styledData(run);
 
   if (data) {
     rejectHtmlLabels([...data.nodes.map((node) => node.label), ...data.edges.map((edge) => edge.label)]);
