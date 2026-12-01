@@ -42,6 +42,7 @@ flowchart LR
     RFL["Render Failure"]:::info
     LBD["Label Backdrop"]:::info
     LCP["Label Colour Precedence"]:::rule
+    LOV["Label Overflow"]:::info
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
     RDX["Redux Theme"]:::info
@@ -74,6 +75,7 @@ flowchart LR
     ASC -- bounds --> SFA
     RFL -- is reported as --> DIG
     LBD -- feeds --> SFA
+    LOV -- widens --> LBD
     VPR -- decides --> LCP
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
@@ -182,6 +184,12 @@ A double circle fills two layers there; braces and BPMN captions leave the label
 Which text colour a reader sees on a Mermaid label when an authored `color`, the theme and the host's stylesheet all set one.
 On `mkdocs-material` the host's label colour replaces an authored colour on every HTML label, while an SVG label keeps it.
 [`label-colour.ts`](../src/mermaid/contrast/label-colour.ts) decides which labels are HTML and which colour reaches them.
+
+## Label Overflow
+
+The glyphs of a use case label that Mermaid draws past its body.
+An SVG label starts at its body's centre, so one wider than half the body runs past its edge, onto a wide outline, a shadow, the boundary behind it and, past the layout's clearance, whatever the layout may place there.
+It is bounded in [`usecase-geometry.ts`](../src/mermaid/contrast/surfaces/usecase-geometry.ts).
 
 ## List Promotion
 

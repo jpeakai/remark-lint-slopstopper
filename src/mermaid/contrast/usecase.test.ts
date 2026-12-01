@@ -102,3 +102,80 @@ test("use case relationships take their role line colours", async () => {
   assert.ok(lines.some((surface) => surface.name.includes("Pay → Track line") && surface.foreground === "#38BDF8"));
   assert.ok(lines.some((surface) => surface.name.includes("arrowhead") && surface.foreground === HOST.edge));
 });
+
+// Every backdrop the analysis measures a label on, in light mode.
+const backdrops = async (source: string, viewer: Viewer, name: string) => {
+  const analysis = await analyzeSurfaces(source, await extractStats(source), viewer);
+
+  assert.deepEqual(analysis.unsupported, []);
+
+  return new Set(
+    analysis.surfaces
+      .filter((surface) => surface.theme === "light" && surface.name === name)
+      .map((surface) => surface.background.toLowerCase()),
+  );
+};
+
+const WIDE = (body: string, extra = "") =>
+  `---\nconfig:\n  htmlLabels: false\n  look: classic\n  usecase:\n    wrappingWidth: 300\n---\nusecase-beta\n${body}${extra}`;
+const TRACK = "Trackeveryparcelfromthewarehousetothedoor";
+
+test("an SVG label is measured on its body, its wide outline, its boundary and, past them, the page", async () => {
+  const source = WIDE(
+    `actor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay]\n  Track("${TRACK}")\nend\nBuyer --> Pay\nPay --> Track`,
+    "\nstyle Track stroke:#7c2d12,stroke-width:8px\nstyle Buyer fill:#fde68a",
+  );
+
+  // Pay and Buyer lead to Track, so the layout places them, and Buyer's
+  // authored fill, wholly before it.
+  assert.deepEqual([...(await backdrops(source, GITHUB, TRACK))].sort(), ["#7c2d12", "#ececff", "#ffffde", "#ffffff"]);
+});
+
+test("an SVG label of an ellipse takes the svg root's text colour", async () => {
+  const surfaces = await light(WIDE('Track("Track")'), GITHUB);
+
+  assert.equal(surfaces.get("Track"), "#333 on #ececff");
+});
+
+test("top to bottom, an overflowing label is measured beside every shape the diagram paints", async () => {
+  const source = WIDE(
+    `direction TB\nactor Buyer\nactor Clerk@{ type: hollow }\nsystemBoundary shop["Shop"]\n  Pay[Pay]\n  Track("${TRACK}")\nend\nBuyer --> Pay\nPay --> Track\nnote for Pay "Daily"\njson Order@{ "id": 7 }\nTrack -- "ships" --> Order`,
+    "\nstyle Buyer fill:#fde68a\nstyle shop stroke:#1d4ed8,stroke-width:6px\nstyle Order stroke-width:6px",
+  );
+
+  const github = await backdrops(source, GITHUB, TRACK);
+
+  for (const colour of ["#fde68a", "#1d4ed8", "#fff5ad", "#ffffff"]) {
+    assert.ok(github.has(colour), `${colour} in ${[...github]}`);
+  }
+
+  const material = await backdrops(source, MATERIAL, TRACK);
+
+  // Material's node fill reaches every actor glyph, the hollow one too.
+  assert.ok(material.has(HOST.canvas));
+  assert.ok(material.size > 4);
+});
+
+test("a colour theme tints an actor glyph and a wide boundary outline beside an overflowing label", async () => {
+  const source = WIDE(
+    `direction TB\nactor Buyer\nsystemBoundary shop["Shop"]\n  Track("${TRACK}")\nend\nBuyer --> Track`,
+    "\nstyle shop stroke-width:6px",
+  ).replace("    wrappingWidth: 300", "    wrappingWidth: 300\n    colorScheme: rotate\n  theme: redux-color");
+
+  assert.ok((await backdrops(source, GITHUB, TRACK)).size >= 3);
+});
+
+test("a neo rectangle's SVG shadow lies past its edge, under a label that runs over it", async () => {
+  const source = WIDE(`Ship[Ship${TRACK}]`).replace("look: classic", "look: neo\n  theme: redux");
+
+  // redux paints the body and the page white, and its shadow black at 6%.
+  assert.deepEqual([...(await backdrops(source, GITHUB, `Ship${TRACK}`))].sort(), ["#f0f0f0", "#ffffff"]);
+});
+
+test("a stroke width that is not a length is reported", async () => {
+  const source = WIDE('Track("Track")', "\nstyle Track stroke-width:thick");
+
+  const analysis = await analyzeSurfaces(source, await extractStats(source), GITHUB);
+
+  assert.match(analysis.unsupported[0]?.reason ?? "", /stroke-width thick is not a length in pixels/);
+});
