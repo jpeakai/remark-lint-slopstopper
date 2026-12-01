@@ -101,6 +101,9 @@ Anything under `Unreleased` is on `main` but not yet released.
   As SVG text it has no box and sits straight on its lane, and on `mkdocs-material` it keeps an authored colour there.
   It takes only the first declaration of its link style, and a label whose edge crosses lanes is measured on every lane between the edge's ends.
 - A swimlane node outside every lane is measured in the Default Lane Mermaid 12.4 draws for it, with the next palette slot, instead of on the page.
+- A use case edge label is measured in the theme's text colour, never its edge's authored colour, which Mermaid sets on the line alone.
+  As SVG text it sits on one layer of its translucent box, over the line under it.
+  `mkdocs-material`: as SVG text it is measured in `text`, on the backdrop and line its cleared box shows.
 
 ## 0.2.2 - 2026-12-01
 

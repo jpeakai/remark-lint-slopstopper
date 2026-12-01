@@ -19,6 +19,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- Extended by [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (use case edge labels, which its fixtures left out, are measured as Mermaid draws them as HTML and as SVG text)
 - Extends [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) (the glyph-width bound Venn text is measured with now bounds use case labels too)
 - See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the SVG use case labels that record left undrawn wider than their shape are now drawn by the overflow fixtures)
 
