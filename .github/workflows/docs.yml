@@ -124,21 +124,21 @@ jobs:
           path: tmp/site
 
   # The render verifier's browser tests, split across parallel jobs so none
-  # nears its timeout. The first job also runs the other browser test files;
-  # each job runs every fourth viewer comparison (RENDER_SHARD). They read the
-  # built site, so each builds it too. A release deploy skips them, as the
-  # build job skips its own checks.
+  # nears its timeout. Job 0 runs every browser test file but the viewer's;
+  # jobs 1 to 8 each run every eighth viewer comparison (RENDER_SHARD). They
+  # read the built site, so each builds it too. A release deploy skips them,
+  # as the build job skips its own checks.
   render:
     if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
-    name: Check the render verifier (${{ matrix.shard }}/4)
+    name: Check the render verifier (${{ matrix.shard }}/8)
     timeout-minutes: 15
     permissions:
       contents: read
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
 
@@ -175,12 +175,12 @@ jobs:
 
       - name: Check the render verifier
         env:
-          RENDER_SHARD: ${{ matrix.shard }}/4
+          SHARD: ${{ matrix.shard }}
         run: |
-          if [ "${{ matrix.shard }}" = "1" ]; then
-            node --test examples/scripts/browser/*.test.ts
+          if [ "$SHARD" = "0" ]; then
+            node --test $(ls examples/scripts/browser/*.test.ts | grep -v '/viewer\.test\.ts$')
           else
-            node --test examples/scripts/browser/viewer.test.ts
+            RENDER_SHARD="$SHARD/8" node --test examples/scripts/browser/viewer.test.ts
           fi
 
   # A manual deploy also waits for every render check; a release deploy has
