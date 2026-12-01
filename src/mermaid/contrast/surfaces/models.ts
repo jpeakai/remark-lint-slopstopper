@@ -1,5 +1,7 @@
 import type { ArchitectureDB, C4DB, PacketDB, RequirementDB } from "../../compat/types.ts";
+import { inlinedPropertiesOf } from "../../styling/properties.ts";
 import { compositeOver } from "../colors.ts";
+import { authoredLabelColour, drawsHtml } from "../label-colour.ts";
 import { isHandDrawn, shaded, shadowOf, slotFill } from "../look.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
 
@@ -22,26 +24,42 @@ export function packetSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   }
 }
 
+const REQUIREMENT_PROPERTIES = new Set(["fill", "color", "stroke", "stroke-width", "stroke-dasharray", "font-weight"]);
+
+// A style statement's and its classes' properties, which Mermaid copies
+// inline onto the box and its labels, each with its own !important.
+function requirementStyle(item: { name: string; cssStyles?: string[] }): Record<string, string> {
+  const own = inlinedPropertiesOf(item.cssStyles ?? [], true);
+  const unsupported = Object.keys(own).filter((key) => !REQUIREMENT_PROPERTIES.has(key));
+
+  if (unsupported.length) {
+    throw new Error(`requirement ${item.name} has unsupported style properties ${unsupported.join(", ")}`);
+  }
+
+  return own;
+}
+
 export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, host } = ctx;
   const db = ctx.db as RequirementDB;
   const shadow = shadowOf(ctx.appearance, v);
+  const html = drawsHtml(ctx.config, "node");
 
   // Mermaid numbers palette slots over requirements, then elements.
   for (const [slot, item] of [...db.getRequirements().values(), ...db.getElements().values()].entries()) {
-    if (item.cssStyles?.length || item.classes?.some((c) => c !== "default")) {
-      throw new Error("requirement custom styles are not modeled");
-    }
+    const own = requirementStyle(item);
 
     // HTML labels take Mermaid's .label colour; Material's .node shape and
-    // .nodeLabel rules repaint each box and its text, and a colour theme's
-    // palette rule outranks Material's fill. The neo outline casts its shadow.
-    // A handDrawn box hatches in mainBkg, a pen neither rule reaches.
+    // .nodeLabel rules repaint each box and its HTML text, and a colour
+    // theme's palette rule outranks Material's fill. An authored fill is
+    // inline and outranks both. The neo outline casts its shadow. A handDrawn
+    // box hatches in its authored fill or mainBkg, a pen neither rule reaches.
     const fill = isHandDrawn(ctx.appearance)
-      ? v.mainBkg
-      : (slotFill(ctx.appearance, v, slot) ?? host?.nodeFill ?? v.requirementBackground);
+      ? (own.fill ?? v.mainBkg)
+      : (own.fill ?? slotFill(ctx.appearance, v, slot) ?? host?.nodeFill ?? v.requirementBackground);
+    const text = authoredLabelColour(own.color, html, host) ?? host?.text ?? v.nodeTextColor ?? v.textColor;
 
-    add(item.name, host?.text ?? v.nodeTextColor ?? v.textColor, shaded(fill, ctx.page, shadow));
+    add(item.name, text, shaded(fill, ctx.page, shadow));
   }
 
   if (db.getRelationships().length) {
@@ -50,12 +68,24 @@ export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void 
 }
 
 // The label box is Mermaid's .labelBkg, over the page and over the relation line
-// that runs under it. Material's .edgeLabel rules set it to the canvas and the
-// text to its edge colour.
+// that runs under it. Material's .edgeLabel rules set an HTML label's box to
+// the canvas and its text to the edge colour; an SVG label's box is cleared,
+// so its text, in Material's label colour, sits on the page and on the line.
 function relationshipLabels(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, host } = ctx;
   const box = v.requirementEdgeLabelBackground ?? v.edgeLabelBackground;
-  const text = host?.edge ?? v.nodeTextColor ?? v.textColor;
+  const html = drawsHtml(ctx.config, "edge");
+
+  if (host && !html) {
+    for (const under of [ctx.page, compositeOver(host.edge, ctx.page)]) {
+      add("relationship labels", host.text, under);
+    }
+
+    return;
+  }
+
+  // Mermaid's .edgeLabel .label text rule fills SVG label text with relationLabelColor.
+  const text = host?.edge ?? (html ? (v.nodeTextColor ?? v.textColor) : v.relationLabelColor);
 
   for (const under of [ctx.page, compositeOver(v.relationColor, ctx.page)]) {
     add("relationship labels", text, host?.canvas ?? compositeOver(box, under));

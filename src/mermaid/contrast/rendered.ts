@@ -2,9 +2,10 @@ import Color from "colorjs.io";
 import type { MermaidConfig } from "mermaid";
 import type { Appearance } from "../compat/api.ts";
 import type { LayoutEdge as Edge, LayoutData, LayoutNode as Node } from "../compat/types.ts";
-import { propertiesOf } from "../styling/properties.ts";
+import { inlinedPropertiesOf } from "../styling/properties.ts";
 import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
+import { authoredLabelColour, drawsHtml, type LabelRole } from "./label-colour.ts";
 import { isColourTheme, isHandDrawn, isReduxTheme, type Shadow, shaded, shadowOf, slotFill, slotPen } from "./look.ts";
 import { drawsLabel, glyphColour, labelBackdrop } from "./node-shapes.ts";
 import type { TextSurface, ThemeVariables } from "./theme.ts";
@@ -57,9 +58,18 @@ const isNote = (node: RenderNode, ctx: PaintContext): boolean => node.shape === 
 // style statements; only its classes reach it, through their stylesheet rules.
 const classesOnly = (node: RenderNode): boolean => node.shape === "composite" && !node.isGroup;
 
-function properties(node: RenderNode): Record<string, string> {
-  const authored = classesOnly(node) ? [] : [...(node.styles ?? []), ...(node.cssStyles ?? [])];
-  const result = propertiesOf([...(node.cssCompiledStyles ?? []), ...authored]);
+// Every family here but class diagrams appends !important to the styles it
+// inlines on a node, its label and an edge label.
+const appendsImportant = (ctx: PaintContext): boolean => ctx.kind !== "classDiagram";
+
+// A class note takes no style statement; the styles Mermaid sets on it are
+// its theme's, which defaultFill and defaultText resolve in each mode.
+const unstyled = (node: RenderNode, ctx: PaintContext): boolean =>
+  classesOnly(node) || (isNote(node, ctx) && ctx.kind === "classDiagram");
+
+function properties(node: RenderNode, ctx: PaintContext): Record<string, string> {
+  const authored = unstyled(node, ctx) ? [] : [...(node.styles ?? []), ...(node.cssStyles ?? [])];
+  const result = inlinedPropertiesOf([...(node.cssCompiledStyles ?? []), ...authored], appendsImportant(ctx));
   const unsupported = Object.keys(result).filter((key) => !SUPPORTED_PROPERTIES.has(key));
 
   if (unsupported.length) {
@@ -180,19 +190,48 @@ function lanePen(node: RenderNode, ctx: PaintContext, own: Record<string, string
 }
 
 // HTML labels inherit `color`; SVG text ignores it.
-const htmlLabels = (ctx: PaintContext): boolean => ctx.config.htmlLabels ?? ctx.config.flowchart?.htmlLabels ?? true;
+const htmlLabels = (ctx: PaintContext): boolean => drawsHtml(ctx.config, "edge");
 
-const linkText = (node: RenderNode, ctx: PaintContext): string | undefined =>
-  node.link && htmlLabels(ctx) ? ctx.link : undefined;
-
-// Material's label colour reaches state notes, but class notes keep the theme.
-function defaultText(node: RenderNode, ctx: PaintContext): string {
-  if (isNote(node, ctx)) {
-    return ctx.host && ctx.kind === "stateDiagram" ? ctx.host.text : ctx.vars.noteTextColor;
+function labelRole(node: RenderNode, ctx: PaintContext): LabelRole {
+  if (!isContainer(node)) {
+    return "node";
   }
 
+  return ctx.type === "swimlane" ? "lane" : "container";
+}
+
+const linkText = (node: RenderNode, ctx: PaintContext, html: boolean): string | undefined =>
+  node.link && html ? ctx.link : undefined;
+
+// The colour a style statement or class gives a label. A container drawn as
+// SVG text takes a class's colour through its stylesheet rule, but Mermaid
+// never applies a style statement's colour to it.
+function authoredText(node: RenderNode, own: Record<string, string>, html: boolean): string | undefined {
+  return isContainer(node) && !html ? inlinedPropertiesOf(node.cssCompiledStyles ?? [], true).color : own.color;
+}
+
+// Material's label colour reaches every node, note and container label.
+function defaultText(node: RenderNode, ctx: PaintContext, html: boolean): string {
   if (ctx.host) {
     return ctx.host.text;
+  }
+
+  return html ? themeText(node, ctx) : svgThemeText(node, ctx);
+}
+
+// Drawn as SVG text, a state label takes the diagram's textColor and a class
+// note its classText, from the rules that fill unclassed text.
+function svgThemeText(node: RenderNode, ctx: PaintContext): string {
+  if (ctx.kind === "stateDiagram") {
+    return ctx.vars.textColor;
+  }
+
+  return isNote(node, ctx) ? ctx.vars.classText : themeText(node, ctx);
+}
+
+function themeText(node: RenderNode, ctx: PaintContext): string {
+  if (isNote(node, ctx)) {
+    return ctx.vars.noteTextColor;
   }
 
   if (isContainer(node)) {
@@ -306,7 +345,7 @@ function backdropReader(ctx: PaintContext, nodes: Map<string, RenderNode>) {
 
     seen.add(node.id);
 
-    const own = properties(node);
+    const own = properties(node, ctx);
     const fill =
       isEntityBox(node, ctx) && !isHandDrawn(ctx.appearance) ? entityFill(node, ctx, own) : nodeFill(node, ctx, own);
 
@@ -355,18 +394,22 @@ function labelBackground(
   return stateStrip(node, ctx, own, background);
 }
 
-// A composite state's title strip.
+// A composite state's title strip. Mermaid gives a styled or classed
+// composite no palette slot, and its neo rule, which outranks Material's,
+// fills an unslotted strip with mainBkg. Material's rule fills a rect, which a
+// handDrawn title strip is not.
 function stateStrip(
   node: RenderNode,
   ctx: PaintContext,
   own: Record<string, string>,
   background: (id?: string) => string,
 ): string {
-  // Material's rule fills a rect, which a handDrawn title strip is not.
+  const neo = looked(node) && ctx.appearance.look === "neo";
   const host = isHandDrawn(ctx.appearance) ? undefined : ctx.host?.nodeFill;
   const strip =
     own.fill ??
     (looked(node) ? slotFill(ctx.appearance, ctx.vars, node.colorIndex) : undefined) ??
+    (neo ? ctx.vars.mainBkg : undefined) ??
     host ??
     ctx.vars.compositeTitleBackground;
 
@@ -378,8 +421,10 @@ function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: str
     return [];
   }
 
-  const own = properties(node);
-  const foreground = entityText(node, ctx) ?? own.color ?? linkText(node, ctx) ?? defaultText(node, ctx);
+  const own = properties(node, ctx);
+  const html = drawsHtml(ctx.config, labelRole(node, ctx));
+  const authored = authoredLabelColour(authoredText(node, own, html), html, ctx.host);
+  const foreground = authored ?? linkText(node, ctx, html) ?? defaultText(node, ctx, html);
   const bg = labelBackground(node, ctx, own, background);
   const result: TextSurface[] = [
     {
@@ -434,12 +479,6 @@ function rowFill(node: RenderNode, ctx: PaintContext, own: Record<string, string
 
   return inline ?? paletteFill(node, ctx) ?? ctx.host?.nodeFill ?? themed;
 }
-
-// Material's .nodeLabel p rule colours an entity's HTML text on the paragraph
-// itself, so the authored colour Mermaid writes on the span around it never
-// reaches the text.
-const entityText = (node: RenderNode, ctx: PaintContext): string | undefined =>
-  ctx.kind === "erDiagram" && !isContainer(node) && htmlLabels(ctx) ? ctx.host?.text : undefined;
 
 // The first row is odd; an entity of one attribute has no even row.
 function erRows(
@@ -500,8 +539,10 @@ function htmlLabelBackground(ctx: PaintContext, backdrop: string): string {
 
 // An edge label's box, over the backdrop it sits on.
 function edgeBackground(ctx: PaintContext, backdrop: string): string {
+  // Material's .edgeLabel rules fill an HTML label's box with its canvas, and
+  // its .edgeLabel .label rect rule clears an SVG label's box.
   if (ctx.host) {
-    return ctx.host.canvas;
+    return htmlLabels(ctx) ? ctx.host.canvas : backdrop;
   }
 
   if (ctx.kind === "classDiagram") {
@@ -512,15 +553,29 @@ function edgeBackground(ctx: PaintContext, backdrop: string): string {
     return htmlLabelBackground(ctx, backdrop);
   }
 
+  // An SVG ER label's box keeps its fill's own alpha; the other families draw
+  // it at half opacity.
+  if (ctx.kind === "erDiagram") {
+    return compositeOver(ctx.vars.edgeLabelBackground, backdrop);
+  }
+
   const box = ctx.kind === "stateDiagram" ? ctx.vars.labelBackgroundColor : ctx.vars.edgeLabelBackground;
 
   return compositeOver(withOpacity(box, 0.5), backdrop);
 }
 
+// Material's .label div .edgeLabel rule reaches swimlane labels only, and
+// its text:not([class]):last-child rule fills an SVG label's text.
+function hostEdgeText(edge: Edge, ctx: PaintContext, host: HostColours): string {
+  const html = htmlLabels(ctx);
+  const authored = authoredLabelColour(inlinedPropertiesOf(edgeStyles(edge), true).color, html, host);
+
+  return authored ?? (ctx.type === "swimlane" || !html ? host.text : host.edge);
+}
+
 function edgeText(edge: Edge, ctx: PaintContext): string {
-  // Material's .label div .edgeLabel rule reaches swimlane labels only.
   if (ctx.host) {
-    return propertiesOf(edgeStyles(edge)).color ?? (ctx.type === "swimlane" ? ctx.host.text : ctx.host.edge);
+    return hostEdgeText(edge, ctx, ctx.host);
   }
 
   if (ctx.kind === "classDiagram") {
@@ -531,7 +586,7 @@ function edgeText(edge: Edge, ctx: PaintContext): string {
     return ctx.vars.transitionLabelColor ?? ctx.vars.tertiaryTextColor;
   }
 
-  const own = propertiesOf([...(edge.cssCompiledStyles ?? []), ...(edge.style ?? [])]);
+  const own = inlinedPropertiesOf([...(edge.cssCompiledStyles ?? []), ...(edge.style ?? [])], true);
 
   return own.color ?? ctx.vars.textColor;
 }
@@ -668,7 +723,7 @@ function unstyledHead(ctx: PaintContext, stroke: string, themed: string): string
 }
 
 function strokeOf(edge: Edge, ctx: PaintContext): { stroke: string; head: string; dim: number; whole: number } {
-  const own = propertiesOf(edgeStyles(edge));
+  const own = inlinedPropertiesOf(edgeStyles(edge), false);
   const themed = ctx.vars[EDGE_STROKE[ctx.kind] ?? "lineColor"];
   const stroke = own.stroke ?? ctx.host?.edge ?? themed;
   const head = own.stroke ? stroke : unstyledHead(ctx, stroke, themed);

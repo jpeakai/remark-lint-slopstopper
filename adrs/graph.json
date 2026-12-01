@@ -776,6 +776,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0053",
+        "label": "0053",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0053-material-label-colour-replaces-authored-html-label-colour.md",
+        "title": "On mkdocs-material an HTML label is measured in Material's label colour over any authored colour, and an SVG label in its authored colour",
+        "description": "The Label Colour Precedence is modelled per label form and verified in Chromium on both viewer profiles",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, viewer"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0002-depended_on_by-SLOP-0012",
         "source": "SLOP-0002",
         "target": "SLOP-0012",
@@ -1366,6 +1379,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0028-see_also-SLOP-0053",
+        "source": "SLOP-0028",
+        "target": "SLOP-0053",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "agentflow and requirement styles are modelled there instead of reported"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0028-see_also-SLOP-0048",
         "source": "SLOP-0028",
         "target": "SLOP-0048",
@@ -1746,6 +1769,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0046-extended_by-SLOP-0053",
+        "source": "SLOP-0046",
+        "target": "SLOP-0053",
+        "label": "extended by",
+        "relation": "extended_by",
+        "note": "the precedence between Material's label colour and an authored text colour is modelled there"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0046-see_also-SLOP-0052",
         "source": "SLOP-0046",
         "target": "SLOP-0052",
@@ -1792,6 +1825,16 @@
         "label": "see also",
         "relation": "see_also",
         "note": "the strict MkDocs build that validates links stays in every run"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0048-see_also-SLOP-0053",
+        "source": "SLOP-0048",
+        "target": "SLOP-0053",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the in-scope families' labels follow Material's label colour precedence there"
       }
     },
     {
@@ -1952,6 +1995,36 @@
         "label": "see also",
         "relation": "see_also",
         "note": "the shape backdrops are verified against browser paint like every other surface"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0053-extends-SLOP-0046",
+        "source": "SLOP-0053",
+        "target": "SLOP-0046",
+        "label": "extends",
+        "relation": "extends",
+        "note": "Material's restyling now covers the precedence between its label colour and an authored text colour"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0053-see_also-SLOP-0048",
+        "source": "SLOP-0053",
+        "target": "SLOP-0048",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the families and Mermaid 12.4.0 renderers whose labels render through .nodeLabel are the in-scope ones recorded there"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0053-see_also-SLOP-0028",
+        "source": "SLOP-0053",
+        "target": "SLOP-0028",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "agentflow and requirement styles are now modelled rather than reported as unmodelled"
       }
     }
   ],

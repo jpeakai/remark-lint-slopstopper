@@ -18,6 +18,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the in-scope families' labels follow Material's label colour precedence there)
 - Supersedes [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) (the engine now also resolves each family's own theme and look, and the renderer branches on theme names are modelled instead of reported)
 - Extends [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the browser test now draws with Mermaid 12.4.0 and records the audit scope the maintainer set for issue #52)
 - See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (an out-of-scope case is reported, never guessed or passed)

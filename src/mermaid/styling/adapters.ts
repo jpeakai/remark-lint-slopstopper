@@ -217,6 +217,35 @@ const classDiagram: Reader = {
   },
 };
 
+// A requirement diagram copies a classDef's styles and a style statement's
+// into each requirement or element they reach, in the order they apply, so an
+// item's styles are already what the renderer applies inline.
+interface RequirementItem {
+  name: string;
+  cssStyles?: unknown;
+}
+
+const requirement: Reader = {
+  hooks: {
+    defineClass: arrayStatement("classDef"),
+    setCssStyle: arrayStatement("style"),
+  },
+  styled: (db, statements) => {
+    const out = classDefs(call<ClassMap>(db, "getClasses"));
+    const styledIds = new Set(statements.filter((s) => s.kind === "style").flatMap((s) => s.ids));
+    const items = [
+      ...call<Map<string, RequirementItem>>(db, "getRequirements").values(),
+      ...call<Map<string, RequirementItem>>(db, "getElements").values(),
+    ];
+
+    for (const item of items.filter(({ name }) => styledIds.has(name))) {
+      out.push({ kind: "style", selector: item.name, inherited: [], own: strings(item.cssStyles) });
+    }
+
+    return out;
+  },
+};
+
 interface VennStyle {
   targets: string[];
   styles: Record<string, string>;
@@ -257,6 +286,8 @@ export const READERS: Readonly<Record<string, Reader>> = {
   "flowchart-v2": flowchart,
   "flowchart-elk": flowchart,
   swimlane: flowchart,
+  agentflow: flowchart,
+  requirement,
   er,
   state,
   stateDiagram: state,

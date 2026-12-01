@@ -66,6 +66,18 @@ Anything under `Unreleased` is on `main` but not yet released.
 ### Fixed
 
 - A flowchart label is measured on the backdrop its node shape paints under it.
+- `mkdocs-material`: an authored text `color` on an HTML label is measured in Material's label colour, which replaces it.
+  This covers node, container, note and edge labels in flowchart, swimlane, agentflow, class, state, ER, requirement and use case diagrams.
+  An SVG label, drawn when `htmlLabels` is `false`, keeps its authored colour.
+- `mkdocs-material`: an SVG edge label is measured in `text`, on the backdrop and line its cleared box shows.
+- A class note is measured in its own theme colours, and on `mkdocs-material` in `text`, instead of being reported as unauditable.
+- An SVG flowchart or state container title ignores a `style` statement's colour, as Mermaid draws it.
+- A node label's HTML or SVG form follows the root `htmlLabels` alone, as Mermaid 12.4 reads it, so a linked node under the deprecated `flowchart.htmlLabels: false` takes GitHub's link colour.
+- A styled or classed composite state under the `neo` look is measured on Mermaid's main background, which replaces its palette slot.
+- An ER entity with one attribute is measured on the one row it paints.
+- Agentflow and requirement `style` and `classDef` statements are measured instead of being reported as unauditable.
+- An authored declaration marked `!important` no longer stops the contrast audit.
+  Every renderer but the class diagram's appends its own `!important`, which makes the declaration invalid, so it is measured as dropped.
   A double circle's label sits on its fill composited twice, so a translucent fill there is darker than before.
   Labels beside braces and under BPMN events, gateways, data objects and data stores, and beside BPMN annotations, are measured on the backdrop behind the node.
 - Shapes that draw no label, such as the hourglass, bolt, fork and the start and stop circles, no longer report contrast for text a reader never sees.

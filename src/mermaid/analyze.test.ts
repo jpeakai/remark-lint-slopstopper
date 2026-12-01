@@ -153,8 +153,9 @@ test("transparent nested states resolve against their composite parent", async (
 });
 
 test("composite state titles use their own title strip and state label color", async () => {
+  // Under the neo look Mermaid's own rule fills the strip with mainBkg instead.
   const source =
-    "---\nconfig:\n  themeVariables:\n    compositeBackground: '#ffffff'\n    compositeTitleBackground: '#ffffff'\n    titleColor: '#000000'\n    stateLabelColor: '#ffffff'\n---\nstateDiagram-v2\nstate Outer {\nA\n}\nstyle A fill:#000000,color:#ffffff";
+    "---\nconfig:\n  look: classic\n  themeVariables:\n    compositeBackground: '#ffffff'\n    compositeTitleBackground: '#ffffff'\n    titleColor: '#000000'\n    stateLabelColor: '#ffffff'\n---\nstateDiagram-v2\nstate Outer {\nA\n}\nstyle A fill:#000000,color:#ffffff";
 
   const found = await analyzeMermaid(fenced(source));
 

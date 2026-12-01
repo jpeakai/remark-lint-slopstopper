@@ -334,6 +334,60 @@ function shapeFixtures(): Record<string, string> {
   return fixtures;
 }
 
+// Authored text colours, distinct from every Material anchor, on each family
+// whose labels render through .nodeLabel, in both looks and with HTML and SVG
+// labels (issue #62). Material's .nodeLabel p and .edgeLabel p rules repaint
+// an HTML label over any authored colour; an SVG label keeps it, except an
+// SVG container title, which takes only a class's colour.
+const AUTHORED: Record<string, string> = authoredFixtures();
+
+function authoredFixtures(): Record<string, string> {
+  const svg = "---\nconfig:\n  htmlLabels: false\n---\n";
+  const deprecated = "---\nconfig:\n  flowchart:\n    htmlLabels: false\n---\n";
+  const flowchart = (head: string) =>
+    `${head}flowchart LR\n  a[Styled] -->|sent| b[Classed]\n  b -->|next| c[Inline]\n  c --> d["\`**Bold** text\`"]\n  d --> e[Linked]\n  subgraph g[Styled group]\n    f[Plain]\n  end\n  subgraph h[Classed group]\n    i[Inner]\n  end\n  e --> f\n  f --> i\n  style a color:#b91c1c\n  classDef blue color:#1d4ed8\n  classDef loud color:#7c2d12 !important\n  class b,h blue\n  class i loud\n  c:::blue\n  style d color:#b91c1c\n  style g color:#b91c1c\n  style e color:#b91c1c\n  click e href "https://example.com/e"\n  e --> j[Docs]\n  click j href "https://example.com/j"\n  linkStyle 0 color:#b91c1c\n  linkStyle 1 color:#7c2d12 !important,stroke:#1d4ed8 !important`;
+  const classes = (head: string) =>
+    `${head}classDiagram\n  class Order {\n    +id: string\n  }\n  class Line\n  class Note\n  Order --> Line\n  note for Line "per sku"\n  style Order color:#b91c1c\n  style Line color:#7c2d12 !important\n  classDef blue color:#1d4ed8\n  class Note:::blue`;
+  const states = (head: string) =>
+    `${head}stateDiagram-v2\n  [*] --> Draft\n  Draft --> Placed\n  Placed --> Paid\n  state Packing {\n    Pick\n  }\n  state Shipping {\n    Load\n  }\n  Paid --> Packing\n  Packing --> Shipping\n  style Draft color:#b91c1c\n  style Pick color:#7c2d12 !important\n  classDef blue color:#1d4ed8\n  class Placed blue\n  Paid:::blue\n  style Packing color:#b91c1c\n  class Shipping blue`;
+  const entities = (head: string) =>
+    `${head}erDiagram\n  ORDER ||--o{ LINE : contains\n  ORDER {\n    string id\n  }\n  style ORDER color:#b91c1c\n  classDef blue color:#1d4ed8\n  class LINE blue`;
+  const lanes = (head: string) =>
+    `${head}swimlane-beta LR\n  subgraph Buyer\n    ask[Request return] --> pack[Pack parcel]\n  end\n  subgraph Warehouse\n    check[Inspect parcel]\n  end\n  pack --> check\n  style ask color:#b91c1c\n  classDef blue color:#1d4ed8\n  class pack blue\n  style Buyer color:#b91c1c\n  class Warehouse blue`;
+  const agents = (head: string) =>
+    `${head}agentflow TB\n  draft["Draft the notes"]@{ shape: task }\n  lookup["changelog_search"]@{ shape: tool }\n  draft -->|asks| lookup\n  style draft color:#b91c1c\n  classDef blue color:#1d4ed8\n  class lookup blue`;
+  const usecases = (head: string) =>
+    `${head}usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track")\nend\nBuyer --> Pay\nPay --> Track\nstyle Buyer color:#b91c1c\nstyle shop color:#b91c1c\nstyle Pay color:#b91c1c\nstyle Track color:#1d4ed8`;
+  const requirements = (head: string) =>
+    `${head}requirementDiagram\n  requirement expiry {\n    id: R1\n    text: Reservations expire\n  }\n  element worker {\n    type: service\n  }\n  requirement audit {\n    id: R2\n    text: Refunds are audited\n  }\n  worker - satisfies -> expiry\n  expiry - contains -> audit\n  style expiry color:#b91c1c\n  classDef blue color:#1d4ed8, fill:#fde68a\n  class worker blue`;
+  const looks = {
+    neo: "",
+    classic: "---\nconfig:\n  look: classic\n---\n",
+    handDrawn: "---\nconfig:\n  look: handDrawn\n---\n",
+  };
+  const fixtures: Record<string, string> = {};
+
+  for (const [family, draw] of Object.entries({
+    flowchart,
+    classDiagram: classes,
+    stateDiagram: states,
+    erDiagram: entities,
+    swimlane: lanes,
+    agentflow: agents,
+    usecase: usecases,
+    requirement: requirements,
+  })) {
+    for (const [look, head] of Object.entries(looks)) {
+      fixtures[`${family} authored ${look}`] = draw(head);
+    }
+
+    fixtures[`${family} authored svg`] = draw(svg);
+    fixtures[`${family} authored deprecated`] = draw(deprecated);
+  }
+
+  return fixtures;
+}
+
 // ER entities styled by a style statement and by a classDef, with fills at
 // 80% opacity and a text colour, in each look: under the viewer's own theme
 // (GitHub's default or dark, Material's ER default redux-color), and under
@@ -401,13 +455,20 @@ function inLook(source: string, look: string): string {
 }
 
 // Every in-scope family fixture, and every translucent one that sets no look
-// of its own, drawn in the handDrawn look (SLOP-0051), named after its fixture. A translucent entity
-// shows the solid copy of itself that a handDrawn entity is drawn over.
+// of its own, drawn in the handDrawn look (SLOP-0051), named after its
+// fixture. A translucent entity shows the solid copy of itself that a
+// handDrawn entity is drawn over. Text over three stacked translucent pens,
+// as the Venn fixture's positioned text over its styled intersection is,
+// rarely lies on all three pens' lines at once, so the handDrawn copy leaves
+// that text out.
 const HAND_DRAWN: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries({ ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...TRANSLUCENT })
       .filter(([name, source]) => !(OUT_OF_SCOPE[kindOf(name)] || /^ {2}look:/m.test(source)))
-      .map(([name, source]) => [`${name} handDrawn`, inLook(source, "handDrawn")]),
+      .map(([name, source]) => [
+        `${name} handDrawn`,
+        inLook(source.replace('\ntext Mobile,Web "both"', ""), "handDrawn"),
+      ]),
   ),
   "erDiagram entity translucent handDrawn": inLook(
     "erDiagram\n  ORDER ||--o{ LINE : contains\n  ORDER {\n    string id\n  }\n  style ORDER fill:#1e3a8acc",
@@ -448,6 +509,7 @@ const SOURCES: Record<string, string> = {
   ...UNSTYLED,
   ...VARIANTS,
   ...TRANSLUCENT,
+  ...AUTHORED,
   ...HAND_DRAWN,
 };
 
@@ -790,12 +852,14 @@ function connectorPaths(page: Page, root: string): Promise<{ width: number; poin
 // Points along a label's own baseline direction every pixel, on five rows
 // through its middle, so a rotated label is sampled on its glyphs and a
 // backdrop that changes under the label is seen.
-// A label over handDrawn pens is sampled on every row of its middle, since a
+// A label over handDrawn pens is sampled on nearly every row, since a
 // pixel wholly under every pen that reaches it is sparse where pens overlap.
 function along({ box, matrix }: LabelGeometry, dense: boolean): [number, number][] {
   const count = Math.max(2, Math.floor(box.width));
   const rows = dense
-    ? [...Array(Math.max(5, Math.ceil(box.height * 0.6))).keys()].map((i, _, all) => 0.2 + (0.6 * i) / (all.length - 1))
+    ? [...Array(Math.max(5, Math.ceil(box.height * 0.9))).keys()].map(
+        (i, _, all) => 0.05 + (0.9 * i) / (all.length - 1),
+      )
     : [0.3, 0.4, 0.5, 0.6, 0.7];
 
   return rows.flatMap((row) =>
@@ -1129,6 +1193,7 @@ async function penCovers(
   page: Page,
   root: string,
   texts: Painted["texts"],
+  behind: Shot,
 ): Promise<{ covers: PenCover[][]; pens: string[] }> {
   const shot = async (step: PenStep) => {
     await stagePens(page, root, step);
@@ -1181,6 +1246,20 @@ async function penCovers(
       );
   };
 
+  const under = (x: number, y: number, top: string) => pixelAt(lines, x, y) === top && seenThrough(x, y);
+
+  // Chromium can leave a faint seam inside a pen line where its strokes
+  // overlap, so a pen pixel must also be painted as its eight neighbours
+  // under the same pens are, and have at least one.
+  const even = (x: number, y: number, top: string) => {
+    const near = [-1, 0, 1]
+      .flatMap((dy) => [-1, 0, 1].map((dx) => [x + dx, y + dy]))
+      .filter(([nx, ny]) => nx !== x || ny !== y)
+      .filter(([nx = 0, ny = 0]) => pixelAt(reach, nx, ny) === top && under(nx, ny, top));
+
+    return near.length > 0 && near.every(([nx = 0, ny = 0]) => pixelAt(behind, nx, ny) === pixelAt(behind, x, y));
+  };
+
   const cover = ([x, y]: [number, number]): PenCover => {
     const top = pixelAt(reach, x, y);
 
@@ -1190,7 +1269,7 @@ async function penCovers(
 
     // Away from the edge of anything else drawn with the pens, such as an
     // edge label's box.
-    const whole = pixelAt(lines, x, y) === top && steady(unpenned, x, y) !== undefined && seenThrough(x, y);
+    const whole = under(x, y, top) && steady(unpenned, x, y) !== undefined && even(x, y, top);
 
     return whole ? "pen" : "gap";
   };
@@ -1200,8 +1279,8 @@ async function penCovers(
 
 // Records how each label's sampled points lie under the pens, and returns
 // each pen's stroke.
-async function coverPens(page: Page, root: string, texts: Painted["texts"]): Promise<string[]> {
-  const { covers, pens } = await penCovers(page, root, texts);
+async function coverPens(page: Page, root: string, texts: Painted["texts"], behind: Shot): Promise<string[]> {
+  const { covers, pens } = await penCovers(page, root, texts, behind);
 
   for (const [index, text] of texts.entries()) {
     text.covers = covers[index];
@@ -1226,8 +1305,13 @@ async function paintOf(page: Page, root: string, handDrawn: boolean): Promise<Pa
 
   const texts = await labelsOf(page, root, handDrawn);
   const strokes = await connectorsOf(page, root);
+
+  // A class's !important text rule outranks the hiding stylesheet, so each
+  // label is also hidden inline.
+  await stage(page, root, "bare");
+
   const bare = await shoot(page);
-  const painted = handDrawn ? await coverPens(page, root, texts) : [];
+  const painted = handDrawn ? await coverPens(page, root, texts, bare) : [];
 
   if (process.env.VIEWER_DEBUG) {
     console.log(painted.map((pen) => `PEN ${pen}`).join("\n"));
@@ -1254,7 +1338,7 @@ async function paintOf(page: Page, root: string, handDrawn: boolean): Promise<Pa
     // The widened connectors are drawn with the pens now, so the pens' cover
     // is read again with them.
     if (handDrawn) {
-      await coverPens(page, root, crossed);
+      await coverPens(page, root, crossed, behind);
     }
 
     pairs.push(...pairsOf(crossed, { ink, bare, glyphs, behind }, " over a connector"));

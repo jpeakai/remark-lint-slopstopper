@@ -57,7 +57,7 @@ test("mkdocs-material requires every measured anchor in both modes", () => {
   assert.deepEqual(resolveViewer(material()).canvas, { light: "#ffffff", dark: "#1e2129" });
 });
 
-test("host text beats authored theme variables, while inline styles beat the host", async () => {
+test("host text beats authored theme variables and an HTML label's authored colour, while an inline fill beats the host", async () => {
   const pale = { ...LIGHT, text: "#dddddd" };
   const body = "flowchart LR\n  A --> B\n  style B fill:#ffffff,color:#000000";
 
@@ -66,8 +66,21 @@ test("host text beats authored theme variables, while inline styles beat the hos
     ...material(pale),
   });
 
+  assert.deepEqual(new Set(names(findings)), new Set(["A", "B"]));
+  assert.ok(
+    findings.some((finding) =>
+      /^B: text #dddddd resolves to #dddddd on #ffffff in the light theme/.test(finding.message),
+    ),
+  );
+});
+
+test("an SVG label keeps its authored colour over Material's label colour", async () => {
+  const pale = { ...LIGHT, text: "#dddddd" };
+  const body = "flowchart LR\n  A --> B\n  style B fill:#ffffff,color:#000000";
+
+  const findings = await analyzeMermaid(fenced(body, { htmlLabels: false }), { ...TEXT, ...material(pale) });
+
   assert.deepEqual(names(findings), ["A"]);
-  assert.match(findings[0]?.message ?? "", /text #dddddd .* in the light theme/);
 });
 
 test("a translucent host node fill is composited over the canvas before measuring", async () => {
