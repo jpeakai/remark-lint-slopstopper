@@ -42,6 +42,7 @@ flowchart LR
     RFL["Render Failure"]:::info
     LBD["Label Backdrop"]:::info
     LCP["Label Colour Precedence"]:::rule
+    LOV["Label Overflow"]:::info
     LND["Label Node"]:::info
     DLN["Default Lane"]:::info
     PTX["Positioned Text"]:::info
@@ -78,6 +79,7 @@ flowchart LR
     ASC -- bounds --> SFA
     RFL -- is reported as --> DIG
     LBD -- feeds --> SFA
+    LOV -- widens --> LBD
     VPR -- decides --> LCP
     LND -- feeds --> SFA
     DLN -- holds --> LND
@@ -200,6 +202,12 @@ On `mkdocs-material` the host's label colour replaces an authored colour on ever
 A swimlane edge label, which Mermaid 12.4 draws as a node of its own in one lane on the edge's route rather than on the edge.
 It reads the node's `htmlLabels` setting, takes only the first of its link styles, and as SVG text has no box, so its text sits straight on its lane.
 Which lane depends on the layout, so a label whose edge crosses lanes is measured on every lane between the edge's ends, in [`rendered.ts`](../src/mermaid/contrast/rendered.ts).
+
+## Label Overflow
+
+The glyphs of a use case label that Mermaid draws past its body.
+An SVG label starts at its body's centre, so one wider than half the body runs past its edge, onto a wide outline, a shadow, the boundary behind it and, past the layout's clearance, whatever the layout may place there.
+It is bounded in [`usecase-geometry.ts`](../src/mermaid/contrast/surfaces/usecase-geometry.ts).
 
 ## List Promotion
 

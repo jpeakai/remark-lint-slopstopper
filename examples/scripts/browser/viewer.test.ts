@@ -361,7 +361,7 @@ function authoredFixtures(): Record<string, string> {
   const agents = (head: string) =>
     `${head}agentflow TB\n  draft["Draft the notes"]@{ shape: task }\n  lookup["changelog_search"]@{ shape: tool }\n  draft -->|asks| lookup\n  style draft color:#b91c1c\n  classDef blue color:#1d4ed8\n  class lookup blue`;
   const usecases = (head: string) =>
-    `${head}usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track")\nend\nBuyer --> Pay\nPay --> Track\nstyle Buyer color:#b91c1c\nstyle shop color:#b91c1c\nstyle Pay color:#b91c1c\nstyle Track color:#1d4ed8`;
+    `${head}usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Trackeveryparcelonitsway")\nend\nBuyer --> Pay\nPay --> Track\nstyle Buyer color:#b91c1c\nstyle shop color:#b91c1c\nstyle Pay color:#b91c1c\nstyle Track color:#1d4ed8`;
   const requirements = (head: string) =>
     `${head}requirementDiagram\n  requirement expiry {\n    id: R1\n    text: Reservations expire\n  }\n  element worker {\n    type: service\n  }\n  requirement audit {\n    id: R2\n    text: Refunds are audited\n  }\n  worker - satisfies -> expiry\n  expiry - contains -> audit\n  style expiry color:#b91c1c\n  classDef blue color:#1d4ed8, fill:#fde68a\n  class worker blue`;
   const looks = {
@@ -462,6 +462,59 @@ function relationshipLabelFixtures(): Record<string, string> {
   return fixtures;
 }
 
+// Use case labels that run past their bodies (issue #70). An SVG label starts
+// at its body's centre, so under a wrapping width wider than the body a long
+// word crosses an ellipse's wide outline, or a rectangle's shadow, onto what is
+// behind it, and past its laid-out box's clearance onto the page: in the
+// classic look across its boundary, and in the neo look from outside one, as
+// the edge of a boundary's shadow is too thin to hold a colour a glyph pixel
+// can be read on. An HTML label of the same word, and a business label, stay
+// in their bodies.
+const { exact: OVERFLOWING, bounded: OVERFLOWING_BOUNDED } = overflowFixtures();
+
+function overflowFixtures(): Record<"exact" | "bounded", Record<string, string>> {
+  const long = "everyparcelfromthewarehousetothedoor";
+  const outline = "\nstyle Track stroke:#7c2d12,stroke-width:8px";
+  const shapes: Record<string, string> = {
+    ellipse: `Track("Track${long}")`,
+    rect: `Track[Track${long}]`,
+    business: `Track("Track every parcel")@{ business: true } <<Core>>`,
+  };
+  const draw = (html: boolean, look: string, shape: string, within = look === "classic") => {
+    const head = `---\nconfig:\n  htmlLabels: ${html}\n  look: ${look}\n  usecase:\n    wrappingWidth: 300\n---\n`;
+    const inside = within ? `  ${shape}\nend` : `end\n${shape}`;
+    const styled = shape === shapes.ellipse ? outline : "";
+
+    return `${head}usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay]\n${inside}\nBuyer --> Pay\nPay --> Track${styled}`;
+  };
+
+  const exact: Record<string, string> = {};
+  const bounded: Record<string, string> = {};
+
+  for (const look of ["neo", "classic"]) {
+    for (const [name, shape] of Object.entries(shapes)) {
+      exact[`usecase overflow ${name} html ${look}`] = draw(true, look, shape);
+
+      // A neo rectangle's shadow is four units wide, so where a glyph
+      // crosses it, it may or may not hold a steady colour to read.
+      const svg = look === "neo" && name === "rect" ? bounded : exact;
+
+      svg[`usecase overflow ${name} svg ${look}`] = draw(false, look, shape);
+    }
+  }
+
+  // Across a neo boundary's shadow; and, top to bottom, where the layout ranks
+  // nothing wholly before the label, beside every shape the diagram paints.
+  const ellipse = shapes.ellipse ?? "";
+  const busy = '\nnote for Pay "Daily"\njson Order@{ "id": 7 }\nTrack --> Order';
+
+  bounded["usecase overflow ellipse svg neo across its boundary"] = draw(false, "neo", ellipse, true);
+  bounded["usecase overflow beside everything"] =
+    draw(false, "classic", ellipse).replace("usecase-beta", "usecase-beta\ndirection TB") + busy;
+
+  return { exact, bounded };
+}
+
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
 // Out of scope (SLOP-0048): the analysis reports these families as
@@ -551,6 +604,7 @@ const SOURCES: Record<string, string> = {
   ...TRANSLUCENT,
   ...AUTHORED,
   ...HAND_DRAWN,
+  ...OVERFLOWING,
 };
 
 // Diagrams whose text the model bounds rather than places, so it names every
@@ -562,6 +616,7 @@ const BOUNDED: Record<string, string> = {
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "Mobileappandtabletcustomersworldwideeverywhere"\nstyle Web stroke:#7c2d12, stroke-width:12',
   "venn random":
     "venn-beta\nset A: 10\nset B: 13\nset C: 16\nset D: 19\nset E: 22\nunion A,B: 3\nunion A,C: 4\nunion B,C: 2\nunion C,D: 5\nunion A,D: 2\nunion D,E: 3\nunion B,E: 1",
+  ...OVERFLOWING_BOUNDED,
 };
 const DRAWN: Record<string, string> = { ...SOURCES, ...BOUNDED };
 

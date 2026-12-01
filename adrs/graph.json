@@ -802,6 +802,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0056",
+        "label": "0056",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md",
+        "title": "A use case label is measured on every backdrop a bound on its glyphs may reach, its body, a wide outline, a shadow, its boundary and, past the layout's clearance, anything not placed wholly before it",
+        "description": "Measure each use case label on every backdrop a bound on its glyphs may reach",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, usecase"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0002-depended_on_by-SLOP-0012",
         "source": "SLOP-0002",
         "target": "SLOP-0012",
@@ -2068,6 +2081,26 @@
         "label": "see also",
         "relation": "see_also",
         "note": "the swimlane edge labels are verified against browser paint like every other surface"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0056-extends-SLOP-0050",
+        "source": "SLOP-0056",
+        "target": "SLOP-0050",
+        "label": "extends",
+        "relation": "extends",
+        "note": "the glyph-width bound Venn text is measured with now bounds use case labels too"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0056-see_also-SLOP-0053",
+        "source": "SLOP-0056",
+        "target": "SLOP-0053",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the SVG use case labels that record left undrawn wider than their shape are now drawn by the overflow fixtures"
       }
     }
   ],

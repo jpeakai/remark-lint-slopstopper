@@ -144,6 +144,23 @@ export function layered(fill: string, shadow: Shadow | undefined): string {
 export const shaded = (fill: string, backdrop: string, shadow: Shadow | undefined): string =>
   compositeOver(layered(fill, shadow), backdrop);
 
+// What a shape's SVG shadow paints past its edge, over what lies there: the
+// black or white flood at the shadow's opacity times the shape's, in eight
+// bits. A CSS drop-shadow() is blurred, so it fades out with no steady colour
+// for text to sit on.
+export function cast(fill: string, backdrop: string, shadow: Shadow | undefined): string | undefined {
+  if (shadow?.filter !== "svg") {
+    return;
+  }
+
+  const alpha = byte((alphaOf(shadow.colour) * byte(alphaOf(fill))) / 255) / 255;
+  const flood = new Color(shadow.colour).to("srgb");
+
+  flood.alpha = alpha;
+
+  return compositeOver(flood.toString(), backdrop);
+}
+
 // The handDrawn look fills a shape with rough.js hatching: lines stroked in a
 // pen, with gaps between them that show what lies behind. Text is measured
 // over the flat colour of that pen (SLOP-0051), the colour the hatch strokes
