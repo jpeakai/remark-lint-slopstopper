@@ -176,6 +176,6 @@ Retire a native database read when Mermaid's public parser projects the same fac
 
 ## Verification
 
-Run the [package checks](../../README.md#develop) and inspect the [multiple-diagram corpus](fixtures/multiple-diagrams.md).
+Run the [package checks](../../docs/CONTRIBUTING.md#verify-the-change) and inspect the [multiple-diagram corpus](fixtures/multiple-diagrams.md).
 Parser, contrast and queue changes need behaviour coverage for multiple fences, source positions, malformed diagrams and style isolation.
 Use the [revised corpus](fixtures/multiple-diagrams-fixed.md) to verify complete-document behaviour.

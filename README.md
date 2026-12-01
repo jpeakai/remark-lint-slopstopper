@@ -12,7 +12,8 @@ One stop anti-slop shop.
 - Writing that is Readable.
 - Diagrams without Clutter.
 
-> _Is that too much to ask for? **Nope**._
+> _Is that too much to ask for?
+> **Nope**._
 
 ## Install
 
@@ -94,19 +95,3 @@ npx remark-cli --rc-path examples/remark-fix.config.mjs --output docs/
 
 This optional route needs both this package and `remark-cli` installed in the linted project.
 The standalone CLI already supplies its engine.
-
-## Develop
-
-```sh
-bun install
-bun run check
-```
-
-## Read the documentation
-
-The [documentation site](https://jpeakai.github.io/remark-lint-slopstopper/) describes the latest release.
-It includes guides, examples, rules, architecture and Decision Records.
-To preview local edits, run `make site-serve` and open <http://127.0.0.1:8010/>.
-See [the site workflow](docs/documentation-site.md) for build and editing commands.
-
-See [architecture](docs/ARCHITECTURE.md), [contributing](docs/CONTRIBUTING.md), [Mermaid analysis](src/mermaid/README.md), and [split planning](src/mermaid/splitting/README.md).
