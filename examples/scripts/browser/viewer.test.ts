@@ -4,7 +4,7 @@ import { readFile, stat } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, resolve } from "node:path";
-import { after, before, test } from "node:test";
+import { after, before, test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 import Color from "colorjs.io";
@@ -39,6 +39,24 @@ const SITE = join(ROOT, "tmp", "site");
 const PREFIX = "/remark-lint-slopstopper/";
 const GITHUB_CSS = join(ROOT, "examples", "scripts", "browser", "fixtures", "github-viewer.css");
 const executablePath = process.env.CHROME_PATH;
+
+// CI runs this file's tests across parallel jobs: RENDER_SHARD=k/n registers
+// every nth test in declaration order, starting at the kth. Unset, it
+// registers them all.
+const SHARD = (process.env.RENDER_SHARD ?? "1/1").match(/^(\d+)\/(\d+)$/);
+
+if (!SHARD || Number(SHARD[1]) < 1 || Number(SHARD[1]) > Number(SHARD[2])) {
+  throw new Error(`RENDER_SHARD must be k/n with 1 <= k <= n, not ${process.env.RENDER_SHARD}`);
+}
+
+const [shard, shards] = [Number(SHARD[1]), Number(SHARD[2])];
+let declared = 0;
+
+function test(name: string, fn: () => Promise<void>): void {
+  if (declared++ % shards === shard - 1) {
+    nodeTest(name, fn);
+  }
+}
 
 // A page of the built site that Material renders Mermaid on.
 const MATERIAL_PAGE = "src/rules/";
@@ -296,14 +314,19 @@ function shapeFixtures(): Record<string, string> {
   const fill =
     (name: string) =>
     (shape: string): [string, string] => [shape, name];
-  const fills = "  classDef blue fill:#1e3a8acc\n  classDef rust fill:#7c2d12cc";
+  const fills = "  classDef blue fill:#1e3a8acc\n  classDef rust fill:#7c2d12cc\n  classDef solid fill:#7c2d12";
 
-  for (const look of ["classic", "neo"]) {
+  // Mermaid 12.4.0 throws drawing the state shape in a handDrawn flowchart,
+  // so no reader sees one there. A handDrawn double circle hatches both its
+  // circles alike, at one angle, so their lines rarely coincide under a
+  // translucent pen; an opaque one is sampled on its inner pen.
+  for (const look of ["classic", "neo", "handDrawn"]) {
     const head = `---\nconfig:\n  look: ${look}\n---\nflowchart LR\n`;
-    const offRows = rows([...offFill.map(fill("rust")), ["note", "blue"], ["composite", "blue"]]);
+    const drawn = look === "handDrawn" ? offFill.filter((shape) => shape !== "state") : offFill;
+    const offRows = rows([...drawn.map(fill("rust")), ["note", "blue"], ["composite", "blue"]]);
 
     fixtures[`flowchart multi-path translucent ${look}`] =
-      `${head}${rows([...oneLayer.map(fill("blue")), ["dbl-circ", "rust"]])}\n${fills}`;
+      `${head}${rows([...oneLayer.map(fill("blue")), ["dbl-circ", look === "handDrawn" ? "solid" : "rust"]])}\n${fills}`;
     fixtures[`flowchart off-fill translucent ${look}`] =
       `${head}  subgraph box[Box]\n${offRows}\n  end\n  style box fill:#0f766e99\n${fills}`;
   }
@@ -340,7 +363,11 @@ function authoredFixtures(): Record<string, string> {
     `${head}usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track")\nend\nBuyer --> Pay\nPay --> Track\nstyle Buyer color:#b91c1c\nstyle shop color:#b91c1c\nstyle Pay color:#b91c1c\nstyle Track color:#1d4ed8`;
   const requirements = (head: string) =>
     `${head}requirementDiagram\n  requirement expiry {\n    id: R1\n    text: Reservations expire\n  }\n  element worker {\n    type: service\n  }\n  requirement audit {\n    id: R2\n    text: Refunds are audited\n  }\n  worker - satisfies -> expiry\n  expiry - contains -> audit\n  style expiry color:#b91c1c\n  classDef blue color:#1d4ed8, fill:#fde68a\n  class worker blue`;
-  const looks = { neo: "", classic: "---\nconfig:\n  look: classic\n---\n" };
+  const looks = {
+    neo: "",
+    classic: "---\nconfig:\n  look: classic\n---\n",
+    handDrawn: "---\nconfig:\n  look: handDrawn\n---\n",
+  };
   const fixtures: Record<string, string> = {};
 
   for (const [family, draw] of Object.entries({
@@ -376,7 +403,7 @@ function authoredFixtures(): Record<string, string> {
 }
 
 // ER entities styled by a style statement and by a classDef, with fills at
-// 80% opacity and a text colour, in both looks: under the viewer's own theme
+// 80% opacity and a text colour, in each look: under the viewer's own theme
 // (GitHub's default or dark, Material's ER default redux-color), and under
 // default and redux set in front matter. Entities with attributes have odd
 // and even rows; one has none, and one sets only its stroke and colour. SVG
@@ -396,7 +423,7 @@ function entityStyleFixtures(): Record<string, string> {
   const entities = ["erDiagram", "  SHIP", ...styled].join("\n");
   const fixtures: Record<string, string> = {};
 
-  for (const look of ["classic", "neo"]) {
+  for (const look of ["classic", "neo", "handDrawn"]) {
     for (const theme of ["viewer", "default", "redux"]) {
       const themed = theme === "viewer" ? "" : `  theme: ${theme}\n`;
 
@@ -409,28 +436,6 @@ function entityStyleFixtures(): Record<string, string> {
   return fixtures;
 }
 
-// Every family fixture, each measured on both hosts. A fixture's family is
-// the first word of its name.
-const SOURCES: Record<string, string> = {
-  ...DIAGRAMS,
-  ...RESTYLED,
-  ...UNSTYLED,
-  ...VARIANTS,
-  ...TRANSLUCENT,
-  ...AUTHORED,
-};
-
-// Diagrams whose text the model bounds rather than places, so it names every
-// backdrop the text may reach: a word that overflows its cell across a wide
-// outline into the next region, and a layout venn.js may start at random.
-// Every pair the browser paints must be one the model names.
-const BOUNDED: Record<string, string> = {
-  "venn overflow":
-    'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "Mobileappandtabletcustomersworldwideeverywhere"\nstyle Web stroke:#7c2d12, stroke-width:12',
-  "venn random":
-    "venn-beta\nset A: 10\nset B: 13\nset C: 16\nset D: 19\nset E: 22\nunion A,B: 3\nunion A,C: 4\nunion B,C: 2\nunion C,D: 5\nunion A,D: 2\nunion D,E: 3\nunion B,E: 1",
-};
-const DRAWN: Record<string, string> = { ...SOURCES, ...BOUNDED };
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
 // Out of scope (SLOP-0048): the analysis reports these families as
@@ -448,7 +453,91 @@ const OUT_OF_SCOPE: Record<string, Partial<Record<Viewer["name"], string>>> = {
   block: outOfScope("block"),
   eventmodeling: outOfScope("eventmodeling"),
 };
-const inScope = (family: string, viewer: Viewer["name"]) => !OUT_OF_SCOPE[family]?.[viewer];
+const inScope = (family: string, viewer: Viewer["name"]) => !OUT_OF_SCOPE[kindOf(family)]?.[viewer];
+
+// A diagram drawn in another look: the look joins any front matter config.
+function inLook(source: string, look: string): string {
+  if (source.startsWith("---\nconfig:\n")) {
+    return source.replace("---\nconfig:\n", `---\nconfig:\n  look: ${look}\n`);
+  }
+
+  if (source.startsWith("---\n")) {
+    return source.replace("---\n", `---\nconfig:\n  look: ${look}\n`);
+  }
+
+  return `---\nconfig:\n  look: ${look}\n---\n${source}`;
+}
+
+// Every in-scope family fixture, and every translucent one that sets no look
+// of its own, drawn in the handDrawn look (SLOP-0051), named after its
+// fixture. A translucent entity shows the solid copy of itself that a
+// handDrawn entity is drawn over. Text over three stacked translucent pens,
+// as the Venn fixture's positioned text over its styled intersection is,
+// rarely lies on all three pens' lines at once, so the handDrawn copy leaves
+// that text out.
+const HAND_DRAWN: Record<string, string> = {
+  ...Object.fromEntries(
+    Object.entries({ ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...TRANSLUCENT })
+      .filter(([name, source]) => !(OUT_OF_SCOPE[kindOf(name)] || /^ {2}look:/m.test(source)))
+      .map(([name, source]) => [
+        `${name} handDrawn`,
+        inLook(source.replace('\ntext Mobile,Web "both"', ""), "handDrawn"),
+      ]),
+  ),
+  "erDiagram entity translucent handDrawn": inLook(
+    "erDiagram\n  ORDER ||--o{ LINE : contains\n  ORDER {\n    string id\n  }\n  style ORDER fill:#1e3a8acc",
+    "handDrawn",
+  ),
+};
+const isHandDrawn = (name: string) => name.endsWith(" handDrawn");
+
+// The families whose shapes the handDrawn look hatches with rough.js. Every
+// other family ignores the look and draws no pen.
+const HATCHED = new Set([
+  "flowchart",
+  "classDiagram",
+  "stateDiagram",
+  "erDiagram",
+  "swimlane",
+  "agentflow",
+  "usecase",
+  "kanban",
+  "requirement",
+  "c4",
+  "venn",
+  "ishikawa",
+]);
+
+// A handDrawn fixture draws pens exactly when its family hatches.
+function penned(family: string, paint: { pens: number }): void {
+  if (isHandDrawn(family)) {
+    assert.equal(paint.pens > 0, HATCHED.has(kindOf(family)), `${family} draws pens: ${paint.pens}`);
+  }
+}
+
+// Every family fixture, each measured on both hosts. A fixture's family is
+// the first word of its name.
+const SOURCES: Record<string, string> = {
+  ...DIAGRAMS,
+  ...RESTYLED,
+  ...UNSTYLED,
+  ...VARIANTS,
+  ...TRANSLUCENT,
+  ...AUTHORED,
+  ...HAND_DRAWN,
+};
+
+// Diagrams whose text the model bounds rather than places, so it names every
+// backdrop the text may reach: a word that overflows its cell across a wide
+// outline into the next region, and a layout venn.js may start at random.
+// Every pair the browser paints must be one the model names.
+const BOUNDED: Record<string, string> = {
+  "venn overflow":
+    'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "Mobileappandtabletcustomersworldwideeverywhere"\nstyle Web stroke:#7c2d12, stroke-width:12',
+  "venn random":
+    "venn-beta\nset A: 10\nset B: 13\nset C: 16\nset D: 19\nset E: 22\nunion A,B: 3\nunion A,C: 4\nunion B,C: 2\nunion C,D: 5\nunion A,D: 2\nunion D,E: 3\nunion B,E: 1",
+};
+const DRAWN: Record<string, string> = { ...SOURCES, ...BOUNDED };
 
 // The connector elements of each family; arrowheads are read from their markers.
 const CONNECTORS: Record<string, string> = {
@@ -467,7 +556,8 @@ const CONNECTORS: Record<string, string> = {
   railroadAbnf: "path.railroad-line",
   railroadPeg: "path.railroad-line",
   treeView: "line.treeView-node-line",
-  ishikawa: "line.ishikawa-spine, line.ishikawa-branch, line.ishikawa-sub-branch",
+  ishikawa:
+    "line.ishikawa-spine, line.ishikawa-branch, line.ishikawa-sub-branch, g.ishikawa-spine > path, g.ishikawa-branch > path, g.ishikawa-sub-branch > path",
   usecase: "path.relationship",
   agentflow: "path.flowchart-link",
 };
@@ -504,7 +594,7 @@ const DISTINCT_PALETTE = `body[data-md-color-scheme] {
 
 interface Painted {
   // Each label and the points across it where its glyph and backdrop are sampled.
-  texts: { what: string; points: [number, number][]; crossed: boolean }[];
+  texts: { what: string; points: [number, number][]; crossed: boolean; covers?: PenCover[] | undefined }[];
 
   // The stroke and arrowhead fill of every connector.
   strokes: string[];
@@ -776,10 +866,17 @@ function connectorPaths(page: Page, root: string): Promise<{ width: number; poin
 // Points along a label's own baseline direction every pixel, on five rows
 // through its middle, so a rotated label is sampled on its glyphs and a
 // backdrop that changes under the label is seen.
-function along({ box, matrix }: LabelGeometry): [number, number][] {
+// A label over handDrawn pens is sampled on nearly every row, since a
+// pixel wholly under every pen that reaches it is sparse where pens overlap.
+function along({ box, matrix }: LabelGeometry, dense: boolean): [number, number][] {
   const count = Math.max(2, Math.floor(box.width));
+  const rows = dense
+    ? [...Array(Math.max(5, Math.ceil(box.height * 0.9))).keys()].map(
+        (i, _, all) => 0.05 + (0.9 * i) / (all.length - 1),
+      )
+    : [0.3, 0.4, 0.5, 0.6, 0.7];
 
-  return [0.3, 0.4, 0.5, 0.6, 0.7].flatMap((row) =>
+  return rows.flatMap((row) =>
     [...Array(count).keys()].map((i): [number, number] => {
       const local: [number, number] = [box.x + (box.width * (i + 0.5)) / count, box.y + box.height * row];
       const [x, y] = matrix ? apply(matrix, local) : local;
@@ -803,11 +900,11 @@ function crossed(label: LabelGeometry, paths: { width: number; points: [number, 
   return paths.some((path) => (label.edge || path.width >= 4) && path.points.some(inside));
 }
 
-async function labelsOf(page: Page, root: string): Promise<Painted["texts"]> {
+async function labelsOf(page: Page, root: string, dense: boolean): Promise<Painted["texts"]> {
   const labels = await labelGeometry(page, root);
   const paths = await connectorPaths(page, root);
 
-  return labels.map((label) => ({ what: label.what, points: along(label), crossed: crossed(label, paths) }));
+  return labels.map((label) => ({ what: label.what, points: along(label, dense), crossed: crossed(label, paths) }));
 }
 
 // Every connector's stroke and arrowhead fill; then text and connectors are
@@ -906,7 +1003,9 @@ function widen(page: Page, root: string): Promise<void> {
 
 // Each steady glyph pixel over its steady backdrop, read only where the text
 // itself inks the page: where drawing it changes a pixel. Text covered by
-// something drawn over it inks nothing, so a reader sees no text there.
+// something drawn over it inks nothing, so a reader sees no text there. Inside
+// a handDrawn pen's reach the backdrop is read only on a pen pixel, never in a
+// hatch gap, and a pen line is too thin to be steady around it.
 function pairsOf(
   texts: Painted["texts"],
   shots: { ink: Shot; bare: Shot; glyphs: Shot; behind: Shot },
@@ -915,17 +1014,33 @@ function pairsOf(
   const { ink, bare, glyphs, behind } = shots;
   const pairs: string[] = [];
 
-  const pairAt = (x: number, y: number) => {
+  const backdropAt = (x: number, y: number, cover: PenCover) => {
+    if (cover === "free") {
+      return steady(behind, x, y);
+    }
+
+    return cover === "pen" ? pixelAt(behind, x, y) : undefined;
+  };
+
+  const pairAt = ([x, y]: [number, number], cover: PenCover) => {
     const glyph = steady(glyphs, x, y, 2);
-    const backdrop = steady(behind, x, y);
+    const backdrop = backdropAt(x, y, cover);
     const inked = !close(pixelAt(ink, x, y), pixelAt(bare, x, y));
 
     return inked && glyph && backdrop && !close(glyph, backdrop) ? `${glyph} on ${backdrop}` : undefined;
   };
 
   for (const text of texts) {
-    for (const pair of text.points.map(([x, y]) => pairAt(x, y)).filter((item) => item !== undefined)) {
+    const covers = text.points.map((_, index) => text.covers?.[index] ?? "free");
+    const found = text.points.map((point, index) => pairAt(point, covers[index] ?? "free"));
+
+    for (const [index, pair] of found.entries()) {
+      if (pair === undefined) {
+        continue;
+      }
+
       pairs.push(pair);
+      seen(pair, `${text.what}${note} at ${text.points[index]?.join(",")} (${covers[index]})`);
 
       if (process.env.VIEWER_DEBUG) {
         console.log(`${pair} <- ${text.what}${note}`);
@@ -936,9 +1051,273 @@ function pairsOf(
   return pairs;
 }
 
+// The handDrawn look fills a shape with rough.js scribbles: one path of hatch
+// lines stroked in the pen's colour, emitted before the shape's outline in the
+// same group. Rough.js paths carry no class, which tells them from Mermaid's
+// own, and draw every line as a curve. The model measures text over the flat
+// colour of each pen (SLOP-0051), composited over what lies behind its shape.
+//
+// The pen shots hide everything but the pens. The lines shot strokes each pen
+// in an opaque mark colour of its own, so a pixel showing a pen's mark is
+// wholly covered by that pen's lines. The reach shot widens each marked pen
+// until its lines meet, so every pixel a pen covers or leaves as a gap shows
+// the mark of the topmost pen there. A pixel no pen reaches is free, and its
+// backdrop is read as usual. Otherwise the backdrop is read only on a pen
+// pixel, where the lines shot shows the topmost pen's own mark: never in a
+// hatch gap, and never on a pen seen through another's gap. A translucent pen
+// shows what is beneath it, so then each pen is also shot alone, and a pen
+// pixel must be wholly covered by every pen that reaches it, down to the
+// first opaque one. A stylesheet rule
+// can also fill a hatch path, painting slivers between its lines that the
+// model leaves out and that show through a translucent pen; its fills shot
+// marks them against the empty shot, and a pixel they touch is not read. In
+// the painted shot a pen pixel is the pens as Chromium paints them, after
+// every authored, theme and host rule. A pen pixel at the edge of anything
+// else drawn over or under the pens is a blend of the two, so it is not read.
+type PenCover = "free" | "pen" | "gap";
+
+interface Pen {
+  index: number;
+  stroke: string;
+  mark: string;
+  translucent: boolean;
+  filled: boolean;
+}
+
+type PenStep = { step: "lines" | "reach" | "fills" | "empty" | "unpenned" | "paint"; only?: number };
+
+// Marks are dark, so a pen line that leaves any of a pixel uncovered shows the
+// white the pen shots draw behind the pens, and lie off any line through two others, so a blend
+// of two marks is never a third.
+const penMark = (index: number) =>
+  `#00${[index * 8, (index * 97) % 256].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+
+const UNPAINTED = /^(none|transparent|rgba\(.*, 0\))$/;
+
+// Finds the diagram's pens, marks each with its index, restores the inline
+// style Mermaid wrote on it, and hides everything else when asked. Returns
+// each pen's painted stroke, fill and opacity.
+function resetPens(
+  page: Page,
+  root: string,
+  hidden: boolean,
+): Promise<{ stroke: string; fill: string; alpha: number }[]> {
+  return page.evaluate(
+    ({ rootSelector, hidden }) => {
+      const host = document.querySelector(rootSelector) as HTMLElement;
+      const scope = (host.shadowRoot ?? host) as ParentNode;
+      const rough = "path[stroke-width]:not([class])";
+
+      // A styled Venn intersection is cross-hatched with no outline after it.
+      const pens = [...scope.querySelectorAll<SVGPathElement>(`svg g > ${rough}[fill="none"]`)].filter(
+        (path) =>
+          (path.nextElementSibling?.matches(rough) || path.matches(".venn-intersection > g > path")) &&
+          !path.closest("defs, marker") &&
+          (path.getAttribute("d") ?? "").includes("C"),
+      );
+      const hide = document.createElement("style");
+
+      scope.querySelector("#viewer-pens")?.remove();
+      hide.id = "viewer-pens";
+      hide.textContent = hidden
+        ? "svg { background: #ffffff !important; } svg * { visibility: hidden !important; }"
+        : "";
+      scope.prepend(hide);
+
+      return pens.map((pen, index) => {
+        pen.dataset.viewerPen = String(index);
+        pen.dataset.viewerStyle ??= pen.getAttribute("style") ?? "";
+        pen.setAttribute("style", pen.dataset.viewerStyle);
+
+        const style = getComputedStyle(pen);
+
+        return { stroke: style.stroke, fill: style.fill, alpha: Number(style.strokeOpacity) * Number(style.opacity) };
+      });
+    },
+    { rootSelector: root, hidden },
+  );
+}
+
+// Sets each pen's properties, by index, as important inline styles.
+function stylePens(page: Page, root: string, styles: Record<string, string>[]): Promise<void> {
+  return page.evaluate(
+    ({ rootSelector, styles }) => {
+      const host = document.querySelector(rootSelector) as HTMLElement;
+      const scope = (host.shadowRoot ?? host) as ParentNode;
+
+      for (const pen of scope.querySelectorAll<SVGPathElement>("[data-viewer-pen]")) {
+        for (const [property, value] of Object.entries(styles[Number(pen.dataset.viewerPen)] ?? {})) {
+          pen.style.setProperty(property, value, "important");
+        }
+      }
+    },
+    { rootSelector: root, styles },
+  );
+}
+
+// What a pen is drawn with in a step: marked and alone in the lines, reach
+// and fills shots, hidden in the empty and unpenned shots.
+function penStyle(pen: Pen, { step, only }: PenStep): Record<string, string> {
+  if (step === "paint" || step === "empty" || (only !== undefined && only !== pen.index)) {
+    return {};
+  }
+
+  if (step === "unpenned") {
+    return { visibility: "hidden" };
+  }
+
+  const marked = { "stroke-opacity": "1", opacity: "1", "stroke-dasharray": "none", visibility: "visible" };
+
+  return {
+    ...marked,
+    ...{
+      lines: { stroke: pen.mark, fill: "none" },
+      reach: { stroke: pen.mark, fill: "none", "stroke-width": "12px" },
+      fills: { stroke: "none", fill: pen.filled ? pen.mark : "none" },
+    }[step],
+  };
+}
+
+// Stages the diagram's pens for a step and returns every pen that paints; a
+// pen whose stroke paints nothing is left alone.
+async function stagePens(page: Page, root: string, step: PenStep): Promise<Pen[]> {
+  const painted = await resetPens(page, root, !["paint", "unpenned"].includes(step.step));
+  const pens = painted.map((pen, index) => ({
+    index,
+    stroke: pen.stroke,
+    mark: penMark(index),
+    translucent: pen.alpha < 1 || /^rgba\(.*, 0?\.\d+\)$/.test(pen.stroke),
+    filled: pen.fill !== "none",
+  }));
+  const shown = pens.filter((pen) => !UNPAINTED.test(pen.stroke));
+
+  await stylePens(
+    page,
+    root,
+    pens.map((pen) => (shown.includes(pen) ? penStyle(pen, step) : {})),
+  );
+
+  return shown;
+}
+
+// How each sampled point of each label lies under the diagram's pens, staged
+// with its text and connectors hidden, and the stroke of every pen; the pens
+// are left as painted.
+async function penCovers(
+  page: Page,
+  root: string,
+  texts: Painted["texts"],
+  behind: Shot,
+): Promise<{ covers: PenCover[][]; pens: string[] }> {
+  const shot = async (step: PenStep) => {
+    await stagePens(page, root, step);
+
+    return shoot(page);
+  };
+
+  const pens = await stagePens(page, root, { step: "paint" });
+
+  assert.ok(pens.length <= 32, "every pen has a mark of its own");
+
+  if (!pens.length) {
+    return { covers: texts.map((text) => text.points.map(() => "free")), pens: [] };
+  }
+
+  const lines = await shot({ step: "lines" });
+  const reach = await shot({ step: "reach" });
+  const empty = await shot({ step: "empty" });
+  const unpenned = await shot({ step: "unpenned" });
+  const alone: { pen: Pen; lines: Shot; reach: Shot; fills: Shot | undefined }[] = [];
+
+  if (pens.some((pen) => pen.translucent)) {
+    for (const pen of pens) {
+      const only = pen.index;
+
+      alone.push({
+        pen,
+        lines: await shot({ step: "lines", only }),
+        reach: await shot({ step: "reach", only }),
+        fills: pen.translucent && pen.filled ? await shot({ step: "fills", only }) : undefined,
+      });
+    }
+  }
+
+  await stagePens(page, root, { step: "paint" });
+
+  const marks = new Set(pens.map((pen) => pen.mark));
+
+  // Every pen that reaches the pixel, from the topmost down to the first
+  // opaque one, which hides the rest, wholly covers it.
+  const seenThrough = (x: number, y: number) => {
+    const reaching = alone.filter(({ pen, reach: around }) => pixelAt(around, x, y) === pen.mark).reverse();
+    const shown = reaching.findIndex(({ pen }) => !pen.translucent);
+
+    return reaching
+      .slice(0, shown < 0 ? undefined : shown + 1)
+      .every(
+        ({ pen, lines: own, fills }) =>
+          pixelAt(own, x, y) === pen.mark && (!fills || pixelAt(fills, x, y) === pixelAt(empty, x, y)),
+      );
+  };
+
+  const under = (x: number, y: number, top: string) => pixelAt(lines, x, y) === top && seenThrough(x, y);
+
+  // Chromium can leave a faint seam inside a pen line where its strokes
+  // overlap, so a pen pixel must also be painted as its eight neighbours
+  // under the same pens are, and have at least one.
+  const even = (x: number, y: number, top: string) => {
+    const near = [-1, 0, 1]
+      .flatMap((dy) => [-1, 0, 1].map((dx) => [x + dx, y + dy]))
+      .filter(([nx, ny]) => nx !== x || ny !== y)
+      .filter(([nx = 0, ny = 0]) => pixelAt(reach, nx, ny) === top && under(nx, ny, top));
+
+    return near.length > 0 && near.every(([nx = 0, ny = 0]) => pixelAt(behind, nx, ny) === pixelAt(behind, x, y));
+  };
+
+  const cover = ([x, y]: [number, number]): PenCover => {
+    const top = pixelAt(reach, x, y);
+
+    if (!marks.has(top)) {
+      return "free";
+    }
+
+    // Away from the edge of anything else drawn with the pens, such as an
+    // edge label's box.
+    const whole = under(x, y, top) && steady(unpenned, x, y) !== undefined && even(x, y, top);
+
+    return whole ? "pen" : "gap";
+  };
+
+  return { covers: texts.map((text) => text.points.map(cover)), pens: pens.map((pen) => pen.stroke) };
+}
+
+// Records how each label's sampled points lie under the pens, and returns
+// each pen's stroke.
+async function coverPens(page: Page, root: string, texts: Painted["texts"], behind: Shot): Promise<string[]> {
+  const { covers, pens } = await penCovers(page, root, texts, behind);
+
+  for (const [index, text] of texts.entries()) {
+    text.covers = covers[index];
+  }
+
+  return pens;
+}
+
+// Where each painted pair was first read in the latest paint, so a failure
+// names the pixel behind an unmodelled pair.
+const SEEN = new Map<string, string>();
+
+const seen = (pair: string, where: string): void => {
+  if (!SEEN.has(pair)) {
+    SEEN.set(pair, where);
+  }
+};
+
 // Reads every label and connector of the diagram staged under the root.
-async function paintOf(page: Page, root: string): Promise<{ pairs: string[]; strokes: string[] }> {
-  const texts = await labelsOf(page, root);
+async function paintOf(page: Page, root: string, handDrawn: boolean): Promise<Paint> {
+  SEEN.clear();
+
+  const texts = await labelsOf(page, root, handDrawn);
   const strokes = await connectorsOf(page, root);
 
   // A class's !important text rule outranks the hiding stylesheet, so each
@@ -946,6 +1325,11 @@ async function paintOf(page: Page, root: string): Promise<{ pairs: string[]; str
   await stage(page, root, "bare");
 
   const bare = await shoot(page);
+  const painted = handDrawn ? await coverPens(page, root, texts, bare) : [];
+
+  if (process.env.VIEWER_DEBUG) {
+    console.log(painted.map((pen) => `PEN ${pen}`).join("\n"));
+  }
 
   await stage(page, root, "ink");
 
@@ -963,10 +1347,26 @@ async function paintOf(page: Page, root: string): Promise<{ pairs: string[]; str
 
     await stage(page, root, "bare");
 
-    pairs.push(...pairsOf(crossed, { ink, bare, glyphs, behind: await shoot(page) }, " over a connector"));
+    const behind = await shoot(page);
+
+    // The widened connectors are drawn with the pens now, so the pens' cover
+    // is read again with them.
+    if (handDrawn) {
+      await coverPens(page, root, crossed, behind);
+    }
+
+    pairs.push(...pairsOf(crossed, { ink, bare, glyphs, behind }, " over a connector"));
   }
 
-  return { pairs: [...new Set(pairs)].sort(), strokes: [...new Set(strokes.map(hex))].sort() };
+  return { pairs: [...new Set(pairs)].sort(), strokes: [...new Set(strokes.map(hex))].sort(), pens: painted.length };
+}
+
+interface Paint {
+  pairs: string[];
+  strokes: string[];
+
+  // The handDrawn pens drawn, counted only for a handDrawn fixture.
+  pens: number;
 }
 
 // Browsers quantise colours to 8-bit channels, and Chromium on Linux rounds
@@ -984,7 +1384,9 @@ const closePair = (a: string, b: string) => {
 // Every colour the model names is painted, and every painted colour is one
 // the model names.
 function sameSet(model: string[], browserSet: string[], same: (a: string, b: string) => boolean, label: string): void {
-  const both = `${label}\n  model:   ${model.join(", ")}\n  browser: ${browserSet.join(", ")}`;
+  const unnamed = browserSet.filter((painted) => !model.some((colour) => same(colour, painted)));
+  const where = unnamed.map((painted) => `\n  ${painted} first seen in ${SEEN.get(painted) ?? "a connector"}`).join("");
+  const both = `${label}\n  model:   ${model.join(", ")}\n  browser: ${browserSet.join(", ")}${where}`;
 
   assert.ok(
     model.every((colour) => browserSet.some((painted) => same(colour, painted))),
@@ -1091,7 +1493,7 @@ async function materialHost(page: Page): Promise<Record<Theme, HostColours>> {
 // it into a shadow root inside the article, under the palette for the mode.
 async function materialDraw(page: Page, family: string, theme: Theme, source = DRAWN[family] ?? ""): Promise<void> {
   await page.evaluate(
-    async ({ source, scheme, connectors, markerStrokes }) => {
+    async ({ source, scheme, connectors, markerStrokes, family }) => {
       document.body.dataset.mdColorScheme = scheme;
       document.getElementById("viewer-stage")?.remove();
 
@@ -1103,6 +1505,7 @@ async function materialDraw(page: Page, family: string, theme: Theme, source = D
       host.id = "viewer-stage";
       host.className = "mermaid";
       host.dataset.connectors = connectors;
+      host.dataset.family = family;
       host.dataset.markerStrokes = markerStrokes;
       host.style.cssText =
         "position: fixed; inset: 0 auto auto 0; z-index: 10; width: 1400px; background: var(--md-default-bg-color)";
@@ -1114,6 +1517,7 @@ async function materialDraw(page: Page, family: string, theme: Theme, source = D
       scheme: SCHEMES[theme],
       connectors: CONNECTORS[kindOf(family)] ?? "",
       markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
+      family,
     },
   );
 }
@@ -1121,14 +1525,14 @@ async function materialDraw(page: Page, family: string, theme: Theme, source = D
 async function materialPaint(page: Page, family: string, theme: Theme) {
   await materialDraw(page, family, theme);
 
-  return paintOf(page, "#viewer-stage");
+  return paintOf(page, "#viewer-stage", isHandDrawn(family));
 }
 
 // Draws the diagram as GitHub's viewer does, with its theme choice and the
 // stylesheet rules that reach the diagram.
 async function githubDraw(page: Page, family: string, theme: Theme, source = DRAWN[family] ?? ""): Promise<void> {
   await page.evaluate(
-    async ({ source, mode, connectors, markerStrokes }) => {
+    async ({ source, mode, connectors, markerStrokes, family }) => {
       document.documentElement.dataset.colorMode = mode;
 
       const runtime = (
@@ -1149,6 +1553,7 @@ async function githubDraw(page: Page, family: string, theme: Theme, source = DRA
       const host = document.getElementById("viewer-stage") as HTMLElement;
 
       host.dataset.connectors = connectors;
+      host.dataset.family = family;
       host.dataset.markerStrokes = markerStrokes;
       host.innerHTML = svg;
     },
@@ -1157,6 +1562,7 @@ async function githubDraw(page: Page, family: string, theme: Theme, source = DRA
       mode: theme,
       connectors: CONNECTORS[kindOf(family)] ?? "",
       markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
+      family,
     },
   );
 }
@@ -1164,7 +1570,7 @@ async function githubDraw(page: Page, family: string, theme: Theme, source = DRA
 async function githubPaint(page: Page, family: string, theme: Theme) {
   await githubDraw(page, family, theme);
 
-  return paintOf(page, "#viewer-stage");
+  return paintOf(page, "#viewer-stage", isHandDrawn(family));
 }
 
 async function githubPage(): Promise<Page> {
@@ -1191,6 +1597,8 @@ async function materialMatches(family: string, palette: string | undefined, comp
   for (const theme of ["light", "dark"] as const) {
     const model = await modelled(DRAWN[family] ?? "", viewer, theme);
     const browserPaint = await materialPaint(page, family, theme);
+
+    penned(family, browserPaint);
 
     compare(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
     compare(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
@@ -1342,6 +1750,8 @@ async function githubMatches(family: string, compare = sameSet): Promise<void> {
   for (const theme of ["light", "dark"] as const) {
     const model = await modelled(DRAWN[family] ?? "", { name: "github", canvas: GITHUB_CANVAS }, theme);
     const browserPaint = await githubPaint(page, family, theme);
+
+    penned(family, browserPaint);
 
     compare(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
     compare(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
@@ -1544,7 +1954,7 @@ function compareSankey(
     const modelled = sankeyLabel(scene, label);
     const { id } = modelled;
 
-    for (const [x, y] of along(label)) {
+    for (const [x, y] of along(label, false)) {
       const pair = sankeyPixel(shots, x, y);
 
       if (!pair) {

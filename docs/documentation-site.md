@@ -47,6 +47,7 @@ See [the example guide](../examples/README.md) for the repair workflow and skill
 ## Publish the site
 
 The `Docs` workflow builds the site on every push and pull request, as a check.
+The render verifier's browser tests run beside that build in nine parallel jobs, each of which builds the site strictly too: one runs every browser test file but the viewer's, and eight each run an eighth of the viewer comparisons, chosen by `RENDER_SHARD=k/8`.
 It deploys to GitHub Pages only after the `Publish` workflow releases a version, so the live site always matches the latest release.
 A deploy after a release builds the site in strict mode and skips the browser checks, because its commit already passed them on its pull request and on `main`.
 To redeploy without a release, run `gh workflow run docs.yml --ref main`.

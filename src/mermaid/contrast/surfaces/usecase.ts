@@ -3,7 +3,7 @@ import type { UsecaseLayoutCluster, UsecaseLayoutEdge, UsecaseLayoutNode } from 
 import { inlinedPropertiesOf } from "../../styling/properties.ts";
 import { compositeOver } from "../colors.ts";
 import { authoredLabelColour, drawsHtml } from "../label-colour.ts";
-import { type Shadow, shaded, shadowOf, slotFill } from "../look.ts";
+import { isHandDrawn, type Shadow, shaded, shadowOf, slotFill, slotPen } from "../look.ts";
 import type { Connectors } from "../rendered.ts";
 import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "../theme.ts";
 
@@ -14,7 +14,10 @@ import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "..
 // rule of equal specificity, so use case bodies keep their role colour, and
 // it only tints actor glyphs. Material's .nodeLabel and .edgeLabel rules
 // repaint HTML label text, and its node fill reaches notes and JSON tables;
-// Mermaid's role rules outrank its fill on use case bodies and boundaries.
+// Mermaid's role rules outrank its fill on use case bodies and boundaries. Under the
+// handDrawn look every shape is hatched in the pen rough.js is given, which
+// the role and Material rules, written for rects and ellipses, never reach;
+// only a colour theme's boundary rule restrokes a boundary's pen.
 
 type Node = UsecaseLayoutNode | UsecaseLayoutCluster;
 
@@ -62,10 +65,13 @@ function boundaryBackdrop(id: string | undefined, scene: Scene): string {
     return ctx.page;
   }
 
-  const fill =
-    own(node).fill ??
-    slotFill(ctx.appearance, ctx.vars, (node as { colorIndex?: number }).colorIndex) ??
-    role(ctx.vars).boundaryBkg;
+  const slot = (node as { colorIndex?: number }).colorIndex;
+
+  if (isHandDrawn(ctx.appearance)) {
+    return compositeOver(slotPen(ctx.appearance, ctx.vars, slot) ?? own(node).fill ?? ctx.vars.clusterBkg, ctx.page);
+  }
+
+  const fill = own(node).fill ?? slotFill(ctx.appearance, ctx.vars, slot) ?? role(ctx.vars).boundaryBkg;
 
   return shaded(fill, ctx.page, scene.shadow);
 }
@@ -74,8 +80,13 @@ function boundaryBackdrop(id: string | undefined, scene: Scene): string {
 // a rectangle, which casts one.
 function bodyBackdrop(node: UsecaseLayoutNode, scene: Scene): string {
   const { ctx } = scene;
-  const fill = own(node).fill ?? role(ctx.vars).bkg;
   const behind = boundaryBackdrop(node.parentId, scene);
+
+  if (isHandDrawn(ctx.appearance)) {
+    return compositeOver(own(node).fill ?? ctx.vars.mainBkg, behind);
+  }
+
+  const fill = own(node).fill ?? role(ctx.vars).bkg;
 
   return node.shape === "rect" ? shaded(fill, behind, scene.shadow) : compositeOver(fill, behind);
 }
@@ -84,9 +95,10 @@ function bodyBackdrop(node: UsecaseLayoutNode, scene: Scene): string {
 // shadowed layer the label sits on.
 function boxBackdrop(node: UsecaseLayoutNode, fill: string, layers: number, scene: Scene): string {
   let backdrop = boundaryBackdrop(node.parentId, scene);
+  const host = isHandDrawn(scene.ctx.appearance) ? undefined : scene.ctx.host?.nodeFill;
 
   for (let layer = 0; layer < layers; layer++) {
-    backdrop = shaded(own(node).fill ?? scene.ctx.host?.nodeFill ?? fill, backdrop, scene.shadow);
+    backdrop = shaded(own(node).fill ?? host ?? fill, backdrop, scene.shadow);
   }
 
   return backdrop;
@@ -209,10 +221,13 @@ const RELATION_LINES: Record<string, string> = {
   extend: "usecaseExtendLine",
 };
 
+// A handDrawn edge also carries the transition class, which Material's edge
+// rule strokes, after the role rules, in its edge colour.
 function edgeStroke(edge: UsecaseLayoutEdge, ctx: SurfaceContext): string {
   const { vars: v } = ctx;
+  const host = isHandDrawn(ctx.appearance) ? ctx.host?.edge : undefined;
 
-  return own(edge).stroke ?? v[RELATION_LINES[edge.relationshipType] ?? "lineColor"] ?? v.lineColor;
+  return own(edge).stroke ?? host ?? v[RELATION_LINES[edge.relationshipType] ?? "lineColor"] ?? v.lineColor;
 }
 
 export function usecaseSurfaces(ctx: SurfaceContext, add: AddSurface): void {

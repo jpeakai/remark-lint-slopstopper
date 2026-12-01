@@ -232,8 +232,9 @@ function rejectOutOfScope(kind: string): void {
   }
 }
 
-// An authored theme must be one the engine defines, and every mode's
-// resolved theme and look must be one this family's adapter models.
+// An authored theme must be one the engine defines, and so must every mode's
+// resolved theme. Every look is modelled: the handDrawn look's scribbles are
+// measured as the flat colour of their pen (SLOP-0051).
 function rejectUnmodelledAppearance(
   mermaid: MermaidCore,
   config: MermaidConfig,
@@ -245,15 +246,11 @@ function rejectUnmodelledAppearance(
     throw new Error(authored);
   }
 
-  for (const { theme, look } of Object.values(modes)) {
+  for (const { theme } of Object.values(modes)) {
     const problem = themeProblem(mermaid, theme);
 
     if (problem) {
       throw new Error(problem);
-    }
-
-    if (look === "handDrawn") {
-      throw new Error(`${look} rendering is not modeled`);
     }
   }
 }
