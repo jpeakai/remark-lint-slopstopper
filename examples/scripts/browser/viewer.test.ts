@@ -402,6 +402,93 @@ function authoredFixtures(): Record<string, string> {
   return fixtures;
 }
 
+// Swimlane paths whose labels cross lanes (issue #75): automatic lane
+// ordering, edges that end on a lane itself, and a subgraph nested in a lane,
+// in each look, as HTML and as SVG text. Each lane is filled distinctly and
+// every label shares one colour. A label between two nodes of one lane lands
+// in that lane, so each lane a crossing label may land in holds one; a
+// crossing label that lands anywhere else, or a lane the model names that no
+// label reaches, fails the comparison.
+const LANE_FILLS = ["#fde68a", "#bbf7d0", "#bfdbfe"];
+const { exact: LANE_PATHS, bounded: LANE_PATHS_BOUNDED } = lanePathFixtures();
+
+function laneSources(): Record<"ordered" | "ends" | "nesting" | "nested", string> {
+  const lane = (name: string, body: string) => `  subgraph ${name}\n${body}\n  end\n`;
+  const fills = (lanes: string[]) => lanes.map((name, at) => `  style ${name} fill:${LANE_FILLS[at]}\n`).join("");
+  const coloured = (count: number) => `  linkStyle ${[...Array(count).keys()].join(",")} color:#7c2d12`;
+
+  // Two edges join Buyer to Warehouse and one Desk to Warehouse, so automatic
+  // lane ordering stacks Buyer, Warehouse, Desk, and no crossing label
+  // reaches Desk.
+  const ordered =
+    "swimlane-beta TB\n" +
+    lane("Buyer", "    ask[Return] -->|log| note[Note]") +
+    lane("Desk", "    file[File]") +
+    lane("Warehouse", "    check[Inspect] -->|count| stock[Restock]") +
+    "  ask -->|ship| check\n  note -->|refund| stock\n  file --> check\n" +
+    fills(["Buyer", "Desk", "Warehouse"]) +
+    coloured(4);
+
+  // Edges from a node to another lane and to its own, between two lanes, and
+  // from a lane to a node. Such a label may sit on anything in the lanes
+  // between its edge's ends, so every node there is filled as Desk is, and
+  // every node and lane title is in the labels' colour.
+  const ends =
+    "swimlane-beta TB\n" +
+    lane("Buyer", "    ask[Return] -->|log| note[Note]") +
+    lane("Desk", "    file[File] -->|sort| tray[Tray]") +
+    lane("Warehouse", "    check[Inspect] -->|count| stock[Restock]") +
+    "  ask -->|escalate| Warehouse\n  ask -->|mine| Buyer\n  Buyer -->|hand| Warehouse\n  Warehouse -->|recall| note\n" +
+    fills(["Buyer", "Desk", "Warehouse"]) +
+    `  classDef item fill:${LANE_FILLS[1]},color:#7c2d12\n  class ask,note,file,tray,check,stock item\n` +
+    "  classDef titled color:#7c2d12\n  class Buyer,Desk,Warehouse titled\n" +
+    coloured(7);
+
+  // A subgraph nested in a lane is a flowchart subgraph box, left unstyled.
+  // The layout draws its title beneath the children at its top, so they are
+  // left unfilled and unoutlined, and no label enters it from above, where
+  // one would cover the title too. Filled, they hide or tint the title,
+  // beneath whichever child lies at the top.
+  const nesting =
+    "swimlane-beta TB\n" +
+    lane(
+      "Buyer",
+      "    ask[Return] -->|log| note[Note]\n    subgraph box[Parcel]\n      pack[Pack] -->|seal| tape[Tape]\n    end",
+    ) +
+    lane("Warehouse", "    check[Inspect] -->|count| stock[Restock]") +
+    "  tape -->|wrap| note\n  pack -->|handover| check\n  check -->|resend| tape\n  stock -->|back| pack\n" +
+    fills(["Buyer", "Warehouse"]) +
+    coloured(7);
+  const nested = `${nesting}\n  classDef clear fill:#ffffff00,stroke:#ffffff00\n  class pack,tape clear`;
+
+  return { ordered, ends, nesting, nested };
+}
+
+function lanePathFixtures(): Record<"exact" | "bounded", Record<string, string>> {
+  const { ordered, ends, nesting, nested } = laneSources();
+  const exact: Record<string, string> = {};
+  const bounded: Record<string, string> = {};
+  const variants = ["classic", "neo", "handDrawn"].flatMap((look) => [true, false].map((html) => ({ look, html })));
+
+  for (const { look, html } of variants) {
+    const titles = html ? "" : "  flowchart:\n    htmlLabels: false\n";
+    const head = (extra: string) => `---\nconfig:\n  look: ${look}\n  htmlLabels: ${html}\n${titles}${extra}---\n`;
+    const tag = `${html ? "" : "svg "}${look}`;
+
+    // A translucent HTML box over a hatched title strip or node is painted
+    // by no other text, so where it lands is checked, not that it lands
+    // on each.
+    const ending = html && look === "handDrawn" ? bounded : exact;
+
+    exact[`swimlane automatic lane order ${tag}`] = head("  swimlane:\n    automaticLaneOrdering: true\n") + ordered;
+    ending[`swimlane lane ends ${tag}`] = head("") + ends;
+    exact[`swimlane nested subgraph ${tag}`] = head("") + nested;
+    bounded[`swimlane nested subgraph filled ${tag}`] = head("") + nesting;
+  }
+
+  return { exact, bounded };
+}
+
 // ER entities styled by a style statement and by a classDef, with fills at
 // 80% opacity and a text colour, in each look: under the viewer's own theme
 // (GitHub's default or dark, Material's ER default redux-color), and under
@@ -577,6 +664,7 @@ const SOURCES: Record<string, string> = {
   ...VARIANTS,
   ...TRANSLUCENT,
   ...AUTHORED,
+  ...LANE_PATHS,
   ...HAND_DRAWN,
   ...OVERFLOWING,
 };
@@ -591,6 +679,7 @@ const BOUNDED: Record<string, string> = {
   "venn random":
     "venn-beta\nset A: 10\nset B: 13\nset C: 16\nset D: 19\nset E: 22\nunion A,B: 3\nunion A,C: 4\nunion B,C: 2\nunion C,D: 5\nunion A,D: 2\nunion D,E: 3\nunion B,E: 1",
   ...OVERFLOWING_BOUNDED,
+  ...LANE_PATHS_BOUNDED,
 };
 const DRAWN: Record<string, string> = { ...SOURCES, ...BOUNDED };
 

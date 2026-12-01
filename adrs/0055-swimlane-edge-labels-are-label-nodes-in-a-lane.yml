@@ -3,7 +3,7 @@ slug: swimlane-edge-labels-are-label-nodes-in-a-lane
 plan_id: null
 title: A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends
 description: Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles
-status: accepted
+status: superseded
 accepted_on: 2026-12-02
 last_changed_on: 2026-12-02
 tags: [mermaid, contrast, accessibility, viewer]
@@ -15,6 +15,9 @@ enforced_in:
   - examples/scripts/browser/viewer.test.ts, whose swimlane authored fixtures draw a label in its own lane, a crossing label that lands in the lane it leaves and one that lands in the lane it enters, and labels from a node outside every lane that land in the Default Lane, the lane between and the lane beyond, under the classic and neo looks as HTML and as SVG text, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes
 
 relates_to:
+  - relation: superseded_by
+    target: SLOP-0058
+    note: the Label Node model stands, and the lane order, lane-ended edges, handDrawn lane bodies and nested boxes now follow Chromium's paint
   - relation: extends
     target: SLOP-0053
     note: the swimlane edge labels its authored fixtures left out follow the Label Colour Precedence as Label Nodes

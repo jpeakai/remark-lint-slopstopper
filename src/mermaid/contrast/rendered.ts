@@ -6,6 +6,7 @@ import { inlinedPropertiesOf } from "../styling/properties.ts";
 import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
 import { authoredLabelColour, drawsHtml, type LabelRole } from "./label-colour.ts";
+import { laneOrder } from "./lane-order.ts";
 import { isColourTheme, isHandDrawn, isReduxTheme, type Shadow, shaded, shadowOf, slotFill, slotPen } from "./look.ts";
 import { drawsLabel, glyphColour, labelBackdrop } from "./node-shapes.ts";
 import type { TextSurface, ThemeVariables } from "./theme.ts";
@@ -49,6 +50,11 @@ const SUPPORTED_PROPERTIES = new Set([
   "ry",
 ]);
 const isContainer = (node: RenderNode): boolean => node.isGroup && node.shape !== "noteGroup";
+
+// A swimlane lane: a top-level container. Mermaid 12.4.0 draws a container
+// nested in a lane as a flowchart subgraph box.
+const isLane = (node: RenderNode, ctx: PaintContext): boolean =>
+  ctx.type === "swimlane" && isContainer(node) && !node.parentId;
 
 // A class or state note. A flowchart draws the note shape as an ordinary node,
 // whose fill and text follow the node rules.
@@ -148,8 +154,9 @@ function containerFill(node: RenderNode, ctx: PaintContext): string {
 // The pen a handDrawn shape hatches its fill with, from Mermaid 12.4.0's
 // shapes and clusters: a node's is mainBkg and a note's noteBkgColor. A
 // flowchart container's is clusterBkg until a colour theme's palette rule
-// strokes its paths in the slot's border colour. A swimlane lane hatches only
-// its title strip and an agentflow flow nothing, so what is behind shows
+// strokes its paths in the slot's border colour. A swimlane lane hatches its
+// body with no pen of its own, which a colour theme's palette rule strokes in
+// the slot's fill, and an agentflow flow nothing, so what is behind shows
 // through. A composite state's body is a solid box, as in the classic look.
 function handDrawnPen(node: RenderNode, ctx: PaintContext): string {
   if (isNote(node, ctx)) {
@@ -160,7 +167,11 @@ function handDrawnPen(node: RenderNode, ctx: PaintContext): string {
     return ctx.vars.mainBkg;
   }
 
-  if (ctx.type === "agentflow" || ctx.type === "swimlane") {
+  if (isLane(node, ctx)) {
+    return slotFill(ctx.appearance, ctx.vars, node.colorIndex) ?? "transparent";
+  }
+
+  if (ctx.type === "agentflow") {
     return "transparent";
   }
 
@@ -173,10 +184,15 @@ function handDrawnPen(node: RenderNode, ctx: PaintContext): string {
 
 // A node's fill, authored or its default. A handDrawn note shape hatches in
 // noteBkgColor whatever its style, which Mermaid 12.4.0 applies to classic
-// notes only.
+// notes only. A handDrawn lane's body is never filled; an authored fill
+// reaches only its title strip.
 function nodeFill(node: RenderNode, ctx: PaintContext, own: Record<string, string>): string {
   if (node.shape === "note" && isHandDrawn(ctx.appearance)) {
     return ctx.vars.noteBkgColor;
+  }
+
+  if (isLane(node, ctx) && isHandDrawn(ctx.appearance)) {
+    return defaultFill(node, ctx);
   }
 
   return own.fill ?? defaultFill(node, ctx);
@@ -202,7 +218,7 @@ function labelRole(node: RenderNode, ctx: PaintContext): LabelRole {
     return "node";
   }
 
-  return ctx.type === "swimlane" ? "lane" : "container";
+  return isLane(node, ctx) ? "lane" : "container";
 }
 
 const linkText = (node: RenderNode, ctx: PaintContext, html: boolean): string | undefined =>
@@ -327,7 +343,7 @@ const UNSHADOWED_SHAPES = new Set([
 // lanes switch it off, and a composite state's body is an unshadowed inner
 // box over its shadowed outline.
 function shadowUnder(node: RenderNode, ctx: PaintContext): Shadow | undefined {
-  const unshadowedContainer = isContainer(node) && (ctx.type === "swimlane" || ctx.kind === "stateDiagram");
+  const unshadowedContainer = isLane(node, ctx) || (isContainer(node) && ctx.kind === "stateDiagram");
 
   if (!looked(node) || UNSHADOWED_SHAPES.has(node.shape ?? "") || unshadowedContainer) {
     return;
@@ -382,7 +398,7 @@ function labelBackground(
   own: Record<string, string>,
   background: (id?: string) => string,
 ): string {
-  if (ctx.type === "swimlane" && isContainer(node) && isHandDrawn(ctx.appearance)) {
+  if (isLane(node, ctx) && isHandDrawn(ctx.appearance)) {
     return compositeOver(lanePen(node, ctx, own), background(node.parentId));
   }
 
@@ -447,11 +463,35 @@ function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: str
     result.push({ name: `${node.id} glyph`, foreground: glyph, background: bg, line: result[0]?.line });
   }
 
+  result.push(...buriedTitle(node, ctx, result[0] as TextSurface));
+
   if (ctx.kind !== "erDiagram" || !node.attributes?.length) {
     return result;
   }
 
   return [...result, ...erRows(node, ctx, own, { foreground, background: bg })];
+}
+
+// Mermaid 12.4.0's swimlane layout fits a box nested in a lane to its children
+// with no room for its title, which it draws first, so the title may lie
+// beneath any of them, seen through its fill.
+function buriedTitle(node: RenderNode, ctx: PaintContext, title: TextSurface): TextSurface[] {
+  if (ctx.type !== "swimlane" || !isContainer(node) || isLane(node, ctx)) {
+    return [];
+  }
+
+  const children = ctx.data.nodes.filter((child) => child.parentId === node.id) as RenderNode[];
+
+  return children.map((child) => {
+    const fill = nodeFill(child, ctx, properties(child, ctx));
+
+    return {
+      ...title,
+      name: `${node.id} beneath ${child.id}`,
+      foreground: compositeOver(fill, compositeOver(title.foreground, title.background)),
+      background: compositeOver(fill, title.background),
+    };
+  });
 }
 
 // An entity with attributes is Mermaid 12.4.0's erBox: an outer box, then a
@@ -665,7 +705,7 @@ function labelSurfaces(edge: Edge, index: number, scene: Scene, line: number): T
   const { stroke, dim, whole } = strokeOf(edge, ctx);
   const through = (backdrop: string) => compositeOver(paint(stroke, dim * whole), backdrop);
   const boxes = new Set(
-    lineBackdrops(scene, edge).flatMap((backdrop) => [
+    labelBackdrops(scene, edge).flatMap((backdrop) => [
       edgeBackground(ctx, backdrop),
       edgeBackground(ctx, through(backdrop)),
     ]),
@@ -732,30 +772,54 @@ function lineBackdrops(scene: Scene, edge: Edge): string[] {
     ...to.slice(0, shared ? to.indexOf(shared) : to.length),
   ];
   const enclosing =
-    shared || !labelNodes(ctx)
-      ? [background(shared)]
-      : laneRoute(scene, [[edge.start, ...from].at(-1), [edge.end, ...to].at(-1)]);
+    shared || !labelNodes(ctx) ? [background(shared)] : laneSpan(scene, edge).map((id) => background(id));
 
   return [...new Set([...crossed.map((id) => background(id)), ...enclosing])];
 }
 
 // A swimlane stacks its lanes edge to edge across the whole diagram, so an
-// edge between two lanes runs through every lane between them. Mermaid orders
-// the lanes as declared, the reverse of its layout data, unless automatic
-// lane ordering lets any lane fall between.
-function laneRoute({ ctx, background }: Scene, ends: (string | undefined)[]): string[] {
-  const lanes = ctx.data.nodes
-    .filter((node) => node.isGroup && !node.parentId)
-    .map((node) => node.id)
-    .reverse();
+// edge between two lanes runs through every lane between them, in the order
+// Mermaid stacks them, automatic lane ordering included.
+function laneSpan({ ctx, nodes }: Scene, edge: Edge): string[] {
+  const ends = [edge.start, edge.end].map((id) => [id, ...ancestors(nodes, id ?? "")].at(-1));
   const automatic = (ctx.config as { swimlane?: { automaticLaneOrdering?: boolean } }).swimlane?.automaticLaneOrdering;
+  const lanes = laneOrder(ctx.data, automatic ?? false);
   const [first = 0, last = 0] = ends.map((id) => lanes.indexOf(id ?? "")).sort((a, b) => a - b);
 
   if (first < 0) {
     throw new Error("a swimlane edge joins a node outside every lane");
   }
 
-  return (automatic ? lanes : lanes.slice(first, last + 1)).map((id) => background(id));
+  return lanes.slice(first, last + 1);
+}
+
+// A swimlane edge that ends on a lane itself has no rank in Mermaid 12.4.0's
+// layout, so its label is first put on the node at its other end, or, between
+// two lanes, at the layout's origin, and is moved onto its route only where a
+// segment fits it. It may sit on anything drawn in the lanes between its ends:
+// a lane, its title strip, a node or a nested box.
+function labelBackdrops(scene: Scene, edge: Edge): string[] {
+  const { ctx, nodes, background } = scene;
+  const behind = lineBackdrops(scene, edge);
+  const ends = [edge.start, edge.end].map((id) => nodes.get(id ?? ""));
+
+  if (!ends.some((end) => end && isLane(end, ctx))) {
+    return behind;
+  }
+
+  const lanes = laneSpan(scene, edge);
+
+  // The Default Lane has no title strip.
+  const strips = lanes.flatMap((id) => {
+    const lane = nodes.get(id);
+
+    return lane && id !== DEFAULT_LANE ? [labelBackground(lane, ctx, properties(lane, ctx), background)] : [];
+  });
+  const inside = ctx.data.nodes.filter(
+    (node) => !lanes.includes(node.id) && ancestors(nodes, node.id).some((id) => lanes.includes(id)),
+  );
+
+  return [...new Set([...behind, ...strips, ...inside.map((node) => background(node.id))])];
 }
 
 // Mermaid 12.4.0's swimlane layout gathers the nodes outside every lane into
