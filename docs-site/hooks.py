@@ -176,8 +176,28 @@ def redirect(target):
             f'<title>Examples</title><a href="{target}">Open examples</a>')
 
 
+PICTURE = re.compile(
+    r'<picture>\s*<source media="\(prefers-color-scheme: dark\)" srcset="(?P<dark>[^"]+)">\s*'
+    r'<img src="(?P<light>[^"]+)"(?P<rest>[^>]*)>\s*</picture>'
+)
+
+
+def theme_pictures(markdown):
+    """Swap a colour-scheme <picture> for Material's #only-dark and #only-light images.
+
+    A <picture> follows the operating system's colour scheme, which GitHub also
+    follows. The site's palette toggle sets its own scheme instead, which only
+    Material's #only-dark and #only-light image fragments track.
+    """
+    return PICTURE.sub(
+        lambda m: f'<img src="{m["dark"]}#only-dark"{m["rest"]}><img src="{m["light"]}#only-light"{m["rest"]}>',
+        markdown,
+    )
+
+
 def on_page_markdown(markdown, page, files, **kwargs):
     markdown = source_links(markdown, page.file.src_uri, {file.src_uri for file in files})
+    markdown = theme_pictures(markdown)
     # Repository documents embed site assets by their repository path so they also render on GitHub.
     root = "../" * page.url.count("/")
     markdown = markdown.replace('src="docs-site/docs/', f'src="{root}').replace('srcset="docs-site/docs/', f'srcset="{root}')
