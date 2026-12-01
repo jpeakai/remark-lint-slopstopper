@@ -80,7 +80,7 @@ sequenceDiagram
     loop Each fence in document order
         M->>P: Extract canonical statistics
         P-->>M: Statistics or parse failure
-        alt Parse failure
+        alt Parse failure or Render Failure
             M->>M: Record positioned parse diagnostic
         else Valid diagram
             M->>R: Source, statistics and options
@@ -94,6 +94,7 @@ sequenceDiagram
 The adapter runs the contrast policy and then complexity as separate queue jobs when both are enabled.
 Each job visits every selected fence; the statistics cache can reuse the same diagram's canonical result.
 Parse failures skip policy evaluation for that fence and become errors attributed to the selected policy.
+A Render Failure, a Sankey diagram whose layout Mermaid cannot draw, is reported the same way.
 Disabled policies do not evaluate unrelated options or run their analysis.
 
 ## Contrast sequence

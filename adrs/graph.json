@@ -724,6 +724,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0049",
+        "label": "0049",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0049-every-sankey-case-is-modelled-point-by-point.md",
+        "title": "Every Sankey diagram that renders is measured point by point, and a circular flow is a Render Failure",
+        "description": "Measure each Sankey label at every point, and report a circular flow as a Render Failure",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, sankey"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0050",
         "label": "0050",
         "parent": "group-mermaid",
@@ -1813,6 +1826,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0048-extended_by-SLOP-0049",
+        "source": "SLOP-0048",
+        "target": "SLOP-0049",
+        "label": "extended by",
+        "relation": "extended_by",
+        "note": "every Sankey case left to issue #53 is modelled, and a circular flow is a Render Failure"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0048-extended_by-SLOP-0052",
         "source": "SLOP-0048",
         "target": "SLOP-0052",
@@ -1839,6 +1862,36 @@
         "label": "extended by",
         "relation": "extended_by",
         "note": "the handDrawn look is audited, each scribble measured as the flat colour of its pen"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0049-extends-SLOP-0048",
+        "source": "SLOP-0049",
+        "target": "SLOP-0048",
+        "label": "extends",
+        "relation": "extends",
+        "note": "closes the Sankey cases that record left to issue #53"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0049-see_also-SLOP-0046",
+        "source": "SLOP-0049",
+        "target": "SLOP-0046",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the Sankey paint is verified against Chromium on both viewer profiles, pixel by pixel rather than as a set of colours"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0049-see_also-SLOP-0028",
+        "source": "SLOP-0049",
+        "target": "SLOP-0028",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "a diagram Mermaid cannot draw is reported as a Render Failure, never scored or passed"
       }
     },
     {

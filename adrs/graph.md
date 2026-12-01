@@ -8,7 +8,7 @@ description: Every typed edge between the bundle's decision records
 
 # Decision relationship graph
 
-51 decision records, 114 typed edges, in 14 groups.
+52 decision records, 118 typed edges, in 14 groups.
 Every edge comes from a record's `relates_to` block, so this view cannot drift from the records.
 
 For an interactive view of the same graph, open [graph.html](graph.html).
@@ -39,5 +39,7 @@ These are gaps in the record set, not rendering artifacts.
 * `SLOP-0046` declares `see_also SLOP-0026`, but `SLOP-0026` has no `see_also SLOP-0046`
 * `SLOP-0046` declares `see_also SLOP-0028`, but `SLOP-0028` has no `see_also SLOP-0046`
 * `SLOP-0047` declares `see_also SLOP-0040`, but `SLOP-0040` has no `see_also SLOP-0047`
+* `SLOP-0049` declares `see_also SLOP-0046`, but `SLOP-0046` has no `see_also SLOP-0049`
+* `SLOP-0049` declares `see_also SLOP-0028`, but `SLOP-0028` has no `see_also SLOP-0049`
 * `SLOP-0051` declares `see_also SLOP-0046`, but `SLOP-0046` has no `see_also SLOP-0051`
 * `SLOP-0051` declares `see_also SLOP-0028`, but `SLOP-0028` has no `see_also SLOP-0051`
