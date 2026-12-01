@@ -1783,7 +1783,7 @@ function compareSankey(
     const modelled = sankeyLabel(scene, label);
     const { id } = modelled;
 
-    for (const [x, y] of along(label)) {
+    for (const [x, y] of along(label, false)) {
       const pair = sankeyPixel(shots, x, y);
 
       if (!pair) {
