@@ -17,6 +17,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- Extended by [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the precedence between Material's label colour and an authored text colour is modelled there)
 - See also [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) (the flowchart shape backdrops are verified against browser paint in fixtures of their own)
 - Extended by [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the browser test draws with Mermaid 12.4.0, and the audit scope is recorded there)
 - See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (the pinned engine resolves theme colours; this record checks the host's restyling of them)

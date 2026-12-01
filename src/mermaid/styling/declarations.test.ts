@@ -59,15 +59,15 @@ test("style cascade readers retain family-specific class and direct declarations
 });
 
 test("a style statement in a family with no style reader is listed as unmodelled at its line", async () => {
-  const result = await readStyles("requirementDiagram\n  requirement r {\n    id: 1\n  }\n  style r fill:#f00");
+  const result = await readStyles("block-beta\n  columns 1\n  a\n  style a fill:#f00");
 
   assert.deepEqual(result, {
     directives: [],
     unmodelled: [
       {
         selector: "style",
-        line: 5,
-        reason: "style statements in a requirement diagram are not modelled by the contrast audit",
+        line: 4,
+        reason: "style statements in a block diagram are not modelled by the contrast audit",
       },
     ],
   });

@@ -367,7 +367,15 @@ It reaches these texts:
 - the last text of each C4 boundary and relationship group, and the C4 title
 
 On those families the host colours replace authored theme variables, as Material's stylesheet does.
-Colours from inline styles, class definitions and link styles still win over the host.
+Fills and strokes from inline styles, class definitions and link styles still win over the host.
+
+An authored text `color` follows Material's label colour precedence.
+Material's `.nodeLabel p` and `.edgeLabel p` rules colour the paragraph an HTML label wraps its text in, so `text` or `edge` replaces the authored colour, even one marked `!important`.
+This holds for flowchart, swimlane, agentflow, class, state, ER, requirement and use case labels, Markdown labels included.
+An SVG label, drawn when `htmlLabels` is `false`, keeps its authored colour as an inline fill.
+An SVG flowchart or state container title takes a class's colour but never a `style` statement's, on every viewer.
+Mermaid reads the root `htmlLabels` for node labels, but falls back to the deprecated `flowchart.htmlLabels` for container and edge labels.
+Every renderer but the class diagram's appends its own `!important` to the styles it inlines, so a declaration already marked `!important` is invalid and dropped, on every viewer.
 Material repaints every sequence `box` and `rect` with its node fill, and translucent fills are composited before measuring.
 Class and sequence arrowheads keep the theme's line colour, because Material's marker rules do not reach them.
 

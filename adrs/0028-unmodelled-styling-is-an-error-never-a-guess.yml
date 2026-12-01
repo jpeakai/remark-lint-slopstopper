@@ -15,6 +15,9 @@ enforced_in:
 
 relates_to:
   - relation: see_also
+    target: SLOP-0053
+    note: agentflow and requirement styles are modelled there instead of reported
+  - relation: see_also
     target: SLOP-0048
     note: the out-of-scope cases are reported with their own reason, never passed
   - relation: depends_on
