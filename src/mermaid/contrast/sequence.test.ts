@@ -297,7 +297,6 @@ test("lifelines and message lines are exposed as connectors, never as text findi
     connectors.map((pair) => [pair.selector, pair.foreground, pair.background]),
     [
       ["signalColor (message line) (in group Shop)", "#000000", "#000000"],
-      ["signalColor (arrowhead) (in group Shop)", "#000000", "#000000"],
       ["actorLineColor (lifeline) (in group Shop)", "#000000", "#000000"],
       ["actorLineColor (lifeline) (in group Shop)", "#000000", "#000000"],
     ],

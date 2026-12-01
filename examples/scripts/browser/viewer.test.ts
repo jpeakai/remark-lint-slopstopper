@@ -302,9 +302,11 @@ async function paintOf(page: Page, root: string): Promise<{ pairs: string[]; str
   return { pairs: [...new Set(pairs)].sort(), strokes: [...new Set(strokes.map(hex))].sort() };
 }
 
-// Browsers quantise colours to 8-bit channels, so colours match within one unit.
+// Browsers quantise colours to 8-bit channels, and Chromium on Linux rounds
+// translucent fills composited over the page up to two units from macOS, so
+// colours match within two units.
 const close = (a: string, b: string) =>
-  channels(a).every((value, index) => Math.abs(value - (channels(b)[index] ?? 0)) <= 1);
+  channels(a).every((value, index) => Math.abs(value - (channels(b)[index] ?? 0)) <= 2);
 const closePair = (a: string, b: string) => {
   const [af = "", , ab = ""] = a.split(" ");
   const [bf = "", , bb = ""] = b.split(" ");

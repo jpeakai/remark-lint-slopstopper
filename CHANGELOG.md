@@ -14,7 +14,7 @@ Anything under `Unreleased` is on `main` but not yet released.
 - HTML edge labels are measured on the boxes Mermaid paints behind the text, over the container they cross.
   Some labels that passed before now fail.
 - Flowchart, class and state titles are measured in `textColor`, the colour Mermaid fills them with.
-- Class relation multiplicities and sequence arrowheads are now measured.
+- Class relation multiplicities are now measured.
 - `mkdocs-material`: number badges sit on the edge colour, state notes use the label colour, and class and sequence arrowheads keep the theme's line colour.
 - `mkdocs-material`: a family Material restyles without a model in this profile is reported as unauditable; RULES.md lists the families it measures.
 

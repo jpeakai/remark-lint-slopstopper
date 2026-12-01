@@ -92,16 +92,13 @@ test("invisible links and hidden strokes are layout, not connectors", async () =
   assert.deepEqual(findings, []);
 });
 
-test("sequence message lines, arrowheads and lifelines are connectors", async () => {
+test("sequence message lines and lifelines are connectors", async () => {
   const findings = await analyzeMermaid(
     fenced("sequenceDiagram\n  A->>B: hi", { signalColor: "#ffffff", actorLineColor: "#ffffff" }),
     { ...ONLY, canvas: WHITE },
   );
 
-  assert.deepEqual(
-    [...new Set(names(findings))],
-    ["signalColor (message line)", "signalColor (arrowhead)", "actorLineColor (lifeline)"],
-  );
+  assert.deepEqual([...new Set(names(findings))], ["signalColor (message line)", "actorLineColor (lifeline)"]);
 });
 
 test("families are supported, connector-free or explicitly unauditable", async () => {

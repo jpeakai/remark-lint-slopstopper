@@ -360,7 +360,9 @@ export const scoreSequence = async (source: string, viewer: Viewer = GITHUB): Pr
 
   for (const t of THEMES) {
     const vars = modeVariables(variables[t], host?.[t]);
-    const themed = host ? hostFeatures(db, host[t], features) : features;
+
+    // Without a host, arrowheads share the message line's signalColor, which is already measured.
+    const themed = host ? hostFeatures(db, host[t], features) : { ...features, arrowheads: [] };
     const pair = sequencePair({ theme: t, page: canvas[t], vars, lineOf, out });
 
     scoreAuthorSequence(pair, themed, { rects: rectLines, boxes: boxLines });
@@ -374,7 +376,7 @@ export const scoreSequence = async (source: string, viewer: Viewer = GITHUB): Pr
 const modeVariables = (vars: Variables, host: HostColours | undefined): Variables =>
   host
     ? { ...vars, ...materialVariables(host), themeSignalColor: vars.signalColor }
-    : { ...vars, sequenceNumberBkg: vars.signalColor, themeSignalColor: vars.signalColor };
+    : { ...vars, sequenceNumberBkg: vars.signalColor };
 
 // Material's number badge text is a palette colour only the host can supply.
 function requireBadgeText(
