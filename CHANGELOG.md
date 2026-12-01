@@ -19,6 +19,8 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ### Changed
 
+- Diagrams in the `handDrawn` look are now audited instead of being reported as unauditable.
+  Text is measured against the flat colour of the pen rough.js hatches each shape with, composited over what lies behind it.
 - The `github` and `mkdocs-material` viewer profiles now match the colours a browser paints on each host.
 - `github`: linked flowchart and class nodes are measured in GitHub's accent blue, as GitHub's viewer paints them.
 - HTML edge labels are measured on the boxes Mermaid paints behind the text, over the container they cross.

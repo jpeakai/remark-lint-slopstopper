@@ -1,7 +1,7 @@
 import { darken, lighten } from "khroma";
 import type { GanttDB, JourneyDB, KanbanDB, TimelineDB } from "../../compat/types.ts";
 import { alphaOf, brightened, compositeOver, withOpacity } from "../colors.ts";
-import { isColourTheme, layered, type Shadow, shaded, shadowOf } from "../look.ts";
+import { isColourTheme, isHandDrawn, layered, type Shadow, shaded, shadowOf } from "../look.ts";
 import type { AddSurface, SurfaceContext, ThemeVariables } from "../theme.ts";
 
 export function ganttSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -44,14 +44,17 @@ export function kanbanSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   // theme background over its column. Material's .cluster rect rule fills
   // every column, its .node rect rule lays a translucent card over it, and
   // .nodeLabel paints all their text. Under the neo look a column casts its
-  // drop shadow; a card's node carries no data-look, so it casts none.
+  // drop shadow; a card's node carries no data-look, so it casts none. Under
+  // the handDrawn look a column is hatched in a path that Material's rule
+  // misses and the section's rule strokes, while a card stays a classic rect.
   const nodes = db.getData().nodes;
   const groups = nodes.filter((node) => node.isGroup);
   const shadow = shadowOf(ctx.appearance, v);
+  const hostColumn = isHandDrawn(ctx.appearance) ? undefined : host?.clusterFill;
   const columnOf = (id: string | undefined) => {
     const index = groups.findIndex((group) => group.id === id);
 
-    return shaded(host ? host.clusterFill : kanbanColumn(v, index + 1), page, shadow);
+    return shaded(hostColumn ?? kanbanColumn(v, index + 1), page, shadow);
   };
 
   for (const node of nodes) {

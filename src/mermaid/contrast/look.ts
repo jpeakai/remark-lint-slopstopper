@@ -133,3 +133,24 @@ export function layered(fill: string, shadow: Shadow | undefined): string {
 // A shape's fill over what lies behind it, with the shadow it casts between.
 export const shaded = (fill: string, backdrop: string, shadow: Shadow | undefined): string =>
   compositeOver(layered(fill, shadow), backdrop);
+
+// The handDrawn look fills a shape with rough.js hatching: lines stroked in a
+// pen, with gaps between them that show what lies behind. Text is measured
+// over the flat colour of that pen (SLOP-0051), the colour the hatch strokes
+// are painted. Rough.js draws plain paths where a classic shape may draw a
+// rect, and a handDrawn node is a rough-node rather than a node, so the
+// stylesheet rules that select .node or a rect, Material's among them, never
+// reach a pen; a rule that selects a path does.
+export const isHandDrawn = (appearance: Appearance): boolean => appearance.look === "handDrawn";
+
+// The pen a colour theme's palette rule gives a container's hatching: the
+// rule strokes every path of the container in the slot's border colour.
+export function slotPen(appearance: Appearance, vars: ThemeVariables, slot: number | undefined): string | undefined {
+  const palette = vars.borderColorArray as string[] | undefined;
+
+  if (slot === undefined || !isColourTheme(appearance, vars) || !palette?.length) {
+    return;
+  }
+
+  return palette[slot % palette.length];
+}
