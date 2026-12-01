@@ -241,11 +241,65 @@ const TRANSLUCENT: Record<string, string> = {
     "---\nconfig:\n  themeVariables:\n    actorBkg: '#7c2d1299'\n---\nsequenceDiagram\n  box rgba(30, 58, 138, 0.5) Shop\n  participant B as Buyer\n  participant S as Store\n  end\n  rect rgba(15, 118, 110, 0.4)\n    B->>S: Place order\n  end",
   "usecase translucent":
     'usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nPay --> Track\nstyle shop fill:#1e3a8acc\nstyle Pay fill:#7c2d1299,color:#ffffff\nstyle Track fill:#0f766e99',
+  "usecase business translucent":
+    'usecase-beta\nactor Clerk@{ business: true }\nsystemBoundary shop["Shop"]\n  Pay("Pay order")@{ business: true } <<Core>>\nend\nClerk --> Pay\nstyle shop fill:#1e3a8acc\nstyle Pay fill:#7c2d12cc',
   "gantt translucent":
     "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
+  ...shapeFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
+
+// Flowchart shapes under fills at 80% opacity, in both looks (SLOP-0052).
+// Shapes drawn in several paths whose label sits on one layer share a fill;
+// the double circle, which fills two, has its own. Captions off the fill and
+// shapes that draw no label sit in a translucent container under a fill of
+// their own, so a label measured on that fill matches no painted pixel.
+function shapeFixtures(): Record<string, string> {
+  const oneLayer = [
+    ...["stadium", "doc", "delay", "lin-rect", "div-rect", "curv-trap", "tri", "win-pane", "notch-pent"],
+    ...["flip-tri", "sl-rect", "docs", "st-rect", "bow-rect", "tag-doc", "tag-rect", "flag", "odd", "lin-doc"],
+    ...["person", "browser", "console"],
+  ];
+  const offFill = [
+    ...["brace", "brace-r", "braces", "state", "bpmn-start", "bpmn-intermediate", "bpmn-boundary", "bpmn-end"],
+    ...["bpmn-gateway", "bpmn-data", "bpmn-data-store", "bpmn-annotation"],
+    ...["hourglass", "bolt", "cross-circ", "f-circ", "fork", "sm-circ", "fr-circ", "anchor", "choice"],
+  ];
+  const fixtures: Record<string, string> = {};
+
+  // Invisible links lay the shapes out in rows of five, so every label stays on screen.
+  const rows = (shapes: [string, string][]) => {
+    const lines = shapes.map(
+      ([shape, fill], i) => `    n${i}["${shape}"]@{ shape: ${shape} }\n    class n${i} ${fill}`,
+    );
+
+    for (let at = 0; at < shapes.length; at += 5) {
+      const ids = shapes.slice(at, at + 5).map((_, i) => `n${at + i}`);
+
+      lines.push(`    ${ids.join(" ~~~ ")}`);
+    }
+
+    return lines.join("\n");
+  };
+
+  const fill =
+    (name: string) =>
+    (shape: string): [string, string] => [shape, name];
+  const fills = "  classDef blue fill:#1e3a8acc\n  classDef rust fill:#7c2d12cc";
+
+  for (const look of ["classic", "neo"]) {
+    const head = `---\nconfig:\n  look: ${look}\n---\nflowchart LR\n`;
+    const offRows = rows([...offFill.map(fill("rust")), ["note", "blue"], ["composite", "blue"]]);
+
+    fixtures[`flowchart multi-path translucent ${look}`] =
+      `${head}${rows([...oneLayer.map(fill("blue")), ["dbl-circ", "rust"]])}\n${fills}`;
+    fixtures[`flowchart off-fill translucent ${look}`] =
+      `${head}  subgraph box[Box]\n${offRows}\n  end\n  style box fill:#0f766e99\n${fills}`;
+  }
+
+  return fixtures;
+}
 
 // Every family fixture, each measured on both hosts. A fixture's family is
 // the first word of its name.

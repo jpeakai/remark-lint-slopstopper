@@ -15,6 +15,9 @@ enforced_in:
   - examples/viewer-profiles.yml, which names the comparisons measured with another profile, read by examples/scripts/viewers.ts for strict validation, acceptance and the site
 
 relates_to:
+  - relation: see_also
+    target: SLOP-0052
+    note: the flowchart shape backdrops are verified against browser paint in fixtures of their own
   - relation: extended_by
     target: SLOP-0048
     note: the browser test draws with Mermaid 12.4.0, and the audit scope is recorded there

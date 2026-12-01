@@ -39,6 +39,7 @@ flowchart LR
     APP["Appearance"]:::info
     ASC["Audit Scope"]:::rule
     PSL["Palette Slot"]:::info
+    LBD["Label Backdrop"]:::info
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
 
@@ -68,6 +69,7 @@ flowchart LR
     APP -- shapes --> SFA
     APP -- assigns --> PSL
     ASC -- bounds --> SFA
+    LBD -- feeds --> SFA
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
 
@@ -162,6 +164,12 @@ Each is a computed Material custom property, read in both palettes; see [Mermaid
 A running paragraph whose prose joins items with interpuncts.
 On one source line it is a flat list; stacked over several lines it is a two-level structure.
 It is derived in [`interpunct-runs.ts`](../src/document/interpunct-runs.ts).
+
+## Label Backdrop
+
+The colour a node shape paints under its label: each layer of its fill, with the shadow it casts, over what lies behind the node.
+A double circle fills two layers there; braces and BPMN captions leave the label on the backdrop behind the node.
+[`node-shapes.ts`](../src/mermaid/contrast/node-shapes.ts) lists the shapes that differ from one layer.
 
 ## List Promotion
 
