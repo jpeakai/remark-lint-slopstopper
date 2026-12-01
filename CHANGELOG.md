@@ -89,6 +89,9 @@ Anything under `Unreleased` is on `main` but not yet released.
   An entity of one attribute no longer reports an even row it does not draw.
 - `mkdocs-material`: ER entity text is measured in Material's label colour, which replaces an authored colour.
   Outside the redux themes Material's node fill replaces an authored entity fill on the box and odd rows.
+- A use case label that runs past its body is measured on every backdrop its glyphs may reach.
+  An SVG label starts at its body's centre, so a long one crosses a wide outline, a rectangle's shadow and the boundary behind it, and, past the layout's clearance, may reach the page and any shape the layout does not place wholly before it.
+- An SVG label of a use case ellipse or rectangle is measured in `textColor`, the svg root's fill, which it inherits.
 - A swimlane edge label is measured as the Label Node Mermaid 12.4 draws, on every viewer.
   It follows the root `htmlLabels` alone, so the deprecated `flowchart.htmlLabels: false` leaves it HTML.
   As SVG text it has no box and sits straight on its lane, and on `mkdocs-material` it keeps an authored colour there.
