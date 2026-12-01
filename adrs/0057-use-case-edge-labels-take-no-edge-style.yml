@@ -20,6 +20,9 @@ relates_to:
   - relation: see_also
     target: SLOP-0053
     note: Material's label rules reach use case edge labels too, but the edge's authored colour never reaches them to be replaced
+  - relation: see_also
+    target: SLOP-0059
+    note: use case edge labels are also drawn as SVG text under the deprecated flowchart.htmlLabels setting, which the fixtures now cover
 
 decision:
   given: |

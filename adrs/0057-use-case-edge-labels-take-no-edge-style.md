@@ -18,6 +18,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 - Extends [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) (the edge labels that record's fixtures left out are now measured and verified as they paint)
 - See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (Material's label rules reach use case edge labels too, but the edge's authored colour never reaches them to be replaced)
+- See also [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (use case edge labels are also drawn as SVG text under the deprecated flowchart.htmlLabels setting, which the fixtures now cover)
 
 ## Decision
 

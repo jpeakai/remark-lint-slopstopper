@@ -3,7 +3,7 @@ slug: use-case-labels-are-measured-on-every-backdrop-they-may-reach
 plan_id: null
 title: A use case label is measured on every backdrop a bound on its glyphs may reach, its body, a wide outline, a shadow, its boundary and, past the layout's clearance, anything not placed wholly before it
 description: Measure each use case label on every backdrop a bound on its glyphs may reach
-status: accepted
+status: superseded
 accepted_on: 2026-12-02
 last_changed_on: 2026-12-02
 tags: [mermaid, contrast, accessibility, usecase]
@@ -17,6 +17,9 @@ enforced_in:
   - examples/scripts/browser/viewer.test.ts, whose overflow fixtures require the modelled pairs to equal Chromium's paint on both viewer profiles in both modes for ellipse, rectangle and business use cases with HTML and SVG labels in both looks, and whose bounded fixtures require every pair painted across a neo shadow, or beside every shape, to be one the model names
 
 relates_to:
+  - relation: superseded_by
+    target: SLOP-0059
+    note: a shape painted after the label covers it rather than lies under it, short SVG labels are bounded by their ink in their viewer's faces, and every backdrop is proven exactly
   - relation: extended_by
     target: SLOP-0057
     note: use case edge labels, which its fixtures left out, are measured as Mermaid draws them as HTML and as SVG text

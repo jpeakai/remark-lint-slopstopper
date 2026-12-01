@@ -3,11 +3,12 @@ import { getter, list } from "../../compat/shapes.ts";
 import type { UsecaseLayoutCluster, UsecaseLayoutEdge, UsecaseLayoutNode } from "../../compat/types.ts";
 import { getMermaidCore } from "../../parsing/engine.ts";
 import { inlinedPropertiesOf } from "../../styling/properties.ts";
-import { compositeOver } from "../colors.ts";
+import { compositeOver, wcagRatio } from "../colors.ts";
 import { authoredLabelColour, drawsHtml } from "../label-colour.ts";
 import { cast, isHandDrawn, type Shadow, shaded, shadowOf, slotFill, slotPen } from "../look.ts";
 import type { Connectors } from "../rendered.ts";
 import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "../theme.ts";
+import { facesOf } from "./text-extent.ts";
 import { type BodyLabel, beyond, bodyLabel, clearance, leaves, placedBefore } from "./usecase-geometry.ts";
 
 // Use case diagrams, as Mermaid 12.4.0's usecase stylesheet paints them. Each
@@ -26,7 +27,8 @@ import { type BodyLabel, beyond, bodyLabel, clearance, leaves, placedBefore } fr
 // A use case label is measured on every backdrop its glyphs may reach, as
 // usecase-geometry.ts bounds them: its body, a wide outline it may cross, what
 // lies behind the body, and, when it may run further past the body than the
-// layout keeps other shapes away, every backdrop the layout may place there.
+// layout keeps other shapes away, every backdrop the layout may place there
+// that Mermaid paints before it, and through every shape it paints after it.
 
 type Node = UsecaseLayoutNode | UsecaseLayoutCluster;
 
@@ -164,8 +166,13 @@ function boxBackdrop(node: UsecaseLayoutNode, fill: string, layers: number, scen
 }
 
 // The SVG shadow a shape casts past its edge, onto what lies behind it.
-const strip = (fill: string, behind: string, scene: Scene): string[] => {
-  const shadow = cast(fill, behind, scene.shadow);
+// A JSON table's cells cast theirs over its border box's, so it lays two.
+const strip = (fill: string, behind: string, scene: Scene, layers = 1): string[] => {
+  let shadow: string | undefined = behind;
+
+  for (let layer = 0; layer < layers && shadow; layer++) {
+    shadow = cast(fill, shadow, scene.shadow);
+  }
 
   return shadow ? [shadow] : [];
 };
@@ -173,6 +180,8 @@ const strip = (fill: string, behind: string, scene: Scene): string[] => {
 // An actor glyph's filled parts: Material's node fill, which reaches even the
 // hollow variant; otherwise its own fill, its rotate palette slot or the role
 // colour, and nothing for the hollow variant, whose parts keep fill="none".
+// Under the handDrawn look rough.js hatches the glyph in mainBkg, as it does a
+// use case body, which neither the role nor the palette rule reaches.
 function actorBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
   const { ctx } = scene;
   const behind = boundaryBackdrop(node.parentId, scene);
@@ -183,6 +192,10 @@ function actorBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
 
   if (node.shape === "usecaseActorHollow") {
     return [];
+  }
+
+  if (isHandDrawn(ctx.appearance)) {
+    return [compositeOver(own(node).fill ?? ctx.vars.mainBkg, behind)];
   }
 
   const rotate = ctx.config.usecase?.colorScheme === "rotate";
@@ -221,12 +234,16 @@ const label = (node: Node): string => String(node.label ?? node.id);
 const actorSurface: NodeSurfaces = (node, scene, text, add) =>
   add(label(node), text ?? role(scene.ctx.vars).actorText, boundaryBackdrop(node.parentId, scene));
 
-const noteSurface: NodeSurfaces = (node, scene, text, add) =>
-  add(
-    `note ${label(node)}`,
-    text ?? scene.ctx.vars.noteTextColor,
-    boxBackdrop(node, scene.ctx.vars.noteBkgColor, 1, scene),
-  );
+// A note's HTML label takes noteTextColor; its SVG text inherits the fill the
+// usecase stylesheet gives the whole note, so it is drawn in its own box's
+// colour.
+const noteSurface: NodeSurfaces = (node, scene, text, add) => {
+  const { ctx } = scene;
+  const fill = boxFill(node, ctx.vars.noteBkgColor, scene);
+  const drawn = drawsHtml(ctx.config, "node") ? ctx.vars.noteTextColor : fill;
+
+  add(`note ${label(node)}`, text ?? drawn, boxBackdrop(node, ctx.vars.noteBkgColor, 1, scene));
+};
 
 // A JSON table's title and rows sit on its cells, over its border box.
 const tableSurfaces: NodeSurfaces = (node, scene, text, add) => {
@@ -257,8 +274,15 @@ function bodyGeometry(node: UsecaseLayoutNode, scene: Scene): BodyLabel {
     labelSize: size ?? sizes.labelSize,
     wrap: sizes.wrap,
     minWidth: sizes.minWidth,
+    faces: labelFaces(node, ctx),
   });
 }
+
+// The faces a viewer draws an SVG label in: its theme's font stack, unless a
+// host stylesheet sets the label's font, as Material's .label rule does, or
+// the label is set in another weight.
+const labelFaces = (node: UsecaseLayoutNode, ctx: SurfaceContext) =>
+  ctx.host || own(node)["font-weight"] ? undefined : facesOf(String(ctx.vars.fontFamily ?? ""));
 
 // What a boundary paints: its fill, its wide outline and its shadow on the page.
 function boundaryBackdrops(node: Node, scene: Scene): string[] {
@@ -275,7 +299,7 @@ function boundaryBackdrops(node: Node, scene: Scene): string[] {
 function boxBackdrops(node: UsecaseLayoutNode, fill: string, layers: number, scene: Scene): string[] {
   const all = Array.from({ length: layers }, (_, layer) => boxBackdrop(node, fill, layer + 1, scene));
 
-  return [...all, ...strip(boxFill(node, fill, scene), boundaryBackdrop(node.parentId, scene), scene)];
+  return [...all, ...strip(boxFill(node, fill, scene), boundaryBackdrop(node.parentId, scene), scene, layers)];
 }
 
 // What a use case body paints: its fill, its wide outline and a rectangle's shadow.
@@ -312,38 +336,112 @@ function shapeBackdrops(node: Node, before: Set<string>, scene: Scene): string[]
   return bodyBackdrops(item, scene);
 }
 
+// What a shape painted over a label lays on the glyphs and backdrop under it:
+// each of its paints, as the colour it makes of what lies beneath.
+type Cover = (under: string) => string;
+
+// The SVG shadow a shape casts past its edge, laid over what lies beneath.
+const stripCover = (fill: string, scene: Scene, layers = 1): Cover[] =>
+  scene.shadow?.filter === "svg" ? [(under) => strip(fill, under, scene, layers)[0] ?? under] : [];
+
+// A shape's own fill and shadow, laid down this many times.
+const fillCover =
+  (fill: string, layers: number, scene: Scene): Cover =>
+  (under) => {
+    let colour = under;
+
+    for (let layer = 0; layer < layers; layer++) {
+      colour = shaded(fill, colour, scene.shadow);
+    }
+
+    return colour;
+  };
+
+// What a note, JSON table or use case painted after a label lays over it. A
+// handDrawn shape's pens hide the glyphs they cross, and its hatch gaps show
+// the backdrop beneath, which the label is already measured on.
+function coversOf(node: UsecaseLayoutNode, scene: Scene): Cover[] {
+  if (isHandDrawn(scene.ctx.appearance)) {
+    return [];
+  }
+
+  return node.shape === "note" || node.shape === "usecaseJsonTable" ? boxCovers(node, scene) : bodyCovers(node, scene);
+}
+
+// A JSON table's cells cover its whole border box, so a label under it sees
+// both layers; a note is one.
+function boxCovers(node: UsecaseLayoutNode, scene: Scene): Cover[] {
+  const { vars: v } = scene.ctx;
+  const note = node.shape === "note";
+  const fill = boxFill(node, note ? v.noteBkgColor : v.mainBkg, scene);
+
+  const layers = note ? 1 : 2;
+
+  return [fillCover(fill, layers, scene), ...stripCover(fill, scene, layers)];
+}
+
+// A use case body's fill, its wide outline and a rectangle's shadow.
+function bodyCovers(node: UsecaseLayoutNode, scene: Scene): Cover[] {
+  const { ctx } = scene;
+  const { vars: v } = ctx;
+  const fill = bodyFill(node, ctx);
+  const body: Cover = node.shape === "rect" ? fillCover(fill, 1, scene) : (under) => compositeOver(fill, under);
+  const stroke = own(node).stroke ?? role(v).border;
+  const outline: Cover[] = wide(node)
+    ? [(under) => compositeOver(stroke, body(under)), (under) => compositeOver(stroke, under)]
+    : [];
+
+  return [body, ...outline, ...(node.shape === "rect" ? stripCover(fill, scene) : [])];
+}
+
+// A cover that shows nothing of what lies beneath it hides the glyphs.
+const hides = (cover: Cover): boolean => wcagRatio(cover("#000000"), cover("#ffffff")) < 1.0001;
+
+interface Reach {
+  backdrops: string[];
+  covers: Cover[];
+
+  // The backdrops beside the body, which a cover lies over.
+  beneath: string[];
+}
+
 // Every backdrop the layout may place beside a use case: everything the
-// diagram paints, but the shapes it places wholly before it along its label's
-// run, the edges between them and a boundary holding only those.
-function besideBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
+// diagram paints before it, but the shapes it places wholly before it along
+// its label's run, the edges between them and a boundary holding only those.
+// Mermaid paints every boundary, then every edge and its label, then each
+// shape in the diagram's order: actors, use cases, notes and JSON tables. A
+// shape painted after the label covers it.
+function besideReach(node: UsecaseLayoutNode, scene: Scene): Reach {
   const parentOf = (id: string) => scene.nodes.get(id)?.parentId;
   const before = placedBefore(node.id, parentOf, scene.edges, scene.direction);
   const passed = (id: string) => before.has(id) || id === node.id;
-  const backdrops = [scene.ctx.page];
+  const order = [...scene.nodes.keys()];
+  const later = (other: Node) => !isBoundary(other) && order.indexOf(other.id) > order.indexOf(node.id);
+  const others = [...scene.nodes.values()].filter((other) => other.id !== node.id && !before.has(other.id));
+  const edges = scene.edges.filter(
+    (edge) => !(passed(edge.start) && passed(edge.end) && (before.has(edge.start) || before.has(edge.end))),
+  );
+  const backdrops = [
+    scene.ctx.page,
+    ...others.filter((other) => !later(other)).flatMap((other) => shapeBackdrops(other, before, scene)),
+    ...edges.flatMap((edge) => edgeBackdrops(edge, scene)),
+  ];
+  const covers = others
+    .filter(later)
+    .flatMap((other) => coversOf(other as UsecaseLayoutNode, scene))
+    .filter((cover) => !hides(cover));
 
-  for (const other of scene.nodes.values()) {
-    if (other.id !== node.id && !before.has(other.id)) {
-      backdrops.push(...shapeBackdrops(other, before, scene));
-    }
-  }
-
-  for (const edge of scene.edges) {
-    const between = passed(edge.start) && passed(edge.end) && (before.has(edge.start) || before.has(edge.end));
-
-    if (!between) {
-      backdrops.push(...edgeBackdrops(edge, scene));
-    }
-  }
-
-  return backdrops;
+  return { backdrops, covers, beneath: [...new Set(backdrops)] };
 }
 
-// Each backdrop a use case's label may reach.
-function labelBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
+// Each backdrop a use case's label may reach, and the covers of the shapes
+// painted over it there.
+function labelReach(node: UsecaseLayoutNode, scene: Scene): Reach {
   const body = bodyGeometry(node, scene);
   const backdrops = [bodyBackdrop(node, scene)];
   const outline = wide(node);
   const boundary = node.parentId ? scene.nodes.get(node.parentId) : undefined;
+  let beside: Reach = { backdrops: [], covers: [], beneath: [] };
 
   if (outline && leaves(body, outline / 2)) {
     backdrops.push(...outlineBackdrops(node, scene));
@@ -357,10 +455,11 @@ function labelBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
   }
 
   if (beyond(body) > clearance(scene.sizes.spacings) - (boundary ? wide(boundary) / 2 : 0)) {
-    backdrops.push(...besideBackdrops(node, scene));
+    beside = besideReach(node, scene);
+    backdrops.push(...beside.backdrops);
   }
 
-  return [...new Set(backdrops)];
+  return { ...beside, backdrops: [...new Set(backdrops)] };
 }
 
 // A use case's label takes the theme's text colour from its .nodeLabel or
@@ -368,21 +467,36 @@ function labelBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
 // class and inherits the svg root's textColor fill. Its stereotype keeps the
 // theme's text colour, which its own rule sets on the span folded into the
 // label. A business use case draws the stereotype as a label of its own,
-// which takes the label's colour.
+// which takes the label's colour. Under a shape painted over it, the glyphs
+// and their backdrop are both seen through that shape's paint.
 const bodySurfaces: NodeSurfaces = (node, scene, text, add) => {
   const { vars: v } = scene.ctx;
   const stereotype = node.shape === "usecaseBusiness" ? text : undefined;
   const plain = !drawsHtml(scene.ctx.config, "node") && node.shape !== "usecaseBusiness";
-  const colour = text ?? (plain ? v.textColor : v.primaryTextColor);
+  const colours: [string, string][] = [[label(node), text ?? (plain ? v.textColor : v.primaryTextColor)]];
+  const reach = labelReach(node, scene);
 
-  for (const backdrop of labelBackdrops(node, scene)) {
-    add(label(node), colour, backdrop);
+  if (node.stereotype) {
+    colours.push([`${label(node)} stereotype`, stereotype ?? v.primaryTextColor]);
+  }
 
-    if (node.stereotype) {
-      add(`${label(node)} stereotype`, stereotype ?? v.primaryTextColor, backdrop);
+  for (const [name, colour] of colours) {
+    for (const backdrop of reach.backdrops) {
+      add(name, colour, backdrop);
     }
+
+    coveredSurfaces(name, colour, reach, add);
   }
 };
+
+// A label's glyphs and the backdrops beneath them, seen through each cover.
+function coveredSurfaces(name: string, colour: string, reach: Reach, add: AddSurface): void {
+  for (const cover of reach.covers) {
+    for (const backdrop of reach.beneath) {
+      add(name, cover(compositeOver(colour, backdrop)), cover(backdrop));
+    }
+  }
+}
 
 function surfacesFor(shape: string): NodeSurfaces {
   if (shape.startsWith("usecaseActor")) {
@@ -445,13 +559,24 @@ function boxed(fill: string, behind: string, layers: number): string {
   return backdrop;
 }
 
-// What an edge paints that text beside it may sit on: its label's box, and
-// its line when that is wide.
+// The arrowheads Mermaid fills: a point or a circle. A cross is drawn in lines
+// and a generalization head is hollow.
+const FILLED_HEADS = new Set(["arrow_point", "arrow_circle"]);
+
+// A filled arrowhead's colour, as usecaseConnectors gives it.
+const headFill = (edge: UsecaseLayoutEdge, ctx: SurfaceContext): string =>
+  own(edge).stroke ?? ctx.host?.edge ?? ctx.vars.lineColor;
+
+// What an edge paints that text beside it may sit on: its label's box, its
+// line when that is wide, and a filled arrowhead.
 function edgeBackdrops(edge: UsecaseLayoutEdge, scene: Scene): string[] {
   const under = crossed(edge, scene);
   const line = wide(edge) ? under.map((behind) => compositeOver(edgeStroke(edge, scene.ctx), behind)) : [];
+  const heads = [edge.arrowTypeStart, edge.arrowTypeEnd].some((head) => FILLED_HEADS.has(String(head)))
+    ? under.map((behind) => compositeOver(headFill(edge, scene.ctx), behind))
+    : [];
 
-  return [...(edge.label ? labelBoxBackdrops(edge, scene) : []), ...line];
+  return [...(edge.label ? labelBoxBackdrops(edge, scene) : []), ...line, ...heads];
 }
 
 // An edge label takes the theme's text colour from the .edgeLabel rule, never
@@ -524,7 +649,7 @@ export async function usecaseConnectors(ctx: SurfaceContext): Promise<Connectors
     if (edge.arrowTypeEnd !== "none" || edge.arrowTypeStart !== "none") {
       surfaces.push({
         name: `${name} arrowhead`,
-        foreground: own(edge).stroke ?? ctx.host?.edge ?? ctx.vars.lineColor,
+        foreground: headFill(edge, ctx),
         background: ctx.page,
       });
     }

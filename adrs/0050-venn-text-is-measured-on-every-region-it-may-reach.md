@@ -20,6 +20,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 ## Relates to
 
 - Extends [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (Venn style statements and positioned text, left to issue #54 there, are now in the audit)
+- Extended by [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (the widest-advance table bounds every use case label but a short SVG one whose font stack names its faces)
 
 ## Decision
 

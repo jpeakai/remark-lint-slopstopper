@@ -20,6 +20,9 @@ relates_to:
   - relation: extends
     target: SLOP-0048
     note: "Venn style statements and positioned text, left to issue #54 there, are now in the audit"
+  - relation: extended_by
+    target: SLOP-0059
+    note: the widest-advance table bounds every use case label but a short SVG one whose font stack names its faces
 
 decision:
   given: |

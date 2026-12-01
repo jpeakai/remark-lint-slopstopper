@@ -104,6 +104,13 @@ Anything under `Unreleased` is on `main` but not yet released.
 - A use case edge label is measured in the theme's text colour, never its edge's authored colour, which Mermaid sets on the line alone.
   As SVG text it sits on one layer of its translucent box, over the line under it.
   `mkdocs-material`: as SVG text it is measured in `text`, on the backdrop and line its cleared box shows.
+- A short SVG use case label, such as "Track parcel" or "Pay order", is no longer measured on a boundary Chromium never draws it over.
+  On `github` it is bounded by its ink in the fonts its theme's font stack names, so it stays in its body under the redux themes.
+- A note or JSON table that Mermaid paints over an overflowing use case label hides it, or tints both the label and what lies beneath when translucent, rather than being measured under it.
+  A filled arrowhead beside an overflowing label is measured under it, and a JSON table's shadow is cast twice, by its box and its cells.
+- A use case note drawn as SVG text is measured in its own fill, which it inherits, so it is reported as unreadable.
+- A use case actor under the `handDrawn` look is measured on its `mainBkg` hatching.
+- An SVG use case label draws an authored `<br>` as text and wraps a business use case's stereotype, and is bounded so.
 
 ## 0.2.2 - 2026-12-01
 
