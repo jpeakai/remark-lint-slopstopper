@@ -133,9 +133,13 @@ const opaque = (channel: (i: number) => number): Rgba => [
 const over = (top: Rgba, below: Rgba): Rgba => opaque((i) => top[3] * (top[i] ?? 0) + (1 - top[3]) * (below[i] ?? 0));
 
 // Multiply blending onto an opaque backdrop: each channel of the backdrop
-// scaled by the source's channel, mixed in by the source's alpha.
-const multiplied = (top: Rgba, below: Rgba): Rgba =>
-  opaque((i) => (below[i] ?? 0) * (1 - top[3] + top[3] * (top[i] ?? 0)));
+// scaled by the source's channel, mixed in by the source's alpha. Chromium
+// truncates the result to eight bits rather than rounding it.
+const multiplied = (top: Rgba, below: Rgba): Rgba => {
+  const blend = (i: number) => Math.floor((below[i] ?? 0) * (1 - top[3] + top[3] * (top[i] ?? 0)) * 255) / 255;
+
+  return [blend(0), blend(1), blend(2), 1];
+};
 
 const hexOf = (colour: Rgba) =>
   `#${[0, 1, 2]

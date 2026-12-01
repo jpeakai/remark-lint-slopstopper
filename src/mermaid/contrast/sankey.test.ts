@@ -11,7 +11,8 @@ import type { Viewer } from "./viewer.ts";
 // Sankey paint, as examples/scripts/browser/viewer.test.ts reads it from
 // Chromium at every glyph pixel on both viewers. Expected colours are worked
 // by hand: a native Ribbon at half opacity multiplies each channel c of what
-// lies under it by 0.5 + 0.5 * r / 255, where r is the Ribbon's channel.
+// lies under it by 0.5 + 0.5 * r / 255, where r is the Ribbon's channel, and
+// Chromium truncates the result to eight bits.
 
 const TEXT = { rules: [contrastTextBelowAa.id] };
 const GITHUB: Viewer = { name: "github", canvas: GITHUB_CANVAS };
@@ -63,8 +64,8 @@ test("a gradient Ribbon is measured at the worst colour across the label", async
 
   // Label A ends 61.5 units into the 580-unit run from white to black, and
   // label B at 573.5, where the Ribbon is 0.894 and 0.011 of white.
-  assert.equal(surfaces.get("A under A → B"), "#3d3d3d on #f1f1f1");
-  assert.equal(surfaces.get("B under A → B"), "#202020 on #818181");
+  assert.equal(surfaces.get("A under A → B"), "#3c3c3c on #f1f1f1");
+  assert.equal(surfaces.get("B under A → B"), "#202020 on #808080");
 });
 
 test("nodes without a colour take Mermaid's Tableau palette in turn", async () => {
@@ -87,7 +88,7 @@ test("Material paints the last legacy label in its label colour and restyles the
   const surfaces = await light(sankey("A,B,10", { sankey: { linkColor: "#ff8101" } }), MATERIAL);
 
   // #1d4f2a and the canvas #fdf6e3, multiplied as above.
-  assert.equal(surfaces.get("B under A → B"), "#1d3b15 on #fdb972");
+  assert.equal(surfaces.get("B under A → B"), "#1d3b15 on #fdb971");
 });
 
 test("a label over a node rectangle is read against the node", async () => {
@@ -139,7 +140,7 @@ test("a colour that is not a CSS colour is painted as the browser ignores it", a
   // An unknown stroke paints nothing, and an unknown gradient stop is black:
   // label A starts 6.5 units into the run from black to Tableau's first colour.
   assert.equal(unstroked.get("A"), "#404040 on #ffffff");
-  assert.equal(unstopped.get("A under A → B"), "#202020 on #808080");
+  assert.equal(unstopped.get("A under A → B"), "#202020 on #7f8080");
 });
 
 test("a circular flow is a render error, not an unauditable diagram", async () => {
