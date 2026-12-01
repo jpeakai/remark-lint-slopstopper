@@ -80,6 +80,13 @@ test("an authored use case fill is composited, and its colour yields to Material
   assert.equal((await light(styled, MATERIAL)).get("Pay order")?.split(" on ")[0], HOST.text);
 });
 
+test("a business use case's stereotype is its own label, which Material repaints", async () => {
+  const source = 'usecase-beta\nPay("Pay order")@{ business: true } <<Core>>';
+
+  assert.equal((await light(source, GITHUB)).get("Pay order stereotype"), "#131300 on #ececff");
+  assert.equal((await light(source, MATERIAL)).get("Pay order stereotype")?.split(" on ")[0], HOST.text);
+});
+
 test("a use case style the audit cannot model is reported", async () => {
   const source = `${SOURCE}\nstyle Pay fill:#ffffff,opacity:0.5`;
 

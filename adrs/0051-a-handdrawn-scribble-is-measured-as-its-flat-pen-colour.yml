@@ -40,3 +40,4 @@ consequences:
     - Text partly over hatch gaps reads against a mix of pen and backdrop that the pen alone does not describe; the gaps are not measured.
     - A pen whose hatch path a stylesheet rule also fills keeps only its stroke colour, though the filled slivers between its lines show too.
     - The browser test identifies a pen by rough.js's drawing order, the hatch path before its outline, so it is tied to that order.
+    - Two translucent pens stacked in one shape, as a double circle's, are measured one over the other, though their parallel lines rarely coincide on the page, so the browser test samples a double circle with an opaque pen.

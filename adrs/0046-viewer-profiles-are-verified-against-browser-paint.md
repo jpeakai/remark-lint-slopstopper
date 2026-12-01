@@ -17,6 +17,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- See also [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) (the flowchart shape backdrops are verified against browser paint in fixtures of their own)
 - Extended by [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the browser test draws with Mermaid 12.4.0, and the audit scope is recorded there)
 - See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (the pinned engine resolves theme colours; this record checks the host's restyling of them)
 - See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (styling the model cannot resolve is reported, not guessed; Material's restyling is resolved for every family in scope)

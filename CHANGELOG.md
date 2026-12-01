@@ -57,6 +57,16 @@ Anything under `Unreleased` is on `main` but not yet released.
 - The block, event modeling and mindmap diagram comparisons, whose families are now out of scope.
 - Mindmaps are out of scope on `mkdocs-material`, and on any viewer when a node fill is translucent.
 
+### Fixed
+
+- A flowchart label is measured on the backdrop its node shape paints under it.
+  A double circle's label sits on its fill composited twice, so a translucent fill there is darker than before.
+  Labels beside braces and under BPMN events, gateways, data objects and data stores, and beside BPMN annotations, are measured on the backdrop behind the node.
+- Shapes that draw no label, such as the hourglass, bolt, fork and the start and stop circles, no longer report contrast for text a reader never sees.
+- The console shape's `>_` glyph is measured in the theme's node border colour.
+- A `note` or `composite` shape in a flowchart is measured as the flowchart paints it, and a composite ignores a `style` statement as Mermaid does.
+- `mkdocs-material`: a business use case's stereotype is measured in Material's label colour.
+
 ## 0.2.2 - 2026-12-01
 
 ### Changed

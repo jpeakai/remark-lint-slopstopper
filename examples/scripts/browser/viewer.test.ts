@@ -241,11 +241,70 @@ const TRANSLUCENT: Record<string, string> = {
     "---\nconfig:\n  themeVariables:\n    actorBkg: '#7c2d1299'\n---\nsequenceDiagram\n  box rgba(30, 58, 138, 0.5) Shop\n  participant B as Buyer\n  participant S as Store\n  end\n  rect rgba(15, 118, 110, 0.4)\n    B->>S: Place order\n  end",
   "usecase translucent":
     'usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nPay --> Track\nstyle shop fill:#1e3a8acc\nstyle Pay fill:#7c2d1299,color:#ffffff\nstyle Track fill:#0f766e99',
+  "usecase business translucent":
+    'usecase-beta\nactor Clerk@{ business: true }\nsystemBoundary shop["Shop"]\n  Pay("Pay order")@{ business: true } <<Core>>\nend\nClerk --> Pay\nstyle shop fill:#1e3a8acc\nstyle Pay fill:#7c2d12cc',
   "gantt translucent":
     "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
+  ...shapeFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
+
+// Flowchart shapes under fills at 80% opacity, in both looks (SLOP-0052).
+// Shapes drawn in several paths whose label sits on one layer share a fill;
+// the double circle, which fills two, has its own. Captions off the fill and
+// shapes that draw no label sit in a translucent container under a fill of
+// their own, so a label measured on that fill matches no painted pixel.
+function shapeFixtures(): Record<string, string> {
+  const oneLayer = [
+    ...["stadium", "doc", "delay", "lin-rect", "div-rect", "curv-trap", "tri", "win-pane", "notch-pent"],
+    ...["flip-tri", "sl-rect", "docs", "st-rect", "bow-rect", "tag-doc", "tag-rect", "flag", "odd", "lin-doc"],
+    ...["person", "browser", "console"],
+  ];
+  const offFill = [
+    ...["brace", "brace-r", "braces", "state", "bpmn-start", "bpmn-intermediate", "bpmn-boundary", "bpmn-end"],
+    ...["bpmn-gateway", "bpmn-data", "bpmn-data-store", "bpmn-annotation"],
+    ...["hourglass", "bolt", "cross-circ", "f-circ", "fork", "sm-circ", "fr-circ", "anchor", "choice"],
+  ];
+  const fixtures: Record<string, string> = {};
+
+  // Invisible links lay the shapes out in rows of five, so every label stays on screen.
+  const rows = (shapes: [string, string][]) => {
+    const lines = shapes.map(
+      ([shape, fill], i) => `    n${i}["${shape}"]@{ shape: ${shape} }\n    class n${i} ${fill}`,
+    );
+
+    for (let at = 0; at < shapes.length; at += 5) {
+      const ids = shapes.slice(at, at + 5).map((_, i) => `n${at + i}`);
+
+      lines.push(`    ${ids.join(" ~~~ ")}`);
+    }
+
+    return lines.join("\n");
+  };
+
+  const fill =
+    (name: string) =>
+    (shape: string): [string, string] => [shape, name];
+  const fills = "  classDef blue fill:#1e3a8acc\n  classDef rust fill:#7c2d12cc\n  classDef solid fill:#7c2d12";
+
+  // Mermaid 12.4.0 throws drawing the state shape in a handDrawn flowchart,
+  // so no reader sees one there. A handDrawn double circle hatches both its
+  // circles alike, at one angle, so their lines rarely coincide under a
+  // translucent pen; an opaque one is sampled on its inner pen.
+  for (const look of ["classic", "neo", "handDrawn"]) {
+    const head = `---\nconfig:\n  look: ${look}\n---\nflowchart LR\n`;
+    const drawn = look === "handDrawn" ? offFill.filter((shape) => shape !== "state") : offFill;
+    const offRows = rows([...drawn.map(fill("rust")), ["note", "blue"], ["composite", "blue"]]);
+
+    fixtures[`flowchart multi-path translucent ${look}`] =
+      `${head}${rows([...oneLayer.map(fill("blue")), ["dbl-circ", look === "handDrawn" ? "solid" : "rust"]])}\n${fills}`;
+    fixtures[`flowchart off-fill translucent ${look}`] =
+      `${head}  subgraph box[Box]\n${offRows}\n  end\n  style box fill:#0f766e99\n${fills}`;
+  }
+
+  return fixtures;
+}
 
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
@@ -279,13 +338,13 @@ function inLook(source: string, look: string): string {
   return `---\nconfig:\n  look: ${look}\n---\n${source}`;
 }
 
-// Every in-scope family fixture, and every translucent one, drawn in the
-// handDrawn look (SLOP-0051), named after its fixture. A translucent entity
+// Every in-scope family fixture, and every translucent one that sets no look
+// of its own, drawn in the handDrawn look (SLOP-0051), named after its fixture. A translucent entity
 // shows the solid copy of itself that a handDrawn entity is drawn over.
 const HAND_DRAWN: Record<string, string> = {
   ...Object.fromEntries(
     Object.entries({ ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...TRANSLUCENT })
-      .filter(([name]) => !OUT_OF_SCOPE[kindOf(name)])
+      .filter(([name, source]) => !(OUT_OF_SCOPE[kindOf(name)] || /^ {2}look:/m.test(source)))
       .map(([name, source]) => [`${name} handDrawn`, inLook(source, "handDrawn")]),
   ),
   "erDiagram entity translucent handDrawn": inLook(
@@ -861,7 +920,8 @@ function pairsOf(
 // pixel, where the lines shot shows the topmost pen's own mark: never in a
 // hatch gap, and never on a pen seen through another's gap. A translucent pen
 // shows what is beneath it, so then each pen is also shot alone, and a pen
-// pixel must be wholly covered by every pen that reaches it. A stylesheet rule
+// pixel must be wholly covered by every pen that reaches it, down to the
+// first opaque one. A stylesheet rule
 // can also fill a hatch path, painting slivers between its lines that the
 // model leaves out and that show through a translucent pen; its fills shot
 // marks them against the empty shot, and a pixel they touch is not read. In
@@ -1038,6 +1098,21 @@ async function penCovers(
   await stagePens(page, root, { step: "paint" });
 
   const marks = new Set(pens.map((pen) => pen.mark));
+
+  // Every pen that reaches the pixel, from the topmost down to the first
+  // opaque one, which hides the rest, wholly covers it.
+  const seenThrough = (x: number, y: number) => {
+    const reaching = alone.filter(({ pen, reach: around }) => pixelAt(around, x, y) === pen.mark).reverse();
+    const shown = reaching.findIndex(({ pen }) => !pen.translucent);
+
+    return reaching
+      .slice(0, shown < 0 ? undefined : shown + 1)
+      .every(
+        ({ pen, lines: own, fills }) =>
+          pixelAt(own, x, y) === pen.mark && (!fills || pixelAt(fills, x, y) === pixelAt(empty, x, y)),
+      );
+  };
+
   const cover = ([x, y]: [number, number]): PenCover => {
     const top = pixelAt(reach, x, y);
 
@@ -1047,14 +1122,7 @@ async function penCovers(
 
     // Away from the edge of anything else drawn with the pens, such as an
     // edge label's box.
-    const whole =
-      pixelAt(lines, x, y) === top &&
-      steady(unpenned, x, y) !== undefined &&
-      alone.every(
-        ({ pen, lines: own, reach: around, fills }) =>
-          pixelAt(around, x, y) !== pen.mark ||
-          (pixelAt(own, x, y) === pen.mark && (!fills || pixelAt(fills, x, y) === pixelAt(empty, x, y))),
-      );
+    const whole = pixelAt(lines, x, y) === top && steady(unpenned, x, y) !== undefined && seenThrough(x, y);
 
     return whole ? "pen" : "gap";
   };
