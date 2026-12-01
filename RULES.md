@@ -230,6 +230,13 @@ The rule resolves each diagram's theme and look the way Mermaid does, from its f
 
 A colour theme (`redux-color` or `redux-dark-color`) fills each container, class, entity, requirement, participant and agentflow node kind from its palette.
 The `neo` look draws node and container shapes over a drop shadow, which shows through a translucent fill.
+Each flowchart label is measured on what its node shape paints under it:
+
+- a double circle fills two circles, so its label sits on the fill composited twice
+- braces, BPMN events, gateways, data objects, data stores and annotations set the label off the fill, on the backdrop behind the node
+- the console shape's `>_` glyph is measured in the theme's node border colour
+- the hourglass, bolt, crossed circle, filled circle, fork, start, stop, anchor and choice shapes draw no label, so nothing is measured
+
 The redux themes repaint timeline nodes, and the `neo` look repaints them in a gradient theme.
 The `handDrawn` look is not yet modelled and reports as unauditable.
 Sequence diagrams are checked through their theme and ordered surface model.
