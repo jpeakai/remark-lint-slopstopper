@@ -203,22 +203,24 @@ Use the selector `text` for C4, where the outline reaches every label and the ti
 A C4 title inherits the diagram's root text colour.
 Any other declaration, selector, stroke colour, width or join is reported as unauditable, as is C4 HTML text.
 
-Sankey Ribbons are drawn over the node labels, and natively they multiply-blend, which a contrast ratio cannot express.
-A Sankey diagram is auditable only with this normal-blend recipe as its whole `themeCSS`:
+Sankey Ribbons are drawn over the node labels.
+The rule follows Mermaid's own layout to find which Ribbons cover each point of a label, however many cross it.
+Natively each Ribbon multiplies every colour channel under it at half opacity, so the label and its backdrop both darken.
+A gradient Ribbon, Mermaid's default `linkColor`, changes colour along its run from the source node's colour to the target's.
+A node without a `sankey.nodeColors` entry takes Mermaid's next Tableau 10 colour, and a node colour may be translucent.
+A colour that is not a CSS colour is measured as the browser ignores it: the node takes the text colour, the Ribbon's stroke paints nothing, and a gradient stop is black.
+
+This normal-blend recipe, as the whole `themeCSS`, blends every Ribbon normally at a lower opacity instead:
 
 ```css
 .link { mix-blend-mode: normal !important; stroke-opacity: 0.16; }
 ```
 
-Each Ribbon must also have one opaque colour.
-Set `sankey.linkColor` to `source`, `target` or one colour, and give every node an opaque colour in `sankey.nodeColors`.
-
-The rule follows Mermaid's own layout to find which Ribbons cross each label.
-It then measures the label under every combination of those Ribbons, up to four.
-An `outlined` label is measured over its outline in `mainBkg`.
-
-Gradient Ribbons, circular flows, non-positive volumes and labels under more than four Ribbons are reported as unauditable.
+Each label is measured at every point of a box around it, one em per character and a line above and below.
+Its worst pair is reported, naming the Ribbons over that point.
+A label that crosses a node is measured over the node, and an `outlined` label over its outline in `mainBkg`.
 Ribbons are filled areas rather than Connectors, so the connector policy does not measure them.
+A Sankey diagram with a circular flow does not render, so it is reported as a Render Failure below.
 
 Venn text is measured on the Venn Regions under it.
 The rule follows Mermaid's own venn.js layouts to place each region label and each Positioned Text (`text Mobile "app only"`).
@@ -435,6 +437,9 @@ Diagram comparisons:
 `mermaid/parse-diagram-unparseable` describes a supporting diagnostic, not a separate configurable policy.
 A diagram that does not parse, such as a node label left unterminated as `A[Queue`, cannot be evaluated.
 Correct the syntax before checking contrast or complexity.
+
+The same diagnostic reports a Render Failure: a diagram that parses but that Mermaid cannot draw.
+A Sankey diagram with a circular flow, such as `A,B,10` and `B,A,5`, fails with `circular link`, and readers see an error instead.
 
 The remark adapter attributes a parse failure to the selected Mermaid policy as a cannot-evaluate error.
 Disabling both Mermaid policies skips their parse checks.

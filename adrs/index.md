@@ -52,6 +52,7 @@
 | [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) | Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family in scope | accepted |
 | [SLOP-0047](0047-release-deploys-skip-repeat-browser-checks.md) | A release deploy builds the site without repeating the browser checks | accepted |
 | [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) | Mermaid 12.4 is the supported engine, its per-family appearance is modelled, and nine cases are out of the audit scope | accepted |
+| [SLOP-0049](0049-every-sankey-case-is-modelled-point-by-point.md) | Every Sankey diagram that renders is measured point by point, and a circular flow is a Render Failure | accepted |
 | [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) | Venn style statements and positioned text are modelled, and each Venn text is measured on every region its glyphs may reach | accepted |
 | [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) | A flowchart label is measured on the backdrop its shape paints under it, and a shape that drops its label measures no text | accepted |
 | [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) | On mkdocs-material an HTML label is measured in Material's label colour over any authored colour, and an SVG label in its authored colour | accepted |
@@ -103,6 +104,7 @@
 * [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) - A pinned theme counts when the pinned Mermaid defines it, unless that family's renderer branches on its name
 * [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) - Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope
 * [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) - Pin Mermaid 12.4.0, drop Mermaid 11, and report nine named cases as out of scope
+* [SLOP-0049](0049-every-sankey-case-is-modelled-point-by-point.md) - Measure each Sankey label at every point, and report a circular flow as a Render Failure
 * [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) - Lay Venn text out with venn.js as Mermaid does and measure it on every region a bound on its glyphs reaches
 * [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) - Each flowchart shape's Label Backdrop is modelled and verified in Chromium
 * [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) - The Label Colour Precedence is modelled per label form and verified in Chromium on both viewer profiles
@@ -249,8 +251,12 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0048 --supersedes--> SLOP-0044
 * SLOP-0048 --extends--> SLOP-0046
 * SLOP-0048 --see_also--> SLOP-0028
+* SLOP-0048 --extended_by--> SLOP-0049
 * SLOP-0048 --extended_by--> SLOP-0052
 * SLOP-0048 --extended_by--> SLOP-0050
+* SLOP-0049 --extends--> SLOP-0048
+* SLOP-0049 --see_also--> SLOP-0046
+* SLOP-0049 --see_also--> SLOP-0028
 * SLOP-0050 --extends--> SLOP-0048
 * SLOP-0052 --extends--> SLOP-0048
 * SLOP-0052 --see_also--> SLOP-0046
