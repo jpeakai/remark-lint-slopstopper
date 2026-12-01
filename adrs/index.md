@@ -49,6 +49,7 @@
 | [SLOP-0043](0043-eslint-only-enforces-blank-line-placement.md) | ESLint only enforces blank-line placement while Biome owns other TypeScript checks | accepted |
 | [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) | Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family | accepted |
 | [SLOP-0045](0045-rule-definitions-live-in-src-rules-with-one-registry.md) | Each policy is one Rule Definition under src/rules, listed in one registry | accepted |
+| [SLOP-0047](0047-release-deploys-skip-repeat-browser-checks.md) | A release deploy builds the site without repeating the browser checks | accepted |
 # By group
 
 ## architecture
@@ -57,6 +58,9 @@
 * [SLOP-0009](0009-one-module-per-rule.md) - A prose policy is one file under src/prose/rules that returns diagnostics with any edit, listed in one registry
 * [SLOP-0010](0010-shared-code-groups-by-the-data-it-takes.md) - src/document takes source and trees and imports no policy, and policies import the document layer, never the reverse
 * [SLOP-0045](0045-rule-definitions-live-in-src-rules-with-one-registry.md) - Each policy exports a typed Rule Definition from src/rules, and every identifier list derives from one registry
+## ci
+
+* [SLOP-0047](0047-release-deploys-skip-repeat-browser-checks.md) - The Docs deploy after Publish builds strictly and deploys, while every other run keeps the browser checks
 ## cli
 
 * [SLOP-0041](0041-standalone-cli-runs-the-native-remark-engine.md) - A scoped binary supplies the remark engine, default policies and verified source edits
@@ -222,3 +226,4 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0044 --see_also--> SLOP-0028
 * SLOP-0045 --supersedes--> SLOP-0009
 * SLOP-0045 --see_also--> SLOP-0031
+* SLOP-0047 --see_also--> SLOP-0040
