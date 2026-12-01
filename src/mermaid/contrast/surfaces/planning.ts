@@ -1,5 +1,5 @@
 import { darken, lighten } from "khroma";
-import type { GanttDB, GitGraphDB, JourneyDB, KanbanDB, TimelineDB, WardleyDB } from "../../compat/types.ts";
+import type { GanttDB, GitGraphDB, JourneyDB, KanbanDB, TimelineDB } from "../../compat/types.ts";
 import { alphaOf, brightened, compositeOver, withOpacity } from "../colors.ts";
 import type { AddSurface, SurfaceContext, ThemeVariables } from "../theme.ts";
 
@@ -162,53 +162,6 @@ export function timelineSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 }
 
 const EVENT_BRIGHTNESS = 1.2;
-
-// An anchor's label is drawn black, an evolved component's in evolutionStroke.
-const wardleyLabel = (node: { className?: string }, options: ThemeVariables): string =>
-  node.className === "anchor"
-    ? "#000"
-    : node.className === "evolved"
-      ? options.evolutionStroke
-      : options.componentLabelColor;
-
-// An annotation's number sits in a white circle, and with an annotations box
-// its text sits in a white box; both are axis text.
-function wardleyAnnotations(data: ReturnType<WardleyDB["getWardleyData"]>, text: string, add: AddSurface): void {
-  for (const annotation of data.annotations) {
-    add(`annotation ${annotation.number}`, text, "white");
-
-    if (data.annotationsBox && annotation.text) {
-      add(`annotation ${annotation.text}`, text, "white");
-    }
-  }
-}
-
-export function wardleySurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v, defaults } = ctx;
-  const db = ctx.db as WardleyDB;
-
-  const options = { ...defaults.wardley, ...v.wardley };
-  const data = db.getWardleyData();
-  const background = options.backgroundColor;
-
-  add("axes and stages", options.axisTextColor, background);
-
-  for (const node of data.nodes) {
-    add(node.label, wardleyLabel(node, options), background);
-  }
-
-  for (const note of data.notes) {
-    add(`note ${note.text ?? note}`, options.axisTextColor, background);
-  }
-
-  wardleyAnnotations(data, options.axisTextColor, add);
-
-  for (const link of data.links) {
-    if (link.label) {
-      add(link.label, options.axisTextColor, background);
-    }
-  }
-}
 
 function ganttFill(task: ReturnType<GanttDB["getTasks"]>[number], v: ThemeVariables): string {
   if (task.done) {

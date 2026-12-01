@@ -14,9 +14,8 @@ import {
   journeySurfaces,
   kanbanSurfaces,
   timelineSurfaces,
-  wardleySurfaces,
 } from "./surfaces/planning.ts";
-import { cynefinSurfaces, vennSurfaces } from "./surfaces/regions.ts";
+import { vennSurfaces } from "./surfaces/regions.ts";
 import { sankeySurfaces } from "./surfaces/sankey.ts";
 import {
   ishikawaSurfaces,
@@ -48,7 +47,6 @@ const PAGE_TITLES: Record<string, (vars: ThemeVariables, defaults: ThemeVariable
   ishikawa: (vars) => vars.textColor,
   packet: (vars) => vars.packet?.titleColor ?? "black",
   treemap: (vars) => vars.treemap?.titleColor ?? vars.titleColor,
-  cynefin: (vars, defaults) => vars.cynefin?.labelColor ?? defaults.cynefin.labelColor,
 };
 
 export function titleSurface(
@@ -57,13 +55,6 @@ export function titleSurface(
   defaults: ThemeVariables,
   page: string,
 ): Omit<TextSurface, "name"> {
-  // The wardley title is axis text on the map's own background.
-  if (kind === "wardley") {
-    const wardley = { ...defaults.wardley, ...vars.wardley };
-
-    return { foreground: wardley.axisTextColor, background: wardley.backgroundColor };
-  }
-
   if (kind === "xychart") {
     const xy = { ...defaults.xyChart, ...vars.xyChart };
 
@@ -98,13 +89,11 @@ const ADAPTERS: Record<string, SurfaceAdapter> = {
   architecture: architectureSurfaces,
   c4: c4Surfaces,
   treeView: treeViewSurfaces,
-  wardley: wardleySurfaces,
   venn: vennSurfaces,
   railroad: railroadSurfaces,
   railroadEbnf: railroadSurfaces,
   railroadAbnf: railroadSurfaces,
   railroadPeg: railroadSurfaces,
-  cynefin: cynefinSurfaces,
   eventmodeling: eventmodelingSurfaces,
 };
 
@@ -118,7 +107,7 @@ export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[]
   }
 
   const out: TextSurface[] = [];
-  const add: AddSurface = (name, foreground, background = ctx.page, possible = false) => {
+  const add: AddSurface = (name, foreground, background = ctx.page) => {
     if (/<[^>]+\b(?:style|color|bgcolor|fill)\s*=/i.test(name)) {
       throw new Error("inline HTML label styles are not modeled");
     }
@@ -131,7 +120,6 @@ export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[]
       name,
       foreground,
       background: compositeOver(background, ctx.page),
-      ...(possible ? { possible } : {}),
     });
   };
 

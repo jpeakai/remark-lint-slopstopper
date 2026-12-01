@@ -109,15 +109,10 @@ test("families are supported, connector-free or explicitly unauditable", async (
   assert.deepEqual(names(git), ["Connector contrast cannot be audited"]);
   assert.match(git[0]?.message ?? "", /gitGraph connectors are not modeled/);
 
-  // Wardley links take linkStroke over the map's background.
-  const wardley = await analyzeMermaid(
-    fenced("wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.2, 0.3]\nA -> B", {
-      wardley: { linkStroke: "#ffffff" },
-    }),
-    ONLY,
-  );
+  // Wardley is out of scope: the text policy reports the whole diagram.
+  const wardley = await analyzeMermaid(fenced("wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.2, 0.3]\nA -> B"));
 
-  assert.deepEqual([...new Set(names(wardley))], ["wardley link"]);
+  assert.ok(wardley.some((d) => /wardley is out of scope/.test(d.message)));
 });
 
 test("connector and text policies run and stay silent independently", async () => {

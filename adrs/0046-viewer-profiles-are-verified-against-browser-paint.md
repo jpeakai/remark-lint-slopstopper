@@ -1,14 +1,14 @@
 ---
 type: Architecture Decision
-title: Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family
-description: Profile colours must equal a browser's paint of the host; Material is modelled for every family
+title: Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family in scope
+description: Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope
 tags: [mermaid, contrast, accessibility, viewer]
 status: accepted
 accepted_on: 2026-12-01
 enforced_in:
-  - examples/scripts/browser/viewer.test.ts, which draws a diagram of every family the analysis supports on a page of the built documentation site under Material's own bundle, palettes and themeCSS, reads the host anchors from that page's computed custom properties, and requires the modelled label and connector colours to equal the painted ones; it repeats this with every anchor set to a distinct colour, requires the families whose paint Material leaves untouched to paint exactly as on a plain page, requires a diagram's own themeCSS to replace Material's, and checks every family on a github page in both modes against the viewer stylesheet rules in examples/scripts/browser/fixtures/github-viewer.css; translucent fills sit behind text in fixtures of their own, and colours are read where the text inks the page, from the glyph as painted and the backdrop beneath, with each connector that runs under a label drawn wide enough to read
+  - examples/scripts/browser/viewer.test.ts, which draws a diagram of every family the analysis supports on a page of the built documentation site under Material's own bundle, palettes and themeCSS, reads the host anchors from that page's computed custom properties, and requires the modelled label and connector colours to equal the painted ones; it repeats this with every anchor set to a distinct colour, requires the families whose paint Material leaves untouched to paint exactly as on a plain page, requires a diagram's own themeCSS to replace Material's, requires each out-of-scope diagram to be reported as unauditable, and checks every family on a github page in both modes against the viewer stylesheet rules in examples/scripts/browser/fixtures/github-viewer.css; translucent fills sit behind text in fixtures of their own, and colours are read where the text inks the page, from the glyph as painted and the backdrop beneath, with each connector that runs under a label drawn wide enough to read
   - the surface and connector adapters under src/mermaid/contrast/, which take the host anchors and model the Material rules that reach each family, including the positional text:not([class]):last-child rule from each renderer's drawing order
-  - src/mermaid/contrast/analysis.ts, which hands the host anchors to every family and withholds them when a diagram sets its own themeCSS
+  - src/mermaid/contrast/analysis.ts, which hands the host anchors to every family and withholds them when a diagram sets its own themeCSS, and reports wardley, cynefin and a mindmap on Material as out of scope
   - examples/viewer-profiles.yml, which names the comparisons measured with another profile, read by examples/scripts/viewers.ts for strict validation, acceptance and the site
 generated: { by: human:maintainer, at: 2026-12-01T00:00:00Z }
 ---
@@ -18,7 +18,7 @@ generated: { by: human:maintainer, at: 2026-12-01T00:00:00Z }
 ## Relates to
 
 - See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (the pinned engine resolves theme colours; this record checks the host's restyling of them)
-- See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (styling the model cannot resolve is reported, not guessed; Material's restyling is resolved for every family)
+- See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (styling the model cannot resolve is reported, not guessed; Material's restyling is resolved for every family in scope)
 
 ## Decision
 
@@ -32,7 +32,8 @@ GitHub's viewer serves one stylesheet whose rules can be read
 
 #### We prefer
 
-browser tests that compare each profile's model with the computed paint of its real host, drawn with the analysis engine's pinned Mermaid, and a model of Material's restyling in every family's adapter, verified family by family, over hand-copied colours, an unchecked family list or reporting a family unauditable because Material restyles it
+browser tests that compare each profile's model with the computed paint of its real host, drawn with the analysis engine's pinned Mermaid, and a model of Material's restyling in every in-scope family's adapter, verified family by family, over hand-copied colours, an unchecked family list or reporting an in-scope family unauditable because Material restyles it.
+The maintainer put wardley, cynefin and mindmap out of scope (issue
 
 #### Because
 
@@ -47,7 +48,7 @@ Material's themeCSS or the pinned Mermaid changes how a family paints, in which 
 ### Pros
 
 - A drift between a profile and its host fails a test instead of a reader.
-- Every family the analysis supports is audited on Material, in Material's colours.
+- Every in-scope family the analysis supports is audited on Material, in Material's colours.
 - The recorded anchors of a mkdocs-material comparison are checked against the site's computed palette.
 - The distinct-anchor run catches a model that reads one anchor where Material reads another.
 
@@ -57,4 +58,4 @@ Material's themeCSS or the pinned Mermaid changes how a family paints, in which 
 - Every anchor must be measured, including accentText and the new line and pageText, even on a site whose diagrams never use them.
 - The verification draws with Mermaid 11.17.2, while Material loads the newest Mermaid 11 from a CDN at runtime.
 - The GitHub stylesheet rules are a copied fixture, re-read by hand when GitHub changes its viewer.
-- A backdrop the text reaches only in some layouts, such as an edge under a translucent mindmap node, is measured as possible; the browser test requires every painted colour to be modelled but cannot require each possible one to appear.
+- Wardley maps, Cynefin diagrams and mindmaps on Material are never audited, though they stay visible as unauditable findings.

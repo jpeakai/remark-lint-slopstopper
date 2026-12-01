@@ -10,7 +10,7 @@ import type {
 } from "../../compat/types.ts";
 import { walkTree } from "../../parsing/model.ts";
 import { propertiesOf } from "../../styling/properties.ts";
-import { compositeOver, withOpacity } from "../colors.ts";
+import { alphaOf, compositeOver, withOpacity } from "../colors.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
 
 export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -23,48 +23,26 @@ export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
     return;
   }
 
-  // Edges run under the nodes into each child's centre, so a translucent child
-  // shows its branch's edge behind its text; they leave the root at its rim.
-  const edge = (index: number) => v[`cScale${(index % 11) + 1}`];
-
-  // Whether an edge reaches far enough under a node to meet its text depends
-  // on the layout, so those backdrops are possible rather than certain.
-  const paint = (descr: string, [text, fill]: [string, string], edges: string[]) => {
-    add(descr, text, compositeOver(fill, ctx.page));
-
-    for (const colour of edges) {
-      add(descr, text, compositeOver(fill, compositeOver(colour, ctx.page)), true);
+  // A translucent node shows the edges that run under it, which this project
+  // does not model.
+  const node = (name: string, text: string | undefined, fill: string | undefined) => {
+    if (fill !== undefined && alphaOf(fill) < 1) {
+      throw new Error("mindmap with translucent node fills is out of scope");
     }
+
+    add(name, text, fill);
   };
 
-  paint(root.descr, mindmapPaint(ctx, undefined, root), []);
+  node(root.descr, v.gitBranchLabel0, v.git0);
 
   for (const [index, branch] of root.children.entries()) {
-    for (const { node } of walkTree(branch)) {
-      paint(node.descr, mindmapPaint(ctx, index, node), [edge(index)]);
+    for (const { node: item } of walkTree(branch)) {
+      const i = (index % 11) + 1;
+      const disabled = item.class?.split?.(/\s+/).includes("disabled");
+
+      node(item.descr, disabled ? "#efefef" : v[`cScaleLabel${i}`], disabled ? "lightgray" : v[`cScale${i}`]);
     }
   }
-}
-
-type MindmapNode = NonNullable<ReturnType<MindmapDB["getMindmap"]>>;
-
-// A node's text and fill: its branch's cScale pair, git0 for the root, light grey
-// when disabled. Material's .node shape and .nodeLabel rules repaint every node.
-function mindmapPaint(ctx: SurfaceContext, branch: number | undefined, node: MindmapNode): [string, string] {
-  const { vars: v, host } = ctx;
-  const i = ((branch ?? 0) % 11) + 1;
-
-  if (host) {
-    return [host.text, host.nodeFill];
-  }
-
-  if (branch === undefined) {
-    return [v.gitBranchLabel0, v.git0];
-  }
-
-  return node.class?.split?.(/\s+/).includes("disabled")
-    ? ["#efefef", "lightgray"]
-    : [v[`cScaleLabel${i}`], v[`cScale${i}`]];
 }
 
 // The renderer lays the tree out with d3, children sorted by descending total,

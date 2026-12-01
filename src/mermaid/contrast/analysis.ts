@@ -42,9 +42,6 @@ export interface AnalyzedSurface {
 
   // Diagram-relative source line, when the surface comes from authored source.
   line?: number;
-
-  // Present when the backdrop is reached only in some layouts.
-  possible?: true;
 }
 
 export interface UnsupportedStyling {
@@ -131,7 +128,6 @@ const collector =
       foreground: surface.foreground,
       background: surface.background,
       ...(surface.line === undefined ? {} : { line: surface.line }),
-      ...(surface.possible ? { possible: true as const } : {}),
     });
   };
 
@@ -143,6 +139,7 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
 
   const kind = normalKind(stats.diagram_type);
 
+  rejectOutOfScope(kind);
   rejectUnmodelledConfig(config);
 
   // Sankey validates its own ribbon recipe; any other themeCSS must be a text outline.
@@ -166,6 +163,12 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
   // A diagram's own themeCSS replaces the themeCSS Material initialises
   // Mermaid with, so none of Material's rules reach it.
   const host = viewer.name === "mkdocs-material" && !config.themeCSS ? viewer.host : undefined;
+
+  // Material restyles mindmap nodes, which this project does not model.
+  if (host && kind === "mindmap") {
+    throw new Error("mindmap on mkdocs-material is out of scope");
+  }
+
   const link = viewer.name === "github" ? GITHUB_LINK : undefined;
   const run: SurfaceRun = {
     diagram,
@@ -217,6 +220,15 @@ type SurfaceRun = {
   // The host's colour for linked node text, when it restyles links.
   link: Readonly<Record<Theme, string>> | undefined;
 };
+
+// Families this project does not audit; they are reported, never passed.
+const OUT_OF_SCOPE: ReadonlySet<string> = new Set(["cynefin", "wardley"]);
+
+function rejectOutOfScope(kind: string): void {
+  if (OUT_OF_SCOPE.has(kind)) {
+    throw new Error(`${kind} is out of scope`);
+  }
+}
 
 function rejectUnmodelledConfig(config: MermaidConfig): void {
   if (config.look && config.look !== "classic") {

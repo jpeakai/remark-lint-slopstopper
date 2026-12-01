@@ -47,11 +47,6 @@ const fixtures: FamilyFixture[] = [
   ["architecture", "architecture-beta\nservice api(server)[API]", { textColor: "#fff" }],
   ["c4", 'C4Context\nPerson(u,"User")\nSystem(s,"System")\nRel(u,s,"Uses")', {}, { c4: { person_bg_color: "#fff" } }],
   ["treeView", "treeView-beta\nroot\n  child", { treeView: { labelColor: "#fff" } }],
-  [
-    "wardley",
-    "wardley-beta\ncomponent A [0.5, 0.5]",
-    { wardley: { componentLabelColor: "#fff", backgroundColor: "#fff" } },
-  ],
   ["ishikawa", "ishikawa-beta\nEffect\n  Cause", { textColor: "#fff", mainBkg: "#fff" }],
 ];
 
@@ -94,6 +89,14 @@ test("unsupported Venn style statements remain explicit errors", async () => {
 
   assert.equal(findings.length, 1);
   assert.match(findings[0]?.message ?? "", /cannot be audited.*style statements/);
+});
+test("Venn text placed on a set remains an explicit error", async () => {
+  const source = '```mermaid\nvenn-beta\nset Mobile: 70\nset Web: 65\ntext Mobile "app only"\n```';
+
+  const findings = await analyzeMermaid(source, TEXT_ONLY);
+
+  assert.equal(findings.length, 1);
+  assert.match(findings[0]?.message ?? "", /cannot be audited: Venn positioned text overlap is not modeled/);
 });
 test("treemap class color and fill apply to rendered labels", async () => {
   const body = 'treemap-beta\n"Root":::bad\n  "Leaf":10:::bad\nclassDef bad fill:#ffffff,color:#ffffff';
@@ -152,14 +155,29 @@ test("railroad terminal colors use normalized official IR", async () => {
   assert(!found.some((d) => /cannot parse|cannot be audited/.test(d.message)), JSON.stringify(found));
   assert(found.some((d) => d.message.startsWith("x:") && d.message.includes("1.00:1")));
 });
-test("cynefin labels use layered domain fills in both themes", async () => {
+test("wardley and cynefin are out of scope and reported, never audited", async () => {
+  for (const [family, source] of [
+    ["wardley", "wardley-beta\ncomponent A [0.5, 0.5]"],
+    ["cynefin", 'cynefin-beta\ncomplex\n"Work"'],
+  ]) {
+    const found = await analyzeMermaid(`\`\`\`mermaid\n${source}\n\`\`\``, TEXT_ONLY);
+
+    assert.deepEqual(
+      found.map((d) => d.message),
+      [
+        `Contrast cannot be audited: ${family} is out of scope. Check by eye that its text reaches 4.5:1 in both light and dark themes.`,
+      ],
+    );
+  }
+});
+
+test("a mindmap with a translucent node fill is out of scope", async () => {
   const found = await analyzeMermaid(
-    '```mermaid\n---\nconfig:\n  themeVariables:\n    cynefin:\n      complexBg: "#ffffff"\n      labelColor: "#ffffff"\n      textColor: "#ffffff"\n---\ncynefin-beta\ncomplex\n"Work"\n```',
+    "```mermaid\n---\nconfig:\n  themeVariables:\n    cScale1: '#1e3a8acc'\n---\nmindmap\n  root((Orders))\n    Picking\n```",
     TEXT_ONLY,
   );
 
-  assert(!found.some((d) => /cannot parse|cannot be audited/.test(d.message)), JSON.stringify(found));
-  assert(found.some((d) => d.message.startsWith("complex domain:") && d.message.includes("light theme")));
+  assert.match(found[0]?.message ?? "", /mindmap with translucent node fills is out of scope/);
 });
 test("eventmodeling uses official AST frame type colors", async () => {
   const found = await analyzeMermaid(

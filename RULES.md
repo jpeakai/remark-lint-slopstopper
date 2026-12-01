@@ -182,6 +182,8 @@ Worked example: [Interpunct in prose](docs-site/docs/examples/prose/punctuation.
 The rule resolves supported styles, theme colours and translucent backgrounds using Color.js.
 The default page canvas follows GitHub; pass the host's opaque `canvas.light` and `canvas.dark` values when different.
 Unsupported CSS or unmodelled surfaces produce unauditable errors instead of passing silently.
+Wardley maps and Cynefin diagrams are out of scope and always unauditable.
+A mindmap is out of scope on `mkdocs-material`, and on any viewer when a node fill is translucent.
 
 Custom `themeCSS` is unauditable, with one exception: an opaque white text outline for C4 or TreeView text.
 The outline is drawn before each glyph, so the glyph is measured against it at 4.5:1:
@@ -300,11 +302,11 @@ getComputedStyle(document.body).getPropertyValue("--md-mermaid-edge-color")
 A missing or invalid anchor is a configuration error that names it.
 Material's label boxes use `--md-mermaid-label-bg-color`, which follows `--md-default-bg-color` unless the site overrides it.
 
-The profile models Material's restyling of every family the contrast analysis supports, so none is unauditable for being on Material.
+The profile models Material's restyling of every family the contrast analysis supports except mindmap, which is out of scope on Material and reported as unauditable.
 Each family's model is checked against a browser's paint of a Material page in both palettes:
 
 - Flowchart, swimlane, class, state, ER and sequence diagrams take the host colours throughout.
-- Mindmap, kanban, requirement and block nodes take `nodeFill` and `text`.
+- Kanban, requirement and block nodes take `nodeFill` and `text`.
 - Kanban columns take `clusterFill`, and a block keeps the faded fill of the composite it sits in.
 - Requirement and block edge labels sit on `canvas` in `edge`.
 - Their lines and arrowheads take `edge`, as do C4 and timeline arrowheads.
@@ -331,9 +333,10 @@ Material's rules leave some families painted exactly as Mermaid's default theme 
 
 - radar, treemap and treeView
 - venn, packet and info
-- wardley, cynefin and ishikawa
+- ishikawa
 
 So a light radar on Material's dark palette fails.
+Material leaves wardley and cynefin unstyled too, but both are out of scope on every viewer.
 A diagram that sets its own `themeCSS` replaces Material's stylesheet, so it is measured in Mermaid's default theme.
 A Sankey with the Ribbon recipe and a C4 text outline are both measured this way.
 

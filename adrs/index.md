@@ -49,7 +49,7 @@
 | [SLOP-0043](0043-eslint-only-enforces-blank-line-placement.md) | ESLint only enforces blank-line placement while Biome owns other TypeScript checks | accepted |
 | [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) | Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family | accepted |
 | [SLOP-0045](0045-rule-definitions-live-in-src-rules-with-one-registry.md) | Each policy is one Rule Definition under src/rules, listed in one registry | accepted |
-| [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) | Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family | accepted |
+| [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) | Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family in scope | accepted |
 # By group
 
 ## architecture
@@ -93,7 +93,7 @@
 * [SLOP-0037](0037-a-group-is-named-by-what-it-holds.md) - Regions, heads, families, lanes, ranges, fans, spans and member lists name a group before any single member does
 * [SLOP-0038](0038-a-stub-names-exactly-one-thing-and-draws-each-edge-once.md) - Stubs name their group as the overview shows it, share a box in flowcharts, and never repeat an edge
 * [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) - A pinned theme counts when the pinned Mermaid defines it, unless that family's renderer branches on its name
-* [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) - Profile colours must equal a browser's paint of the host; Material is modelled for every family
+* [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) - Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope
 ## model
 
 * [SLOP-0004](0004-lazy-language-view-on-nodes.md) - node.data.language exposes projected text at once and one memoised sentence Promise only when a rule asks for it

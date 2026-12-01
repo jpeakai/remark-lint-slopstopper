@@ -62,6 +62,5 @@ export type GanttDB = typeof import("mermaid/dist/diagrams/gantt/ganttDb.js").de
 export type KanbanDB = typeof import("mermaid/dist/diagrams/kanban/kanbanDb.js").default;
 export type JourneyDB = typeof import("mermaid/dist/diagrams/user-journey/journeyDb.js").default;
 export type TimelineDB = typeof import("mermaid/dist/diagrams/timeline/timelineDb.js").default;
-export type WardleyDB = typeof import("mermaid/dist/diagrams/wardley/wardleyDb.js").default;
 
 export type { RailroadStyleOptions } from "mermaid/dist/diagrams/railroad/railroadTypes.js";

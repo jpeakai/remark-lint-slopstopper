@@ -112,6 +112,7 @@ options: {
 
 These values approximate Material's default indigo palette.
 Replace them with your site's computed values; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles) for each anchor and how to read it.
-The profile models Material's restyling of every family the analysis supports, so no diagram is unauditable for being on Material.
+The profile models Material's restyling of every family the analysis supports except mindmap.
+Mindmap, cynefin and wardley are out of scope, so the linter reports them as unauditable; see the [rules](../RULES.md) for where each applies.
 The [Warehouse pick confirmation](../examples/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads.md) comparison is measured this way, with this site's own palettes.
 See the [configuration reference](../reference/configuration.md) for types and the [rules](../RULES.md) for policy-specific limits.

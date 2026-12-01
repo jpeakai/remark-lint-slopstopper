@@ -683,8 +683,8 @@
         "parent": "group-mermaid",
         "colour": "#7c3aed",
         "file": "0046-viewer-profiles-are-verified-against-browser-paint.md",
-        "title": "Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family",
-        "description": "Profile colours must equal a browser's paint of the host; Material is modelled for every family",
+        "title": "Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family in scope",
+        "description": "Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope",
         "status": "accepted",
         "tags": "mermaid, contrast, accessibility, viewer"
       }
@@ -1656,7 +1656,7 @@
         "target": "SLOP-0028",
         "label": "see also",
         "relation": "see_also",
-        "note": "styling the model cannot resolve is reported, not guessed; Material's restyling is resolved for every family"
+        "note": "styling the model cannot resolve is reported, not guessed; Material's restyling is resolved for every family in scope"
       }
     }
   ],

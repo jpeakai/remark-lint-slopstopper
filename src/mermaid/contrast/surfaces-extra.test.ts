@@ -21,13 +21,11 @@ test("title surfaces respect family colours, defaults and the host canvas", () =
     ["packet", {}, "black", page],
     ["treemap", { treemap: { titleColor: "#666666" } }, "#666666", page],
     ["treemap", { titleColor: "#777777" }, "#777777", page],
-    ["cynefin", {}, "#222222", page],
     ["xychart", { xyChart: { titleColor: "#888888" } }, "#888888", "#eeeeee"],
     ["info", { textColor: "#999999" }, "#999999", page],
     ["journey", { textColor: "#aaaaaa", titleColor: "#000000" }, "#aaaaaa", page],
     ["timeline", { textColor: "#bbbbbb", titleColor: "#000000" }, "#bbbbbb", page],
     ["ishikawa", { textColor: "#cccccc", titleColor: "#000000" }, "#cccccc", page],
-    ["wardley", { wardley: { axisTextColor: "#dddddd", backgroundColor: "#123456" } }, "#dddddd", "#123456"],
   ];
 
   for (const [kind, vars, foreground, background] of cases) {
@@ -88,16 +86,4 @@ test("a block composite's label shows only where no child covers the composite's
 
   assert.ok(!covered.some((surface) => surface.name === "Store"));
   assert.ok(between.some((surface) => surface.name === "Store"));
-});
-
-test("an edge under a translucent mindmap node is a possible backdrop, not a certain one", async () => {
-  const surfaces = await surfacesOf(
-    "---\nconfig:\n  themeVariables:\n    cScale1: '#1e3a8acc'\n---\nmindmap\n  root((Orders))\n    Picking",
-  );
-  const picking = surfaces.filter((surface) => surface.name === "Picking");
-
-  assert.deepEqual(
-    picking.map((surface) => Boolean(surface.possible)),
-    [false, true],
-  );
 });

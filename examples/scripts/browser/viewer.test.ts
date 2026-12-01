@@ -186,6 +186,20 @@ const TRANSLUCENT: Record<string, string> = {
 const SOURCES: Record<string, string> = { ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...TRANSLUCENT };
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
+// Out of scope (issue #52): the analysis reports these as unauditable, so
+// they are not compared with the browser. Material leaves wardley and cynefin
+// unstyled, which its own test still checks.
+const OUT_OF_SCOPE: Record<string, Partial<Record<Viewer["name"], string>>> = {
+  wardley: { github: "wardley is out of scope", "mkdocs-material": "wardley is out of scope" },
+  cynefin: { github: "cynefin is out of scope", "mkdocs-material": "cynefin is out of scope" },
+  mindmap: { "mkdocs-material": "mindmap on mkdocs-material is out of scope" },
+  "mindmap translucent": {
+    github: "mindmap with translucent node fills is out of scope",
+    "mkdocs-material": "mindmap on mkdocs-material is out of scope",
+  },
+};
+const inScope = (family: string, viewer: Viewer["name"]) => !OUT_OF_SCOPE[family]?.[viewer];
+
 // The connector elements of each family; arrowheads are read from their markers.
 const CONNECTORS: Record<string, string> = {
   flowchart: "path.flowchart-link",
@@ -665,23 +679,17 @@ const closePair = (a: string, b: string) => {
   return close(af, bf) && close(ab, bb);
 };
 
-// Every certain colour the model names is painted, and every painted colour is
-// one the model names, certain or possible.
-function sameSet(
-  model: string[] | { pairs: string[]; possible: string[] },
-  browserSet: string[],
-  same: (a: string, b: string) => boolean,
-  label: string,
-): void {
-  const [certain, possible] = Array.isArray(model) ? [model, []] : [model.pairs, model.possible];
-  const both = `${label}\n  model:   ${certain.join(", ")}\n  possible: ${possible.join(", ")}\n  browser: ${browserSet.join(", ")}`;
+// Every colour the model names is painted, and every painted colour is one
+// the model names.
+function sameSet(model: string[], browserSet: string[], same: (a: string, b: string) => boolean, label: string): void {
+  const both = `${label}\n  model:   ${model.join(", ")}\n  browser: ${browserSet.join(", ")}`;
 
   assert.ok(
-    certain.every((colour) => browserSet.some((painted) => same(colour, painted))),
+    model.every((colour) => browserSet.some((painted) => same(colour, painted))),
     both,
   );
   assert.ok(
-    browserSet.every((painted) => [...certain, ...possible].some((colour) => same(colour, painted))),
+    browserSet.every((painted) => model.some((colour) => same(colour, painted))),
     both,
   );
 }
@@ -707,13 +715,11 @@ async function modelled(source: string, viewer: Viewer, theme: Theme) {
   const pairOf = (surface: (typeof ofTheme)[number]) =>
     `${hex(compositeOver(surface.foreground, surface.background))} on ${hex(surface.background)}`;
   const labels = ofTheme.filter((surface) => surface.kind !== "connector");
-  const pairs = new Set(labels.filter((surface) => !surface.possible).map(pairOf));
-  const possible = labels.filter((surface) => surface.possible).map(pairOf);
+  const pairs = new Set(labels.map(pairOf));
   const strokes = ofTheme.filter((surface) => surface.kind === "connector").map((surface) => hex(surface.foreground));
 
   return {
     pairs: [...pairs].sort(),
-    possible: [...new Set(possible)].filter((pair) => !pairs.has(pair)).sort(),
     strokes: [...new Set(strokes)].sort(),
   };
 }
@@ -858,7 +864,7 @@ async function materialMatches(family: string, palette: string | undefined): Pro
     const model = await modelled(SOURCES[family] ?? "", viewer, theme);
     const browserPaint = await materialPaint(page, family, theme);
 
-    sameSet(model, browserPaint.pairs, closePair, `${family} ${theme} labels`);
+    sameSet(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
     sameSet(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
   }
 
@@ -962,7 +968,36 @@ test("mkdocs-material comparisons record the site's computed anchors", async () 
   await page.close();
 });
 
-for (const family of Object.keys(SOURCES)) {
+test("out-of-scope diagrams are reported as unauditable on every viewer they reach", async () => {
+  const page = await materialPage();
+  const host = await materialHost(page);
+  const viewers: Viewer[] = [
+    { name: "github", canvas: GITHUB_CANVAS },
+    { name: "mkdocs-material", canvas: { light: host.light.canvas, dark: host.dark.canvas }, host },
+  ];
+
+  await page.close();
+
+  for (const [family, reasons] of Object.entries(OUT_OF_SCOPE)) {
+    const source = SOURCES[family] ?? "";
+    const stats = await extractStats(source);
+
+    for (const viewer of viewers) {
+      const reason = reasons[viewer.name];
+      const analysis = await analyzeSurfaces(source, stats, viewer);
+
+      if (reason) {
+        assert.deepEqual(
+          analysis.unsupported.map((gap) => gap.reason),
+          [reason],
+          `${family} on ${viewer.name}`,
+        );
+      }
+    }
+  }
+});
+
+for (const family of Object.keys(SOURCES).filter((name) => inScope(name, "mkdocs-material"))) {
   for (const [palette, css] of [
     ["the site's palettes", undefined],
     ["distinct anchors", DISTINCT_PALETTE],
@@ -973,7 +1008,7 @@ for (const family of Object.keys(SOURCES)) {
   }
 }
 
-for (const family of Object.keys(SOURCES)) {
+for (const family of Object.keys(SOURCES).filter((name) => inScope(name, "github"))) {
   test(`github ${family} paint matches the model in both modes`, async () => {
     const page = await githubPage();
 
@@ -981,7 +1016,7 @@ for (const family of Object.keys(SOURCES)) {
       const model = await modelled(SOURCES[family] ?? "", { name: "github", canvas: GITHUB_CANVAS }, theme);
       const browserPaint = await githubPaint(page, family, theme);
 
-      sameSet(model, browserPaint.pairs, closePair, `${family} ${theme} labels`);
+      sameSet(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
       sameSet(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
     }
 

@@ -158,11 +158,6 @@ Only the Maintainer states a Requirement.
 An approved change of a diagram example to another Mermaid family that keeps every label, relationship, order and number of the original.
 Each one is listed with its reason and fact check in [translations.yml](../examples/translations.yml).
 
-## Possible Backdrop
-
-A colour a Surface Analysis measures behind text that reaches it only in some layouts, such as an edge running under a translucent mindmap node.
-It is audited like any backdrop, though a given render may not show it.
-
 ## Requirement
 
 Something the Maintainer has stated the project must do or must never do.
