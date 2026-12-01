@@ -14,6 +14,7 @@ import { factProblems } from "./facts.ts";
 import { guardExample, normalFamily, type Translation } from "./families.ts";
 import { diagramDir } from "./paths.ts";
 import type { Manifest } from "./render.ts";
+import type { ViewerOptions } from "./viewers.ts";
 
 // Each comparison is accepted on its own evidence, so a change in one example
 // cannot hide behind an aggregate pass over all of them.
@@ -45,6 +46,7 @@ export interface AcceptanceContext {
   translations: Readonly<Record<string, Translation>>;
   renders: Manifest;
   site: string;
+  viewers: Readonly<Record<string, ViewerOptions>>;
 }
 
 const check = (name: Check["name"], problems: string[]): Check => ({ name, passed: !problems.length, problems });
@@ -62,20 +64,21 @@ async function factsCheck(original: string, comparisons: string[], translation?:
   return check("facts", translated ? [] : await factProblems(original, comparisons));
 }
 
-// Every package policy over the whole file, as a user runs it. Diagram
-// findings must fit the example's budget; prose findings have none.
-async function findingsCheck(example: string, markdown: string, budgets: Budgets) {
-  const processor = unified().use(remarkParse).use(remarkSlopstopper);
+// Every package policy over the whole file, as a user runs it with the
+// example's Viewer Profile. Diagram findings must fit the example's budget;
+// prose findings have none.
+async function findingsCheck(example: string, markdown: string, budgets: Budgets, viewer: ViewerOptions) {
+  const processor = unified().use(remarkParse).use(remarkSlopstopper, { options: viewer });
   const file = new VFile({ value: markdown });
 
   await processor.run(processor.parse(file), file);
 
   const prose = file.messages.filter((message) => !MERMAID_RULES.some((rule) => rule.endsWith(`/${message.ruleId}`)));
-  const diagram = await analyzeMermaid(markdown, { rules: MERMAID_RULES });
+  const diagram = await analyzeMermaid(markdown, { rules: MERMAID_RULES, ...viewer });
   const budget = budgets[example] ?? [];
   const problems = [
     ...prose.map((message) => `prose ${message.ruleId}: ${message.reason}`),
-    ...checkBudget(example, diagram, budget, await knownSurfaces(markdown)),
+    ...checkBudget(example, diagram, budget, await knownSurfaces(markdown, viewer)),
   ];
   const used = new Set(diagram.map((finding) => JSON.stringify(findingKey(finding))));
   const limitations = budget
@@ -134,7 +137,7 @@ export async function acceptExample(root: string, example: string, ctx: Acceptan
   const original = fences(createDocument(originalMarkdown))[0]?.value ?? "";
   const comparisons = fences(createDocument(markdown)).map((fence) => fence.value);
   const translation = ctx.translations[example];
-  const findings = await findingsCheck(example, markdown, ctx.budgets);
+  const findings = await findingsCheck(example, markdown, ctx.budgets, ctx.viewers[example] ?? {});
   const checks = [
     check("family", await guardExample(root, example, translation)),
     await factsCheck(original, comparisons, translation),

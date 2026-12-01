@@ -1,10 +1,11 @@
 import { parse } from "yaml";
 import { createDocument } from "../../src/document/context.ts";
 import { analyzeSurfaces } from "../../src/mermaid/contrast/analysis.ts";
-import { GITHUB_CANVAS } from "../../src/mermaid/contrast/theme.ts";
+import { resolveViewer } from "../../src/mermaid/contrast/viewer.ts";
 import { fences } from "../../src/mermaid/markdown.ts";
 import { extractStats } from "../../src/mermaid/parsing/statistics.ts";
 import type { Diagnostic } from "../../src/types.ts";
+import type { ViewerOptions } from "./viewers.ts";
 
 // Finding budgets bound what each comparison example may report, so a known
 // renderer limitation stays covered by a precise regression test instead of a
@@ -113,14 +114,11 @@ const describe = (key: FindingKey) => `${key.rule} ${key.surface}${key.theme ? `
 
 // Every surface name the Surface Analysis can report for an example, so a
 // budget naming a misspelt or vanished surface is rejected even at zero.
-export async function knownSurfaces(markdown: string): Promise<Set<string>> {
+export async function knownSurfaces(markdown: string, viewer: ViewerOptions = {}): Promise<Set<string>> {
   const names = new Set(WHOLE_DIAGRAM);
 
   for (const fence of fences(createDocument(markdown))) {
-    const analysis = await analyzeSurfaces(fence.value, await extractStats(fence.value), {
-      name: "github",
-      canvas: GITHUB_CANVAS,
-    });
+    const analysis = await analyzeSurfaces(fence.value, await extractStats(fence.value), resolveViewer(viewer));
 
     for (const surface of analysis.surfaces) {
       names.add(surface.name);

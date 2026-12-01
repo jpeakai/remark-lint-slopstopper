@@ -427,7 +427,7 @@ Replace the deliberately unreadable theme override with the verified default the
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#2563eb","primaryTextColor":"#fff","primaryBorderColor":"#bfdbfe","mainBkg":"#2563eb","secondaryColor":"#0f766e","secondaryTextColor":"#fff","tertiaryColor":"#7c3aed","tertiaryTextColor":"#fff","edgeLabelBackground":"#f1f5f9"},"class":{"defaultRenderer":"dagre-wrapper"}}
+config: {"class":{"defaultRenderer":"dagre-wrapper"}}
 ---
 classDiagram
   class Order {
@@ -458,7 +458,7 @@ Replace the deliberately unreadable theme override with the verified default the
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#2563eb","primaryTextColor":"#fff","primaryBorderColor":"#bfdbfe","mainBkg":"#2563eb","secondaryColor":"#0f766e","secondaryTextColor":"#fff","tertiaryColor":"#7c3aed","tertiaryTextColor":"#fff","edgeLabelBackground":"#f1f5f9"},"class":{"defaultRenderer":"dagre-d3"}}
+config: {"class":{"defaultRenderer":"dagre-d3"}}
 ---
 classDiagram
   class StockReader {
@@ -481,11 +481,11 @@ classDiagram
 
 Input family: er.
 Set both actual attribute-row backgrounds and their text together.
-give relationship labels an opaque slate backing.
+Give entities light fills so dark text reads on them and on the relationship labels.
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   CUSTOMER ||--o{ ORDER : places
@@ -1182,7 +1182,7 @@ Preserve every entity, typed attribute, key annotation, relationship label and c
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   CUSTOMER
@@ -1227,7 +1227,7 @@ erDiagram
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   ADDRESS {
@@ -1368,7 +1368,7 @@ erDiagram
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   REFUND {

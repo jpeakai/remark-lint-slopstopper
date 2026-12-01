@@ -5,11 +5,13 @@ import { unified } from "unified";
 import { VFile } from "vfile";
 import remarkSlopstopper from "../../src/remark/plugin.ts";
 import { canonicalExample, diagramDir } from "./paths.ts";
+import { byProfile, type ViewerOptions, viewerProfiles } from "./viewers.ts";
 
 // Strict lint acceptance: every selected comparison, and all of them as one
 // document, must report zero Diagnostics through the package's own remark
-// adapter with every policy at its default. No Finding Budget applies, and
-// every selected file is read explicitly, so nothing can be ignored.
+// adapter with every policy at its default, measured with the comparison's
+// Viewer Profile. No Finding Budget applies, and every selected file is read
+// explicitly, so nothing can be ignored.
 
 export interface LintDiagnostic {
   // The example the Diagnostic belongs to, or "combined" for the joint document.
@@ -28,8 +30,8 @@ export interface StrictLint {
 // A message-control comment could silence a policy, so strict mode refuses it.
 const CONTROL = /<!--\s*lint\s+(disable|ignore|enable)\b[^>]*-->/g;
 
-async function lint(example: string, markdown: string): Promise<LintDiagnostic[]> {
-  const processor = unified().use(remarkParse).use(remarkSlopstopper);
+async function lint(example: string, markdown: string, viewer: ViewerOptions): Promise<LintDiagnostic[]> {
+  const processor = unified().use(remarkParse).use(remarkSlopstopper, { options: viewer });
   const file = new VFile({ value: markdown });
 
   await processor.run(processor.parse(file), file);
@@ -54,20 +56,25 @@ async function lint(example: string, markdown: string): Promise<LintDiagnostic[]
 }
 
 export async function strictLint(root: string, names: readonly string[]): Promise<StrictLint> {
-  const sources: string[] = [];
+  const profiles = await viewerProfiles(root);
   const diagnostics: LintDiagnostic[] = [];
 
-  for (const name of names) {
-    await canonicalExample(root, name);
+  // Comparisons sharing a profile are also linted as one document.
+  for (const group of byProfile(names, profiles)) {
+    const sources: string[] = [];
 
-    const source = await readFile(join(diagramDir(root, name), "diagram-fixed.md"), "utf8");
+    for (const name of group.names) {
+      await canonicalExample(root, name);
 
-    sources.push(source);
-    diagnostics.push(...(await lint(name, source)));
-  }
+      const source = await readFile(join(diagramDir(root, name), "diagram-fixed.md"), "utf8");
 
-  if (names.length > 1) {
-    diagnostics.push(...(await lint("combined", sources.join("\n\n"))));
+      sources.push(source);
+      diagnostics.push(...(await lint(name, source, group.options)));
+    }
+
+    if (sources.length > 1) {
+      diagnostics.push(...(await lint("combined", sources.join("\n\n"), group.options)));
+    }
   }
 
   return { passed: diagnostics.length === 0, diagnostics };

@@ -1,0 +1,24 @@
+# Diagram comparisons measured with a Viewer Profile other than the default
+# github profile, keyed by folder name. Each entry holds the contrast policies'
+# viewer options. The mkdocs-material anchors are this documentation site's
+# computed palette colours; the render tests fail when they drift from it.
+
+32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads:
+  viewer: mkdocs-material
+  host:
+    light:
+      canvas: "#faf8fb"
+      text: "#36464e"
+      edge: "#36464e"
+      nodeFill: "#526cfe1a"
+      accent: "#664096"
+      clusterFill: "#e5dee9"
+      accentText: "#fff"
+    dark:
+      canvas: "#101114"
+      text: "#e3e0e9"
+      edge: "#e3e0e9"
+      nodeFill: "#526cfe1a"
+      accent: "#c3b0fd"
+      clusterFill: "#343039"
+      accentText: "#fff"

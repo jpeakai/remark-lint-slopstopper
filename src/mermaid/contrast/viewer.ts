@@ -3,25 +3,28 @@ import { alphaOf } from "./colors.ts";
 import { type Canvas, canvasColourProblem, GITHUB_CANVAS, THEMES, type Theme } from "./theme.ts";
 
 // A viewer profile describes how a host paints Mermaid. GitHub renders the
-// default and dark themes on its canvas. Material for MkDocs renders the
-// default theme in both palettes and restyles five families with its own CSS,
-// whose colours come from the site's palette, so they must be measured.
+// default and dark themes on its canvas and colours linked node text. Material
+// for MkDocs renders the default theme in both palettes and restyles diagrams
+// with its own CSS, whose colours come from the site's palette, so they must
+// be measured. examples/scripts/browser/viewer.test.ts checks both models
+// against a browser's computed paint.
 
 // Measured values of Material's --md-mermaid-* and palette custom properties.
 export interface HostColours {
   // --md-default-bg-color, behind the diagram and every label box.
   canvas: string;
 
-  // --md-mermaid-label-fg-color, for node, cluster and title text.
+  // --md-mermaid-label-fg-color, for node, cluster, title and state note text.
   text: string;
 
-  // --md-mermaid-edge-color, for edges, edge labels, messages and notes.
+  // --md-mermaid-edge-color, for edges, edge labels, messages, notes and
+  // sequence number badges.
   edge: string;
 
   // --md-mermaid-node-bg-color, usually a translucent accent.
   nodeFill: string;
 
-  // --md-mermaid-node-fg-color, for sequence frame labels and number badges.
+  // --md-mermaid-node-fg-color, for sequence frame labels.
   accent: string;
 
   // --md-default-fg-color--lightest, for flowchart clusters.
@@ -35,7 +38,12 @@ export type Viewer =
   | { name: "github"; canvas: Canvas }
   | { name: "mkdocs-material"; canvas: Canvas; host: Readonly<Record<Theme, HostColours>> };
 
-// The families Material's themeCSS restyles; others keep Mermaid's theme.
+// GitHub's --fgColor-accent in each mode. Its viewer stylesheet paints linked
+// node text with it; nothing else in that stylesheet reaches a diagram.
+export const GITHUB_LINK: Readonly<Record<Theme, string>> = { light: "#0969da", dark: "#4493f8" };
+
+// The families whose Material restyling this profile models, verified against
+// a rendered Material page by examples/scripts/browser/viewer.test.ts.
 export const MATERIAL_FAMILIES: ReadonlySet<string> = new Set([
   "flowchart",
   "classDiagram",
@@ -43,6 +51,11 @@ export const MATERIAL_FAMILIES: ReadonlySet<string> = new Set([
   "erDiagram",
   "sequence",
 ]);
+
+// Families Material's themeCSS leaves untouched, so they keep Mermaid's
+// default theme. Its generic rules for text, lines, markers and .node shapes
+// reach every other family, which the profile cannot yet measure.
+export const MATERIAL_UNSTYLED: ReadonlySet<string> = new Set(["radar", "treemap", "treeView", "venn", "packet"]);
 
 const REQUIRED: readonly (keyof HostColours)[] = ["canvas", "text", "edge", "nodeFill", "accent", "clusterFill"];
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import Color from "colorjs.io";
 import { siteConfig } from "../compat/api.ts";
 import { getMermaidCore } from "../parsing/engine.ts";
 import { extractStats } from "../parsing/statistics.ts";
@@ -77,4 +78,71 @@ test("a failure after theme resolution restores Mermaid's site configuration", a
 
   assert.deepEqual(analysis.unsupported, [{ reason: "inline HTML label styles are not modeled" }]);
   assert.equal(JSON.stringify(siteConfig(mermaid)), prior);
+});
+
+// Expected colours below were read from Chromium's paint of Mermaid 11.17.2,
+// by examples/scripts/browser/viewer.test.ts, not derived from the model.
+const hex = (value: string) => new Color(value).to("srgb").toString({ format: "hex", collapse: false });
+
+const paintOf = async (source: string, name: (surfaceName: string) => boolean) =>
+  (await analyze(source)).surfaces
+    .filter((surface) => surface.kind !== "connector" && name(surface.name))
+    .map((surface) => [surface.theme, hex(surface.foreground), hex(surface.background)]);
+
+test("an HTML edge label shows its paragraph box over the backdrop it crosses", async () => {
+  const clustered = "flowchart LR\n  subgraph shop[Shop]\n    cart -->|checkout| pay\n  end";
+
+  assert.deepEqual(await paintOf(clustered, (name) => name === "edge 0"), [
+    ["light", "#333333", "#eaeae7"],
+    ["dark", "#cccccc", "#585858"],
+  ]);
+  assert.deepEqual(await paintOf("stateDiagram-v2\n  A --> B : submit", (name) => name.startsWith("edge")), [
+    ["light", "#333333", "#ededed"],
+    ["dark", "#cccccc", "#585858"],
+  ]);
+
+  // The browser quantises the half-opacity backing to 8-bit channels.
+  const [er] = await paintOf("erDiagram\n  ORDER ||--o{ LINE : contains", (name) => name.startsWith("edge"));
+  const channels = (value: string) => (new Color(value).to("srgb").coords as number[]).map((c) => Math.round(c * 255));
+  const painted = channels("#fcfff5");
+
+  assert.deepEqual(er?.slice(0, 2), ["light", "#333333"]);
+  assert.ok(channels(er?.[2] ?? "").every((value, index) => Math.abs(value - (painted[index] ?? 0)) <= 1));
+});
+
+test("class multiplicities are measured on the backdrop beside each end", async () => {
+  const surfaces = await paintOf('classDiagram\n  Order "1" --> "many" Line : contains', (name) =>
+    name.includes("multiplicity"),
+  );
+
+  assert.deepEqual(surfaces, [
+    ["light", "#131300", "#ffffff"],
+    ["light", "#131300", "#ffffff"],
+    ["dark", "#e0dfdf", "#0d1117"],
+    ["dark", "#e0dfdf", "#0d1117"],
+  ]);
+});
+
+test("flowchart, class and state titles paint in textColor", async () => {
+  for (const body of ["flowchart LR\n  A", "classDiagram\n  class A", "stateDiagram-v2\n  A"]) {
+    assert.deepEqual(await paintOf(`---\ntitle: Orders\n---\n${body}`, (name) => name === "diagram title"), [
+      ["light", "#333333", "#ffffff"],
+      ["dark", "#cccccc", "#0d1117"],
+    ]);
+  }
+});
+
+test("GitHub paints a linked node in its accent unless the author sets a colour", async () => {
+  const source =
+    'flowchart LR\n  A --> B\n  click A href "https://example.com"\n  click B href "https://example.com"\n  style B color:#ff0000';
+
+  assert.deepEqual(
+    (await paintOf(source, (name) => ["A", "B"].includes(name))).map(([theme, foreground]) => [theme, foreground]),
+    [
+      ["light", "#0969da"],
+      ["light", "#ff0000"],
+      ["dark", "#4493f8"],
+      ["dark", "#ff0000"],
+    ],
+  );
 });

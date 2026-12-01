@@ -110,9 +110,10 @@ test("custom CSS never silently passes", async () => {
   assert(css.some((d) => d.message.includes("themeCSS")));
 });
 
+// Mermaid fills a flowchart title with textColor, not titleColor.
 test("titles are checked against the host page canvas", async () => {
   const body =
-    "---\ntitle: Invisible heading\nconfig:\n  themeVariables:\n    titleColor: '#ffffff'\n---\nflowchart LR\nA-->B";
+    "---\ntitle: Invisible heading\nconfig:\n  themeVariables:\n    textColor: '#ffffff'\n---\nflowchart LR\nA-->B";
 
   const found = await analyzeMermaid(fenced(body));
 

@@ -39,7 +39,13 @@ The full identifier `prose/sentence-one-per-line` becomes `sentence-one-per-line
 
 ## Disable an unwanted policy
 
-Use `false`, `0` or `"off"`:
+Use any of these values:
+
+- `false`
+- `0`
+- `"off"`
+
+For example:
 
 ```js
 rules: {
@@ -103,5 +109,7 @@ options: {
 ```
 
 These values approximate Material's default indigo palette.
-Replace them with your site's measured values; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles) for each anchor.
+Replace them with your site's computed values; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles) for each anchor and how to read it.
+Families the profile does not model are reported as unauditable rather than measured in colours Material does not paint.
+The [Warehouse pick confirmation](../examples/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads.md) comparison is measured this way, with this site's own palettes.
 See the [configuration reference](../reference/configuration.md) for types and the [rules](../RULES.md) for policy-specific limits.

@@ -119,6 +119,9 @@ type SequencePair = (
     at?: number | undefined;
     fills?: readonly string[];
     kind?: SequenceSurface["kind"];
+
+    // The theme variable an author changes, when the paint key differs.
+    variable?: string;
   },
 ) => void;
 
@@ -140,7 +143,7 @@ function pairBackground(
 
 const sequencePair =
   ({ theme, page, vars, lineOf, out }: SequenceTheme): SequencePair =>
-  (fgKey, bg, { suffix = "", at, fills = [], kind = "text" } = {}) => {
+  (fgKey, bg, { suffix = "", at, fills = [], kind = "text", variable = fgKey } = {}) => {
     const color = (key: string): string => {
       const value = vars[key];
 
@@ -151,8 +154,8 @@ const sequencePair =
       return value;
     };
 
-    const selector = fgKey + suffix;
-    const line = at ?? lineOf(fgKey);
+    const selector = variable + suffix;
+    const line = at ?? lineOf(variable);
 
     try {
       const background = pairBackground(bg, color, page, fills);
@@ -210,11 +213,16 @@ const scoreAuthorSequence = (pair: SequencePair, features: SequenceFeatures, lin
   measure({ foreground: "loopTextColor" }, features.frameTexts);
   measure({ foreground: "sequenceNumberColor", background: "sequenceNumberBkg" }, features.numbers);
   measure({ foreground: "signalColor", kind: "connector" }, features.messageLines, " (message line)");
+  measure(
+    { foreground: "themeSignalColor", variable: "signalColor", kind: "connector" },
+    features.arrowheads,
+    " (arrowhead)",
+  );
   measure({ foreground: "actorLineColor", kind: "connector" }, features.lifelines, " (lifeline)");
 };
 
 type Measure = (
-  keys: { foreground: string; background?: string; kind?: SequenceSurface["kind"] },
+  keys: { foreground: string; background?: string; kind?: SequenceSurface["kind"]; variable?: string },
   backdrops: SequenceBackdrop[],
   label?: string,
 ) => void;
@@ -246,6 +254,7 @@ const measurer =
         suffix: `${label}${placement.suffix}${groupSuffix(features, region)}`,
         at: placement.at,
         kind: keys.kind ?? "text",
+        variable: keys.variable ?? keys.foreground,
       });
     }
   };
@@ -274,11 +283,14 @@ function omitUnmeasurableLabels(
   features.frameTexts = [];
   features.numbers = [];
   features.messageLines = [];
+  features.arrowheads = [];
   features.lifelines = [];
 }
 
 // Material's sequence rules, measured on Mermaid 11.17.2. They beat theme
 // variables; its lifeline rule matches nothing, so lifelines keep the theme.
+// Its number badge rule names #sequencenumber, but Mermaid prefixes marker ids
+// with the diagram's, so the badge takes Material's marker rule: the edge colour.
 const materialVariables = (host: HostColours): Variables => ({
   actorBkg: host.canvas,
   actorTextColor: host.text,
@@ -290,7 +302,7 @@ const materialVariables = (host: HostColours): Variables => ({
   labelTextColor: host.accent,
   labelBoxBkgColor: host.nodeFill,
   textColor: host.edge,
-  sequenceNumberBkg: host.accent,
+  sequenceNumberBkg: host.edge,
   ...(host.accentText === undefined ? {} : { sequenceNumberColor: host.accentText }),
 });
 
@@ -358,8 +370,11 @@ export const scoreSequence = async (source: string, viewer: Viewer = GITHUB): Pr
 };
 
 // The number badge sits on the message colour unless a host repaints it.
+// Mermaid's marker path rule outranks Material's, so arrowheads keep the theme.
 const modeVariables = (vars: Variables, host: HostColours | undefined): Variables =>
-  host ? { ...vars, ...materialVariables(host) } : { ...vars, sequenceNumberBkg: vars.signalColor };
+  host
+    ? { ...vars, ...materialVariables(host), themeSignalColor: vars.signalColor }
+    : { ...vars, sequenceNumberBkg: vars.signalColor, themeSignalColor: vars.signalColor };
 
 // Material's number badge text is a palette colour only the host can supply.
 function requireBadgeText(
@@ -390,6 +405,7 @@ function hostFeatures(db: SequenceDB, host: HostColours, shared: SequenceFeature
     frameTexts: omitted(themed.frameTexts, shared.frameTexts) as SequenceBackdrop[],
     numbers: omitted(themed.numbers, shared.numbers) as SequenceBackdrop[],
     messageLines: omitted(themed.messageLines, shared.messageLines) as SequenceBackdrop[],
+    arrowheads: omitted(themed.arrowheads, shared.arrowheads) as SequenceBackdrop[],
     lifelines: omitted(themed.lifelines, shared.lifelines) as SequenceBackdrop[],
   };
 }

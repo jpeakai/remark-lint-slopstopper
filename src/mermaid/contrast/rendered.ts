@@ -10,6 +10,10 @@ import type { HostColours } from "./viewer.ts";
 type RenderNode = Node & { styles?: string[]; attributes?: readonly unknown[] };
 interface PaintContext {
   kind: string;
+
+  // The declared diagram type, where a variant such as swimlane paints
+  // differently from the family it is analysed as.
+  type?: string | undefined;
   data: LayoutData;
   vars: ThemeVariables;
   page: string;
@@ -19,6 +23,11 @@ interface PaintContext {
   // Material for MkDocs colours, when its CSS restyles this family. Its rules
   // beat theme variables but lose to authored inline styles.
   host?: HostColours | undefined;
+
+  // GitHub's viewer colours the text of a linked node with its accent. The
+  // rule is !important, so only an authored colour, which Mermaid also marks
+  // !important inline, beats it.
+  link?: string | undefined;
 }
 
 const SUPPORTED_PROPERTIES = new Set([
@@ -97,9 +106,16 @@ function containerFill(node: RenderNode, ctx: PaintContext): string {
   return ctx.vars.compositeBackground;
 }
 
+// HTML labels inherit `color`; SVG text ignores it.
+const htmlLabels = (ctx: PaintContext): boolean => ctx.config.htmlLabels ?? ctx.config.flowchart?.htmlLabels ?? true;
+
+const linkText = (node: RenderNode, ctx: PaintContext): string | undefined =>
+  node.link && htmlLabels(ctx) ? ctx.link : undefined;
+
+// Material's label colour reaches state notes, but class notes keep the theme.
 function defaultText(node: RenderNode, ctx: PaintContext): string {
   if (isNote(node)) {
-    return ctx.vars.noteTextColor;
+    return ctx.host && ctx.kind === "stateDiagram" ? ctx.host.text : ctx.vars.noteTextColor;
   }
 
   if (ctx.host) {
@@ -169,7 +185,7 @@ function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: str
   }
 
   const own = properties(node);
-  const foreground = own.color ?? defaultText(node, ctx);
+  const foreground = own.color ?? linkText(node, ctx) ?? defaultText(node, ctx);
   const bg = stateTitleBackground(node, ctx, own, background);
   const result: TextSurface[] = [
     {
@@ -206,38 +222,55 @@ function erRows(
   }));
 }
 
-function htmlLabelBackground(ctx: PaintContext): string {
-  const box = ctx.vars.edgeLabelBackground;
-  const backing = new Color(ctx.kind === "erDiagram" ? ctx.vars.tertiaryColor : box);
+// The layers an HTML edge label paints behind its text, measured on Mermaid
+// 11.17.2: a half-opacity labelBkg backing, then the paragraph's own box. The
+// span around the paragraph is inline, so its background never reaches the
+// text.
+const LABEL_LAYERS: Record<string, { backing?: string; paragraph: boolean }> = {
+  flowchart: { backing: "edgeLabelBackground", paragraph: true },
+  swimlane: { paragraph: true },
+  stateDiagram: { paragraph: true },
+  erDiagram: { backing: "tertiaryColor", paragraph: false },
+};
 
-  backing.alpha = 0.5;
+function htmlLabelBackground(ctx: PaintContext, backdrop: string): string {
+  const layers = LABEL_LAYERS[ctx.type ?? ""] ??
+    LABEL_LAYERS[ctx.kind] ?? { backing: "edgeLabelBackground", paragraph: true };
+  let colour = backdrop;
 
-  return compositeOver(box, compositeOver(box, compositeOver(backing.toString(), ctx.page)));
+  if (layers.backing) {
+    const backing = new Color(ctx.vars[layers.backing] ?? "transparent");
+
+    backing.alpha = 0.5;
+    colour = compositeOver(backing.toString(), colour);
+  }
+
+  return layers.paragraph ? compositeOver(ctx.vars.edgeLabelBackground, colour) : colour;
 }
 
-function edgeBackground(ctx: PaintContext): string {
+// An edge label's box, over the backdrop it sits on.
+function edgeBackground(ctx: PaintContext, backdrop: string): string {
   if (ctx.host) {
     return ctx.host.canvas;
   }
 
   if (ctx.kind === "classDiagram") {
-    return compositeOver(ctx.vars.mainBkg, ctx.page);
+    return compositeOver(ctx.vars.mainBkg, backdrop);
   }
 
-  const html = ctx.config.htmlLabels ?? ctx.config.flowchart?.htmlLabels ?? true;
-
-  if (html) {
-    return htmlLabelBackground(ctx);
+  if (htmlLabels(ctx)) {
+    return htmlLabelBackground(ctx, backdrop);
   }
 
   const box = ctx.kind === "stateDiagram" ? ctx.vars.labelBackgroundColor : ctx.vars.edgeLabelBackground;
 
-  return compositeOver(withOpacity(box, 0.5), ctx.page);
+  return compositeOver(withOpacity(box, 0.5), backdrop);
 }
 
 function edgeText(edge: Edge, ctx: PaintContext): string {
+  // Material's .label div .edgeLabel rule reaches swimlane labels only.
   if (ctx.host) {
-    return propertiesOf(edgeStyles(edge)).color ?? ctx.host.edge;
+    return propertiesOf(edgeStyles(edge)).color ?? (ctx.type === "swimlane" ? ctx.host.text : ctx.host.edge);
   }
 
   if (ctx.kind === "classDiagram") {
@@ -253,35 +286,69 @@ function edgeText(edge: Edge, ctx: PaintContext): string {
   return own.color ?? ctx.vars.textColor;
 }
 
-function edgeSurfaces(ctx: PaintContext): TextSurface[] {
+// A class relation's multiplicities sit beside its ends with no box of their
+// own; Material gives them its edge label colour and box.
+type ClassEdge = Edge & { startLabelRight?: string; endLabelLeft?: string };
+
+function terminalSurfaces(edge: ClassEdge, { ctx, nodes, background }: Scene, line: number): TextSurface[] {
+  const ends = [
+    [edge.startLabelRight, edge.start],
+    [edge.endLabelLeft, edge.end],
+  ].filter(([label]) => label);
+
+  return ends.map(([label, end]) => ({
+    name: `edge ${edge.id} multiplicity ${label}`,
+    foreground: ctx.host?.edge ?? ctx.vars.classText,
+    background: ctx.host?.canvas ?? background(nodes.get(end ?? "")?.parentId),
+    line,
+  }));
+}
+
+// A label sits somewhere along its edge, so each backdrop the edge crosses is
+// a candidate behind it.
+function edgeSurfaces(scene: Scene): TextSurface[] {
+  const { ctx } = scene;
   const out: TextSurface[] = [];
-  const background = edgeBackground(ctx);
 
   for (const [index, edge] of ctx.data.edges.entries()) {
-    if (!edge.label) {
-      continue;
-    }
-
     const directive = ctx.directives.find(
       (item) => item.kind === "linkStyle" && [String(index), "default"].includes(item.selector),
     );
+    const line = directive?.line ?? 1;
 
-    out.push({
-      name: `edge ${ctx.kind === "flowchart" ? index : edge.id}`,
-      foreground: edgeText(edge, ctx),
-      background,
-      line: directive?.line ?? 1,
-    });
+    if (ctx.kind === "classDiagram") {
+      out.push(...terminalSurfaces(edge, scene, line));
+    }
+
+    out.push(...labelSurfaces(edge, index, scene, line));
   }
 
   return out;
+}
+
+function labelSurfaces(edge: Edge, index: number, { ctx, nodes, background }: Scene, line: number): TextSurface[] {
+  if (!edge.label) {
+    return [];
+  }
+
+  const boxes = new Set(lineBackdrops(nodes, background, edge).map((backdrop) => edgeBackground(ctx, backdrop)));
+
+  return [...boxes].map((box) => ({
+    name: `edge ${ctx.kind === "flowchart" ? index : edge.id}`,
+    foreground: edgeText(edge, ctx),
+    background: box,
+    line,
+  }));
 }
 
 export function styledSurfaces(ctx: PaintContext): TextSurface[] {
   const nodes = new Map(ctx.data.nodes.map((node) => [node.id, node as RenderNode]));
   const background = backdropReader(ctx, nodes);
 
-  return [...ctx.data.nodes.flatMap((node) => nodeSurfaces(node, ctx, background)), ...edgeSurfaces(ctx)];
+  return [
+    ...ctx.data.nodes.flatMap((node) => nodeSurfaces(node, ctx, background)),
+    ...edgeSurfaces({ ctx, nodes, background }),
+  ];
 }
 
 // Connector strokes, measured by a separate policy. Mermaid 11.17.2 paints an
@@ -329,16 +396,21 @@ function lineBackdrops(nodes: Map<string, RenderNode>, background: (id?: string)
   return [...new Set([...crossed.map((id) => background(id)), background(shared)])];
 }
 
-function strokeOf(edge: Edge, ctx: PaintContext): { stroke: string; dim: number; whole: number } {
+// Material's class marker rules name a .class marker that Mermaid 11.17.2
+// does not emit, so class arrowheads keep the theme's line colour.
+function strokeOf(edge: Edge, ctx: PaintContext): { stroke: string; head: string; dim: number; whole: number } {
   const own = propertiesOf(edgeStyles(edge));
-  const stroke = own.stroke ?? ctx.host?.edge ?? ctx.vars[EDGE_STROKE[ctx.kind] ?? "lineColor"];
+  const themed = ctx.vars[EDGE_STROKE[ctx.kind] ?? "lineColor"];
+  const stroke = own.stroke ?? ctx.host?.edge ?? themed;
+  const head = !own.stroke && ctx.host && ctx.kind === "classDiagram" ? themed : stroke;
 
-  if (typeof stroke !== "string") {
+  if (typeof stroke !== "string" || typeof head !== "string") {
     throw new Error(`edge ${edge.id} has no resolved stroke colour`);
   }
 
   return {
     stroke,
+    head,
     dim: Number(own["stroke-opacity"] ?? 1),
     whole: Number(own.opacity ?? 1),
   };
@@ -361,7 +433,7 @@ interface Scene {
 }
 
 function edgeConnectors(edge: Edge, index: number, { ctx, nodes, background }: Scene): TextSurface[] {
-  const { stroke, dim, whole } = strokeOf(edge, ctx);
+  const { stroke, head, dim, whole } = strokeOf(edge, ctx);
 
   if (edge.thickness === "invisible" || HIDDEN.has(stroke.trim().toLowerCase())) {
     return [];
@@ -392,7 +464,7 @@ function edgeConnectors(edge: Edge, index: number, { ctx, nodes, background }: S
   for (const [, end] of markers) {
     surfaces.push({
       name: `${name} arrowhead`,
-      foreground: paint(stroke, whole),
+      foreground: paint(head, whole),
       background: background(nodes.get(end ?? "")?.parentId),
       line,
     });

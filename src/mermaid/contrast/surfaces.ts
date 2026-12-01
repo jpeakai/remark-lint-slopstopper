@@ -30,6 +30,11 @@ import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "./
 // Each family's title paint on the page, where it differs from titleColor.
 const PAGE_TITLES: Record<string, (vars: ThemeVariables, defaults: ThemeVariables) => string | undefined> = {
   pie: (vars) => vars.pieTitleTextColor ?? vars.titleColor,
+
+  // Mermaid fills these titles with textColor, not titleColor.
+  flowchart: (vars) => vars.textColor,
+  classDiagram: (vars) => vars.textColor,
+  stateDiagram: (vars) => vars.textColor,
   venn: (vars) => vars.vennTitleTextColor ?? vars.titleColor,
   quadrantChart: (vars) => vars.quadrantTitleFill ?? vars.titleColor,
 

@@ -28,6 +28,7 @@ async function scratchRoot(t: Context): Promise<string> {
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "tmp"), { recursive: true });
   await cp(join(REAL, "examples", "translations.yml"), join(root, "examples", "translations.yml"));
+  await writeFile(join(root, "examples", "viewer-profiles.yml"), "{}\n");
 
   for (const name of [FLOW, SEQUENCE]) {
     await cp(diagramDir(REAL, name), diagramDir(root, name), { recursive: true });

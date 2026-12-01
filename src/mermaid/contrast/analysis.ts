@@ -20,7 +20,14 @@ import {
   type ThemeVariables,
   themeProblem,
 } from "./theme.ts";
-import { type HostColours, MATERIAL_FAMILIES, modeThemes, type Viewer } from "./viewer.ts";
+import {
+  GITHUB_LINK,
+  type HostColours,
+  MATERIAL_FAMILIES,
+  MATERIAL_UNSTYLED,
+  modeThemes,
+  type Viewer,
+} from "./viewer.ts";
 
 // Shared rendered-surface analysis. It discovers what Mermaid paints in each
 // theme and reports styling it cannot model; policies own every threshold.
@@ -140,6 +147,7 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
   const kind = normalKind(stats.diagram_type);
 
   rejectUnmodelledConfig(config);
+  rejectUnmodelledHost(viewer, kind);
 
   // Sankey validates its own ribbon recipe; any other themeCSS must be a text outline.
   const outline = config.themeCSS && kind !== "sankey" ? textOutline(config.themeCSS, kind, config) : undefined;
@@ -159,7 +167,20 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
   const diagram = await diagramFromText(mermaid, source);
   const { themes, defaults } = resolveThemes(mermaid, config, modeThemes(viewer));
   const host = viewer.name === "mkdocs-material" && MATERIAL_FAMILIES.has(kind) ? viewer.host : undefined;
-  const run: SurfaceRun = { diagram, kind, config, themes, defaults, canvas, styles, host, outline };
+  const link = viewer.name === "github" ? GITHUB_LINK : undefined;
+  const run: SurfaceRun = {
+    diagram,
+    kind,
+    type: stats.diagram_type,
+    config,
+    themes,
+    defaults,
+    canvas,
+    styles,
+    host,
+    link,
+    outline,
+  };
   const collect = collector(analysis);
 
   collectTitles(diagramTitle(source, diagram), run, collect);
@@ -183,6 +204,7 @@ const normalKind = (type: string): string => {
 type SurfaceRun = {
   diagram: Diagram;
   kind: string;
+  type: string;
   config: MermaidConfig;
   themes: Record<Theme, ThemeVariables>;
   defaults: ThemeVariables;
@@ -192,7 +214,16 @@ type SurfaceRun = {
   // The opaque outline the themeCSS recipe draws behind native text, if any.
   outline: string | undefined;
   host: Readonly<Record<Theme, HostColours>> | undefined;
+
+  // The host's colour for linked node text, when it restyles links.
+  link: Readonly<Record<Theme, string>> | undefined;
 };
+
+function rejectUnmodelledHost(viewer: Viewer, kind: string): void {
+  if (viewer.name === "mkdocs-material" && !MATERIAL_FAMILIES.has(kind) && !MATERIAL_UNSTYLED.has(kind)) {
+    throw new Error(`mkdocs-material restyles ${kind} with CSS that is not modeled`);
+  }
+}
 
 function rejectUnmodelledConfig(config: MermaidConfig): void {
   if (config.look && config.look !== "classic") {
@@ -281,7 +312,14 @@ async function collectFamily(run: SurfaceRun, analysis: SurfaceAnalysis, collect
     };
 
     if (data) {
-      const styled = { ...ctx, data, directives: run.styles.directives, host: run.host?.[theme] };
+      const styled = {
+        ...ctx,
+        type: run.type,
+        data,
+        directives: run.styles.directives,
+        host: run.host?.[theme],
+        link: run.link?.[theme],
+      };
 
       collectLabels(styledSurfaces(styled), theme, collect);
       collectConnectors(styledConnectors(styled), theme, { analysis, collect });

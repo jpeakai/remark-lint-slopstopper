@@ -267,31 +267,52 @@ Diagram comparisons:
 ### Mermaid viewer profiles
 
 Both contrast policies take a `viewer` profile that describes how the host paints Mermaid.
+Each profile is checked against the colours a browser computes for that host's rendered diagram.
+
 `github`, the default, renders the default theme on a light page and the dark theme on a dark page, over `canvas`.
+GitHub draws Mermaid in its own viewer frame, and one rule of that viewer's stylesheet reaches the diagram.
+It paints the text of a linked node, from a `click` with `href`, in GitHub's accent blue.
+An authored text colour on that node still wins.
 
 `mkdocs-material` follows Material for MkDocs.
-Material renders the default theme in both palettes and restyles flowchart, class, state, ER and sequence diagrams with its own CSS.
+Material renders the default theme in both palettes and restyles diagrams with its own CSS.
 Its colours come from the site's palette, so the profile takes measured `host.light` and `host.dark` colours instead of `canvas`:
 
 | Anchor | Material custom property | Paints |
 | --- | --- | --- |
 | `canvas` | `--md-default-bg-color` | The page and label boxes; must be opaque |
-| `text` | `--md-mermaid-label-fg-color` | Node, cluster and title text |
-| `edge` | `--md-mermaid-edge-color` | Edges, edge labels, messages and notes |
+| `text` | `--md-mermaid-label-fg-color` | Node, cluster, title and state note text |
+| `edge` | `--md-mermaid-edge-color` | Edges, edge labels, messages, notes and number badges |
 | `nodeFill` | `--md-mermaid-node-bg-color` | Nodes, sequence groups and rects |
-| `accent` | `--md-mermaid-node-fg-color` | Sequence frame labels and number badges |
+| `accent` | `--md-mermaid-node-fg-color` | Sequence frame labels |
 | `clusterFill` | `--md-default-fg-color--lightest` | Flowchart clusters |
 | `accentText` | `--md-accent-bg-color` | Sequence numbers, needed only with `autonumber` |
 
-Read each value with the browser's developer tools on a page in each palette.
-A missing or invalid anchor is a configuration error that names it.
+Read each computed value on a page in each palette, for example in the browser console:
 
-On those five families the host colours replace authored theme variables, as Material's stylesheet does.
+```js
+getComputedStyle(document.body).getPropertyValue("--md-mermaid-edge-color")
+```
+
+A missing or invalid anchor is a configuration error that names it.
+Material's label boxes use `--md-mermaid-label-bg-color`, which follows `--md-default-bg-color` unless the site overrides it.
+
+The profile models these families:
+
+- flowchart and swimlane
+- class and state
+- ER and sequence
+
+On those families the host colours replace authored theme variables, as Material's stylesheet does.
 Colours from inline styles, class definitions and link styles still win over the host.
 Material repaints every sequence `box` and `rect` with its node fill, and translucent fills are composited before measuring.
-Other families keep Mermaid's default theme in both palettes, so a light pie on Material's dark palette fails.
+Class and sequence arrowheads keep the theme's line colour, because Material's marker rules do not reach them.
 
-The diagram comparisons are checked with the default `github` profile.
+Radar, treemap, treeView, venn and packet diagrams keep Mermaid's default theme in both palettes, so a light radar on Material's dark palette fails.
+Material's generic rules for text, lines, markers and node shapes reach every other family, which therefore cannot be audited with this profile.
+
+Diagram comparisons are checked with the default `github` profile unless [viewer-profiles.yml](examples/viewer-profiles.yml) names another.
+The [Warehouse pick confirmation](examples/diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/) comparison is measured with `mkdocs-material` on this documentation site's palettes.
 Worked configuration: [Match Material for MkDocs](docs-site/docs/guides/configuration.md#match-material-for-mkdocs).
 
 ### Mermaid visual complexity

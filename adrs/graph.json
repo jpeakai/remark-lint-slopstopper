@@ -678,6 +678,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0046",
+        "label": "0046",
+        "parent": "group-mermaid",
+        "colour": "#7c3aed",
+        "file": "0046-viewer-profiles-are-verified-against-browser-paint.md",
+        "title": "Viewer Profiles are verified against a browser's computed paint, and mkdocs-material audits only families it models or Material leaves unstyled",
+        "description": "Profile colours must equal a browser's paint of the host; unverified Material families are unauditable",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, viewer"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0002-depended_on_by-SLOP-0012",
         "source": "SLOP-0002",
         "target": "SLOP-0012",
@@ -1624,6 +1637,26 @@
         "label": "see also",
         "relation": "see_also",
         "note": "a Mermaid Rule Definition declares no fixes, because Mermaid policies never edit a diagram"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0046-see_also-SLOP-0026",
+        "source": "SLOP-0046",
+        "target": "SLOP-0026",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the pinned engine resolves theme colours; this record checks the host's restyling of them"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0046-see_also-SLOP-0028",
+        "source": "SLOP-0046",
+        "target": "SLOP-0028",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "an unmodelled host restyle is reported, not guessed"
       }
     }
   ],
