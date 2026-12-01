@@ -2,7 +2,7 @@ import type { ArchitectureDB, C4DB, PacketDB, RequirementDB } from "../../compat
 import { inlinedPropertiesOf } from "../../styling/properties.ts";
 import { compositeOver } from "../colors.ts";
 import { authoredLabelColour, drawsHtml } from "../label-colour.ts";
-import { shaded, shadowOf, slotFill } from "../look.ts";
+import { isHandDrawn, shaded, shadowOf, slotFill } from "../look.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
 
 export function packetSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -52,8 +52,11 @@ export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void 
     // HTML labels take Mermaid's .label colour; Material's .node shape and
     // .nodeLabel rules repaint each box and its HTML text, and a colour
     // theme's palette rule outranks Material's fill. An authored fill is
-    // inline and outranks both. The neo outline casts its shadow.
-    const fill = own.fill ?? slotFill(ctx.appearance, v, slot) ?? host?.nodeFill ?? v.requirementBackground;
+    // inline and outranks both. The neo outline casts its shadow. A handDrawn
+    // box hatches in its authored fill or mainBkg, a pen neither rule reaches.
+    const fill = isHandDrawn(ctx.appearance)
+      ? (own.fill ?? v.mainBkg)
+      : (own.fill ?? slotFill(ctx.appearance, v, slot) ?? host?.nodeFill ?? v.requirementBackground);
     const text = authoredLabelColour(own.color, html, host) ?? host?.text ?? v.nodeTextColor ?? v.textColor;
 
     add(item.name, text, shaded(fill, ctx.page, shadow));

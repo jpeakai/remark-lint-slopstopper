@@ -750,6 +750,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0051",
+        "label": "0051",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md",
+        "title": "A handDrawn scribble is measured as the flat colour of its pen, and the handDrawn look is audited in every family it reaches",
+        "description": "Text over rough.js hatching is measured against the hatch pen's colour, as for a classic fill",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, viewer"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0052",
         "label": "0052",
         "parent": "group-mermaid",
@@ -1899,6 +1912,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0048-extended_by-SLOP-0051",
+        "source": "SLOP-0048",
+        "target": "SLOP-0051",
+        "label": "extended by",
+        "relation": "extended_by",
+        "note": "the handDrawn look is audited, each scribble measured as the flat colour of its pen"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0049-extends-SLOP-0048",
         "source": "SLOP-0049",
         "target": "SLOP-0048",
@@ -1935,6 +1958,36 @@
         "label": "extends",
         "relation": "extends",
         "note": "Venn style statements and positioned text, left to issue #54 there, are now in the audit"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0051-extends-SLOP-0048",
+        "source": "SLOP-0051",
+        "target": "SLOP-0048",
+        "label": "extends",
+        "relation": "extends",
+        "note": "the handDrawn look, left unmodelled there until issue #55, joins the audit"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0051-see_also-SLOP-0046",
+        "source": "SLOP-0051",
+        "target": "SLOP-0046",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the pen model is verified against Chromium's paint for both viewer profiles"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0051-see_also-SLOP-0028",
+        "source": "SLOP-0051",
+        "target": "SLOP-0028",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the look is modelled rather than reported, and the pen is the colour the browser paints, not a guess"
       }
     },
     {

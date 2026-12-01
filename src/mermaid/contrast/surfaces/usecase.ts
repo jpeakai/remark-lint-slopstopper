@@ -5,7 +5,7 @@ import { getMermaidCore } from "../../parsing/engine.ts";
 import { inlinedPropertiesOf } from "../../styling/properties.ts";
 import { compositeOver } from "../colors.ts";
 import { authoredLabelColour, drawsHtml } from "../label-colour.ts";
-import { cast, isColourTheme, type Shadow, shaded, shadowOf, slotFill } from "../look.ts";
+import { cast, isHandDrawn, type Shadow, shaded, shadowOf, slotFill, slotPen } from "../look.ts";
 import type { Connectors } from "../rendered.ts";
 import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "../theme.ts";
 import { type BodyLabel, beyond, bodyLabel, clearance, leaves, placedBefore } from "./usecase-geometry.ts";
@@ -18,7 +18,10 @@ import { type BodyLabel, beyond, bodyLabel, clearance, leaves, placedBefore } fr
 // it only tints actor glyphs. Material's .nodeLabel and .edgeLabel rules
 // repaint HTML label text, and its node fill reaches notes, JSON tables and
 // actor glyphs; Mermaid's role rules outrank its fill on use case bodies and
-// boundaries.
+// boundaries. Under the handDrawn look every shape is hatched in the pen
+// rough.js is given, which the role and Material rules, written for rects and
+// ellipses, never reach; only a colour theme's boundary rule restrokes a
+// boundary's pen.
 //
 // A use case label is measured on every backdrop its glyphs may reach, as
 // usecase-geometry.ts bounds them: its body, a wide outline it may cross, what
@@ -115,7 +118,12 @@ async function sceneOf(ctx: SurfaceContext): Promise<Scene> {
 
 const isBoundary = (node: Node): node is UsecaseLayoutCluster => node.shape === "usecaseSystemBoundary";
 
+// A boundary's fill, or under the handDrawn look its pen.
 function boundaryFill(node: Node, ctx: SurfaceContext): string {
+  if (isHandDrawn(ctx.appearance)) {
+    return slotPen(ctx.appearance, ctx.vars, node.colorIndex) ?? own(node).fill ?? ctx.vars.clusterBkg;
+  }
+
   return own(node).fill ?? slotFill(ctx.appearance, ctx.vars, node.colorIndex) ?? role(ctx.vars).boundaryBkg;
 }
 
@@ -127,7 +135,9 @@ function boundaryBackdrop(id: string | undefined, scene: Scene): string {
   return node ? shaded(boundaryFill(node, ctx), ctx.page, scene.shadow) : ctx.page;
 }
 
-const bodyFill = (node: UsecaseLayoutNode, ctx: SurfaceContext): string => own(node).fill ?? role(ctx.vars).bkg;
+// A use case body's fill, or under the handDrawn look its pen.
+const bodyFill = (node: UsecaseLayoutNode, ctx: SurfaceContext): string =>
+  own(node).fill ?? (isHandDrawn(ctx.appearance) ? ctx.vars.mainBkg : role(ctx.vars).bkg);
 
 // A use case body: an ellipse, which the neo look draws without a shadow, or
 // a rectangle, which casts one.
@@ -140,7 +150,7 @@ function bodyBackdrop(node: UsecaseLayoutNode, scene: Scene): string {
 
 // A note's or JSON table's fill: its own, Material's node fill, else the theme's.
 const boxFill = (node: UsecaseLayoutNode, fill: string, scene: Scene): string =>
-  own(node).fill ?? scene.ctx.host?.nodeFill ?? fill;
+  own(node).fill ?? (isHandDrawn(scene.ctx.appearance) ? undefined : scene.ctx.host?.nodeFill) ?? fill;
 
 // A note or JSON table, on every shadowed layer the label sits on.
 function boxBackdrop(node: UsecaseLayoutNode, fill: string, layers: number, scene: Scene): string {
@@ -167,7 +177,7 @@ function actorBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
   const { ctx } = scene;
   const behind = boundaryBackdrop(node.parentId, scene);
 
-  if (ctx.host) {
+  if (ctx.host && !isHandDrawn(ctx.appearance)) {
     return [compositeOver(ctx.host.nodeFill, behind)];
   }
 
@@ -181,15 +191,6 @@ function actorBackdrops(node: UsecaseLayoutNode, scene: Scene): string[] {
   return [compositeOver(own(node).fill ?? slot ?? role(ctx.vars).actorBkg, behind)];
 }
 
-// The stroke a colour theme gives a boundary's palette slot.
-function slotStroke(node: UsecaseLayoutCluster, ctx: SurfaceContext): string | undefined {
-  const palette = ctx.vars.borderColorArray as string[] | undefined;
-
-  return isColourTheme(ctx.appearance, ctx.vars) && palette
-    ? palette[(node.colorIndex ?? 0) % palette.length]
-    : undefined;
-}
-
 // A wide outline, painted over the fill inside it and what lies outside it.
 function outlineBackdrops(node: Node, scene: Scene): string[] {
   const { ctx } = scene;
@@ -199,7 +200,8 @@ function outlineBackdrops(node: Node, scene: Scene): string[] {
   }
 
   if (isBoundary(node)) {
-    const stroke = own(node).stroke ?? slotStroke(node, ctx) ?? role(ctx.vars).boundaryBorder;
+    const stroke =
+      own(node).stroke ?? slotPen(ctx.appearance, ctx.vars, node.colorIndex) ?? role(ctx.vars).boundaryBorder;
 
     return [compositeOver(stroke, boundaryBackdrop(node.id, scene)), compositeOver(stroke, ctx.page)];
   }
@@ -469,10 +471,13 @@ const RELATION_LINES: Record<string, string> = {
   extend: "usecaseExtendLine",
 };
 
+// A handDrawn edge also carries the transition class, which Material's edge
+// rule strokes, after the role rules, in its edge colour.
 function edgeStroke(edge: UsecaseLayoutEdge, ctx: SurfaceContext): string {
   const { vars: v } = ctx;
+  const host = isHandDrawn(ctx.appearance) ? ctx.host?.edge : undefined;
 
-  return own(edge).stroke ?? v[RELATION_LINES[edge.relationshipType] ?? "lineColor"] ?? v.lineColor;
+  return own(edge).stroke ?? host ?? v[RELATION_LINES[edge.relationshipType] ?? "lineColor"] ?? v.lineColor;
 }
 
 export async function usecaseSurfaces(ctx: SurfaceContext, add: AddSurface): Promise<void> {
