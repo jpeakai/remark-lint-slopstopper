@@ -7,6 +7,13 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ## Unreleased
 
+## 0.2.1 - 2026-12-01
+
+### Changed
+
+- The logo's gem now sits flush with the top of the skull, in the logo and both wordmarks.
+- The README drops its develop and documentation sections; contributor commands live in CONTRIBUTING.
+
 ## 0.2.0 - 2026-11-30
 
 ### Added
