@@ -97,6 +97,22 @@ function cynefinDomain(ctx: SurfaceContext, db: CynefinView, name: DomainName, a
 
     paintCynefinLayer(layer, add, { label: half(0).includes(background), description: half(2).includes(background) });
   }
+
+  // The boundaries and the cliff wind under the blob through the centre, so
+  // its texts may also sit on either line, half hidden by the blob.
+  if (name === "confusion") {
+    for (const line of [options.boundaryColor, options.cliffColor]) {
+      const layer = {
+        ctx,
+        name,
+        options,
+        items: [],
+        background: compositeOver(withOpacity(options.confusionBg, 0.5), line),
+      };
+
+      paintCynefinLayer(layer, add, { label: true, description: true });
+    }
+  }
 }
 
 interface CynefinLayer {
