@@ -254,6 +254,11 @@ A styled ER entity with attributes is measured as Mermaid 12.4 draws its box and
 - under a redux theme, an authored fill covers the box and every row, and the rows draw no fill of their own
 - under any other theme, the fill covers the box and the even rows, while the odd rows keep `rowOdd`
 - an entity with one attribute has no even row
+
+With `htmlLabels: false` an ER entity is drawn as SVG text in `textColor`.
+Its relationship labels sit on a box of `erEdgeLabelBackground` under a colour theme, which ignores an override, and of `edgeLabelBackground` under any other.
+On `mkdocs-material` that box is cleared, so the label sits on the line and what lies behind it.
+
 Each flowchart label is measured on what its node shape paints under it:
 
 - a double circle fills two circles, so its label sits on the fill composited twice

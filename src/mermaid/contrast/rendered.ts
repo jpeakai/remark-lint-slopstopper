@@ -6,7 +6,7 @@ import { inlinedPropertiesOf } from "../styling/properties.ts";
 import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
 import { authoredLabelColour, drawsHtml, type LabelRole } from "./label-colour.ts";
-import { isColourTheme, isReduxTheme, type Shadow, shaded, shadowOf, slotFill } from "./look.ts";
+import { erLabelBox, isColourTheme, isReduxTheme, type Shadow, shaded, shadowOf, slotFill } from "./look.ts";
 import { drawsLabel, glyphColour, labelBackdrop } from "./node-shapes.ts";
 import type { TextSurface, ThemeVariables } from "./theme.ts";
 import type { HostColours } from "./viewer.ts";
@@ -171,10 +171,11 @@ function defaultText(node: RenderNode, ctx: PaintContext, html: boolean): string
   return html ? themeText(node, ctx) : svgThemeText(node, ctx);
 }
 
-// Drawn as SVG text, a state label takes the diagram's textColor and a class
-// note its classText, from the rules that fill unclassed text.
+// Drawn as SVG text, a state label and an ER entity take the diagram's
+// textColor and a class note its classText, from the rules that fill
+// unclassed text. An ER entity's nodeTextColor reaches only HTML labels.
 function svgThemeText(node: RenderNode, ctx: PaintContext): string {
-  if (ctx.kind === "stateDiagram") {
+  if (ctx.kind === "stateDiagram" || (ctx.kind === "erDiagram" && !isContainer(node))) {
     return ctx.vars.textColor;
   }
 
@@ -467,7 +468,7 @@ function edgeBackground(ctx: PaintContext, backdrop: string): string {
   // An SVG ER label's box keeps its fill's own alpha; the other families draw
   // it at half opacity.
   if (ctx.kind === "erDiagram") {
-    return compositeOver(ctx.vars.edgeLabelBackground, backdrop);
+    return compositeOver(erLabelBox(ctx.appearance, ctx.vars), backdrop);
   }
 
   const box = ctx.kind === "stateDiagram" ? ctx.vars.labelBackgroundColor : ctx.vars.edgeLabelBackground;

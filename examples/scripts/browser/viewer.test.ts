@@ -256,6 +256,7 @@ const TRANSLUCENT: Record<string, string> = {
     "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
   ...shapeFixtures(),
   ...entityStyleFixtures(),
+  ...relationshipLabelFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
@@ -366,7 +367,8 @@ function authoredFixtures(): Record<string, string> {
 // (GitHub's default or dark, Material's ER default redux-color), and under
 // default and redux set in front matter. Entities with attributes have odd
 // and even rows; one has none, and one sets only its stroke and colour. SVG
-// text, drawn with htmlLabels off, is measured on the entities alone.
+// text, drawn with htmlLabels off, is measured on the entities and their
+// relationship labels alike (issue #68).
 function entityStyleFixtures(): Record<string, string> {
   const styled = [
     "  ORDER {\n    string id\n    int total\n    string note\n  }",
@@ -379,7 +381,6 @@ function entityStyleFixtures(): Record<string, string> {
   ];
   const relations = ["  ORDER ||--o{ LINE : contains", "  LINE }o--|| SHIP : ships", "  ORDER ||--|| NOTE : has"];
   const body = ["erDiagram", ...relations, ...styled].join("\n");
-  const entities = ["erDiagram", "  SHIP", ...styled].join("\n");
   const fixtures: Record<string, string> = {};
 
   for (const look of ["classic", "neo"]) {
@@ -388,7 +389,32 @@ function entityStyleFixtures(): Record<string, string> {
 
       fixtures[`erDiagram entity style ${theme} ${look}`] = `---\nconfig:\n  look: ${look}\n${themed}---\n${body}`;
       fixtures[`erDiagram entity style svg text ${theme} ${look}`] =
-        `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n${themed}---\n${entities}`;
+        `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n${themed}---\n${body}`;
+    }
+  }
+
+  return fixtures;
+}
+
+// ER relationship labels drawn as SVG text, with htmlLabels off, in both
+// looks (issue #68): under the viewer's own theme and under default, redux
+// and both colour themes set in front matter. Each is also drawn with an 80%
+// edgeLabelBackground, which every other theme paints over the line, and an
+// 80% erEdgeLabelBackground, which a colour theme overwrites with its own
+// opaque box. Material clears the box, so its edge colour shows through.
+function relationshipLabelFixtures(): Record<string, string> {
+  const body = "erDiagram\n  ORDER ||--o{ LINE : contains\n  LINE }o--|| SHIP : ships";
+  const translucent =
+    "  themeVariables:\n    edgeLabelBackground: '#7c2d12cc'\n    erEdgeLabelBackground: '#1e3a8acc'\n";
+  const fixtures: Record<string, string> = {};
+
+  for (const look of ["classic", "neo"]) {
+    for (const theme of ["viewer", "default", "redux", "redux-color", "redux-dark-color"]) {
+      const themed = theme === "viewer" ? "" : `  theme: ${theme}\n`;
+      const head = `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n${themed}`;
+
+      fixtures[`erDiagram svg relationship label ${theme} ${look}`] = `${head}---\n${body}`;
+      fixtures[`erDiagram svg relationship label translucent ${theme} ${look}`] = `${head}${translucent}---\n${body}`;
     }
   }
 
