@@ -150,3 +150,35 @@ test("GitHub paints a linked node in its accent unless the author sets a colour"
     ],
   );
 });
+
+test("a styled ER entity's rows follow the paths its theme restyles", async () => {
+  const entity = "erDiagram\n  ORDER {\n    string id\n    int total\n  }\n  NOTE {\n    string text\n  }";
+  const styled = `${entity}\n  style ORDER fill:#1e3a8acc,color:#ffffff`;
+  const light = async (source: string, name: (surfaceName: string) => boolean) =>
+    (await paintOf(source, name)).filter(([theme]) => theme === "light");
+
+  // A redux theme draws no row fills and restyles the box inline, so every row shows the box.
+  assert.deepEqual(
+    await light(`---\nconfig:\n  look: classic\n  theme: redux\n---\n${styled}`, (name) => name.includes("ORDER")),
+    [
+      ["light", "#ffffff", "#4b61a1"],
+      ["light", "#ffffff", "#4b61a1"],
+      ["light", "#ffffff", "#4b61a1"],
+    ],
+  );
+
+  // Elsewhere the odd row keeps rowOdd and only the even row takes the fill, over the box.
+  assert.deepEqual(await light(`---\nconfig:\n  look: classic\n---\n${styled}`, (name) => name.includes("ORDER")), [
+    ["light", "#ffffff", "#4b61a1"],
+    ["light", "#ffffff", "#ffffff"],
+    ["light", "#ffffff", "#27428f"],
+  ]);
+
+  // An entity of one attribute has no even row.
+  const rows = (await analyze(entity)).surfaces.filter((s) => s.theme === "light" && s.name.startsWith("NOTE"));
+
+  assert.deepEqual(
+    rows.map((surface) => surface.name),
+    ["NOTE rowOdd"],
+  );
+});

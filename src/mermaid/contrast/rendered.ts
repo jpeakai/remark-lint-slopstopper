@@ -5,7 +5,7 @@ import type { LayoutEdge as Edge, LayoutData, LayoutNode as Node } from "../comp
 import { propertiesOf } from "../styling/properties.ts";
 import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
-import { isColourTheme, isHandDrawn, type Shadow, shaded, shadowOf, slotFill, slotPen } from "./look.ts";
+import { isColourTheme, isHandDrawn, isReduxTheme, type Shadow, shaded, shadowOf, slotFill, slotPen } from "./look.ts";
 import { drawsLabel, glyphColour, labelBackdrop } from "./node-shapes.ts";
 import type { TextSurface, ThemeVariables } from "./theme.ts";
 import type { HostColours } from "./viewer.ts";
@@ -306,25 +306,25 @@ function backdropReader(ctx: PaintContext, nodes: Map<string, RenderNode>) {
 
     seen.add(node.id);
 
-    const fill = nodeFill(node, ctx, properties(node));
+    const own = properties(node);
+    const fill =
+      isEntityBox(node, ctx) && !isHandDrawn(ctx.appearance) ? entityFill(node, ctx, own) : nodeFill(node, ctx, own);
 
     return shaded(fill, underlay(node, ctx, background(node.parentId, seen)), shadowUnder(node, ctx));
   };
 }
 
-const REDUX_THEMES = new Set(["redux", "redux-dark", "redux-color", "redux-dark-color"]);
-
-// Mermaid 12.4.0 draws a handDrawn entity over a solid copy of itself in the
-// theme's background, which a redux theme fills inline and Material's entity
-// rule otherwise refills with its canvas.
+// Mermaid 12.4.0 draws a handDrawn entity over a classic copy of itself in
+// the theme's background. A redux theme fills it inline; otherwise Material's
+// node rule refills the copy of an entity with attributes, measured in
+// Chromium, while an entity without any keeps the theme's background.
 function underlay(node: RenderNode, ctx: PaintContext, behind: string): string {
   if (ctx.kind !== "erDiagram" || isContainer(node) || !isHandDrawn(ctx.appearance)) {
     return behind;
   }
 
-  const solid = REDUX_THEMES.has(ctx.appearance.theme)
-    ? ctx.vars.background
-    : (ctx.host?.canvas ?? ctx.vars.background);
+  const hosted = isReduxTheme(ctx.appearance) || !node.attributes?.length ? undefined : ctx.host?.nodeFill;
+  const solid = hosted ?? ctx.vars.background;
 
   return compositeOver(solid, behind);
 }
@@ -379,7 +379,7 @@ function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: str
   }
 
   const own = properties(node);
-  const foreground = own.color ?? linkText(node, ctx) ?? defaultText(node, ctx);
+  const foreground = entityText(node, ctx) ?? own.color ?? linkText(node, ctx) ?? defaultText(node, ctx);
   const bg = labelBackground(node, ctx, own, background);
   const result: TextSurface[] = [
     {
@@ -403,15 +403,54 @@ function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: str
   return [...result, ...erRows(node, ctx, own, { foreground, background: bg })];
 }
 
-// Material repaints both ER row stripes with its node fill, and a colour
-// theme's palette rule, which reaches every path of the entity, outranks it.
+// An entity with attributes is Mermaid 12.4.0's erBox: an outer box, then a
+// rect per row over it, each drawn by rough.js as a fill path whose colour is
+// a presentation attribute. Once an authored style sets any shape property,
+// a redux theme writes every authored style inline, with !important, on
+// every path of the entity; any other theme writes only the stroke
+// properties on every path and the whole style on the even rows. Inline
+// fills beat every rule; the palette rule, then Material's .node path rule,
+// beat the attributes.
+const isEntityBox = (node: RenderNode, ctx: PaintContext): boolean =>
+  ctx.kind === "erDiagram" && !isContainer(node) && Boolean(node.attributes?.length);
+
+// The box's fill attribute is the authored fill, else mainBkg.
+function entityFill(node: RenderNode, ctx: PaintContext, own: Record<string, string>): string {
+  const inline = isReduxTheme(ctx.appearance) ? own.fill : undefined;
+
+  return inline ?? paletteFill(node, ctx) ?? ctx.host?.nodeFill ?? own.fill ?? ctx.vars.mainBkg;
+}
+
+// A row's fill attribute is the theme's rowOdd or rowEven. A theme that sets
+// neither, as the redux themes do, draws no row fill, so the row shows the box.
+function rowFill(node: RenderNode, ctx: PaintContext, own: Record<string, string>, even: boolean): string {
+  const themed = ctx.vars[even ? "rowEven" : "rowOdd"];
+
+  if (themed === undefined) {
+    return "transparent";
+  }
+
+  const inline = even || isReduxTheme(ctx.appearance) ? own.fill : undefined;
+
+  return inline ?? paletteFill(node, ctx) ?? ctx.host?.nodeFill ?? themed;
+}
+
+// Material's .nodeLabel p rule colours an entity's HTML text on the paragraph
+// itself, so the authored colour Mermaid writes on the span around it never
+// reaches the text.
+const entityText = (node: RenderNode, ctx: PaintContext): string | undefined =>
+  ctx.kind === "erDiagram" && !isContainer(node) && htmlLabels(ctx) ? ctx.host?.text : undefined;
+
+// The first row is odd; an entity of one attribute has no even row.
 function erRows(
   node: RenderNode,
   ctx: PaintContext,
   own: Record<string, string>,
   paint: { foreground: string; background: string },
 ): TextSurface[] {
-  const rows = isHandDrawn(ctx.appearance) ? handDrawnRows(node, ctx) : classicRows(node, ctx, own);
+  const rows = isHandDrawn(ctx.appearance)
+    ? handDrawnRows(node, ctx)
+    : [rowFill(node, ctx, own, false), rowFill(node, ctx, own, true)].slice(0, node.attributes?.length);
 
   return rows.map((fill, i) => ({
     name: `${node.label ?? node.id} ${i ? "rowEven" : "rowOdd"}`,
@@ -419,13 +458,6 @@ function erRows(
     background: compositeOver(fill, paint.background),
     line: directiveLine(node, ctx.directives),
   }));
-}
-
-function classicRows(node: RenderNode, ctx: PaintContext, own: Record<string, string>): string[] {
-  const slot = paletteFill(node, ctx);
-  const odd = slot ?? ctx.host?.nodeFill ?? ctx.vars.rowOdd;
-
-  return [odd, own.fill ?? slot ?? ctx.host?.nodeFill ?? ctx.vars.rowEven];
 }
 
 // A handDrawn row hatches in its own theme colour, which no palette, host or

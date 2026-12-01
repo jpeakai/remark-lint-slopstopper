@@ -9,6 +9,11 @@ import type { ThemeVariables } from "./theme.ts";
 // requirement its own palette slot; other themes paint every item alike.
 const COLOUR_THEMES = new Set(["redux-color", "redux-dark-color"]);
 
+// The redux family of themes, which Mermaid 12.4.0's shapes style apart.
+const REDUX_THEMES = new Set(["redux", "redux-dark", "redux-color", "redux-dark-color"]);
+
+export const isReduxTheme = (appearance: Appearance): boolean => REDUX_THEMES.has(appearance.theme);
+
 export const isColourTheme = (appearance: Appearance, vars: ThemeVariables): boolean =>
   COLOUR_THEMES.has(appearance.theme) && Array.isArray(vars.borderColorArray) && vars.borderColorArray.length > 0;
 

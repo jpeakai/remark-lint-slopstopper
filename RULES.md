@@ -249,6 +249,11 @@ The rule resolves each diagram's theme and look the way Mermaid does, from its f
 
 A colour theme (`redux-color` or `redux-dark-color`) fills each container, class, entity, requirement, participant and agentflow node kind from its palette.
 The `neo` look draws node and container shapes over a drop shadow, which shows through a translucent fill.
+A styled ER entity with attributes is measured as Mermaid 12.4 draws its box and rows:
+
+- under a redux theme, an authored fill covers the box and every row, and the rows draw no fill of their own
+- under any other theme, the fill covers the box and the even rows, while the odd rows keep `rowOdd`
+- an entity with one attribute has no even row
 Each flowchart label is measured on what its node shape paints under it:
 
 - a double circle fills two circles, so its label sits on the fill composited twice
@@ -371,7 +376,10 @@ It reaches these texts:
 - the last text of each C4 boundary and relationship group, and the C4 title
 
 On those families the host colours replace authored theme variables, as Material's stylesheet does.
-Colours from inline styles, class definitions and link styles still win over the host.
+Colours from inline styles, class definitions and link styles still win over the host, with two ER exceptions:
+
+- Material colours an entity's HTML text on the paragraph itself, so it stays `text` whatever colour a style sets.
+- Outside the redux themes, an authored entity fill reaches the box and odd rows only as an attribute, so `nodeFill` replaces it there and it shows on the even rows alone.
 Material repaints every sequence `box` and `rect` with its node fill, and translucent fills are composited before measuring.
 Class and sequence arrowheads keep the theme's line colour, because Material's marker rules do not reach them.
 

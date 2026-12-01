@@ -4,7 +4,7 @@ import { readFile, stat } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, resolve } from "node:path";
-import { after, before, test } from "node:test";
+import { after, before, test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 import Color from "colorjs.io";
@@ -39,6 +39,24 @@ const SITE = join(ROOT, "tmp", "site");
 const PREFIX = "/remark-lint-slopstopper/";
 const GITHUB_CSS = join(ROOT, "examples", "scripts", "browser", "fixtures", "github-viewer.css");
 const executablePath = process.env.CHROME_PATH;
+
+// CI runs this file's tests across parallel jobs: RENDER_SHARD=k/n registers
+// every nth test in declaration order, starting at the kth. Unset, it
+// registers them all.
+const SHARD = (process.env.RENDER_SHARD ?? "1/1").match(/^(\d+)\/(\d+)$/);
+
+if (!SHARD || Number(SHARD[1]) < 1 || Number(SHARD[1]) > Number(SHARD[2])) {
+  throw new Error(`RENDER_SHARD must be k/n with 1 <= k <= n, not ${process.env.RENDER_SHARD}`);
+}
+
+const [shard, shards] = [Number(SHARD[1]), Number(SHARD[2])];
+let declared = 0;
+
+function test(name: string, fn: () => Promise<void>): void {
+  if (declared++ % shards === shard - 1) {
+    nodeTest(name, fn);
+  }
+}
 
 // A page of the built site that Material renders Mermaid on.
 const MATERIAL_PAGE = "src/rules/";
@@ -255,6 +273,7 @@ const TRANSLUCENT: Record<string, string> = {
   "gantt translucent":
     "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
   ...shapeFixtures(),
+  ...entityStyleFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
@@ -310,6 +329,40 @@ function shapeFixtures(): Record<string, string> {
       `${head}${rows([...oneLayer.map(fill("blue")), ["dbl-circ", look === "handDrawn" ? "solid" : "rust"]])}\n${fills}`;
     fixtures[`flowchart off-fill translucent ${look}`] =
       `${head}  subgraph box[Box]\n${offRows}\n  end\n  style box fill:#0f766e99\n${fills}`;
+  }
+
+  return fixtures;
+}
+
+// ER entities styled by a style statement and by a classDef, with fills at
+// 80% opacity and a text colour, in each look: under the viewer's own theme
+// (GitHub's default or dark, Material's ER default redux-color), and under
+// default and redux set in front matter. Entities with attributes have odd
+// and even rows; one has none, and one sets only its stroke and colour. SVG
+// text, drawn with htmlLabels off, is measured on the entities alone.
+function entityStyleFixtures(): Record<string, string> {
+  const styled = [
+    "  ORDER {\n    string id\n    int total\n    string note\n  }",
+    "  LINE {\n    string sku\n    int qty\n  }",
+    "  NOTE {\n    string text\n  }",
+    "  style ORDER fill:#1e3a8acc,color:#ffffff",
+    "  style NOTE stroke:#7c2d12,color:#7c2d12",
+    "  classDef rust fill:#7c2d12cc,color:#fef3c7",
+    "  class LINE,SHIP rust",
+  ];
+  const relations = ["  ORDER ||--o{ LINE : contains", "  LINE }o--|| SHIP : ships", "  ORDER ||--|| NOTE : has"];
+  const body = ["erDiagram", ...relations, ...styled].join("\n");
+  const entities = ["erDiagram", "  SHIP", ...styled].join("\n");
+  const fixtures: Record<string, string> = {};
+
+  for (const look of ["classic", "neo", "handDrawn"]) {
+    for (const theme of ["viewer", "default", "redux"]) {
+      const themed = theme === "viewer" ? "" : `  theme: ${theme}\n`;
+
+      fixtures[`erDiagram entity style ${theme} ${look}`] = `---\nconfig:\n  look: ${look}\n${themed}---\n${body}`;
+      fixtures[`erDiagram entity style svg text ${theme} ${look}`] =
+        `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n${themed}---\n${entities}`;
+    }
   }
 
   return fixtures;
