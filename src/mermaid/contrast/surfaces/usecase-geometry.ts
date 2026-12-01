@@ -1,7 +1,8 @@
-import { textWidth, wrappedLines } from "./text-extent.ts";
+import { type Face, inkOf, textWidth, wrappedLines } from "./text-extent.ts";
 
 // Where Mermaid 12.4.0 draws a use case's label against its body, bounded
-// rather than measured: text is no wider than textWidth allows. An HTML label
+// rather than measured: text is no wider than textWidth allows, and a short
+// SVG label no wider than its ink in the faces its font stack names. An HTML label
 // is centred in its body, which Mermaid sizes from it, so its glyphs never
 // leave the body's box. An SVG label starts at the body's centre and runs
 // right, so a label wider than half the body runs past its edge. A business
@@ -42,6 +43,9 @@ export interface LabelSpec {
   // The usecase config's wrappingWidth and minNodeWidth.
   wrap: number;
   minWidth: number;
+
+  // The faces an SVG label may be drawn in, when its font stack names them.
+  faces?: Face[] | undefined;
 }
 
 // A use case ellipse pads its label by twice half its padding of 20. A
@@ -63,7 +67,10 @@ const HTML_PITCH = 1.5;
 // SVG line leaves no more than this unused at each line's end.
 const WIDEST = 1.2;
 
+// An HTML label breaks at each <br>; an SVG label draws one as text, and
+// breaks only where Mermaid folds a stereotype above it.
 const segmentsOf = (text: string): string[] => text.split(/<br\s*\/?>|\n/i);
+const svgSegmentsOf = (text: string): string[] => text.split("\n");
 
 // How many lines an SVG label takes: it wraps at spaces, and breaks a word
 // too wide for a line wherever it must.
@@ -89,7 +96,7 @@ interface Block {
 
 // An SVG label's lines are never wider than the wrapping width.
 function svgBlock(text: string, size: number, wrap: number): Block {
-  const segments = segmentsOf(text);
+  const segments = svgSegmentsOf(text);
   const lines = segments.reduce((sum, segment) => sum + svgLines(segment, size, wrap), 0);
 
   return {
@@ -123,12 +130,17 @@ const centred = (width: number, height: number): Box => ({
 // one ellipse, the stereotype centred above the label, and the ellipse sized
 // for both. Mermaid places an SVG label by its size in the root font, from its
 // top left corner, then its class draws it in the use case font, which grows
-// it from that corner only when the use case font is the larger.
+// it from that corner only when the use case font is the larger. An SVG
+// stereotype wraps at the wrapping width; an HTML one does not.
 function businessLabel(spec: LabelSpec): BodyLabel {
   const size = spec.html ? spec.labelSize : spec.rootSize;
   const label = spec.html ? htmlBlock(spec.label, size, spec.wrap) : svgBlock(spec.label, size, spec.wrap);
   const stereotype = spec.stereotype
-    ? svgBlock(`«${spec.stereotype}»`, Math.max(spec.rootSize, spec.labelSize), Number.POSITIVE_INFINITY)
+    ? svgBlock(
+        `«${spec.stereotype}»`,
+        Math.max(spec.rootSize, spec.labelSize),
+        spec.html ? Number.POSITIVE_INFINITY : spec.wrap,
+      )
     : { width: 0, height: 0 };
   const width = Math.max(label.width, spec.minWidth, stereotype.width);
   const height = label.height + stereotype.height + (spec.stereotype ? BUSINESS_GAP : 0);
@@ -157,6 +169,42 @@ function businessLabel(spec: LabelSpec): BodyLabel {
   };
 }
 
+// The ink of a short SVG label, one line no wider than the minimum width in
+// any face its font stack may draw it in, so its body is the minimum width
+// and only as tall as the face's line. Mermaid centres the line's box, the
+// face's ascent and descent each rounded to a whole unit, on the body, and
+// draws its baseline an em below the box's top. Each character's ink is
+// bounded in every face, from the line's start, which kerning may pull it
+// back towards, and the body by the smallest line any face draws.
+function shortSvgLabel(spec: LabelSpec, faces: Face[]): BodyLabel | undefined {
+  const size = spec.rootSize;
+  const runs = faces.map((of) => ({ of, run: inkOf(spec.label, size, of) }));
+  const fits = runs.every(({ run }) => run && run.advance <= Math.min(spec.wrap, spec.minWidth));
+
+  if (spec.stereotype || !fits) {
+    return;
+  }
+
+  const line = (of: Face) => ((of.ascent + of.descent) / 1000) * size;
+  const glyphs = runs.flatMap(({ of, run }) =>
+    (run?.ink ?? []).map((ink) => ({
+      left: Math.min(0, ink.left),
+      right: ink.right,
+      top: size - (line(of) + 1) / 2 + ink.top,
+      bottom: size - (line(of) - 1) / 2 + ink.bottom,
+    })),
+  );
+  const half = Math.min(...faces.map(line)) / 2 - 0.5;
+
+  if (spec.shape === "rect") {
+    const [across, down] = spec.look === "neo" ? RECT_PADDING.neo : RECT_PADDING.otherwise;
+
+    return { form: "rect", rx: spec.minWidth / 2 + across, ry: half + down, glyphs };
+  }
+
+  return { form: "ellipse", rx: spec.minWidth / 2 + ELLIPSE_PADDING, ry: half + ELLIPSE_PADDING, glyphs };
+}
+
 // The body and its label's glyph bound. An ellipse or rectangle folds its
 // stereotype into the label as a first line.
 export function bodyLabel(spec: LabelSpec): BodyLabel {
@@ -164,7 +212,13 @@ export function bodyLabel(spec: LabelSpec): BodyLabel {
     return businessLabel(spec);
   }
 
-  const text = spec.stereotype ? `«${spec.stereotype}»<br/>${spec.label}` : spec.label;
+  const short = !spec.html && spec.faces ? shortSvgLabel(spec, spec.faces) : undefined;
+
+  if (short) {
+    return short;
+  }
+
+  const text = spec.stereotype ? `«${spec.stereotype}»\n${spec.label}` : spec.label;
   const block = spec.html ? htmlBlock(text, spec.labelSize, spec.wrap) : svgBlock(text, spec.rootSize, spec.wrap);
   const width = Math.max(block.width, spec.minWidth);
   const glyphs = centred(block.width, block.height);
