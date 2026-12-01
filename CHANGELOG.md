@@ -70,6 +70,11 @@ Anything under `Unreleased` is on `main` but not yet released.
 - The console shape's `>_` glyph is measured in the theme's node border colour.
 - A `note` or `composite` shape in a flowchart is measured as the flowchart paints it, and a composite ignores a `style` statement as Mermaid does.
 - `mkdocs-material`: a business use case's stereotype is measured in Material's label colour.
+- A styled ER entity is measured as Mermaid 12.4 paints it.
+  Under a redux theme its rows show the authored fill once, over the box, and no longer report an error.
+  An entity of one attribute no longer reports an even row it does not draw.
+- `mkdocs-material`: ER entity text is measured in Material's label colour, which replaces an authored colour.
+  Outside the redux themes Material's node fill replaces an authored entity fill on the box and odd rows.
 
 ## 0.2.2 - 2026-12-01
 
