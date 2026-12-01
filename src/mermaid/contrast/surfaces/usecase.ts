@@ -118,7 +118,8 @@ const tableSurfaces: NodeSurfaces = (node, scene, text, add) => {
 };
 
 // A use case's stereotype keeps the theme's text colour, which its own rule
-// sets on it directly.
+// sets on the span folded into the label. A business use case draws the
+// stereotype as a label of its own, which takes the label's colour.
 const bodySurfaces: NodeSurfaces = (node, scene, text, add) => {
   const { vars: v } = scene.ctx;
   const backdrop = bodyBackdrop(node, scene);
@@ -126,7 +127,9 @@ const bodySurfaces: NodeSurfaces = (node, scene, text, add) => {
   add(label(node), text ?? v.primaryTextColor, backdrop);
 
   if (node.stereotype) {
-    add(`${label(node)} stereotype`, v.primaryTextColor, backdrop);
+    const own = node.shape === "usecaseBusiness" ? text : undefined;
+
+    add(`${label(node)} stereotype`, own ?? v.primaryTextColor, backdrop);
   }
 };
 

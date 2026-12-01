@@ -6,6 +6,7 @@ import { propertiesOf } from "../styling/properties.ts";
 import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
 import { isColourTheme, type Shadow, shaded, shadowOf, slotFill } from "./look.ts";
+import { drawsLabel, glyphColour, labelBackdrop } from "./node-shapes.ts";
 import type { TextSurface, ThemeVariables } from "./theme.ts";
 import type { HostColours } from "./viewer.ts";
 
@@ -47,10 +48,18 @@ const SUPPORTED_PROPERTIES = new Set([
   "ry",
 ]);
 const isContainer = (node: RenderNode): boolean => node.isGroup && node.shape !== "noteGroup";
-const isNote = (node: RenderNode): boolean => node.shape === "note";
+
+// A class or state note. A flowchart draws the note shape as an ordinary node,
+// whose fill and text follow the node rules.
+const isNote = (node: RenderNode, ctx: PaintContext): boolean => node.shape === "note" && ctx.kind !== "flowchart";
+
+// The composite shape, placed as a flowchart node, never reads the node's
+// style statements; only its classes reach it, through their stylesheet rules.
+const classesOnly = (node: RenderNode): boolean => node.shape === "composite" && !node.isGroup;
 
 function properties(node: RenderNode): Record<string, string> {
-  const result = propertiesOf([...(node.cssCompiledStyles ?? []), ...(node.styles ?? []), ...(node.cssStyles ?? [])]);
+  const authored = classesOnly(node) ? [] : [...(node.styles ?? []), ...(node.cssStyles ?? [])];
+  const result = propertiesOf([...(node.cssCompiledStyles ?? []), ...authored]);
   const unsupported = Object.keys(result).filter((key) => !SUPPORTED_PROPERTIES.has(key));
 
   if (unsupported.length) {
@@ -66,7 +75,7 @@ function properties(node: RenderNode): Record<string, string> {
 function hostFill(node: RenderNode, ctx: PaintContext): string | undefined {
   const { host } = ctx;
 
-  if (!host || (isNote(node) && ctx.kind === "classDiagram")) {
+  if (!host || (isNote(node, ctx) && ctx.kind === "classDiagram")) {
     return;
   }
 
@@ -94,7 +103,7 @@ function defaultFill(node: RenderNode, ctx: PaintContext): string {
     return hosted;
   }
 
-  if (isNote(node)) {
+  if (isNote(node, ctx)) {
     return ctx.vars.noteBkgColor;
   }
 
@@ -130,7 +139,7 @@ const linkText = (node: RenderNode, ctx: PaintContext): string | undefined =>
 
 // Material's label colour reaches state notes, but class notes keep the theme.
 function defaultText(node: RenderNode, ctx: PaintContext): string {
-  if (isNote(node)) {
+  if (isNote(node, ctx)) {
     return ctx.host && ctx.kind === "stateDiagram" ? ctx.host.text : ctx.vars.noteTextColor;
   }
 
@@ -255,12 +264,21 @@ function backdropReader(ctx: PaintContext, nodes: Map<string, RenderNode>) {
   };
 }
 
-function stateTitleBackground(
+// The colour under a node's label. A flowchart shape may fill more than one
+// layer under it or set it off its fill, and a composite state's label sits
+// on its title strip.
+function labelBackground(
   node: RenderNode,
   ctx: PaintContext,
   own: Record<string, string>,
   background: (id?: string) => string,
 ): string {
+  if (ctx.kind === "flowchart" && !isContainer(node)) {
+    const fill = own.fill ?? defaultFill(node, ctx);
+
+    return labelBackdrop(node.shape, fill, background(node.parentId), shadowUnder(node, ctx));
+  }
+
   if (ctx.kind !== "stateDiagram" || !isContainer(node)) {
     return background(node.id);
   }
@@ -275,21 +293,27 @@ function stateTitleBackground(
 }
 
 function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: string) => string): TextSurface[] {
-  if (node.shape === "noteGroup") {
+  if (node.shape === "noteGroup" || (ctx.kind === "flowchart" && !drawsLabel(node.shape))) {
     return [];
   }
 
   const own = properties(node);
   const foreground = own.color ?? linkText(node, ctx) ?? defaultText(node, ctx);
-  const bg = stateTitleBackground(node, ctx, own, background);
+  const bg = labelBackground(node, ctx, own, background);
   const result: TextSurface[] = [
     {
-      name: isNote(node) ? `note ${node.id}` : node.id,
+      name: isNote(node, ctx) ? `note ${node.id}` : node.id,
       foreground,
       background: bg,
       line: directiveLine(node, ctx.directives),
     },
   ];
+
+  const glyph = ctx.kind === "flowchart" ? glyphColour(node.shape, ctx.vars) : undefined;
+
+  if (glyph) {
+    result.push({ name: `${node.id} glyph`, foreground: glyph, background: bg, line: result[0]?.line });
+  }
 
   if (ctx.kind !== "erDiagram" || !node.attributes?.length) {
     return result;

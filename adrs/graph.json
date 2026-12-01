@@ -750,6 +750,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0052",
+        "label": "0052",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md",
+        "title": "A flowchart label is measured on the backdrop its shape paints under it, and a shape that drops its label measures no text",
+        "description": "Each flowchart shape's Label Backdrop is modelled and verified in Chromium",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, viewer"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0002-depended_on_by-SLOP-0012",
         "source": "SLOP-0002",
         "target": "SLOP-0012",
@@ -1720,6 +1733,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0046-see_also-SLOP-0052",
+        "source": "SLOP-0046",
+        "target": "SLOP-0052",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the flowchart shape backdrops are verified against browser paint in fixtures of their own"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0046-extended_by-SLOP-0048",
         "source": "SLOP-0046",
         "target": "SLOP-0048",
@@ -1800,6 +1823,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0048-extended_by-SLOP-0052",
+        "source": "SLOP-0048",
+        "target": "SLOP-0052",
+        "label": "extended by",
+        "relation": "extended_by",
+        "note": "each flowchart shape's paint under its label is modelled there"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0048-extended_by-SLOP-0050",
         "source": "SLOP-0048",
         "target": "SLOP-0050",
@@ -1846,6 +1879,26 @@
         "label": "extends",
         "relation": "extends",
         "note": "Venn style statements and positioned text, left to issue #54 there, are now in the audit"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0052-extends-SLOP-0048",
+        "source": "SLOP-0052",
+        "target": "SLOP-0048",
+        "label": "extends",
+        "relation": "extends",
+        "note": "the per-family appearance modelled for Mermaid 12.4 now covers each flowchart shape's paint under its label"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0052-see_also-SLOP-0046",
+        "source": "SLOP-0052",
+        "target": "SLOP-0046",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "the shape backdrops are verified against browser paint like every other surface"
       }
     }
   ],
