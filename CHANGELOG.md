@@ -41,11 +41,15 @@ Anything under `Unreleased` is on `main` but not yet released.
   It is measured over any node it crosses, and on `mkdocs-material` in the colours Material paints Sankey nodes and its last label.
 - A Sankey diagram with a circular flow is reported as a Render Failure under `mermaid/parse-diagram-unparseable`, since Mermaid draws an error instead, rather than as unauditable.
 - A Sankey `themeCSS` other than the normal-blend recipe is reported as custom `themeCSS` out of scope.
+- Venn labels are placed with Mermaid's own venn.js layout and measured on every region their glyphs may reach.
+  A label inside a circle drawn after it is measured through that circle's fill, and each circle takes its palette colour in drawing order.
+  Some Venn diagrams that passed before now fail.
 
 ### Added
 
 - A diagram comparison measured with the `mkdocs-material` profile, linked from RULES.md.
 - Use case and agentflow diagrams, new in Mermaid 12, are measured for complexity and contrast on both viewer profiles.
+- Venn `style` statements and positioned `text` are measured, including text on an overlap, instead of being reported as unauditable.
 - Timelines in the redux themes, and in the `neo` look, are measured in the colours those renderers paint instead of being reported as unauditable.
 - Sequence and ER diagrams in the colour themes are measured instead of being reported as unauditable.
 - Every Sankey diagram that renders is measured instead of being reported as unauditable.

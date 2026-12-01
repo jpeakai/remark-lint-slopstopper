@@ -40,6 +40,8 @@ flowchart LR
     ASC["Audit Scope"]:::rule
     PSL["Palette Slot"]:::info
     RFL["Render Failure"]:::info
+    PTX["Positioned Text"]:::info
+    VRG["Venn Region"]:::info
 
     MNT -- states --> REQ
     REQ -- binds --> AGT
@@ -68,6 +70,8 @@ flowchart LR
     APP -- assigns --> PSL
     ASC -- bounds --> SFA
     RFL -- is reported as --> DIG
+    PTX -- sits on --> VRG
+    VRG -- backs --> SFA
 
     linkStyle default color:#0f172a
 
@@ -182,6 +186,12 @@ Under `redux-color` each slot has its own light fill, which outranks a viewer's 
 An approved change of a diagram example to another Mermaid family that keeps every label, relationship, order and number of the original.
 Each one is listed with its reason and fact check in [translations.yml](../examples/translations.yml).
 
+## Positioned Text
+
+Text a Venn diagram attaches to a set or an overlap with a `text` statement, such as `text Mobile "app only"`.
+Mermaid draws it after every area, centred in a cell over the area of those sets.
+A long word may overflow into a neighbouring Venn Region.
+
 ## Render Failure
 
 A diagram that parses but that Mermaid's renderer cannot draw, so readers see an error in its place.
@@ -226,6 +236,11 @@ It is run by `bun run validate:examples` and by the repair runner, from [`strict
 The theme-by-theme list of text surfaces Mermaid paints in one diagram, with each foreground, background and source line.
 Styling it cannot model is listed explicitly instead of guessed.
 Mermaid policies read it and own their thresholds; [`analyzeSurfaces`](../src/mermaid/contrast/analysis.ts) builds it.
+
+## Venn Region
+
+The part of a Venn diagram inside exactly one combination of circles, with the outlines and styled intersection fills over it.
+Venn text is measured on every Venn Region its glyphs may reach, through every fill drawn after it.
 
 ## Viewer Profile
 

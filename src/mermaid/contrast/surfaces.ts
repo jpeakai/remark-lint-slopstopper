@@ -86,7 +86,7 @@ export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[]
   }
 
   const out: TextSurface[] = [];
-  const add: AddSurface = (name, foreground, background = ctx.page) => {
+  const add: AddSurface = (name, foreground, background = ctx.page, line) => {
     if (/<[^>]+\b(?:style|color|bgcolor|fill)\s*=/i.test(name)) {
       throw new Error("inline HTML label styles are out of scope");
     }
@@ -99,6 +99,7 @@ export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[]
       name,
       foreground,
       background: compositeOver(background, ctx.page),
+      ...(line === undefined ? {} : { line }),
     });
   };
 

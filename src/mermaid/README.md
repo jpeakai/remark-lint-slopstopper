@@ -135,6 +135,10 @@ Sequence diagrams have an ordered message model for participant groups, frames, 
 [`contrast/sequence-model.ts`](contrast/sequence-model.ts) places each label over the participant columns it spans: a group's fill, the page gap between groups, or the page beside an edge participant.
 Rect fills composite over that region in statement order.
 
+Venn diagrams have a layout model in [`contrast/surfaces/venn-geometry.ts`](contrast/surfaces/venn-geometry.ts), which repeats Mermaid's venn.js layouts for circles, region labels and Positioned Text cells.
+[`contrast/surfaces/regions.ts`](contrast/surfaces/regions.ts) measures each text on every Venn Region under a bound on its glyphs, from [`contrast/surfaces/text-extent.ts`](contrast/surfaces/text-extent.ts), through every fill drawn after it.
+[`venn.test.ts`](../../examples/scripts/browser/venn.test.ts) checks that layout and those bounds against Chromium; re-run it on every Mermaid bump.
+
 Lifelines and message lines are exposed as Connector surfaces, which the text policy ignores.
 Graph edges become Connectors in [`contrast/rendered.ts`](contrast/rendered.ts), over every container between each end and their closest shared container.
 An unmodelled Connector is scoped to the connector policy, so it never blocks the text audit.

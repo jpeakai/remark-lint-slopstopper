@@ -86,6 +86,34 @@ test("a state classDef's statement holds only the styles it added", async () => 
   ]);
 });
 
+test("a Venn style statement styles the region its sorted targets key, or a text by its id", async () => {
+  const result = await readStyles(
+    [
+      "venn-beta",
+      "set A: 10",
+      "set B: 10",
+      "union A,B: 2",
+      'text A note["x"]',
+      "style B,A fill:rgba(0, 255, 0, 0.5), color:#123456",
+      "style note color:#ffffff",
+      "style A,B color:#000000",
+    ].join("\n"),
+  );
+
+  assert.deepEqual(result, {
+    directives: [
+      {
+        kind: "style",
+        selector: "A|B",
+        properties: { fill: "rgba(0, 255, 0, 0.5)", color: "#000000" },
+        line: 6,
+      },
+      { kind: "style", selector: "note", properties: { color: "#ffffff" }, line: 7 },
+    ],
+    unmodelled: [],
+  });
+});
+
 test("every flowchart and state alias shares one reader", () => {
   assert.equal(READERS["flowchart-v2"], READERS.flowchart);
   assert.equal(READERS["flowchart-elk"], READERS.flowchart);

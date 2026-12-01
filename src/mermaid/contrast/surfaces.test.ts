@@ -90,22 +90,6 @@ test("Venn single-set labels use renderer-derived colors instead of the intersec
   assert.deepEqual(await analyzeMermaid(source, TEXT_ONLY), []);
 });
 
-test("unsupported Venn style statements remain explicit errors", async () => {
-  const source = "```mermaid\nvenn-beta\nset A: 10\nstyle A fill:#ffffff,color:#ffffff,fill-opacity:1\n```";
-
-  const findings = await analyzeMermaid(source, TEXT_ONLY);
-
-  assert.equal(findings.length, 1);
-  assert.match(findings[0]?.message ?? "", /cannot be audited.*style statements/);
-});
-test("Venn text placed on a set remains an explicit error", async () => {
-  const source = '```mermaid\nvenn-beta\nset Mobile: 70\nset Web: 65\ntext Mobile "app only"\n```';
-
-  const findings = await analyzeMermaid(source, TEXT_ONLY);
-
-  assert.equal(findings.length, 1);
-  assert.match(findings[0]?.message ?? "", /cannot be audited: Venn positioned text overlap is not modeled/);
-});
 test("treemap class color and fill apply to rendered labels", async () => {
   const body = 'treemap-beta\n"Root":::bad\n  "Leaf":10:::bad\nclassDef bad fill:#ffffff,color:#ffffff';
 
