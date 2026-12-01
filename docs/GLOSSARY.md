@@ -39,6 +39,7 @@ flowchart LR
     APP["Appearance"]:::info
     ASC["Audit Scope"]:::rule
     PSL["Palette Slot"]:::info
+    RFL["Render Failure"]:::info
 
     MNT -- states --> REQ
     REQ -- binds --> AGT
@@ -66,6 +67,7 @@ flowchart LR
     APP -- shapes --> SFA
     APP -- assigns --> PSL
     ASC -- bounds --> SFA
+    RFL -- is reported as --> DIG
 
     linkStyle default color:#0f172a
 
@@ -180,6 +182,12 @@ Under `redux-color` each slot has its own light fill, which outranks a viewer's 
 An approved change of a diagram example to another Mermaid family that keeps every label, relationship, order and number of the original.
 Each one is listed with its reason and fact check in [translations.yml](../examples/translations.yml).
 
+## Render Failure
+
+A diagram that parses but that Mermaid's renderer cannot draw, so readers see an error in its place.
+A Sankey diagram with a circular flow is one.
+It is reported by the parse Diagnostic, `mermaid/parse-diagram-unparseable`, never as unauditable.
+
 ## Requirement
 
 Something the Maintainer has stated the project must do or must never do.
@@ -199,6 +207,7 @@ The identifier lists and the fix order derive from it, and it fails to typecheck
 
 The filled band a Sankey diagram draws for one flow, with a width proportional to its volume.
 A Ribbon is painted over the node labels it crosses, so text contrast measures those labels through it.
+Natively it multiplies the colour channels under it at half opacity, and by default its colour runs as a gradient from its source node's colour to its target's.
 Ribbons are not Connectors.
 
 ## Split Plan

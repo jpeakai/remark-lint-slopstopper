@@ -77,7 +77,7 @@ Prose-only configurations do not initialise Mermaid or install its browser globa
 [`types.ts`](../src/types.ts) defines common options, diagnostics and edits.
 The [Rule Registry](../src/rules/index.ts) lists every Rule Definition, and derives the policy identifiers and the order automatic edits land in.
 The [Rule Definition map](../src/rules/README.md) explains the interfaces.
-Mermaid parse failures are supporting diagnostics, not a separate configurable policy.
+Mermaid parse failures and Render Failures are supporting diagnostics, not a separate configurable policy.
 
 ## Configuration and dispatch
 
@@ -92,7 +92,7 @@ A policy can therefore defer to another one, as the comma list rules defer to th
 The Mermaid orchestrator loads on first use only, through one shared import, because loading Mermaid installs browser globals.
 
 [`findingsForRule`](../src/diagnostics.ts) keeps the rule's own Diagnostics.
-A Mermaid parse failure is reported once and re-attributed to each enabled Mermaid policy as `Cannot evaluate`.
+A Mermaid parse failure or Render Failure is reported once and re-attributed to each enabled Mermaid policy as `Cannot evaluate`.
 The adapter emits every finding as a fatal remark message, then native lint comments remove suppressed ones before any edit is chosen.
 
 [`plugin.test.ts`](../src/remark/plugin.test.ts) covers enabled and disabled settings, suppression and parse attribution.
