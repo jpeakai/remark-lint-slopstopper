@@ -10,6 +10,7 @@ import { loadBudgets } from "./budgets.ts";
 import { loadTranslations } from "./families.ts";
 import { diagramDir, ownedOutput } from "./paths.ts";
 import { exampleNames, renderExamples, resolveBrowser } from "./render.ts";
+import { byProfile, type ViewerOptions, viewerProfiles } from "./viewers.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -27,20 +28,38 @@ Options:
   --out DIR   Where acceptance records and renders go (default: tmp/acceptance)
   -h, --help  Show this help and exit`;
 
-// The selected comparisons as one document must report what each reports alone.
-async function combinedProblems(names: readonly string[]): Promise<string[]> {
+// The selected comparisons sharing a Viewer Profile, as one document, must
+// report what each reports alone.
+async function combinedProblems(
+  names: readonly string[],
+  viewers: Readonly<Record<string, ViewerOptions>>,
+): Promise<string[]> {
+  const problems: string[] = [];
+
+  for (const group of byProfile(names, viewers)) {
+    problems.push(...(await groupProblems(group.names, group.options)));
+  }
+
+  return problems;
+}
+
+async function groupProblems(names: readonly string[], viewer: ViewerOptions): Promise<string[]> {
   const sources = await Promise.all(
     names.map((name) => readFile(join(diagramDir(ROOT, name), "diagram-fixed.md"), "utf8")),
   );
   const combined = sources.join("\n\n");
-  const together = await analyzeMermaid(combined, { rules: MERMAID_RULES });
+  const together = await analyzeMermaid(combined, { rules: MERMAID_RULES, ...viewer });
   const problems: string[] = [];
   let start = 0;
 
   for (const [index, name] of names.entries()) {
     const source = sources[index] ?? "";
     const end = start + source.length + 2;
-    const alone = (await analyzeMermaid(source, { rules: MERMAID_RULES })).map((f) => [f.message, f.start, f.end]);
+    const alone = (await analyzeMermaid(source, { rules: MERMAID_RULES, ...viewer })).map((f) => [
+      f.message,
+      f.start,
+      f.end,
+    ]);
     const mine = together
       .filter((finding) => finding.start >= start && finding.start < end)
       .map((finding) => [finding.message, finding.start - start, finding.end - start]);
@@ -94,6 +113,7 @@ async function main(): Promise<void> {
     translations: loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8")),
     renders,
     site: values.site,
+    viewers: await viewerProfiles(ROOT),
   };
   const records: AcceptanceRecord[] = [];
 
@@ -109,7 +129,7 @@ async function main(): Promise<void> {
     }
   }
 
-  const combined = await combinedProblems(names);
+  const combined = await combinedProblems(names, context.viewers);
 
   await writeFile(
     join(out, "acceptance.json"),

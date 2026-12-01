@@ -10,6 +10,10 @@ Each remaining diagram finding must fit the example's Finding Budget in [finding
 A finding without a budget, or over its allowance, fails the package checks; fewer findings pass.
 Every comparison currently passes Strict Validation, which allows no budget at all; `bun run check` runs it.
 
+Each comparison is measured with the default `github` Viewer Profile unless [viewer-profiles.yml](viewer-profiles.yml) names another.
+A `mkdocs-material` entry records this site's Host Anchors, and the render tests fail when they drift from the built site.
+The site draws such a comparison with Material's own Mermaid renderer.
+
 A comparison keeps its original's diagram family.
 A Portable Translation to another family needs an entry in [translations.yml](translations.yml).
 Its fact check must find every label, relationship, order and number of the original.
@@ -54,6 +58,7 @@ See the [runner guide](scripts/README.md) to select a local copy of that skill.
 | venn | Buyer channel overlap | [Before](diagrams/29-venn--buyer-channel-overlap--set-intersection-labels/diagram.md) | [After](diagrams/29-venn--buyer-channel-overlap--set-intersection-labels/diagram-fixed.md) |
 | stateDiagram | Legacy payment lifecycle | [Before](diagrams/30-stateDiagram--legacy-payment-lifecycle--state-diagram-labels/diagram.md) | [After](diagrams/30-stateDiagram--legacy-payment-lifecycle--state-diagram-labels/diagram-fixed.md) |
 | stateDiagram | Reservation lifecycle | [Before](diagrams/31-stateDiagram--reservation-lifecycle--composite-state-surfaces/diagram.md) | [After](diagrams/31-stateDiagram--reservation-lifecycle--composite-state-surfaces/diagram-fixed.md) |
+| sequenceDiagram | Warehouse pick confirmation, on Material | [Before](diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/diagram.md) | [After](diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/diagram-fixed.md) |
 
 The [grouped-sequence original](sequence-box-contrast.md) and [comparison](sequence-box-contrast-fixed.md) exercise participant backgrounds and message gaps.
 Runnable remark configurations and `sample.md` demonstrate this package's public entry points.

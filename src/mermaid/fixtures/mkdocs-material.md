@@ -19,8 +19,17 @@ flowchart LR
 sequenceDiagram
   participant Cart
   participant Payment
-  Cart->>Payment: authorise card
+  Cart->Payment: authorise card
   Note over Payment: holds funds
+```
+
+## Failing: sequence arrowheads keep the theme on the dark palette
+
+```mermaid
+sequenceDiagram
+  participant Cart
+  participant Payment
+  Cart->>Payment: authorise card
 ```
 
 ## Failing: sequence frame labels in the accent colour
@@ -34,11 +43,11 @@ sequenceDiagram
   end
 ```
 
-## Failing: a light pie on the dark palette
+## Failing: a light radar on the dark palette
 
 ```mermaid
-pie
-  title Orders
-  "Kept": 3
-  "Returned": 1
+radar-beta
+  title Capability
+  axis speed["Speed"], cost["Cost"], reach["Reach"]
+  curve now["Now"]{3,4,3}
 ```

@@ -17,6 +17,11 @@ const LINE = {
 
 const PLACEMENT = { LEFTOF: 0, RIGHTOF: 1, OVER: 2 } as const;
 
+// Message types whose arrowhead or crosshead marker Mermaid's own CSS fills
+// with the theme's signalColor: solid, dotted, both crosses and both
+// bidirectional arrows.
+const THEMED_HEADS = new Set([0, 1, 3, 4, 33, 34]);
+
 const FRAME_STARTS = new Set([10, 12, 15, 19, 27, 30, 32]);
 const FRAME_ENDS = new Set([11, 14, 16, 21, 29, 31]);
 
@@ -47,6 +52,7 @@ interface SequenceLabels {
   frameTexts: SequenceBackdrop[];
   numbers: SequenceBackdrop[];
   messageLines: SequenceBackdrop[];
+  arrowheads: SequenceBackdrop[];
 }
 
 export interface SequenceFeatures extends SequenceLabels {
@@ -177,6 +183,7 @@ class LabelReader {
     frameTexts: [],
     numbers: [],
     messageLines: [],
+    arrowheads: [],
   };
 
   readonly unmeasurable: { selector: string; reason: string }[] = [];
@@ -260,6 +267,10 @@ class LabelReader {
 
     this.touch(positions);
     this.labels.messageLines.push(this.backdrop(regions));
+
+    if (THEMED_HEADS.has(record.type ?? -1)) {
+      this.labels.arrowheads.push(this.backdrop(regions));
+    }
 
     if (typeof record.message === "string" && record.message.trim()) {
       this.labels.signals.push(this.backdrop(regions));

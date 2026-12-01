@@ -427,7 +427,7 @@ Replace the deliberately unreadable theme override with the verified default the
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#2563eb","primaryTextColor":"#fff","primaryBorderColor":"#bfdbfe","mainBkg":"#2563eb","secondaryColor":"#0f766e","secondaryTextColor":"#fff","tertiaryColor":"#7c3aed","tertiaryTextColor":"#fff","edgeLabelBackground":"#f1f5f9"},"class":{"defaultRenderer":"dagre-wrapper"}}
+config: {"class":{"defaultRenderer":"dagre-wrapper"}}
 ---
 classDiagram
   class Order {
@@ -458,7 +458,7 @@ Replace the deliberately unreadable theme override with the verified default the
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#2563eb","primaryTextColor":"#fff","primaryBorderColor":"#bfdbfe","mainBkg":"#2563eb","secondaryColor":"#0f766e","secondaryTextColor":"#fff","tertiaryColor":"#7c3aed","tertiaryTextColor":"#fff","edgeLabelBackground":"#f1f5f9"},"class":{"defaultRenderer":"dagre-d3"}}
+config: {"class":{"defaultRenderer":"dagre-d3"}}
 ---
 classDiagram
   class StockReader {
@@ -481,11 +481,11 @@ classDiagram
 
 Input family: er.
 Set both actual attribute-row backgrounds and their text together.
-give relationship labels an opaque slate backing.
+Give entities light fills so dark text reads on them and on the relationship labels.
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   CUSTOMER ||--o{ ORDER : places
@@ -684,11 +684,12 @@ flowchart LR
 ## Checkout release work
 
 Input family: kanban.
-Remove the fixed white text override and use blue borders while keeping adaptive text for lane headings and cards.
+Remove the fixed white text override and use blue borders.
+Pair dark text with light columns and white cards, since lane fills do not follow the theme.
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryBorderColor":"#2563eb"}}
+config: {"themeVariables":{"primaryBorderColor":"#2563eb","textColor":"#0a0a0a","background":"#ffffff","cScale2":"#e0f2fe","cScale3":"#ede9fe","cScale4":"#dcfce7","cScale5":"#fef3c7"}}
 ---
 kanban
   backlog[Backlog]
@@ -752,11 +753,12 @@ pie
 ## Reservation safety requirements
 
 Input family: requirement.
-Pair requirement cards and relationship labels with explicit blue and slate backgrounds without changing IDs, risks or verification methods.
+Pair dark label text with light blue cards and white relationship labels.
+Keep every ID, risk and verification method.
 
 ```mermaid
 ---
-config: {"themeVariables":{"requirementTextColor":"#fff","requirementBackground":"#2563eb","relationLabelColor":"#fff","relationLabelBackground":"#334155"}}
+config: {"themeVariables":{"nodeTextColor":"#0a0a0a","textColor":"#0a0a0a","requirementBackground":"#dbeafe","edgeLabelBackground":"#ffffff"}}
 ---
 requirementDiagram
   requirement reservation_expiry {
@@ -786,11 +788,12 @@ requirementDiagram
 ## Checkout migration milestones
 
 Input family: timeline.
-Use the same white-on-palette pair for each milestone and its section, retaining all dates and events.
+Use one white-on-palette pair for each milestone and its section, dark enough for the brightened events.
+Retain all dates and events.
 
 ```mermaid
 ---
-config: {"themeVariables":{"cScale0":"#2563eb","cScaleLabel0":"#fff","cScale1":"#0f766e","cScaleLabel1":"#fff","cScale2":"#7c3aed","cScaleLabel2":"#fff","cScale3":"#2563eb","cScaleLabel3":"#fff","cScale4":"#0f766e","cScaleLabel4":"#fff","cScale5":"#7c3aed","cScaleLabel5":"#fff","cScale6":"#2563eb","cScaleLabel6":"#fff","cScale7":"#0f766e","cScaleLabel7":"#fff","cScale8":"#7c3aed","cScaleLabel8":"#fff","cScale9":"#2563eb","cScaleLabel9":"#fff","cScale10":"#0f766e","cScaleLabel10":"#fff","cScale11":"#7c3aed","cScaleLabel11":"#fff"}}
+config: {"themeVariables":{"cScale0":"#1d4ed8","cScaleLabel0":"#fff","cScale1":"#115e59","cScaleLabel1":"#fff","cScale2":"#6d28d9","cScaleLabel2":"#fff","cScale3":"#1d4ed8","cScaleLabel3":"#fff","cScale4":"#115e59","cScaleLabel4":"#fff","cScale5":"#6d28d9","cScaleLabel5":"#fff","cScale6":"#1d4ed8","cScaleLabel6":"#fff","cScale7":"#115e59","cScaleLabel7":"#fff","cScale8":"#6d28d9","cScaleLabel8":"#fff","cScale9":"#1d4ed8","cScaleLabel9":"#fff","cScale10":"#115e59","cScaleLabel10":"#fff","cScale11":"#6d28d9","cScaleLabel11":"#fff"}}
 ---
 timeline
   section Foundation
@@ -941,11 +944,12 @@ block-beta
 ## Order placement event model
 
 Input family: eventmodeling.
-Use translucent palette fills for UI, command, event and read-model cards so adaptive text remains readable on both host canvases.
+Use light opaque fills for UI, command, event and read-model cards.
+Card text inherits the page colour, which stays dark on both host canvases.
 
 ```mermaid
 ---
-config: {"themeVariables":{"emUiFill":"#2563eb22","emCommandFill":"#7c3aed22","emEventFill":"#0f766e22","emReadModelFill":"#0f766e22","emProcessorFill":"#7c3aed22","emSwimlaneBackgroundOdd":"#64748b11"}}
+config: {"themeVariables":{"emUiFill":"#dbeafe","emCommandFill":"#ede9fe","emEventFill":"#ccfbf1","emReadModelFill":"#ccfbf1","emProcessorFill":"#ede9fe","emSwimlaneBackgroundOdd":"#64748b11"}}
 ---
 eventmodeling
   tf 01 ui Basket
@@ -991,7 +995,7 @@ Distinguish the current and target curves with flat blue and violet palette sett
 
 ```mermaid
 ---
-config: {"themeVariables":{"cScale0":"#2563eb","cScale1":"#7c3aed"}}
+config: {"themeVariables":{"cScale0":"#1d4ed8","cScale1":"#6d28d9"}}
 ---
 radar-beta
   axis speed["Speed"], reliability["Reliability"], coverage["Coverage"], cost["Cost"]
@@ -1037,8 +1041,8 @@ treemap-beta
   "Transport":::section
     "Domestic": 30:::leaf
     "International": 20:::leaf
-classDef section fill:#7c3aed,color:#fff,stroke:#ddd6fe
-classDef leaf fill:#0f766e,color:#fff,stroke:#99f6e4
+classDef section fill:#ddd6fe,color:#0a0a0a,stroke:#7c3aed
+classDef leaf fill:#99f6e4,color:#0a0a0a,stroke:#0f766e
 ```
 
 ## Order query builder grammar
@@ -1182,7 +1186,7 @@ Preserve every entity, typed attribute, key annotation, relationship label and c
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   CUSTOMER
@@ -1227,7 +1231,7 @@ erDiagram
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   ADDRESS {
@@ -1368,7 +1372,7 @@ erDiagram
 
 ```mermaid
 ---
-config: {"themeVariables":{"mainBkg":"#2563eb","nodeTextColor":"#fff","textColor":"#fff","rowOdd":"#0f766e","rowEven":"#2563eb","edgeLabelBackground":"#334155"}}
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
   REFUND {

@@ -1,8 +1,7 @@
 import { darken, isDark, lighten } from "khroma";
-import type { DomainName, VennDB } from "../../compat/types.ts";
-import { type CynefinView, cynefinProjection } from "../../parsing/projections.ts";
+import type { VennDB } from "../../compat/types.ts";
 import { compositeOver, withOpacity } from "../colors.ts";
-import type { AddSurface, SurfaceContext, ThemeVariables } from "../theme.ts";
+import type { AddSurface, SurfaceContext } from "../theme.ts";
 
 export function vennSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const db = ctx.db as VennDB;
@@ -13,6 +12,11 @@ export function vennSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   }
 
   for (const region of db.getSubsetData()) {
+    // An intersection without a label of its own draws an empty text.
+    if (region.sets.length > 1 && !(region as { label?: string }).label) {
+      continue;
+    }
+
     const key = [...region.sets].sort().join("|");
     const background = region.sets.reduce(
       (backing, id) => compositeOver(withOpacity(vennFill(id, sets, ctx), 0.1), backing),
@@ -45,70 +49,3 @@ function vennText(region: string[], sets: string[], ctx: SurfaceContext): string
 
 const vennFill = (id: string, sets: string[], ctx: SurfaceContext): string =>
   ctx.vars[`venn${(sets.indexOf(id) % 8) + 1}`] || ctx.vars.primaryColor;
-
-export async function cynefinSurfaces(ctx: SurfaceContext, add: AddSurface): Promise<void> {
-  const db = await cynefinProjection(ctx.source);
-
-  for (const name of CYNEFIN_DOMAINS) {
-    cynefinDomain(ctx, db, name, add);
-  }
-
-  const options = { ...ctx.defaults.cynefin, ...ctx.vars.cynefin };
-  const backgrounds = cynefinQuadrants(ctx, options);
-
-  for (const transition of db.getTransitions()) {
-    if (!transition.label || transition.from === transition.to) {
-      continue;
-    }
-
-    for (const background of backgrounds) {
-      add(transition.label, options.textColor, background);
-    }
-  }
-}
-
-const CYNEFIN_DOMAINS: DomainName[] = ["complex", "complicated", "chaotic", "clear", "confusion"];
-
-function cynefinQuadrants(ctx: SurfaceContext, options: ThemeVariables): string[] {
-  return CYNEFIN_DOMAINS.slice(0, 4).map((name) => compositeOver(withOpacity(options[`${name}Bg`], 0.4), ctx.page));
-}
-
-function cynefinDomain(ctx: SurfaceContext, db: CynefinView, name: DomainName, add: AddSurface): void {
-  const options = { ...ctx.defaults.cynefin, ...ctx.vars.cynefin };
-  const quadrants = cynefinQuadrants(ctx, options);
-  const backgrounds =
-    name === "confusion"
-      ? quadrants.map((bg) => compositeOver(withOpacity(options.confusionBg, 0.5), bg))
-      : [quadrants[CYNEFIN_DOMAINS.indexOf(name)]];
-  const items = db.getDomains().get(name)?.items ?? [];
-
-  for (const background of backgrounds) {
-    paintCynefinLayer({ ctx, name, options, items, background }, add);
-  }
-}
-
-interface CynefinLayer {
-  ctx: SurfaceContext;
-  name: DomainName;
-  options: ThemeVariables;
-  items: { label: string }[];
-  background: string;
-}
-
-function paintCynefinLayer({ ctx, name, options, items, background }: CynefinLayer, add: AddSurface): void {
-  add(`${name} domain`, options.labelColor, background);
-
-  if (ctx.config.cynefin?.showDomainDescriptions !== false) {
-    add(`${name} description`, options.textColor, background);
-  }
-
-  const visible = name === "confusion" ? items.slice(0, 3) : items;
-
-  for (const item of visible) {
-    add(item.label, options.textColor, compositeOver(withOpacity(options[`${name}Bg`], 0.95), background));
-  }
-
-  if (name === "confusion" && items.length > 3) {
-    add("confusion overflow", options.textColor, compositeOver(withOpacity(options.confusionBg, 0.6), background));
-  }
-}

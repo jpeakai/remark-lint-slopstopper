@@ -11,6 +11,7 @@ import re
 from urllib.parse import urlsplit
 
 from mkdocs.structure.files import File
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DIAGRAMS = ROOT / "examples" / "diagrams"
@@ -107,10 +108,18 @@ def example_folders():
                   if path.is_dir() and re.match(r"^\d{2}-", path.name))
 
 
+def material_examples():
+    """Comparisons measured with the mkdocs-material Viewer Profile."""
+    profiles = yaml.safe_load((ROOT / "examples" / "viewer-profiles.yml").read_text()) or {}
+    return {name for name, options in profiles.items() if options.get("viewer") == "mkdocs-material"}
+
+
 def example_panel(path, side):
     source = path.read_text()
     body = source.split("\n", 1)[1].strip()
-    body = re.sub(r"^```mermaid\s*$", "```example-mermaid", body, flags=re.MULTILINE)
+    # A comparison measured as Material paints it is drawn by Material itself.
+    if path.parent.name not in material_examples():
+        body = re.sub(r"^```mermaid\s*$", "```example-mermaid", body, flags=re.MULTILINE)
     body = re.sub(r"^(#{1,4}) ", r"##\1 ", body, flags=re.MULTILINE)
     return f'<section class="example-panel" markdown>\n\n## {side}\n\n{body}\n\n</section>'
 

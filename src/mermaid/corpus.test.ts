@@ -119,6 +119,10 @@ test("initial scenarios cover every supported registered Mermaid detector", asyn
   assert.equal(actual.size, 38);
 });
 
+// Its wardley map is out of scope, so it is reported rather than audited.
+const WARDLEY_OUT_OF_SCOPE =
+  "Contrast cannot be audited: wardley is out of scope. Check by eye that its text reaches 4.5:1 in both light and dark themes.";
+
 // The revised corpus predates connector analysis, which finds default lines
 // inside its dark clusters and families whose connectors are not modelled.
 test("complete revised corpus passes every policy except connector contrast", async () => {
@@ -134,11 +138,13 @@ test("complete revised corpus passes every policy except connector contrast", as
 
   assert.deepEqual(
     file.messages.map((m) => m.reason),
-    [],
+    [WARDLEY_OUT_OF_SCOPE],
   );
   assert.deepEqual(
-    await analyzeMermaid(improved, { rules: [contrastTextBelowAa.id, complexityVisualScoreAcceptableExceeded.id] }),
-    [],
+    (
+      await analyzeMermaid(improved, { rules: [contrastTextBelowAa.id, complexityVisualScoreAcceptableExceeded.id] })
+    ).map((d) => d.message),
+    [WARDLEY_OUT_OF_SCOPE],
   );
 });
 

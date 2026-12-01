@@ -7,6 +7,39 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ## Unreleased
 
+### Changed
+
+- The `github` and `mkdocs-material` viewer profiles now match the colours a browser paints on each host.
+- `github`: linked flowchart and class nodes are measured in GitHub's accent blue, as GitHub's viewer paints them.
+- HTML edge labels are measured on the boxes Mermaid paints behind the text, over the container they cross.
+  Some labels that passed before now fail.
+- Flowchart, class and state titles are measured in `textColor`, the colour Mermaid fills them with.
+- Class relation multiplicities are now measured.
+- `mkdocs-material`: number badges sit on the edge colour, state notes use the label colour, and class and sequence arrowheads keep the theme's line colour.
+- `mkdocs-material`: every family except mindmap is measured in the colours Material paints; RULES.md lists what each family takes.
+- `mkdocs-material`: every host anchor is required, including `accentText` and the new `line` and `pageText`.
+  A numbered sequence diagram is no longer unauditable for a missing one.
+- `mkdocs-material`: a diagram that sets its own `themeCSS` is measured in Mermaid's default theme, because it replaces Material's stylesheet.
+- Timeline titles are now measured, nodes in their own section colour, and events under the brightness Mermaid draws them with.
+  Some timelines that passed before now fail.
+- Block diagram blocks inside a composite are measured over its faded fill.
+  A composite's label is measured only when no child covers the composite's centre.
+- A translucent edge label box is also measured over its own edge, which shows through it.
+- `github`: event modeling card text is measured in black, the colour it inherits from GitHub's viewer page.
+- Kanban columns, treemap sections and leaves, and requirement labels are measured in the colours Mermaid paints them.
+- Journey, timeline, ishikawa and C4 titles are measured in their painted colours.
+- Gantt axis labels are measured at the opacity Mermaid draws them with.
+- Venn intersections without a label are no longer measured.
+
+### Added
+
+- A diagram comparison measured with the `mkdocs-material` profile, linked from RULES.md.
+
+### Removed
+
+- Wardley maps and Cynefin diagrams are out of scope and reported as unauditable on every viewer.
+- Mindmaps are out of scope on `mkdocs-material`, and on any viewer when a node fill is translucent.
+
 ## 0.2.2 - 2026-12-01
 
 ### Changed

@@ -8,7 +8,7 @@ import { analyzeMermaid } from "../analyze.ts";
 const ONLY = { rules: [contrastConnectorsBelowMinimum.id] };
 const WHITE = { light: "#ffffff", dark: "#ffffff" };
 
-const fenced = (body: string, variables: Record<string, string> = {}) =>
+const fenced = (body: string, variables: Record<string, unknown> = {}) =>
   `\`\`\`mermaid\n---\nconfig: ${JSON.stringify({ themeVariables: variables })}\n---\n${body}\n\`\`\``;
 
 const names = (findings: { message: string }[]) => findings.map((finding) => finding.message.split(":")[0]);
@@ -104,13 +104,15 @@ test("sequence message lines and lifelines are connectors", async () => {
 test("families are supported, connector-free or explicitly unauditable", async () => {
   assert.deepEqual(await analyzeMermaid(fenced('pie\n  "A": 1', { lineColor: "#ffffff" }), ONLY), []);
 
-  const wardley = await analyzeMermaid(
-    fenced("wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.2, 0.3]\nA -> B"),
-    ONLY,
-  );
+  const git = await analyzeMermaid(fenced("gitGraph\n  commit\n  branch feature\n  commit"), ONLY);
 
-  assert.deepEqual(names(wardley), ["Connector contrast cannot be audited"]);
-  assert.match(wardley[0]?.message ?? "", /wardley connectors are not modeled/);
+  assert.deepEqual(names(git), ["Connector contrast cannot be audited"]);
+  assert.match(git[0]?.message ?? "", /gitGraph connectors are not modeled/);
+
+  // Wardley is out of scope: the text policy reports the whole diagram.
+  const wardley = await analyzeMermaid(fenced("wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.2, 0.3]\nA -> B"));
+
+  assert.ok(wardley.some((d) => /wardley is out of scope/.test(d.message)));
 });
 
 test("connector and text policies run and stay silent independently", async () => {

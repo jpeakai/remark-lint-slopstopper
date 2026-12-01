@@ -14,9 +14,8 @@ import {
   journeySurfaces,
   kanbanSurfaces,
   timelineSurfaces,
-  wardleySurfaces,
 } from "./surfaces/planning.ts";
-import { cynefinSurfaces, vennSurfaces } from "./surfaces/regions.ts";
+import { vennSurfaces } from "./surfaces/regions.ts";
 import { sankeySurfaces } from "./surfaces/sankey.ts";
 import {
   ishikawaSurfaces,
@@ -30,14 +29,24 @@ import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "./
 // Each family's title paint on the page, where it differs from titleColor.
 const PAGE_TITLES: Record<string, (vars: ThemeVariables, defaults: ThemeVariables) => string | undefined> = {
   pie: (vars) => vars.pieTitleTextColor ?? vars.titleColor,
+
+  // Mermaid fills these titles with textColor, not titleColor.
+  flowchart: (vars) => vars.textColor,
+  classDiagram: (vars) => vars.textColor,
+  stateDiagram: (vars) => vars.textColor,
   venn: (vars) => vars.vennTitleTextColor ?? vars.titleColor,
   quadrantChart: (vars) => vars.quadrantTitleFill ?? vars.titleColor,
 
   // A C4 title has no fill of its own and inherits the root text paint.
   c4: (vars) => vars.textColor,
+
+  // These titles, and ishikawa's head, which its database reports as the
+  // title, are unfilled root text.
+  journey: (vars) => vars.textColor,
+  timeline: (vars) => vars.textColor,
+  ishikawa: (vars) => vars.textColor,
   packet: (vars) => vars.packet?.titleColor ?? "black",
   treemap: (vars) => vars.treemap?.titleColor ?? vars.titleColor,
-  cynefin: (vars, defaults) => vars.cynefin?.labelColor ?? defaults.cynefin.labelColor,
 };
 
 export function titleSurface(
@@ -80,13 +89,11 @@ const ADAPTERS: Record<string, SurfaceAdapter> = {
   architecture: architectureSurfaces,
   c4: c4Surfaces,
   treeView: treeViewSurfaces,
-  wardley: wardleySurfaces,
   venn: vennSurfaces,
   railroad: railroadSurfaces,
   railroadEbnf: railroadSurfaces,
   railroadAbnf: railroadSurfaces,
   railroadPeg: railroadSurfaces,
-  cynefin: cynefinSurfaces,
   eventmodeling: eventmodelingSurfaces,
 };
 

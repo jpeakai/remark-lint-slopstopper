@@ -3,6 +3,7 @@ import { siteConfig } from "../compat/api.ts";
 import type { DiagramDB } from "../compat/types.ts";
 import type { MermaidCore } from "../parsing/engine.ts";
 import { alphaOf } from "./colors.ts";
+import type { HostColours } from "./viewer.ts";
 
 export type ThemeVariables = MermaidConfig["themeVariables"];
 export interface TextSurface {
@@ -19,6 +20,9 @@ export interface SurfaceContext {
   config: MermaidConfig;
   source: string;
   page: string;
+
+  // The mkdocs-material host anchors for this mode; absent for other viewers.
+  host?: HostColours | undefined;
 }
 export type AddSurface = (name: string, foreground: string | undefined, background?: string) => void;
 

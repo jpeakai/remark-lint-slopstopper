@@ -39,7 +39,13 @@ The full identifier `prose/sentence-one-per-line` becomes `sentence-one-per-line
 
 ## Disable an unwanted policy
 
-Use `false`, `0` or `"off"`:
+Use any of these values:
+
+- `false`
+- `0`
+- `"off"`
+
+For example:
 
 ```js
 rules: {
@@ -91,17 +97,22 @@ options: {
     light: {
       canvas: "#ffffff", text: "#36464e", edge: "#36464e",
       nodeFill: "#526cfe1a", accent: "#526cfe",
-      clusterFill: "#00000012", accentText: "#ffffff"
+      clusterFill: "#00000012", accentText: "#ffffff",
+      line: "#00000052", pageText: "#000000de"
     },
     dark: {
       canvas: "#1e2129", text: "#d5d8e2", edge: "#d5d8e2",
       nodeFill: "#526cfe1a", accent: "#526cfe",
-      clusterFill: "#e3e5ec1f", accentText: "#ffffff"
+      clusterFill: "#e3e5ec1f", accentText: "#ffffff",
+      line: "#e2e4e952", pageText: "#e2e4e9d1"
     }
   }
 }
 ```
 
 These values approximate Material's default indigo palette.
-Replace them with your site's measured values; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles) for each anchor.
+Replace them with your site's computed values; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles) for each anchor and how to read it.
+The profile models Material's restyling of every family the analysis supports except mindmap.
+Mindmap, cynefin and wardley are out of scope, so the linter reports them as unauditable; see the [rules](../RULES.md) for where each applies.
+The [Warehouse pick confirmation](../examples/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads.md) comparison is measured this way, with this site's own palettes.
 See the [configuration reference](../reference/configuration.md) for types and the [rules](../RULES.md) for policy-specific limits.

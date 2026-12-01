@@ -15,6 +15,16 @@ export function reportContrast(analysis: SurfaceAnalysis, report: MermaidReport)
 }
 
 function reportUnsupported({ reason, selector, line }: UnsupportedStyling, report: MermaidReport): void {
+  // No styling change makes an out-of-scope diagram auditable.
+  if (reason.endsWith("is out of scope")) {
+    report(
+      `Contrast cannot be audited: ${reason}. Check by eye that its text reaches 4.5:1 in both light and dark themes.`,
+      line,
+    );
+
+    return;
+  }
+
   if (selector === undefined) {
     report(
       `Contrast cannot be audited: ${reason}. Replace unsupported styling with explicit supported Mermaid colors, then verify text reaches 4.5:1 in both light and dark themes.`,

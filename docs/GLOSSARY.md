@@ -30,6 +30,7 @@ flowchart LR
     VSC["Viewer Scenario"]:::info
     CNC["Connector"]:::info
     VPR["Viewer Profile"]:::rule
+    HAN["Host Anchor"]:::info
     FBG["Finding Budget"]:::rule
     PTR["Portable Translation"]:::rule
     ACR["Acceptance Record"]:::record
@@ -52,6 +53,7 @@ flowchart LR
     MNT -- reviews --> VSC
     SFA -- lists --> CNC
     VPR -- shapes --> SFA
+    HAN -- feeds --> VPR
     FBG -- bounds --> DIG
     PTR -- complements --> FBG
     ACR -- applies --> FBG
@@ -129,6 +131,11 @@ They live in [finding-budgets.yml](../examples/finding-budgets.yml).
 
 A file rendered from a source by `make fix`, and never edited by hand.
 
+## Host Anchor
+
+One measured colour of the host page that the `mkdocs-material` Viewer Profile paints with in place of Mermaid's theme, such as `edge` or `nodeFill`.
+Each is a computed Material custom property, read in both palettes; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles).
+
 ## Interpunct Run
 
 A running paragraph whose prose joins items with interpuncts.
@@ -193,6 +200,7 @@ Mermaid policies read it and own their thresholds; [`analyzeSurfaces`](../src/me
 
 How a host paints Mermaid, set by the contrast policies' `viewer` option: `github` or `mkdocs-material`.
 It decides the theme each mode renders and which host colours replace the theme's.
+A diagram comparison takes a profile other than `github` from [viewer-profiles.yml](../examples/viewer-profiles.yml).
 See [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles).
 
 ## Viewer Scenario

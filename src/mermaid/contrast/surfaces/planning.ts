@@ -1,5 +1,6 @@
-import type { GanttDB, GitGraphDB, JourneyDB, KanbanDB, TimelineDB, WardleyDB } from "../../compat/types.ts";
-import { compositeOver, withOpacity } from "../colors.ts";
+import { darken, lighten } from "khroma";
+import type { GanttDB, GitGraphDB, JourneyDB, KanbanDB, TimelineDB } from "../../compat/types.ts";
+import { alphaOf, brightened, compositeOver, withOpacity } from "../colors.ts";
 import type { AddSurface, SurfaceContext, ThemeVariables } from "../theme.ts";
 
 export function ganttSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -16,7 +17,9 @@ export function ganttSurfaces(ctx: SurfaceContext, add: AddSurface): void {
     return bg;
   });
 
-  add("axis labels", v.textColor);
+  // Material's text:not([class]):last-child rule reaches each axis tick label.
+  // Tick labels sit in .grid .tick groups drawn at 0.8 opacity.
+  add("axis labels", withOpacity(ctx.host?.text ?? v.textColor, 0.8));
 
   for (const task of db.getTasks()) {
     const bg = backgrounds[Math.max(0, sections.indexOf(task.section))] ?? page;
@@ -37,7 +40,8 @@ export function gitGraphSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 
   if (config.gitGraph?.showBranches !== false) {
     for (const [i, branch] of db.getBranchesAsObjArray().entries()) {
-      add(`branch ${branch.name}`, v[`gitBranchLabel${i % 8}`], v[`git${i % 8}`]);
+      // Material's text:not([class]):last-child rule reaches each branch label.
+      add(`branch ${branch.name}`, ctx.host?.text ?? v[`gitBranchLabel${i % 8}`], v[`git${i % 8}`]);
     }
   }
 
@@ -53,13 +57,38 @@ export function gitGraphSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 }
 
 export function kanbanSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v, page } = ctx;
+  const { vars: v, page, host } = ctx;
   const db = ctx.db as KanbanDB;
 
-  for (const node of db.getData().nodes) {
-    add(node.label ?? node.id, v.textColor, node.isGroup ? page : v.background);
+  // Column n, counted from one, is .section-n, which Mermaid fills with
+  // cScale(n + 1) lightened by 10 (darkened in a dark theme); a card is the
+  // theme background over its column. Material's .cluster rect rule fills
+  // every column, its .node rect rule lays a translucent card over it, and
+  // .nodeLabel paints all their text.
+  const nodes = db.getData().nodes;
+  const groups = nodes.filter((node) => node.isGroup);
+  const columnOf = (id: string | undefined) => {
+    const index = groups.findIndex((group) => group.id === id);
+
+    return host ? compositeOver(host.clusterFill, page) : compositeOver(kanbanColumn(v, index + 1), page);
+  };
+
+  for (const node of nodes) {
+    const column = columnOf(node.isGroup ? node.id : node.parentId);
+
+    add(
+      node.label ?? node.id,
+      host?.text ?? v.textColor,
+      node.isGroup ? column : compositeOver(host?.nodeFill ?? v.background, column),
+    );
   }
 }
+
+const kanbanColumn = (v: ThemeVariables, section: number): string => {
+  const fill = v[`cScale${section + 1}`];
+
+  return v.darkMode ? darken(fill, 10) : lighten(fill, 10);
+};
 
 export function journeySurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, config } = ctx;
@@ -67,9 +96,11 @@ export function journeySurfaces(ctx: SurfaceContext, add: AddSurface): void {
 
   const sections = db.getSections();
   const settings = { ...db.getConfig(), ...config.journey };
+
+  // Material's .label rule paints the HTML text of foreignObject placement.
   const textAt = (i: number) =>
     settings.textPlacement === "fo"
-      ? v.textColor
+      ? (ctx.host?.text ?? v.textColor)
       : (settings.sectionColours ?? ["#fff"])[i % (settings.sectionColours?.length ?? 1)];
 
   for (const [i, section] of sections.entries()) {
@@ -87,55 +118,50 @@ export function journeySurfaces(ctx: SurfaceContext, add: AddSurface): void {
   }
 }
 
+// Node n of the renderer's count paints with cScale(n % limit) and its label
+// with cScaleLabel(n % limit). Sections count from zero and their tasks and
+// events share their number; without sections each task counts on unless
+// multicolour is disabled. An event node is drawn under a brightness(120%)
+// filter, glyphs and backdrop alike. Material's text:not([class]):last-child
+// rule reaches every node's text.
 export function timelineSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v } = ctx;
+  const { vars: v, config, host } = ctx;
   const db = ctx.db as TimelineDB;
 
   const sections = db.getSections();
+  const limit = Number(v.THEME_COLOR_LIMIT ?? 12);
+  const node = (name: string, number: number, event = false) => {
+    const index = number % limit;
+    const text = host?.text ?? timelineLabel(v[`cScaleLabel${index}`], v.textColor);
+    const fill = v[`cScale${index}`];
+
+    if (event && text !== undefined && fill !== undefined) {
+      add(name, brightened(text, EVENT_BRIGHTNESS), brightened(fill, EVENT_BRIGHTNESS));
+    } else {
+      add(name, text, fill);
+    }
+  };
 
   for (const [i, section] of sections.entries()) {
-    add(section, v[`cScaleLabel${i + 1}`], v[`cScale${i + 1}`]);
+    node(section, i);
   }
 
-  for (const task of db.getTasks()) {
-    const index = Math.max(0, sections.indexOf(task.section)) + 1;
+  const multicolour = !(config as { timeline?: { disableMulticolor?: boolean } }).timeline?.disableMulticolor;
+  const numberOf = (task: { section: string }, i: number) =>
+    sections.length ? Math.max(0, sections.indexOf(task.section)) : Number(multicolour) * i;
 
-    add(task.task, v[`cScaleLabel${index}`], v[`cScale${index}`]);
+  for (const [i, task] of db.getTasks().entries()) {
+    const number = numberOf(task, i);
+
+    node(task.task, number);
 
     for (const event of task.events ?? []) {
-      add(event, v[`cScaleLabel${index}`], v[`cScale${index}`]);
+      node(event, number, true);
     }
   }
 }
 
-export function wardleySurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v, defaults } = ctx;
-  const db = ctx.db as WardleyDB;
-
-  const options = { ...defaults.wardley, ...v.wardley };
-  const data = db.getWardleyData();
-  const background = options.backgroundColor;
-
-  add("axes and stages", options.axisTextColor, background);
-
-  for (const node of data.nodes) {
-    add(node.label, options.componentLabelColor, background);
-  }
-
-  for (const note of data.notes) {
-    add(`note ${note.text ?? note}`, options.axisTextColor, background);
-  }
-
-  for (const annotation of data.annotations) {
-    add(`annotation ${annotation.text ?? annotation}`, options.annotationTextColor, options.annotationFill);
-  }
-
-  for (const link of data.links) {
-    if (link.label) {
-      add(link.label, options.axisTextColor, background);
-    }
-  }
-}
+const EVENT_BRIGHTNESS = 1.2;
 
 function ganttFill(task: ReturnType<GanttDB["getTasks"]>[number], v: ThemeVariables): string {
   if (task.done) {
@@ -148,3 +174,21 @@ function ganttFill(task: ReturnType<GanttDB["getTasks"]>[number], v: ThemeVariab
 
   return task.crit ? v.critBkgColor : v.taskBkgColor;
 }
+
+// A label that is not a colour, such as inherit, leaves the root text fill.
+const timelineLabel = (label: unknown, root: string | undefined): string | undefined =>
+  isColour(label) ? label : root;
+
+const isColour = (value: unknown): value is string => {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  try {
+    alphaOf(value);
+
+    return true;
+  } catch {
+    return false;
+  }
+};

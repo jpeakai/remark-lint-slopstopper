@@ -20,7 +20,7 @@ import {
   type ThemeVariables,
   themeProblem,
 } from "./theme.ts";
-import { type HostColours, MATERIAL_FAMILIES, modeThemes, type Viewer } from "./viewer.ts";
+import { GITHUB_LINK, type HostColours, modeThemes, type Viewer } from "./viewer.ts";
 
 // Shared rendered-surface analysis. It discovers what Mermaid paints in each
 // theme and reports styling it cannot model; policies own every threshold.
@@ -139,6 +139,7 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
 
   const kind = normalKind(stats.diagram_type);
 
+  rejectOutOfScope(kind);
   rejectUnmodelledConfig(config);
 
   // Sankey validates its own ribbon recipe; any other themeCSS must be a text outline.
@@ -158,8 +159,30 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
 
   const diagram = await diagramFromText(mermaid, source);
   const { themes, defaults } = resolveThemes(mermaid, config, modeThemes(viewer));
-  const host = viewer.name === "mkdocs-material" && MATERIAL_FAMILIES.has(kind) ? viewer.host : undefined;
-  const run: SurfaceRun = { diagram, kind, config, themes, defaults, canvas, styles, host, outline };
+
+  // A diagram's own themeCSS replaces the themeCSS Material initialises
+  // Mermaid with, so none of Material's rules reach it.
+  const host = viewer.name === "mkdocs-material" && !config.themeCSS ? viewer.host : undefined;
+
+  // Material restyles mindmap nodes, which this project does not model.
+  if (host && kind === "mindmap") {
+    throw new Error("mindmap on mkdocs-material is out of scope");
+  }
+
+  const link = viewer.name === "github" ? GITHUB_LINK : undefined;
+  const run: SurfaceRun = {
+    diagram,
+    kind,
+    type: stats.diagram_type,
+    config,
+    themes,
+    defaults,
+    canvas,
+    styles,
+    host,
+    link,
+    outline,
+  };
   const collect = collector(analysis);
 
   collectTitles(diagramTitle(source, diagram), run, collect);
@@ -183,6 +206,7 @@ const normalKind = (type: string): string => {
 type SurfaceRun = {
   diagram: Diagram;
   kind: string;
+  type: string;
   config: MermaidConfig;
   themes: Record<Theme, ThemeVariables>;
   defaults: ThemeVariables;
@@ -192,7 +216,19 @@ type SurfaceRun = {
   // The opaque outline the themeCSS recipe draws behind native text, if any.
   outline: string | undefined;
   host: Readonly<Record<Theme, HostColours>> | undefined;
+
+  // The host's colour for linked node text, when it restyles links.
+  link: Readonly<Record<Theme, string>> | undefined;
 };
+
+// Families this project does not audit; they are reported, never passed.
+const OUT_OF_SCOPE: ReadonlySet<string> = new Set(["cynefin", "wardley"]);
+
+function rejectOutOfScope(kind: string): void {
+  if (OUT_OF_SCOPE.has(kind)) {
+    throw new Error(`${kind} is out of scope`);
+  }
+}
 
 function rejectUnmodelledConfig(config: MermaidConfig): void {
   if (config.look && config.look !== "classic") {
@@ -203,7 +239,14 @@ function rejectUnmodelledConfig(config: MermaidConfig): void {
 function diagramTitle(source: string, diagram: Diagram): unknown {
   const metadata = createDocument(source).tree.children.find((node) => node.type === "yaml");
 
-  return diagram.db.getDiagramTitle?.() || (metadata && parseDocument(metadata.value).get("title"));
+  // Timeline keeps its title in the common database rather than its own.
+  const common = (diagram.db as { getCommonDb?: () => { getDiagramTitle?: () => string } }).getCommonDb?.();
+
+  return (
+    diagram.db.getDiagramTitle?.() ||
+    common?.getDiagramTitle?.() ||
+    (metadata && parseDocument(metadata.value).get("title"))
+  );
 }
 
 function rejectHtmlLabels(labels: unknown[]): void {
@@ -231,15 +274,20 @@ function collectTitles(title: unknown, run: SurfaceRun, collect: Collect): void 
       run.outline && outlined(kind, "diagram title")
         ? { foreground: titleSurface(kind, themes[theme], defaults, canvas[theme]).foreground, background: run.outline }
         : host && HOST_TITLES.has(kind)
-          ? { foreground: host[theme].text, background: canvas[theme] }
+          ? {
+              foreground: host[theme].text,
+              background: titleSurface(kind, themes[theme], defaults, canvas[theme]).background,
+            }
           : titleSurface(kind, themes[theme], defaults, canvas[theme]);
 
     collect("title", { name: "diagram title", ...surface }, theme);
   }
 }
 
-// Material's flowchartTitleText, classDiagramTitleText and statediagramTitleText rules.
-const HOST_TITLES = new Set(["flowchart", "classDiagram", "stateDiagram"]);
+// Material's flowchartTitleText, classDiagramTitleText and statediagramTitleText
+// rules, and its text:not([class]):last-child rule where the title text is
+// alone in its group.
+const HOST_TITLES = new Set(["flowchart", "classDiagram", "stateDiagram", "quadrantChart", "xychart", "c4"]);
 
 async function collectSequence(
   source: string,
@@ -278,10 +326,17 @@ async function collectFamily(run: SurfaceRun, analysis: SurfaceAnalysis, collect
       config: run.config,
       source: run.diagram.text,
       page: run.canvas[theme],
+      host: run.host?.[theme],
     };
 
     if (data) {
-      const styled = { ...ctx, data, directives: run.styles.directives, host: run.host?.[theme] };
+      const styled = {
+        ...ctx,
+        type: run.type,
+        data,
+        directives: run.styles.directives,
+        link: run.link?.[theme],
+      };
 
       collectLabels(styledSurfaces(styled), theme, collect);
       collectConnectors(styledConnectors(styled), theme, { analysis, collect });

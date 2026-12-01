@@ -20,6 +20,16 @@ export function withOpacity(color: string, alpha: string | number): string {
 // it on an sRGB page.
 const inSrgb = (color: string): Color => new Color(color).to("srgb").toGamut({ method: "clip" });
 
+// A CSS brightness() filter, which scales each gamma-encoded sRGB channel and
+// clips it to the gamut.
+export const brightened = (color: string, amount: number): string => {
+  const value = inSrgb(color);
+
+  value.coords = value.coords.map((channel) => Math.min(1, (channel ?? 0) * amount)) as typeof value.coords;
+
+  return value.toString({ format: "hex", collapse: false });
+};
+
 // Simple alpha-over in gamma-encoded sRGB, the model browsers use for opacity.
 // A translucent fill has no contrast of its own until the backdrop behind it is
 // known, so this resolves it to the box a reader sees. colorjs.io blends it, per

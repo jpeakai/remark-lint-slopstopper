@@ -1,0 +1,34 @@
+/*
+ * The rules of GitHub's Mermaid viewer stylesheet that reach a rendered diagram.
+ * GitHub renders Mermaid in an iframe from viewscreen.githubusercontent.com,
+ * whose /markdown/mermaid page loads one stylesheet, static/assets/mermaid-*.css.
+ * Every other rule in it targets the viewer's own controls, not the SVG.
+ * The palette declarations are copied for the two values these rules read.
+ */
+[data-color-mode="light"][data-light-theme="light"] {
+  --bgColor-default: #ffffff;
+  --fgColor-accent: #0969da;
+}
+
+[data-color-mode="dark"][data-dark-theme="dark"] {
+  --bgColor-default: #0d1117;
+  --fgColor-accent: #4493f8;
+}
+
+body {
+  background: var(--bgColor-default);
+  font:
+    12px Helvetica,
+    arial,
+    freesans,
+    clean,
+    sans-serif;
+}
+
+.mermaid a,
+.mermaid a .nodeLabel {
+  /* biome-ignore lint/complexity/noImportantStyles: GitHub's rule is !important, and the cascade it wins is under test */
+  color: var(--fgColor-accent) !important;
+  text-underline-offset: 0.2rem;
+  text-decoration: underline;
+}

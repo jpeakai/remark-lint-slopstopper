@@ -8,6 +8,8 @@ import { chromium } from "playwright";
 const root = resolve(import.meta.dirname, "..");
 const prefix = "/remark-lint-slopstopper/";
 const site = join(root, "tmp/site");
+const mermaid = join(root, "node_modules/mermaid/dist/mermaid.min.js");
+const comparisons = (await readdir(join(root, "examples", "diagrams"))).filter((name) => /^\d{2}-/.test(name));
 const mime = { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".html": "text/html" };
 let server;
 let browser;
@@ -44,7 +46,7 @@ after(async () => {
   await new Promise((resolve) => server?.close(resolve));
 });
 
-test("Examples groups all 31 diagram pairs by family after the Prose group", async () => {
+test("Examples groups every diagram pair by family after the Prose group", async () => {
   const page = await browser.newPage();
   await page.goto(`${base}examples/`);
   const { direct, groups } = await page.evaluate(() => {
@@ -75,23 +77,35 @@ test("Examples groups all 31 diagram pairs by family after the Prose group", asy
   assert.equal(groups[0].pairs.length, 0);
   assert.deepEqual(groups[0].links, ["prose/sentences/", "prose/lists/", "prose/punctuation/"]);
   assert.equal(groups[1].pairs.length, 6);
-  assert.equal(new Set(paths).size, 31);
+  assert.equal(new Set(paths).size, comparisons.length);
   assert(paths.every((path) => !path.includes("/gallery/")));
   assert.equal(await page.locator(".md-content h2").count(), groups.length - 1);
-  assert.equal(await page.locator(".md-content .grid.cards a").count(), 31);
+  assert.equal(await page.locator(".md-content .grid.cards a").count(), comparisons.length);
   await page.screenshot({ path: join(root, "tmp/site-review/examples-index.png") });
   await page.close();
 });
+
+// Material draws a mkdocs-material comparison itself; serve the Mermaid it
+// requests from the pinned copy so the page renders offline.
+async function newPage(options) {
+  const page = await browser.newPage(options);
+
+  await page.route("https://unpkg.com/**", (route) => route.fulfill({ path: mermaid, contentType: "text/javascript" }));
+
+  return page;
+}
 
 async function verifyPair(page, name) {
   const response = await page.goto(`${base}examples/${name}/`);
   assert.equal(response.status(), 200, name);
   await page.waitForFunction(() => {
     const previews = [...document.querySelectorAll(".diagram-preview")];
+    const material = document.querySelectorAll(".example-panel div.mermaid");
 
     return (
-      previews.length >= 2 &&
-      previews.every((node) => node.querySelector("svg") || node.classList.contains("diagram-error"))
+      material.length >= 2 ||
+      (previews.length >= 2 &&
+        previews.every((node) => node.querySelector("svg") || node.classList.contains("diagram-error")))
     );
   });
   const errors = await page.locator(".diagram-error").allTextContents();
@@ -100,15 +114,16 @@ async function verifyPair(page, name) {
   assert.equal(await page.locator(".example-panel").count(), 2, name);
 
   for (const panel of await page.locator(".example-panel").all()) {
-    assert((await panel.locator("svg").count()) > 0, name);
+    const drawn = (await panel.locator("svg").count()) + (await panel.locator("div.mermaid").count());
+
+    assert(drawn > 0, name);
   }
 }
 
 test("every Before and After pair renders as SVG", { timeout: 180000 }, async () => {
-  const names = (await readdir(join(root, "examples", "diagrams"))).filter((name) => /^\d{2}-/.test(name));
-  const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const page = await newPage({ viewport: { width: 1600, height: 1000 } });
 
-  for (const name of names) {
+  for (const name of comparisons) {
     await verifyPair(page, name);
   }
 

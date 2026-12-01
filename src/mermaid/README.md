@@ -140,7 +140,9 @@ An unmodelled Connector is scoped to the connector policy, so it never blocks th
 
 Custom `themeCSS`, unsupported rendering modes and unmodelled surfaces report unauditable errors rather than guessed contrast.
 Theme transactions restore Mermaid configuration between theme resolutions.
+
 The Viewer Profile in [`contrast/viewer.ts`](contrast/viewer.ts) picks each mode's theme and, for Material for MkDocs, the host colours that replace theme defaults.
+[`viewer.test.ts`](../../examples/scripts/browser/viewer.test.ts) checks each profile against a browser's paint of its host; re-run it on every Mermaid or Material bump.
 [`contrast/theme.ts`](contrast/theme.ts) accepts a pinned theme when the engine defines it.
 Its `THEME_BRANCHES` lists renderers that branch on a theme name; re-read them on every Mermaid bump.
 

@@ -2,8 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
 import { analyzeMermaid } from "../analyze.ts";
+import { extractStats } from "../parsing/statistics.ts";
+import { analyzeSurfaces } from "./analysis.ts";
 import { titleSurface } from "./surfaces.ts";
 import type { ThemeVariables } from "./theme.ts";
+import { GITHUB_CANVAS } from "./theme.ts";
 
 test("title surfaces respect family colours, defaults and the host canvas", () => {
   const page = "#ffffff";
@@ -18,9 +21,11 @@ test("title surfaces respect family colours, defaults and the host canvas", () =
     ["packet", {}, "black", page],
     ["treemap", { treemap: { titleColor: "#666666" } }, "#666666", page],
     ["treemap", { titleColor: "#777777" }, "#777777", page],
-    ["cynefin", {}, "#222222", page],
     ["xychart", { xyChart: { titleColor: "#888888" } }, "#888888", "#eeeeee"],
     ["info", { textColor: "#999999" }, "#999999", page],
+    ["journey", { textColor: "#aaaaaa", titleColor: "#000000" }, "#aaaaaa", page],
+    ["timeline", { textColor: "#bbbbbb", titleColor: "#000000" }, "#bbbbbb", page],
+    ["ishikawa", { textColor: "#cccccc", titleColor: "#000000" }, "#cccccc", page],
   ];
 
   for (const [kind, vars, foreground, background] of cases) {
@@ -67,4 +72,18 @@ test("nested C4 boundaries resolve inherited backgrounds and include the diagram
   assert(findings.some((finding) => finding.message.startsWith("outer:") && finding.message.includes("#0d1117")));
   assert(findings.some((finding) => finding.message.startsWith("inner:") && finding.message.includes("#0d1117")));
   assert(findings.some((finding) => finding.message.startsWith("C4 title:") && finding.message.includes("dark theme")));
+});
+
+const surfacesOf = async (source: string) =>
+  (
+    await analyzeSurfaces(source, await extractStats(source), { name: "github", canvas: GITHUB_CANVAS })
+  ).surfaces.filter((surface) => surface.theme === "light");
+
+test("a block composite's label shows only where no child covers the composite's centre", async () => {
+  const covered = await surfacesOf('block-beta\n  block:grp["Store"]\n    a["Shelf"]\n  end');
+
+  const between = await surfacesOf('block-beta\n  block:grp["Store"]\n    a["Shelf"] b["Bin"]\n  end');
+
+  assert.ok(!covered.some((surface) => surface.name === "Store"));
+  assert.ok(between.some((surface) => surface.name === "Store"));
 });

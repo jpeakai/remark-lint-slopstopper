@@ -197,6 +197,7 @@ test("each comparison is accepted on its own evidence, and a broken download rej
     translations: loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8")),
     renders: await renderExamples(root, { set: "comparison", out: join(root, "tmp", "renders"), ...browserOption }),
     site,
+    viewers: {},
   };
   const accepted = await acceptExample(root, radar, context);
 
@@ -224,6 +225,7 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
 
   await cp(diagramDir(ROOT, name), diagramDir(root, name), { recursive: true });
   await cp(join(ROOT, "examples", "translations.yml"), join(root, "examples", "translations.yml"));
+  await writeFile(join(root, "examples", "viewer-profiles.yml"), "{}\n");
   await mkdir(join(root, "tmp"), { recursive: true });
   await writeFile(
     agent,
