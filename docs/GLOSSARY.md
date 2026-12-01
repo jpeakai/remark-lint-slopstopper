@@ -42,6 +42,8 @@ flowchart LR
     RFL["Render Failure"]:::info
     LBD["Label Backdrop"]:::info
     LCP["Label Colour Precedence"]:::rule
+    LND["Label Node"]:::info
+    DLN["Default Lane"]:::info
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
     PEN["Pen"]:::info
@@ -77,6 +79,8 @@ flowchart LR
     RFL -- is reported as --> DIG
     LBD -- feeds --> SFA
     VPR -- decides --> LCP
+    LND -- feeds --> SFA
+    DLN -- holds --> LND
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
     APP -- may name --> RDX
@@ -138,6 +142,12 @@ Each has a full identifier such as `prose/sentence-one-per-line` and one Rule De
 One accepted decision in [`adrs/`](../adrs), authored as YAML with its markdown generated.
 It is never rewritten, and a later Decision Record supersedes it through a typed relation.
 
+## Default Lane
+
+The lane Mermaid 12.4 adds to a swimlane diagram for the nodes declared outside every lane.
+It is declared after the other lanes, so it is drawn first, and it is filled from the next palette slot; it has no title.
+[`rendered.ts`](../src/mermaid/contrast/rendered.ts) adds it before measuring, as `withDefaultLane`.
+
 ## Diagnostic
 
 One finding a Custom Policy reports, carrying its full identifier, a message and a source range.
@@ -184,6 +194,12 @@ A double circle fills two layers there; braces and BPMN captions leave the label
 Which text colour a reader sees on a Mermaid label when an authored `color`, the theme and the host's stylesheet all set one.
 On `mkdocs-material` the host's label colour replaces an authored colour on every HTML label, while an SVG label keeps it.
 [`label-colour.ts`](../src/mermaid/contrast/label-colour.ts) decides which labels are HTML and which colour reaches them.
+
+## Label Node
+
+A swimlane edge label, which Mermaid 12.4 draws as a node of its own in one lane on the edge's route rather than on the edge.
+It reads the node's `htmlLabels` setting, takes only the first of its link styles, and as SVG text has no box, so its text sits straight on its lane.
+Which lane depends on the layout, so a label whose edge crosses lanes is measured on every lane between the edge's ends, in [`rendered.ts`](../src/mermaid/contrast/rendered.ts).
 
 ## List Promotion
 

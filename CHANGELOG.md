@@ -89,6 +89,11 @@ Anything under `Unreleased` is on `main` but not yet released.
   An entity of one attribute no longer reports an even row it does not draw.
 - `mkdocs-material`: ER entity text is measured in Material's label colour, which replaces an authored colour.
   Outside the redux themes Material's node fill replaces an authored entity fill on the box and odd rows.
+- A swimlane edge label is measured as the Label Node Mermaid 12.4 draws, on every viewer.
+  It follows the root `htmlLabels` alone, so the deprecated `flowchart.htmlLabels: false` leaves it HTML.
+  As SVG text it has no box and sits straight on its lane, and on `mkdocs-material` it keeps an authored colour there.
+  It takes only the first declaration of its link style, and a label whose edge crosses lanes is measured on every lane between the edge's ends.
+- A swimlane node outside every lane is measured in the Default Lane Mermaid 12.4 draws for it, with the next palette slot, instead of on the page.
 
 ## 0.2.2 - 2026-12-01
 

@@ -18,6 +18,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- Extended by [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) (swimlane edge labels are measured as Label Nodes there)
 - Extends [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (Material's restyling now covers the precedence between its label colour and an authored text colour)
 - See also [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the families and Mermaid 12.4.0 renderers whose labels render through .nodeLabel are the in-scope ones recorded there)
 - See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (agentflow and requirement styles are now modelled rather than reported as unmodelled)

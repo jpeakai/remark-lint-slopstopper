@@ -57,6 +57,7 @@
 | [SLOP-0051](0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) | A handDrawn scribble is measured as the flat colour of its pen, and the handDrawn look is audited in every family it reaches | accepted |
 | [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) | A flowchart label is measured on the backdrop its shape paints under it, and a shape that drops its label measures no text | accepted |
 | [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) | On mkdocs-material an HTML label is measured in Material's label colour over any authored colour, and an SVG label in its authored colour | accepted |
+| [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) | A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends | accepted |
 # By group
 
 ## architecture
@@ -110,6 +111,7 @@
 * [SLOP-0051](0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) - Text over rough.js hatching is measured against the hatch pen's colour, as for a classic fill
 * [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) - Each flowchart shape's Label Backdrop is modelled and verified in Chromium
 * [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) - The Label Colour Precedence is modelled per label form and verified in Chromium on both viewer profiles
+* [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) - Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles
 ## model
 
 * [SLOP-0004](0004-lazy-language-view-on-nodes.md) - node.data.language exposes projected text at once and one memoised sentence Promise only when a rule asks for it
@@ -266,6 +268,9 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0051 --see_also--> SLOP-0028
 * SLOP-0052 --extends--> SLOP-0048
 * SLOP-0052 --see_also--> SLOP-0046
+* SLOP-0053 --extended_by--> SLOP-0055
 * SLOP-0053 --extends--> SLOP-0046
 * SLOP-0053 --see_also--> SLOP-0048
 * SLOP-0053 --see_also--> SLOP-0028
+* SLOP-0055 --extends--> SLOP-0053
+* SLOP-0055 --see_also--> SLOP-0046
