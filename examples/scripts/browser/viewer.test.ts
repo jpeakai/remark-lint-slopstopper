@@ -953,10 +953,16 @@ function pairsOf(
   };
 
   for (const text of texts) {
-    const found = text.points.map((point, index) => pairAt(point, text.covers?.[index] ?? "free"));
+    const covers = text.points.map((_, index) => text.covers?.[index] ?? "free");
+    const found = text.points.map((point, index) => pairAt(point, covers[index] ?? "free"));
 
-    for (const pair of found.filter((item) => item !== undefined)) {
+    for (const [index, pair] of found.entries()) {
+      if (pair === undefined) {
+        continue;
+      }
+
       pairs.push(pair);
+      seen(pair, `${text.what}${note} at ${text.points[index]?.join(",")} (${covers[index]})`);
 
       if (process.env.VIEWER_DEBUG) {
         console.log(`${pair} <- ${text.what}${note}`);
@@ -1204,8 +1210,20 @@ async function coverPens(page: Page, root: string, texts: Painted["texts"]): Pro
   return pens;
 }
 
+// Where each painted pair was first read in the latest paint, so a failure
+// names the pixel behind an unmodelled pair.
+const SEEN = new Map<string, string>();
+
+const seen = (pair: string, where: string): void => {
+  if (!SEEN.has(pair)) {
+    SEEN.set(pair, where);
+  }
+};
+
 // Reads every label and connector of the diagram staged under the root.
 async function paintOf(page: Page, root: string, handDrawn: boolean): Promise<Paint> {
+  SEEN.clear();
+
   const texts = await labelsOf(page, root, handDrawn);
   const strokes = await connectorsOf(page, root);
   const bare = await shoot(page);
@@ -1268,7 +1286,9 @@ const closePair = (a: string, b: string) => {
 // Every colour the model names is painted, and every painted colour is one
 // the model names.
 function sameSet(model: string[], browserSet: string[], same: (a: string, b: string) => boolean, label: string): void {
-  const both = `${label}\n  model:   ${model.join(", ")}\n  browser: ${browserSet.join(", ")}`;
+  const unnamed = browserSet.filter((painted) => !model.some((colour) => same(colour, painted)));
+  const where = unnamed.map((painted) => `\n  ${painted} first seen in ${SEEN.get(painted) ?? "a connector"}`).join("");
+  const both = `${label}\n  model:   ${model.join(", ")}\n  browser: ${browserSet.join(", ")}${where}`;
 
   assert.ok(
     model.every((colour) => browserSet.some((painted) => same(colour, painted))),
