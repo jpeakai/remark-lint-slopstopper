@@ -44,6 +44,8 @@ flowchart LR
     LOV["Label Overflow"]:::info
     LND["Label Node"]:::info
     DLN["Default Lane"]:::info
+    LOR["Lane Order"]:::info
+    NBX["Nested Box"]:::info
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
     PEN["Pen"]:::info
@@ -83,6 +85,8 @@ flowchart LR
     VPR -- decides --> LCP
     LND -- feeds --> SFA
     DLN -- holds --> LND
+    LOR -- spans --> LND
+    NBX -- may hold --> LND
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
     APP -- may name --> RDX
@@ -211,7 +215,8 @@ On `mkdocs-material` the host's label colour replaces an authored colour on ever
 
 A swimlane edge label, which Mermaid 12.4 draws as a node of its own in one lane on the edge's route rather than on the edge.
 It reads the node's `htmlLabels` setting, takes only the first of its link styles, and as SVG text has no box, so its text sits straight on its lane.
-Which lane depends on the layout, so a label whose edge crosses lanes is measured on every lane between the edge's ends, in [`rendered.ts`](../src/mermaid/contrast/rendered.ts).
+Which lane depends on the layout, so a label whose edge crosses lanes is measured on every lane between the edge's ends in the Lane Order, in [`rendered.ts`](../src/mermaid/contrast/rendered.ts).
+A label whose edge ends on a lane itself has no rank in the layout, so it is also measured on those lanes' title strips and on every node and Nested Box they hold.
 
 ## Label Overflow
 
@@ -219,6 +224,11 @@ The glyphs of a use case label that Mermaid draws past its body.
 An SVG label starts at its body's centre, so one wider than half the body runs past its edge, onto a wide outline, a shadow, the boundary behind it and, past the layout's clearance, whatever the layout may place there before it, under the Cover of whatever is painted after it.
 A short SVG label is bounded by its ink in each Face its font stack names.
 It is bounded in [`usecase-geometry.ts`](../src/mermaid/contrast/surfaces/usecase-geometry.ts).
+
+## Lane Order
+
+The order Mermaid 12.4 stacks a swimlane diagram's lanes in: as declared, or, under automatic lane ordering, by a deterministic greedy switch that brings the lanes each cross-lane edge joins closer together.
+[`lane-order.ts`](../src/mermaid/contrast/lane-order.ts) reproduces it, so a crossing Label Node is measured only on the lanes stacked between its edge's ends.
 
 ## List Promotion
 
@@ -230,6 +240,11 @@ It is built in [`promotion.ts`](../src/prose/promotion.ts).
 
 The owner of this repo.
 Only the Maintainer states a Requirement.
+
+## Nested Box
+
+A subgraph declared inside a swimlane lane, which Mermaid 12.4 draws as a flowchart subgraph box rather than a lane.
+Its title reads the root `htmlLabels` setting, and the layout fits the box to its children with no room for that title, so the title may lie beneath them; [`rendered.ts`](../src/mermaid/contrast/rendered.ts) measures it on the box and beneath each child.
 
 ## Palette Slot
 

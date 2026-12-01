@@ -124,12 +124,25 @@ test("on Material a swimlane's SVG edge label keeps its authored colour on its l
   assert.deepEqual(html, new Set());
 });
 
-test("with automatic lane ordering a crossing label is measured on every lane", async () => {
+test("with automatic lane ordering a crossing label is measured on the lanes Mermaid stacks between its ends", async () => {
   const head = "---\nconfig:\n  htmlLabels: false\n  swimlane:\n    automaticLaneOrdering: true\n---\n";
+  const body = lanes(head, "  b1 -->|back| a1\n  linkStyle 1,2 color:#eeeeee");
 
-  const backdrops = await backdropsOf(lanes(head, "  b1 -->|back| a1\n  linkStyle 2 color:#eeeeee"), "edge 2");
+  const far = await backdropsOf(body, "edge 1");
 
-  assert.deepEqual(backdrops, new Set(["#fafafa", "#f5f5f5", "#f0f0f0"]));
+  const back = await backdropsOf(body, "edge 2");
+
+  // One edge joins A to C and one A to B, so B moves before A: B, A, C.
+  assert.deepEqual(far, new Set(["#fafafa", "#f0f0f0"]));
+  assert.deepEqual(back, new Set(["#fafafa", "#f5f5f5"]));
+});
+
+test("without automatic lane ordering the lanes stack as declared", async () => {
+  const body = lanes(SVG, "  b1 -->|back| a1\n  linkStyle 1 color:#eeeeee");
+
+  const far = await backdropsOf(body, "edge 1");
+
+  assert.deepEqual(far, new Set(["#fafafa", "#f5f5f5", "#f0f0f0"]));
 });
 
 test("a node outside every lane sits in a Default Lane drawn before the others", async () => {
@@ -141,8 +154,74 @@ test("a node outside every lane sits in a Default Lane drawn before the others",
   assert.deepEqual(backdrops, new Set(["#ffffde", "#fafafa", "#f5f5f5"]));
 });
 
-test("a label on an edge into a lane itself is measured on the lanes up to that lane", async () => {
-  const backdrops = await backdropsOf(lanes(SVG, "  a1 -->|hand| B\n  linkStyle 2 color:#eeeeee"), "edge 2");
+test("a label on an edge into a lane itself is measured on the lanes up to that lane and on what they hold", async () => {
+  const backdrops = await backdropsOf(
+    lanes(SVG, "  style b1 fill:#e5e5e5\n  a1 -->|hand| B\n  linkStyle 2 color:#eeeeee"),
+    "edge 2",
+  );
 
-  assert.deepEqual(backdrops, new Set(["#fafafa", "#f5f5f5"]));
+  // Lanes A and B and their nodes: A's in the theme's #ececff node fill and B's styled; C's node is beyond.
+  assert.deepEqual(backdrops, new Set(["#fafafa", "#f5f5f5", "#ececff", "#e5e5e5"]));
+});
+
+test("a label on an edge between two lanes is measured on every lane between them and on what they hold", async () => {
+  const backdrops = await backdropsOf(
+    lanes(SVG, "  style c1 fill:#e0e0e0\n  A -->|hand| B\n  linkStyle 2 color:#eeeeee"),
+    "edge 2",
+  );
+
+  assert.deepEqual(backdrops, new Set(["#fafafa", "#f5f5f5", "#ececff"]));
+});
+
+// A lane's handDrawn body is hatched with no pen of its own (issue #75).
+const handDrawnLanes = (theme: string) =>
+  `---\nconfig:\n  look: handDrawn\n  htmlLabels: false\n  theme: ${theme}\n---\nswimlane-beta TB\n  subgraph A\n    a1[One] -->|near| a2[Two]\n  end\n  style A fill:#fafafa\n  linkStyle 0 color:#eeeeee`;
+
+test("a handDrawn lane's authored fill never reaches its body, so its labels sit on the page", async () => {
+  const backdrops = await backdropsOf(handDrawnLanes("default"), "edge 0");
+
+  assert.deepEqual(backdrops, new Set(["#ffffff"]));
+});
+
+test("a colour theme hatches a handDrawn lane's body in its slot's fill", async () => {
+  const backdrops = await backdropsOf(handDrawnLanes("redux-color"), "edge 0");
+
+  // redux-color's first fill, Fuchsia-50.
+  assert.deepEqual(backdrops, new Set(["#fdf4ff"]));
+});
+
+// A subgraph nested in a lane is drawn as a flowchart subgraph box (issue #75).
+const nested = (head: string, tail: string) =>
+  `${head}swimlane-beta TB\n  subgraph A\n    a1[One]\n    subgraph box[Box]\n      b1[Two] -->|in| b2[Three]\n    end\n  end\n${tail}`;
+
+test("a nested box's title reads the root htmlLabels, where a lane's reads only flowchart.htmlLabels", async () => {
+  const body = nested(SVG, "  style A color:#eeeeee\n  style box color:#eeeeee");
+
+  const findings = await analyzeMermaid(fenced(body), TEXT);
+
+  // A style statement's colour reaches only an HTML title.
+  assert.ok(findings.some((finding) => finding.message.startsWith("A: text #eeeeee")));
+  assert.ok(!findings.some((finding) => finding.message.startsWith("box: text #eeeeee")));
+});
+
+test("a handDrawn nested box is hatched in clusterBkg, where its lane's body is not", async () => {
+  const head = "---\nconfig:\n  look: handDrawn\n  htmlLabels: false\n---\n";
+
+  const backdrops = await backdropsOf(nested(head, "  linkStyle 0 color:#eeeeee"), "edge 0");
+
+  assert.deepEqual(backdrops, new Set(["#ffffde"]));
+});
+
+test("a nested box's title is also measured beneath each child, seen through its fill", async () => {
+  // The classic look casts no shadow under the child.
+  const body = nested(
+    "---\nconfig:\n  look: classic\n  htmlLabels: false\n---\n",
+    "  classDef blue color:#eeeeee\n  class box blue\n  style b1 fill:#00000080\n  style A fill:#ffffff",
+  );
+
+  const findings = await analyzeMermaid(fenced(body), TEXT);
+  const beneath = findings.find((finding) => finding.message.startsWith("box beneath b1: text"));
+
+  // #eeeeee on the box's #ffffde, seen through black at 128/255.
+  assert.match(beneath?.message ?? "", /resolves to #777777 on #7f7f6f/);
 });
