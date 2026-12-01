@@ -259,6 +259,9 @@ With `htmlLabels: false` an ER entity is drawn as SVG text in `textColor`.
 Its relationship labels sit on a box of `erEdgeLabelBackground` under a colour theme, which ignores an override, and of `edgeLabelBackground` under any other.
 On `mkdocs-material` that box is cleared, so the label sits on the line and what lies behind it.
 
+Drawn as HTML, an ER relationship label takes `nodeTextColor`, falling back to `textColor`.
+Under a colour theme it sits on the theme's opaque `erEdgeLabelBackground` in every look, and under any other theme on `tertiaryColor` at half opacity, over the line.
+
 Each flowchart label is measured on what its node shape paints under it:
 
 - a double circle fills two circles, so its label sits on the fill composited twice

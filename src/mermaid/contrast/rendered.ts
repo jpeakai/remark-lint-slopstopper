@@ -7,8 +7,8 @@ import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
 import { authoredLabelColour, drawsHtml, type LabelRole } from "./label-colour.ts";
 import {
+  erColourLabelBox,
   erLabelBox,
-  isColourTheme,
   isHandDrawn,
   isReduxTheme,
   type Shadow,
@@ -539,8 +539,10 @@ function htmlLabelBackground(ctx: PaintContext, backdrop: string): string {
     LABEL_LAYERS[ctx.kind] ?? { backing: "edgeLabelBackground", paragraph: true };
   let colour = backdrop;
 
-  // A colour theme backs an ER label with its own opaque erEdgeLabelBackground.
-  const solid = ctx.kind === "erDiagram" && isColourTheme(ctx.appearance, ctx.vars) && ctx.vars.erEdgeLabelBackground;
+  // A colour theme backs an ER label with its own opaque erEdgeLabelBackground,
+  // in every look: the neo look's labelBkg rule names a data-look the label's
+  // div never carries.
+  const solid = ctx.kind === "erDiagram" ? erColourLabelBox(ctx.appearance, ctx.vars) : undefined;
 
   if (solid) {
     colour = compositeOver(solid, colour);
@@ -607,6 +609,13 @@ function edgeText(edge: Edge, ctx: PaintContext): string {
 
   if (ctx.kind === "stateDiagram") {
     return ctx.vars.transitionLabelColor ?? ctx.vars.tertiaryTextColor;
+  }
+
+  // An HTML ER relationship label inherits the ER .label rule's colour, which
+  // differs from textColor under redux-dark and redux-dark-color. SVG text
+  // keeps the .edgeLabel .label text rule's textColor.
+  if (ctx.kind === "erDiagram" && htmlLabels(ctx)) {
+    return ctx.vars.nodeTextColor || ctx.vars.textColor;
   }
 
   return edgeLabelColour(edge, ctx) ?? ctx.vars.textColor;

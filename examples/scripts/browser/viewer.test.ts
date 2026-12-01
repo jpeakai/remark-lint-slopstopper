@@ -275,6 +275,7 @@ const TRANSLUCENT: Record<string, string> = {
   ...shapeFixtures(),
   ...entityStyleFixtures(),
   ...relationshipLabelFixtures(),
+  ...htmlRelationshipLabelFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
@@ -456,6 +457,32 @@ function relationshipLabelFixtures(): Record<string, string> {
 
       fixtures[`erDiagram svg relationship label ${theme} ${look}`] = `${head}---\n${body}`;
       fixtures[`erDiagram svg relationship label translucent ${theme} ${look}`] = `${head}${translucent}---\n${body}`;
+    }
+  }
+
+  return fixtures;
+}
+
+// ER relationship labels drawn as HTML, in each look, under the viewer's own
+// theme and every theme name set in front matter (issue #72). Mermaid picks
+// the label's box by the theme's name alone, and its neo labelBkg rule never
+// reaches the label's div, which carries no data-look. Each is also drawn
+// with an empty borderColorArray in front matter, which Mermaid drops, as an
+// array-valued theme variable is no config key, so a colour theme keeps its
+// palette.
+function htmlRelationshipLabelFixtures(): Record<string, string> {
+  const body = "erDiagram\n  ORDER ||--o{ LINE : contains\n  LINE }o--|| SHIP : ships";
+  const themes = ["viewer", "default", "base", "dark", "forest", "neutral", "redux", "redux-dark"];
+  const fixtures: Record<string, string> = {};
+
+  for (const look of ["classic", "neo", "handDrawn"]) {
+    for (const theme of [...themes, "redux-color", "redux-dark-color"]) {
+      const themed = theme === "viewer" ? "" : `  theme: ${theme}\n`;
+      const head = `---\nconfig:\n  look: ${look}\n${themed}`;
+
+      fixtures[`erDiagram html relationship label ${theme} ${look}`] = `${head}---\n${body}`;
+      fixtures[`erDiagram html relationship label no palette ${theme} ${look}`] =
+        `${head}  themeVariables:\n    borderColorArray: []\n---\n${body}`;
     }
   }
 
