@@ -93,6 +93,9 @@ Anything under `Unreleased` is on `main` but not yet released.
   Under `redux-color` or `redux-dark-color` that box is the theme's opaque `erEdgeLabelBackground`, which ignores an override.
   Under any other theme it is `edgeLabelBackground` at its own opacity, over the line.
 - An ER entity drawn as SVG text is measured in `textColor`, which differs from `nodeTextColor` under `redux-dark-color`.
+- An ER relationship label drawn as HTML is measured in `nodeTextColor`, as Mermaid 12.4's ER label rule paints it, where it was measured in `textColor`.
+  The two differ under `redux-dark` and `redux-dark-color`.
+  Its box under `redux-color` or `redux-dark-color` is picked by the theme's name alone, as Mermaid picks it, in every look.
 - A use case label that runs past its body is measured on every backdrop its glyphs may reach.
   An SVG label starts at its body's centre, so a long one crosses a wide outline, a rectangle's shadow and the boundary behind it, and, past the layout's clearance, may reach the page and any shape the layout does not place wholly before it.
 - An SVG label of a use case ellipse or rectangle is measured in `textColor`, the svg root's fill, which it inherits.

@@ -275,6 +275,7 @@ const TRANSLUCENT: Record<string, string> = {
   ...shapeFixtures(),
   ...entityStyleFixtures(),
   ...relationshipLabelFixtures(),
+  ...htmlRelationshipLabelFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
@@ -462,6 +463,35 @@ function relationshipLabelFixtures(): Record<string, string> {
   return fixtures;
 }
 
+// ER relationship labels drawn as HTML, in each look, under the viewer's own
+// theme and every theme name set in front matter (issue #72). Mermaid picks
+// the label's box by the theme's name alone, and its neo labelBkg rule never
+// reaches the label's div, which carries no data-look. Each is also drawn
+// with an empty borderColorArray in front matter, which Mermaid drops, as an
+// array-valued theme variable is no config key, so a colour theme keeps its
+// palette.
+function htmlRelationshipLabelFixtures(): Record<string, string> {
+  const body = "erDiagram\n  ORDER ||--o{ LINE : contains\n  LINE }o--|| SHIP : ships";
+  const themes = ["viewer", "default", "base", "dark", "forest", "neutral", "redux", "redux-dark"];
+  const fixtures: Record<string, string> = {};
+
+  for (const look of ["classic", "neo", "handDrawn"]) {
+    for (const theme of [...themes, "redux-color", "redux-dark-color"]) {
+      const themed = theme === "viewer" ? "" : `  theme: ${theme}\n`;
+      const head = `---\nconfig:\n  look: ${look}\n${themed}`;
+
+      fixtures[`erDiagram html relationship label ${theme} ${look}`] = `${head}---\n${body}`;
+      fixtures[`erDiagram html relationship label no palette ${theme} ${look}`] =
+        `${head}  themeVariables:\n    borderColorArray: []\n---\n${body}`;
+    }
+  }
+
+  return fixtures;
+}
+
+// A fixture source under a theme set in its front matter.
+const themed = (source: string, theme: string) => source.replace("---\nconfig:\n", `---\nconfig:\n  theme: ${theme}\n`);
+
 // Use case labels that run past their bodies (issues #70 and #77). An SVG
 // label starts at its body's centre, so under a wrapping width wider than the
 // body a long word crosses an ellipse's wide outline, or a rectangle's shadow,
@@ -471,9 +501,6 @@ function relationshipLabelFixtures(): Record<string, string> {
 // holds a steady colour only a pixel or two wide, so a fixture that crosses
 // one is magnified: drawn at four device pixels to a CSS pixel and read on
 // every device pixel, with a backdrop steady over a whole CSS pixel as before.
-// A fixture source under a theme set in its front matter.
-const themed = (source: string, theme: string) => source.replace("---\nconfig:\n", `---\nconfig:\n  theme: ${theme}\n`);
-
 const { exact: OVERFLOWING, bounded: OVERFLOWING_BOUNDED, magnified: MAGNIFIED } = overflowFixtures();
 
 const scaleOf = (family: string) => (MAGNIFIED.has(family) ? 4 : 1);

@@ -5,6 +5,7 @@ import { siteConfig } from "../compat/api.ts";
 import { getMermaidCore } from "../parsing/engine.ts";
 import { extractStats } from "../parsing/statistics.ts";
 import { analyzeSurfaces } from "./analysis.ts";
+import { erColourLabelBox, erLabelBox } from "./look.ts";
 import { GITHUB_CANVAS } from "./theme.ts";
 
 const analyze = async (source: string) =>
@@ -137,6 +138,32 @@ test("an SVG ER relationship label sits on its theme's label box, and entity tex
   assert.deepEqual(await light(svg("redux-dark-color"), (name) => name.includes("ORDER") && !edge(name)), [
     ["light", "#cccccc", "#0d0d16"],
   ]);
+});
+
+test("an HTML ER relationship label takes nodeTextColor, on a colour theme's opaque box in every look", async () => {
+  const html = (theme: string, look: string) =>
+    `---\nconfig:\n  look: ${look}\n  theme: ${theme}\n---\nerDiagram\n  ORDER ||--o{ LINE : contains`;
+  const edges = async (source: string) =>
+    (await paintOf(source, (name) => name.startsWith("edge"))).filter(([theme]) => theme === "light");
+
+  for (const look of ["classic", "neo"]) {
+    // The neo look's labelBkg rule never reaches the label's div, so the box stays opaque.
+    assert.deepEqual(await edges(html("redux-dark-color", look)), [["light", "#e0dfdf", "#16141f"]]);
+
+    // Any other theme backs it with tertiaryColor at half opacity, over the line.
+    assert.deepEqual(await edges(html("redux-dark", look)), [
+      ["light", "#e0dfdf", "#908f8f"],
+      ["light", "#e0dfdf", "#767676"],
+    ]);
+  }
+});
+
+test("a colour theme picks its ER label box by name alone, palette or none", () => {
+  const vars = { erEdgeLabelBackground: "#16141f", edgeLabelBackground: "#7c2d12" };
+
+  assert.equal(erColourLabelBox({ theme: "redux-dark-color", look: "classic" }, vars), "#16141f");
+  assert.equal(erColourLabelBox({ theme: "redux-dark", look: "neo" }, vars), undefined);
+  assert.equal(erLabelBox({ theme: "redux-dark", look: "neo" }, vars), "#7c2d12");
 });
 
 test("class multiplicities are measured on the backdrop beside each end", async () => {
