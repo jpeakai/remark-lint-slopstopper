@@ -25,7 +25,9 @@ concurrency:
 jobs:
   # Builds in strict mode, so a broken link fails the check before it reaches
   # main. After a release it builds the commit Publish released, not whatever
-  # main holds by then.
+  # main holds by then. That commit already passed the browser checks on its
+  # pull request and its push to main, so a release deploy skips them. A
+  # manual deploy has no such guarantee, so it runs them all.
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
@@ -36,13 +38,17 @@ jobs:
     outputs:
       deploy: ${{ steps.mode.outputs.deploy }}
     steps:
-      - name: Decide whether this run deploys
+      - name: Decide whether this run deploys and checks
         id: mode
         env:
           DEPLOY: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
+          CHECKS: ${{ github.event_name != 'workflow_run' }}
         run: |
-          echo "deploy=$DEPLOY" >> "$GITHUB_OUTPUT"
-          echo "::notice::deploy=$DEPLOY (event ${{ github.event_name }})"
+          {
+            echo "deploy=$DEPLOY"
+            echo "checks=$CHECKS"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice::deploy=$DEPLOY checks=$CHECKS (event ${{ github.event_name }})"
 
       - uses: actions/checkout@v7
         with:
@@ -61,26 +67,51 @@ jobs:
       - name: Build
         run: make site
 
+      # The browser build is keyed on the Playwright version the lockfile
+      # installed, so it downloads once per upgrade. The system packages live
+      # outside the cache, so they install every run.
+      - name: Read the Playwright version
+        id: playwright
+        if: steps.mode.outputs.checks == 'true'
+        run: echo "version=$(node -p "require('./node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache the browser build
+        id: browser-cache
+        if: steps.mode.outputs.checks == 'true'
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
+
       - name: Install browser test runtime
+        if: steps.mode.outputs.checks == 'true' && steps.browser-cache.outputs.cache-hit != 'true'
         run: bunx playwright install --with-deps chromium
 
+      - name: Install browser system packages
+        if: steps.mode.outputs.checks == 'true' && steps.browser-cache.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps chromium
+
       - name: Check visual examples
+        if: steps.mode.outputs.checks == 'true'
         run: bun run test:site
 
       - name: Check the render verifier
+        if: steps.mode.outputs.checks == 'true'
         run: bun run test:render
 
       # Each comparison is accepted on its own evidence, including renders
       # across the full matrix; originals are rendered separately so their
       # deliberate failures stay recorded.
       - name: Accept diagram comparisons
+        if: steps.mode.outputs.checks == 'true'
         run: bun run accept:examples
 
       - name: Render diagram originals
+        if: steps.mode.outputs.checks == 'true'
         run: bun run render:examples --originals
 
       - uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.mode.outputs.checks == 'true'
         with:
           name: diagram-renders
           path: |
