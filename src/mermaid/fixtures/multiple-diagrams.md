@@ -152,7 +152,7 @@ flowchart LR
 
 These intentionally poor styles and dense models exercise contrast auditing and summarisation guidance.
 The companion fixed document preserves the same scenarios and facts.
-Beta fences deliberately require Mermaid 11.17.2 or newer; they test parser support rather than older GitHub rendering.
+Beta fences deliberately require Mermaid 12.4.0 or newer; they test parser support rather than older GitHub rendering.
 
 ### Legacy returns routing
 
@@ -835,6 +835,40 @@ union Mobile,Web: 25
 union Mobile,Store: 12
 union Web,Store: 10
 union Mobile,Web,Store: 5
+```
+
+### Returns desk use cases
+
+Family detector: `usecase`.
+
+```mermaid
+---
+config: {"themeVariables":{"primaryTextColor":"#fff","usecaseBkg":"#fff"}}
+---
+usecase-beta
+actor Buyer
+systemBoundary desk["Returns desk"]
+  Request("Request a return")
+  Refund("Issue a refund")
+end
+Buyer --> Request
+Request ..> : include Refund
+```
+
+### Release notes agent flow
+
+Family detector: `agentflow`.
+
+```mermaid
+---
+config: {"theme":"default","themeVariables":{"textColor":"#fff","mainBkg":"#fff"}}
+---
+agentflow TB
+  flow writer["Drafting Agent"]
+    draft["Draft the notes"]@{ shape: task }
+    lookup["changelog_search"]@{ shape: tool }
+    draft --> lookup
+  end
 ```
 
 ### Checkout capability evolution

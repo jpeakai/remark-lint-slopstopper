@@ -14,8 +14,8 @@ make site
 The strict build writes to `tmp/site/`.
 Broken page links and missing anchors fail the build.
 Python dependencies are resolved from `uv.lock`.
-The build bundles Mermaid 12.2.0 for the comparison gallery from the public `mermaid-site` development dependency.
-This browser renderer is independent of the package's pinned analysis engine.
+The site draws every diagram with the package's pinned Mermaid 12.4.0, the engine the analysis models.
+The build bundles it for the comparison gallery, and copies its `mermaid.min.js` in as the global Mermaid that Material draws with instead of loading Mermaid 11 from its CDN.
 
 ## Serve a local preview
 

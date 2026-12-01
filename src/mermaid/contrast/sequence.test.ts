@@ -6,8 +6,8 @@ import { scoreSequence } from "./sequence.ts";
 
 const canvas = (color: string) => ({ light: color, dark: color });
 
-function audit(body: string, variables: Record<string, string>, page = "#ffffff") {
-  const source = `\`\`\`mermaid\n---\nconfig: ${JSON.stringify({ themeVariables: variables })}\n---\n${body}\n\`\`\``;
+function audit(body: string, variables: Record<string, string>, page = "#ffffff", config: Record<string, string> = {}) {
+  const source = `\`\`\`mermaid\n---\nconfig: ${JSON.stringify({ ...config, themeVariables: variables })}\n---\n${body}\n\`\`\``;
 
   return analyzeMermaid(source, {
     rules: ["mermaid/contrast-text-below-aa"],
@@ -184,11 +184,13 @@ test("human actor labels composite over their participant group fill", async () 
   assert(findings.every((finding) => finding.message.includes("1.00:1")));
 });
 
+// The classic look draws participant boxes without the neo look's SVG shadow.
 test("translucent participant labels composite over their group fill", async () => {
   const findings = await audit(
     "sequenceDiagram\nbox rgb(255,255,255)\nparticipant A\nend",
     { actorTextColor: "#808080", actorBkg: "rgba(0,0,0,0.5)" },
     "#000000",
+    { look: "classic" },
   );
 
   assert.equal(findings.length, 2);
@@ -342,7 +344,7 @@ test("custom themeCSS blocks the sequence audit at its frontmatter line", async 
     {
       selector: "themeCSS",
       line: 2,
-      reason: "themeCSS restyles the diagram with CSS the audit cannot model",
+      reason: "custom themeCSS is out of scope",
       blocking: true,
     },
   ]);

@@ -19,7 +19,7 @@ A Portable Translation to another family needs an entry in [translations.yml](tr
 Its fact check must find every label, relationship, order and number of the original.
 
 Each comparison is accepted on its own evidence by `bun run accept:examples`, which writes an Acceptance Record per example; see the [runner guide](scripts/README.md#accept-comparisons).
-The site uses Mermaid 12.2.0; the package's analysis engine keeps its separately pinned version.
+The site draws with Mermaid 12.4.0, the same version the package's analysis engine pins.
 
 Use **jpai-essentials:mermaidjs-diagrams** from the **jpeakai/skills** plugin for repair and styling guidance.
 The [repair prompt](fix-prompt.md) explains how to preserve diagram facts and verify changes.
@@ -40,13 +40,10 @@ See the [runner guide](scripts/README.md) to select a local copy of that skill.
 | classDiagram | Order domain classes | [Before](diagrams/11-classDiagram--order-domain-classes--class-labels-member-rows/diagram.md) | [After](diagrams/11-classDiagram--order-domain-classes--class-labels-member-rows/diagram-fixed.md) |
 | classDiagram | Legacy inventory interfaces | [Before](diagrams/12-classDiagram--legacy-inventory-interfaces--interface-labels/diagram.md) | [After](diagrams/12-classDiagram--legacy-inventory-interfaces--interface-labels/diagram-fixed.md) |
 | architecture | Checkout infrastructure | [Before](diagrams/13-architecture--checkout-infrastructure--architecture-groups-services/diagram.md) | [After](diagrams/13-architecture--checkout-infrastructure--architecture-groups-services/diagram-fixed.md) |
-| block | Order worker stages | [Before](diagrams/14-block--order-worker-stages--block-labels/diagram.md) | [After](diagrams/14-block--order-worker-stages--block-labels/diagram-fixed.md) |
 | C4Context | Checkout system context | [Before](diagrams/15-C4Context--checkout-system-context--portable-system-context-view/diagram.md) | [After](diagrams/15-C4Context--checkout-system-context--portable-system-context-view/diagram-fixed.md) |
-| eventmodeling | Order placement event model | [Before](diagrams/16-eventmodeling--order-placement-event-model--ui-command-event-read-model-cards/diagram.md) | [After](diagrams/16-eventmodeling--order-placement-event-model--ui-command-event-read-model-cards/diagram-fixed.md) |
 | gantt | Warehouse rollout schedule | [Before](diagrams/17-gantt--warehouse-rollout-schedule--gantt-task-labels/diagram.md) | [After](diagrams/17-gantt--warehouse-rollout-schedule--gantt-task-labels/diagram-fixed.md) |
 | journey | Buyer returns journey | [Before](diagrams/18-journey--buyer-returns-journey--journey-tasks-actors/diagram.md) | [After](diagrams/18-journey--buyer-returns-journey--journey-tasks-actors/diagram-fixed.md) |
 | kanban | Checkout release work | [Before](diagrams/19-kanban--checkout-release-work--kanban-columns-cards/diagram.md) | [After](diagrams/19-kanban--checkout-release-work--kanban-columns-cards/diagram-fixed.md) |
-| mindmap | Fulfilment readiness checklist | [Before](diagrams/20-mindmap--fulfilment-readiness-checklist--mindmap-branches/diagram.md) | [After](diagrams/20-mindmap--fulfilment-readiness-checklist--mindmap-branches/diagram-fixed.md) |
 | quadrantChart | Checkout improvement prioritisation | [Before](diagrams/21-quadrantChart--checkout-improvement-prioritisation--quadrant-labels/diagram.md) | [After](diagrams/21-quadrantChart--checkout-improvement-prioritisation--quadrant-labels/diagram-fixed.md) |
 | radar | Fulfilment capability comparison | [Before](diagrams/22-radar--fulfilment-capability-comparison--radar-axes-legend-labels/diagram.md) | [After](diagrams/22-radar--fulfilment-capability-comparison--radar-axes-legend-labels/diagram-fixed.md) |
 | requirementDiagram | Reservation safety requirements | [Before](diagrams/23-requirementDiagram--reservation-safety-requirements--requirement-nodes/diagram.md) | [After](diagrams/23-requirementDiagram--reservation-safety-requirements--requirement-nodes/diagram-fixed.md) |

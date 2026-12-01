@@ -103,6 +103,38 @@ stateDiagram-v2
     S->>S: Reconcile
   end
   Note over B,S: Paid by card`,
+  agentflow: `agentflow TB
+  brief["Release brief"]@{ shape: input }
+  flow writer["Drafting Agent"]
+    draft["Draft the notes"]@{ shape: task }
+    lookup["changelog_search"]@{ shape: tool }
+    guide["Tone of voice"]@{ shape: refdoc }
+    draft -->|asks| lookup
+    draft -.- guide
+  end
+  ok["Accurate?"]@{ shape: decision }
+  publish["Publish"]@{ shape: action }
+  brief --> writer
+  writer --> ok
+  ok --x publish`,
+  usecase: `usecase-beta
+direction LR
+actor Buyer("Buyer")
+actor Clerk("Clerk")@{ type: hollow }
+actor Guest("Guest")
+systemBoundary shop["Shop"]
+  Checkout("Checkout") <<Core>>
+  Pay[Pay order]
+  Coupon("Apply coupon")
+end
+Buyer -- "browses" --> Guest
+Buyer --> Checkout
+Checkout ..> : include Pay
+Coupon ..> : extend Checkout
+Clerk --> Pay
+note for Pay "Card only"
+json Order@{ "id": 7 }
+Pay --> Order`,
 };
 
 // One diagram of each other family Material restyles, measured only on
@@ -160,6 +192,34 @@ const OWN_THEME_CSS: Record<string, string> = {
   c4: '---\nconfig:\n  themeCSS: "text { paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }"\n---\nC4Context\n  Person(u, "User")\n  System(s, "System")\n  Rel(u, s, "Uses")',
 };
 
+// Variants of a family's default look and theme.
+const VARIANTS: Record<string, string> = {
+  "flowchart default":
+    "---\nconfig:\n  theme: default\n---\nflowchart LR\n  subgraph shop[Shop]\n    cart[Cart] -->|checkout| pay[Payment]\n  end\n  pay --> ship[Shipping]",
+  "agentflow classic":
+    '---\nconfig:\n  theme: default\n  look: classic\n---\nagentflow TB\n  flow writer["Drafting Agent"]\n    draft["Draft the notes"]@{ shape: task }\n    lookup["changelog_search"]@{ shape: tool }\n    draft -->|asks| lookup\n  end\n  ok["Accurate?"]@{ shape: decision }\n  writer --> ok',
+  "timeline redux":
+    "---\nconfig:\n  theme: redux\n  look: neo\n---\ntimeline\n  title Migration\n  section 2026\n    Jan : Contract : Pilot\n    Feb : Tracing\n  section 2027\n    Mar : Launch",
+  "timeline redux-color":
+    "---\nconfig:\n  theme: redux-color\n---\ntimeline\n  title Migration\n  section 2026\n    Jan : Contract : Pilot\n    Feb : Tracing\n  section 2027\n    Mar : Launch",
+  "timeline redux-dark-color":
+    "---\nconfig:\n  theme: redux-dark-color\n  look: neo\n---\ntimeline\n  title Migration\n  section 2026\n    Jan : Contract : Pilot\n    Feb : Tracing\n  section 2027\n    Mar : Launch",
+  "timeline neo":
+    "---\nconfig:\n  look: neo\n---\ntimeline\n  title Migration\n  section 2026\n    Jan : Contract : Pilot\n    Feb : Tracing\n  section 2027\n    Mar : Launch",
+  "kanban neo":
+    "---\nconfig:\n  look: neo\n  themeVariables:\n    cScale2: '#1e3a8acc'\n    background: '#fef3c7cc'\n---\nkanban\n  todo[Todo]\n    task[Pack parcel]\n  done[Done]\n    ship[Ship order]",
+  "c4 neo":
+    '---\nconfig:\n  look: neo\n---\nC4Context\n  title Checkout\n  Person(u, "User", "Buys")\n  System(s, "System", "Sells")\n  Rel(u, s, "Uses", "HTTPS")',
+  "sequence default":
+    "---\nconfig:\n  theme: default\n---\nsequenceDiagram\n  participant B as Buyer\n  participant S as Shop\n  B->>S: Place order\n  loop Every day\n    S->>S: Reconcile\n  end\n  Note over B,S: Paid by card",
+  "sequence classic":
+    "---\nconfig:\n  look: classic\n---\nsequenceDiagram\n  participant B as Buyer\n  participant S as Shop\n  B->>S: Place order\n  Note over B,S: Paid by card",
+  "usecase classic":
+    '---\nconfig:\n  look: classic\n---\nusecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nPay ..> : include Track\nnote for Track "Daily"\njson Order@{ "id": 7 }\nTrack --> Order',
+  "usecase rotate":
+    '---\nconfig:\n  usecase:\n    colorScheme: rotate\n---\nusecase-beta\nactor Buyer\nactor Clerk\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nClerk --> Track',
+};
+
 // Diagrams whose text sits on a translucent fill, composited over what is behind it.
 const TRANSLUCENT: Record<string, string> = {
   "erDiagram translucent":
@@ -168,35 +228,38 @@ const TRANSLUCENT: Record<string, string> = {
     "flowchart LR\n  subgraph shop[Shop]\n    cart[Cart] -->|checkout| pay[Payment]\n  end\n  style shop fill:#1e3a8acc",
   "kanban translucent":
     "---\nconfig:\n  themeVariables:\n    cScale2: '#1e3a8acc'\n    background: '#fef3c7cc'\n---\nkanban\n  todo[Todo]\n    task[Pack parcel]",
-  "mindmap translucent":
-    "---\nconfig:\n  themeVariables:\n    cScale1: '#1e3a8acc'\n    git0: '#7c2d12cc'\n---\nmindmap\n  root((Orders))\n    Picking",
   "journey translucent":
     "---\nconfig:\n  themeVariables:\n    fillType0: '#1e3a8acc'\n---\njourney\n  section Request\n    Find order: 5: Buyer",
   "timeline translucent":
     "---\nconfig:\n  themeVariables:\n    cScale0: '#1e3a8acc'\n---\ntimeline\n  section 2026\n    Jan : Contract",
   "pie translucent": '---\nconfig:\n  themeVariables:\n    pie1: \'#1e3a8acc\'\n---\npie\n  "Kept": 3\n  "Returned": 1',
-  "eventmodeling translucent":
-    "---\nconfig:\n  themeVariables:\n    emUiFill: 'rgba(30,58,138,0.8)'\n    emEventFill: 'rgba(124,45,18,0.8)'\n---\neventmodeling\n  tf 01 ui Basket\n  tf 02 evt OrderPlaced ->> 01",
+  "sequence translucent":
+    "---\nconfig:\n  themeVariables:\n    actorBkg: '#7c2d1299'\n---\nsequenceDiagram\n  box rgba(30, 58, 138, 0.5) Shop\n  participant B as Buyer\n  participant S as Store\n  end\n  rect rgba(15, 118, 110, 0.4)\n    B->>S: Place order\n  end",
+  "usecase translucent":
+    'usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nPay --> Track\nstyle shop fill:#1e3a8acc\nstyle Pay fill:#7c2d1299,color:#ffffff\nstyle Track fill:#0f766e99',
   "gantt translucent":
     "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
 };
 
 // Every family fixture, each measured on both hosts. A fixture's family is
 // the first word of its name.
-const SOURCES: Record<string, string> = { ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...TRANSLUCENT };
+const SOURCES: Record<string, string> = { ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...VARIANTS, ...TRANSLUCENT };
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
-// Out of scope (issue #52): the analysis reports these as unauditable, so
-// they are not compared with the browser. Material leaves wardley and cynefin
-// unstyled, which its own test still checks.
+// Out of scope (SLOP-0048): the analysis reports these families as
+// unauditable on every viewer, so they are not compared with the browser.
+// Material leaves wardley and cynefin unstyled, which its own test still checks.
+const outOfScope = (kind: string) => ({
+  github: `${kind} is out of scope`,
+  "mkdocs-material": `${kind} is out of scope`,
+});
 const OUT_OF_SCOPE: Record<string, Partial<Record<Viewer["name"], string>>> = {
-  wardley: { github: "wardley is out of scope", "mkdocs-material": "wardley is out of scope" },
-  cynefin: { github: "cynefin is out of scope", "mkdocs-material": "cynefin is out of scope" },
-  mindmap: { "mkdocs-material": "mindmap on mkdocs-material is out of scope" },
-  "mindmap translucent": {
-    github: "mindmap with translucent node fills is out of scope",
-    "mkdocs-material": "mindmap on mkdocs-material is out of scope",
-  },
+  gitGraph: outOfScope("gitGraph"),
+  wardley: outOfScope("wardley"),
+  mindmap: outOfScope("mindmap"),
+  cynefin: outOfScope("cynefin"),
+  block: outOfScope("block"),
+  eventmodeling: outOfScope("eventmodeling"),
 };
 const inScope = (family: string, viewer: Viewer["name"]) => !OUT_OF_SCOPE[family]?.[viewer];
 
@@ -208,10 +271,8 @@ const CONNECTORS: Record<string, string> = {
   erDiagram: "path.relationshipLine",
   swimlane: "path.flowchart-link",
   sequence: "line.messageLine0, line.messageLine1, path.messageLine0, path.messageLine1, line.actor-line",
-  mindmap: "path.edge",
   requirement: "path.relationshipLine",
   timeline: ".lineWrapper line",
-  block: "path.flowchart-link",
   architecture: "path.edge, polygon.arrow",
   c4: "line[marker-end], path[marker-end]",
   railroad: "path.railroad-line",
@@ -219,9 +280,9 @@ const CONNECTORS: Record<string, string> = {
   railroadAbnf: "path.railroad-line",
   railroadPeg: "path.railroad-line",
   treeView: "line.treeView-node-line",
-  wardley: "line.wardley-link, line.wardley-trend, line.wardley-pipeline-evolution-link",
   ishikawa: "line.ishikawa-spine, line.ishikawa-branch, line.ishikawa-sub-branch",
-  eventmodeling: "path.em-relation",
+  usecase: "path.relationship",
+  agentflow: "path.flowchart-link",
 };
 
 // Families whose markers draw strokes as well as a filled head: requirement's
@@ -431,11 +492,44 @@ function labelGeometry(page: Page, root: string): Promise<LabelGeometry[]> {
         !element.closest("defs, style"),
     );
 
-    const placed = (element: Element) => {
-      const m = element instanceof SVGGraphicsElement ? element.getScreenCTM() : null;
-      const { x, y, width, height } = m ? (element as SVGGraphicsElement).getBBox() : element.getBoundingClientRect();
+    // An HTML label is placed in its foreignObject's user space, where its
+    // offsets are measured, so a label in a rotated group, such as a swimlane
+    // lane title, is sampled along its text rather than across its screen box.
+    const inObject = (element: Element) => {
+      const object = element.closest("foreignObject") as SVGForeignObjectElement;
+      const m = object.getScreenCTM() as DOMMatrix;
+      let x = Number(object.getAttribute("x") ?? 0);
+      let y = Number(object.getAttribute("y") ?? 0);
 
-      return { box: { x, y, width, height }, matrix: m ? ([m.a, m.b, m.c, m.d, m.e, m.f] as Matrix) : null };
+      for (let at = element as Element | null; at && at !== object; at = (at as HTMLElement).offsetParent) {
+        x += (at as HTMLElement).offsetLeft;
+        y += (at as HTMLElement).offsetTop;
+      }
+
+      const { offsetWidth: width, offsetHeight: height } = element as HTMLElement;
+
+      return { box: { x, y, width, height }, matrix: [m.a, m.b, m.c, m.d, m.e, m.f] as Matrix };
+    };
+
+    const inSvg = (element: SVGGraphicsElement) => {
+      const m = element.getScreenCTM() as DOMMatrix;
+      const { x, y, width, height } = element.getBBox();
+
+      return { box: { x, y, width, height }, matrix: [m.a, m.b, m.c, m.d, m.e, m.f] as Matrix };
+    };
+
+    const onScreen = (element: Element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+
+      return { box: { x, y, width, height }, matrix: null };
+    };
+
+    const placed = (element: Element) => {
+      if (element instanceof SVGGraphicsElement) {
+        return inSvg(element);
+      }
+
+      return element.closest("foreignObject") ? inObject(element) : onScreen(element);
     };
 
     const describe = (element: Element) =>
@@ -715,7 +809,16 @@ async function modelled(source: string, viewer: Viewer, theme: Theme) {
   const pairOf = (surface: (typeof ofTheme)[number]) =>
     `${hex(compositeOver(surface.foreground, surface.background))} on ${hex(surface.background)}`;
   const labels = ofTheme.filter((surface) => surface.kind !== "connector");
-  const pairs = new Set(labels.map(pairOf));
+
+  // Text painted in its own backdrop's colour inks no pixel the browser can
+  // sample, so the model's 1:1 pair has nothing to match.
+  const pairs = new Set(
+    labels.map(pairOf).filter((pair) => {
+      const [glyph = "", , backdrop = ""] = pair.split(" ");
+
+      return !close(glyph, backdrop);
+    }),
+  );
   const strokes = ofTheme.filter((surface) => surface.kind === "connector").map((surface) => hex(surface.foreground));
 
   return {
@@ -725,11 +828,12 @@ async function modelled(source: string, viewer: Viewer, theme: Theme) {
 }
 
 // Material renders into a closed shadow root; opening it lets the test read
-// the same nodes. The CDN Mermaid it requests is served from the pinned copy.
+// the same nodes. The site supplies the pinned Mermaid itself, so a request
+// for Material's CDN Mermaid is refused rather than served.
 async function materialPage(palette?: string): Promise<Page> {
   const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
 
-  await page.route("https://unpkg.com/**", (route) => route.fulfill({ path: MERMAID, contentType: "text/javascript" }));
+  await page.route("https://unpkg.com/**", (route) => route.abort());
   await page.addInitScript(() => {
     const attach = Element.prototype.attachShadow;
 

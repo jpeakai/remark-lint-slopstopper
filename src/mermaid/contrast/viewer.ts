@@ -1,10 +1,11 @@
+import type { MermaidConfig } from "mermaid";
 import type { RuleOptions } from "../../types.ts";
 import { alphaOf } from "./colors.ts";
 import { type Canvas, canvasColourProblem, GITHUB_CANVAS, THEMES, type Theme } from "./theme.ts";
 
 // A viewer profile describes how a host paints Mermaid. GitHub renders the
 // default and dark themes on its canvas and colours linked node text. Material
-// for MkDocs renders the default theme in both palettes and restyles diagrams
+// for MkDocs initialises Mermaid with no theme in both palettes and restyles diagrams
 // with its own CSS, whose colours come from the site's palette, so they must
 // be measured. Each family's surface adapter models the rules that reach it.
 // examples/scripts/browser/viewer.test.ts checks both models against a
@@ -145,6 +146,9 @@ export function resolveViewer(options: RuleOptions): Viewer {
   return { name, canvas: { light: host.light.canvas, dark: host.dark.canvas }, host };
 }
 
-// The Mermaid theme each viewer mode renders with when a diagram pins none.
-export const modeThemes = (viewer: Viewer): Record<Theme, string> =>
-  viewer.name === "github" ? { light: "default", dark: "dark" } : { light: "default", dark: "default" };
+// How each viewer mode initialises Mermaid. GitHub names the default or dark
+// theme; Material names none, so each family renders with the theme and look
+// Mermaid's own defaults give it, which for most families in Mermaid 12 are
+// redux-color and neo.
+export const modeConfigs = (viewer: Viewer): Record<Theme, MermaidConfig> =>
+  viewer.name === "github" ? { light: { theme: "default" }, dark: { theme: "dark" } } : { light: {}, dark: {} };

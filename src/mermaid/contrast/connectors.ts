@@ -18,6 +18,16 @@ export function reportConnectors(analysis: SurfaceAnalysis, report: MermaidRepor
 }
 
 function reportUnsupported({ reason, selector, line }: UnsupportedStyling, report: MermaidReport): void {
+  // No styling change makes an out-of-scope diagram auditable.
+  if (/ (?:is|are) out of scope$/.test(reason)) {
+    report(
+      `Connector contrast cannot be audited: ${reason}. Check by eye that its lines and arrowheads reach 3:1 in both light and dark themes.`,
+      line,
+    );
+
+    return;
+  }
+
   const where = selector === undefined ? "" : ` for ${selector}`;
 
   report(

@@ -143,8 +143,9 @@ Theme transactions restore Mermaid configuration between theme resolutions.
 
 The Viewer Profile in [`contrast/viewer.ts`](contrast/viewer.ts) picks each mode's theme and, for Material for MkDocs, the host colours that replace theme defaults.
 [`viewer.test.ts`](../../examples/scripts/browser/viewer.test.ts) checks each profile against a browser's paint of its host; re-run it on every Mermaid or Material bump.
-[`contrast/theme.ts`](contrast/theme.ts) accepts a pinned theme when the engine defines it.
-Its `THEME_BRANCHES` lists renderers that branch on a theme name; re-read them on every Mermaid bump.
+[`contrast/theme.ts`](contrast/theme.ts) accepts a pinned theme when the engine defines it, and resolves each mode's theme and look per family as Mermaid 12 does.
+[`contrast/look.ts`](contrast/look.ts) models what the `neo` look and the colour themes paint beyond theme variables: drop shadows and palette slots.
+Re-read the renderers that branch on a theme or look name on every Mermaid bump.
 
 ## Complexity and recommendations
 
@@ -160,7 +161,7 @@ Mermaid's diagram databases and their types are internal to its distribution, so
 | Module | Owns |
 | --- | --- |
 | [`compat/types.ts`](compat/types.ts) | The only imports from `mermaid/dist/`, re-exported under unambiguous names |
-| [`compat/api.ts`](compat/api.ts) | The deprecated `mermaidAPI`: a parsed diagram and the resolved site configuration |
+| [`compat/api.ts`](compat/api.ts) | The deprecated `mermaidAPI`: a parsed diagram, the resolved site configuration and each diagram's resolved theme and look |
 | [`compat/shapes.ts`](compat/shapes.ts) | Checked access: getters run on their own database, and collections, identifiers, numbers and flags are validated |
 
 A changed shape throws `IncompatibleMermaidShape`, which reaches the reader as a positioned `Cannot parse` diagnostic naming what changed.

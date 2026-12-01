@@ -9,13 +9,14 @@ enforced_in:
   - src/mermaid/contrast/policy.ts, which reports "Contrast cannot be audited" for themeCSS and every skipped surface
   - src/mermaid/contrast/surfaces.ts and src/mermaid/contrast/surfaces/, which return a reason for a surface they cannot resolve
   - src/mermaid/contrast/sequence.test.ts and surfaces.test.ts, which hold unauditable cases to an error
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
+generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 ---
 
 <!-- GENERATED from SLOP-0028 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
 
 ## Relates to
 
+- See also [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the out-of-scope cases are reported with their own reason, never passed)
 - Depends on [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (what the theme engine cannot resolve is reported, not assumed)
 - See also [SLOP-0027](0027-the-page-canvas-is-a-rule-option-that-defaults-to-github.md) (a canvas that cannot be read is a usage error, as unmodelled styling is a finding)
 - Depends on [SLOP-0007](0007-a-finding-fails-or-the-policy-is-off.md) (an unauditable surface is a failing finding, not an advisory note)

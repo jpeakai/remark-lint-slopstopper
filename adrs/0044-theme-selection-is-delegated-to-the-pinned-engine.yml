@@ -3,9 +3,9 @@ slug: theme-selection-is-delegated-to-the-pinned-engine
 plan_id: null
 title: Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family
 description: A pinned theme counts when the pinned Mermaid defines it, unless that family's renderer branches on its name
-status: accepted
+status: superseded
 accepted_on: 2026-11-12
-last_changed_on: 2026-11-12
+last_changed_on: 2026-12-02
 tags: [mermaid, contrast, accessibility]
 
 enforced_in:
@@ -14,6 +14,9 @@ enforced_in:
   - src/mermaid/contrast/theme.test.ts, which checks every theme the pinned engine ships, an unknown name and a branched family
 
 relates_to:
+  - relation: superseded_by
+    target: SLOP-0048
+    note: the engine now resolves each family's own theme and look, and the renderer branches on theme names are modelled
   - relation: see_also
     target: SLOP-0026
     note: the engine that resolves theme colours also decides which themes exist

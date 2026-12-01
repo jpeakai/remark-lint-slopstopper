@@ -1,13 +1,15 @@
 import Color from "colorjs.io";
 import type { MermaidConfig } from "mermaid";
+import type { Appearance } from "../compat/api.ts";
 import type { LayoutEdge as Edge, LayoutData, LayoutNode as Node } from "../compat/types.ts";
 import { propertiesOf } from "../styling/properties.ts";
 import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
+import { isColourTheme, type Shadow, shaded, shadowOf, slotFill } from "./look.ts";
 import type { TextSurface, ThemeVariables } from "./theme.ts";
 import type { HostColours } from "./viewer.ts";
 
-type RenderNode = Node & { styles?: string[]; attributes?: readonly unknown[] };
+type RenderNode = Node & { styles?: string[]; attributes?: readonly unknown[]; colorIndex?: number };
 interface PaintContext {
   kind: string;
 
@@ -16,6 +18,9 @@ interface PaintContext {
   type?: string | undefined;
   data: LayoutData;
   vars: ThemeVariables;
+
+  // The theme and look this mode renders with.
+  appearance: Appearance;
   page: string;
   config: MermaidConfig;
   directives: StyleDirective[];
@@ -56,7 +61,7 @@ function properties(node: RenderNode): Record<string, string> {
 }
 
 // Material's .node, .cluster and .statediagram-cluster rules, measured on
-// Mermaid 11.17.2: class notes keep the theme, state notes take the node fill,
+// Mermaid 12.4.0: class notes keep the theme, state notes take the node fill,
 // and a composite state's inner box shows the label background.
 function hostFill(node: RenderNode, ctx: PaintContext): string | undefined {
   const { host } = ctx;
@@ -77,6 +82,12 @@ function defaultFill(node: RenderNode, ctx: PaintContext): string {
     return "transparent";
   }
 
+  const slot = paletteFill(node, ctx);
+
+  if (slot) {
+    return slot;
+  }
+
   const hosted = hostFill(node, ctx);
 
   if (hosted) {
@@ -95,6 +106,11 @@ function defaultFill(node: RenderNode, ctx: PaintContext): string {
 }
 
 function containerFill(node: RenderNode, ctx: PaintContext): string {
+  // An agentflow flow container is outlined, not filled.
+  if (ctx.type === "agentflow") {
+    return "transparent";
+  }
+
   if (ctx.kind !== "stateDiagram") {
     return ctx.vars.clusterBkg;
   }
@@ -146,6 +162,79 @@ function directiveLine(node: RenderNode, directives: StyleDirective[]): number {
   return directives.find((item) => classes.has(item.selector))?.line ?? 1;
 }
 
+// A linked node is wrapped in an anchor that takes its data-look, so the
+// look's palette and shadow rules, which need it on the node, miss it.
+const looked = (node: RenderNode): boolean => !node.link;
+
+// A colour theme's palette rule outranks Material's and the theme's fills, and
+// loses only to an authored inline style. Flowchart nodes and swimlane lanes'
+// nodes carry no slot; flowchart containers, classes, states and entities do.
+// A composite state takes its slot on the title strip behind its label, and
+// only a concurrency region's body is tinted.
+function paletteFill(node: RenderNode, ctx: PaintContext): string | undefined {
+  if (ctx.kind === "stateDiagram" && isContainer(node) && node.shape !== "divider") {
+    return;
+  }
+
+  const slot = ctx.type === "agentflow" && !isContainer(node) ? agentflowKindSlot(node) : node.colorIndex;
+
+  return looked(node) ? slotFill(ctx.appearance, ctx.vars, slot) : undefined;
+}
+
+// An agentflow node takes the palette slot of its kind, which Mermaid marks
+// with an af-kind class, from Mermaid 12.4.0's agentflow/colorSlots.ts.
+const AGENTFLOW_KIND_SLOTS: Readonly<Record<string, number>> = {
+  tool: 0,
+  task: 1,
+  decision: 2,
+  input: 3,
+  refdoc: 4,
+  connector: 5,
+  action: 6,
+};
+
+function agentflowKindSlot(node: RenderNode): number | undefined {
+  const kind = node.cssClasses?.match(/(?:^|\s)af-kind-(\w+)/)?.[1];
+
+  return kind === undefined ? undefined : AGENTFLOW_KIND_SLOTS[kind];
+}
+
+// Shapes whose neo outline is drawn without the drop shadow, from Mermaid
+// 12.4.0's shape library: their filled paths carry no filtered class.
+const UNSHADOWED_SHAPES = new Set([
+  "folder",
+  "directory",
+  "bucket",
+  "bang",
+  "cloud",
+  "fork",
+  "join",
+  "forkJoin",
+  "brace",
+  "brace-l",
+  "comment",
+  "brace-r",
+  "braces",
+  "f-circ",
+  "junction",
+  "filled-circle",
+  "flag",
+  "paper-tape",
+]);
+
+// The neo drop shadow a node or container casts under its own fill. Swimlane
+// lanes switch it off, and a composite state's body is an unshadowed inner
+// box over its shadowed outline.
+function shadowUnder(node: RenderNode, ctx: PaintContext): Shadow | undefined {
+  const unshadowedContainer = isContainer(node) && (ctx.type === "swimlane" || ctx.kind === "stateDiagram");
+
+  if (!looked(node) || UNSHADOWED_SHAPES.has(node.shape ?? "") || unshadowedContainer) {
+    return;
+  }
+
+  return shadowOf(ctx.appearance, ctx.vars);
+}
+
 function backdropReader(ctx: PaintContext, nodes: Map<string, RenderNode>) {
   return function background(id?: string, seen = new Set<string>()): string {
     const node = id ? nodes.get(id) : undefined;
@@ -162,7 +251,7 @@ function backdropReader(ctx: PaintContext, nodes: Map<string, RenderNode>) {
 
     const fill = properties(node).fill ?? defaultFill(node, ctx);
 
-    return compositeOver(fill, background(node.parentId, seen));
+    return shaded(fill, background(node.parentId, seen), shadowUnder(node, ctx));
   };
 }
 
@@ -176,7 +265,13 @@ function stateTitleBackground(
     return background(node.id);
   }
 
-  return compositeOver(own.fill ?? ctx.host?.nodeFill ?? ctx.vars.compositeTitleBackground, background(node.parentId));
+  const strip =
+    own.fill ??
+    (looked(node) ? slotFill(ctx.appearance, ctx.vars, node.colorIndex) : undefined) ??
+    ctx.host?.nodeFill ??
+    ctx.vars.compositeTitleBackground;
+
+  return shaded(strip, background(node.parentId), looked(node) ? shadowOf(ctx.appearance, ctx.vars) : undefined);
 }
 
 function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: string) => string): TextSurface[] {
@@ -203,16 +298,17 @@ function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: str
   return [...result, ...erRows(node, ctx, own, { foreground, background: bg })];
 }
 
-// Material repaints both ER row stripes with its node fill.
+// Material repaints both ER row stripes with its node fill, and a colour
+// theme's palette rule, which reaches every path of the entity, outranks it.
 function erRows(
   node: RenderNode,
   ctx: PaintContext,
   own: Record<string, string>,
   paint: { foreground: string; background: string },
 ): TextSurface[] {
-  const rows = ctx.host
-    ? [ctx.host.nodeFill, own.fill ?? ctx.host.nodeFill]
-    : [ctx.vars.rowOdd, own.fill ?? ctx.vars.rowEven];
+  const slot = paletteFill(node, ctx);
+  const odd = slot ?? ctx.host?.nodeFill ?? ctx.vars.rowOdd;
+  const rows = [odd, own.fill ?? slot ?? ctx.host?.nodeFill ?? ctx.vars.rowEven];
 
   return rows.map((fill, i) => ({
     name: `${node.label ?? node.id} ${i ? "rowEven" : "rowOdd"}`,
@@ -223,7 +319,7 @@ function erRows(
 }
 
 // The layers an HTML edge label paints behind its text, measured on Mermaid
-// 11.17.2: a half-opacity labelBkg backing, then the paragraph's own box. The
+// 12.4.0: a half-opacity labelBkg backing, then the paragraph's own box. The
 // span around the paragraph is inline, so its background never reaches the
 // text.
 const LABEL_LAYERS: Record<string, { backing?: string; paragraph: boolean }> = {
@@ -238,7 +334,12 @@ function htmlLabelBackground(ctx: PaintContext, backdrop: string): string {
     LABEL_LAYERS[ctx.kind] ?? { backing: "edgeLabelBackground", paragraph: true };
   let colour = backdrop;
 
-  if (layers.backing) {
+  // A colour theme backs an ER label with its own opaque erEdgeLabelBackground.
+  const solid = ctx.kind === "erDiagram" && isColourTheme(ctx.appearance, ctx.vars) && ctx.vars.erEdgeLabelBackground;
+
+  if (solid) {
+    colour = compositeOver(solid, colour);
+  } else if (layers.backing) {
     const backing = new Color(ctx.vars[layers.backing] ?? "transparent");
 
     backing.alpha = 0.5;
@@ -360,7 +461,7 @@ export function styledSurfaces(ctx: PaintContext): TextSurface[] {
   ];
 }
 
-// Connector strokes, measured by a separate policy. Mermaid 11.17.2 paints an
+// Connector strokes, measured by a separate policy. Mermaid 12.4.0 paints an
 // edge and its arrowhead in the family's line colour unless a link style
 // sets `stroke`; `stroke-opacity` dims only the line, `opacity` both.
 const EDGE_STROKE: Record<string, string> = { stateDiagram: "transitionColor" };
@@ -405,13 +506,23 @@ function lineBackdrops(nodes: Map<string, RenderNode>, background: (id?: string)
   return [...new Set([...crossed.map((id) => background(id)), background(shared)])];
 }
 
-// Material's class marker rules name a .class marker that Mermaid 11.17.2
-// does not emit, so class arrowheads keep the theme's line colour.
+// Material's class marker rules name a .class marker that Mermaid does not
+// emit, so class arrowheads keep the theme's line colour. Under the neo look a
+// state transition ends in a margin barb whose fill attribute is the theme's
+// transitionColor, which no stylesheet rule reaches.
+function unstyledHead(ctx: PaintContext, stroke: string, themed: string): string {
+  if (ctx.kind === "stateDiagram" && ctx.appearance.look === "neo") {
+    return ctx.vars.transitionColor;
+  }
+
+  return ctx.host && ctx.kind === "classDiagram" ? themed : stroke;
+}
+
 function strokeOf(edge: Edge, ctx: PaintContext): { stroke: string; head: string; dim: number; whole: number } {
   const own = propertiesOf(edgeStyles(edge));
   const themed = ctx.vars[EDGE_STROKE[ctx.kind] ?? "lineColor"];
   const stroke = own.stroke ?? ctx.host?.edge ?? themed;
-  const head = !own.stroke && ctx.host && ctx.kind === "classDiagram" ? themed : stroke;
+  const head = own.stroke ? stroke : unstyledHead(ctx, stroke, themed);
 
   if (typeof stroke !== "string" || typeof head !== "string") {
     throw new Error(`edge ${edge.id} has no resolved stroke colour`);

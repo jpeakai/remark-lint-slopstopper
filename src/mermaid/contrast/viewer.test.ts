@@ -71,7 +71,8 @@ test("host text beats authored theme variables, while inline styles beat the hos
 });
 
 test("a translucent host node fill is composited over the canvas before measuring", async () => {
-  const findings = await analyzeMermaid(fenced("flowchart LR\n  A"), {
+  // The classic look casts no shadow under the node.
+  const findings = await analyzeMermaid(fenced("flowchart LR\n  A", { look: "classic" }), {
     ...TEXT,
     ...material({ ...LIGHT, nodeFill: "rgba(0, 0, 0, 0.5)", text: "#808080" }),
   });
@@ -114,10 +115,12 @@ test("a diagram's own themeCSS replaces Material's, so the host colours do not a
 });
 
 test("Material repaints sequence groups and paints number badges in its accent text", async () => {
+  // In the default theme, so no colour-theme palette fills the participant boxes.
   const grouped = fenced(
     "sequenceDiagram\n  box rgb(0,0,0) Shop\n  participant A\n  participant B\n  end\n  A->>B: hi",
+    { theme: "default", look: "classic" },
   );
-  const numbered = fenced("sequenceDiagram\n  autonumber\n  A->>B: hi");
+  const numbered = fenced("sequenceDiagram\n  autonumber\n  A->>B: hi", { theme: "default", look: "classic" });
 
   assert.deepEqual(await analyzeMermaid(grouped, { ...TEXT, ...material() }), []);
 
@@ -152,6 +155,8 @@ test("the Material fixture fails only the sections that say so in both modes", a
       ),
     ],
     [
+      "Failing: a colour-theme cluster on the dark palette | dark",
+      "Failing: colour-theme participant boxes on the dark palette | dark",
       "Failing: sequence arrowheads keep the theme on the dark palette | dark",
       "Failing: sequence frame labels in the accent colour | light",
       "Failing: sequence frame labels in the accent colour | dark",
@@ -161,7 +166,7 @@ test("the Material fixture fails only the sections that say so in both modes", a
 });
 
 // Material behaviour read from Chromium's paint of a Material page with
-// Mermaid 11.17.2, by examples/scripts/browser/viewer.test.ts.
+// Mermaid 12.4.0, by examples/scripts/browser/viewer.test.ts.
 const DISTINCT = {
   canvas: "#fdf6e3",
   text: "#1d4f2a",
@@ -191,7 +196,7 @@ test("Material paints state notes in its label colour, and class arrowheads keep
     classes.filter((surface) => surface.kind === "connector").map((surface) => [surface.name, surface.foreground]),
     [
       ["edge Order → Line line", DISTINCT.edge],
-      ["edge Order → Line arrowhead", "#333333"],
+      ["edge Order → Line arrowhead", "#000000"],
     ],
   );
 });
@@ -208,7 +213,7 @@ test("Material paints sequence number badges in its edge colour and arrowheads i
         surfaces.filter((surface) => surface.name.includes("(arrowhead)")).map((surface) => surface.foreground),
       ),
     ],
-    ["#333333"],
+    ["#28253d"],
   );
 });
 
@@ -227,11 +232,4 @@ test("Material repaints only the first C4 relationship line, the SVG line its ba
       ["relation b → c arrowhead", DISTINCT.edge],
     ],
   );
-});
-
-test("Material event modeling cards inherit the page text colour", async () => {
-  const surfaces = await hostSurfaces("eventmodeling\n  tf 01 ui Basket");
-
-  assert.equal(surfaces.find((surface) => surface.name === "Basket")?.foreground, DISTINCT.pageText);
-  assert.equal(surfaces.find((surface) => surface.name.startsWith("swimlane"))?.foreground, DISTINCT.text);
 });

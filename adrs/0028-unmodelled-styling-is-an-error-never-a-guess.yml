@@ -5,7 +5,7 @@ title: Styling the contrast audit cannot model is reported as an error, never sc
 description: Custom themeCSS, unsupported modes and unmodelled surfaces report unauditable instead of passing silently
 status: accepted
 accepted_on: 2026-10-25
-last_changed_on: 2026-10-25
+last_changed_on: 2026-12-02
 tags: [mermaid, contrast, accessibility]
 
 enforced_in:
@@ -14,6 +14,9 @@ enforced_in:
   - src/mermaid/contrast/sequence.test.ts and surfaces.test.ts, which hold unauditable cases to an error
 
 relates_to:
+  - relation: see_also
+    target: SLOP-0048
+    note: the out-of-scope cases are reported with their own reason, never passed
   - relation: depends_on
     target: SLOP-0026
     note: what the theme engine cannot resolve is reported, not assumed

@@ -1,7 +1,6 @@
 import type {
   RailroadNode as ASTNode,
   IshikawaDB,
-  MindmapDB,
   RailroadDB,
   RailroadStyleOptions,
   TreeMapDB,
@@ -10,40 +9,8 @@ import type {
 } from "../../compat/types.ts";
 import { walkTree } from "../../parsing/model.ts";
 import { propertiesOf } from "../../styling/properties.ts";
-import { alphaOf, compositeOver, withOpacity } from "../colors.ts";
+import { compositeOver, withOpacity } from "../colors.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
-
-export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v } = ctx;
-  const db = ctx.db as MindmapDB;
-
-  const root = db.getMindmap();
-
-  if (!root) {
-    return;
-  }
-
-  // A translucent node shows the edges that run under it, which this project
-  // does not model.
-  const node = (name: string, text: string | undefined, fill: string | undefined) => {
-    if (fill !== undefined && alphaOf(fill) < 1) {
-      throw new Error("mindmap with translucent node fills is out of scope");
-    }
-
-    add(name, text, fill);
-  };
-
-  node(root.descr, v.gitBranchLabel0, v.git0);
-
-  for (const [index, branch] of root.children.entries()) {
-    for (const { node: item } of walkTree(branch)) {
-      const i = (index % 11) + 1;
-      const disabled = item.class?.split?.(/\s+/).includes("disabled");
-
-      node(item.descr, disabled ? "#efefef" : v[`cScaleLabel${i}`], disabled ? "lightgray" : v[`cScale${i}`]);
-    }
-  }
-}
 
 // The renderer lays the tree out with d3, children sorted by descending total,
 // and colours by name through two ordinal scales whose domains grow in the
@@ -186,7 +153,7 @@ function treemapProperties(node: TreemapNode): Record<string, string> {
   const allowed = new Set(["fill", "color", "stroke", "stroke-width", "stroke-dasharray", "font-size", "font-weight"]);
 
   if (Object.keys(own).some((key) => !allowed.has(key))) {
-    throw new Error("treemap style modifier is not modeled");
+    throw new Error("treemap style modifiers are out of scope");
   }
 
   return own;

@@ -1,17 +1,19 @@
 import type { MermaidConfig } from "mermaid";
+import type { Appearance } from "../compat/api.ts";
 import type { SequenceDB } from "../compat/types.ts";
 import { getMermaidCore, type MermaidCore } from "../parsing/engine.ts";
 import { parseTraced } from "../styling/declarations.ts";
 import { frontmatterLine } from "../styling/source.ts";
 import { compositeOver } from "./colors.ts";
+import { isColourTheme, type Shadow, shaded, shadowOf, svgShadow } from "./look.ts";
 import {
   type SequenceBackdrop,
   type SequenceFeatures,
   type SequenceRegion,
   sequenceFeatures,
 } from "./sequence-model.ts";
-import { GITHUB_CANVAS, resolveThemes, THEMES, type Theme, themeProblem } from "./theme.ts";
-import { type HostColours, modeThemes, type Viewer } from "./viewer.ts";
+import { GITHUB_CANVAS, type ModeTheme, resolveThemes, THEMES, type Theme, themeProblem } from "./theme.ts";
+import { type HostColours, modeConfigs, type Viewer } from "./viewer.ts";
 
 // Sequence surfaces resolved through Mermaid's parser and theme engine.
 // Text and connector surfaces are returned; policies own every WCAG decision.
@@ -92,11 +94,11 @@ const unmodelled = (mermaid: MermaidCore, config: MermaidConfig): { selector: st
   if (config.themeCSS !== undefined) {
     return {
       selector: "themeCSS",
-      reason: "themeCSS restyles the diagram with CSS the audit cannot model",
+      reason: "custom themeCSS is out of scope",
     };
   }
 
-  const reason = themeProblem(mermaid, config.theme, "sequence");
+  const reason = themeProblem(mermaid, config.theme);
 
   return reason ? { selector: "theme", reason } : null;
 };
@@ -107,9 +109,19 @@ interface SequenceTheme {
   vars: Variables;
   lineOf: (key: string) => number;
   out: ContrastResult;
+
+  // How each fill of a stack paints over what is beneath it. A stack's first
+  // fill is its participant group's box; the rest are rect fills.
+  layer: Layer;
 }
 
-type SequenceBackground = { key: string } | { colour: string } | { stack: readonly string[] };
+type Layer = (fill: string, below: string, group: boolean) => string;
+
+// A boxed label's fill, or a theme key for it, and the shadow its shape casts.
+type SequenceBackground =
+  | { key: string; shadow?: Shadow | undefined }
+  | { colour: string; shadow?: Shadow | undefined }
+  | { stack: readonly string[] };
 
 type SequencePair = (
   fgKey: string,
@@ -129,20 +141,20 @@ type SequencePair = (
 function pairBackground(
   bg: SequenceBackground,
   color: (key: string) => string,
-  page: string,
+  { page, layer }: Pick<SequenceTheme, "page" | "layer">,
   fills: readonly string[],
 ): string {
-  const backdrop = fills.reduce((below, fill) => compositeOver(fill, below), page);
+  const backdrop = fills.reduce((below, fill, index) => layer(fill, below, index === 0), page);
 
   if ("stack" in bg) {
-    return bg.stack.reduce((below, fill) => compositeOver(fill, below), page);
+    return bg.stack.reduce((below, fill, index) => layer(fill, below, index === 0), page);
   }
 
-  return compositeOver("key" in bg ? color(bg.key) : bg.colour, backdrop);
+  return shaded("key" in bg ? color(bg.key) : bg.colour, backdrop, bg.shadow);
 }
 
 const sequencePair =
-  ({ theme, page, vars, lineOf, out }: SequenceTheme): SequencePair =>
+  ({ theme, page, vars, lineOf, out, layer }: SequenceTheme): SequencePair =>
   (fgKey, bg, { suffix = "", at, fills = [], kind = "text", variable = fgKey } = {}) => {
     const color = (key: string): string => {
       const value = vars[key];
@@ -158,7 +170,7 @@ const sequencePair =
     const line = at ?? lineOf(variable);
 
     try {
-      const background = pairBackground(bg, color, page, fills);
+      const background = pairBackground(bg, color, { page, layer }, fills);
 
       out.pairs.push({
         kind,
@@ -183,9 +195,35 @@ interface SourceLines {
   boxes: number[];
 }
 
-const scoreAuthorSequence = (pair: SequencePair, features: SequenceFeatures, lines: SourceLines): void => {
-  for (const fills of features.boxedActors) {
-    pair("actorTextColor", { key: "actorBkg" }, { fills });
+// What Mermaid 12 paints beyond the theme variables: a colour theme fills each
+// participant box from its palette, and the neo look draws participant boxes
+// through Mermaid's own SVG drop shadow, and notes and frame labels with the
+// theme's CSS drop shadow.
+interface SequenceLook {
+  actorFill: (slot: number) => string | undefined;
+  actorShadow: Shadow | undefined;
+
+  // Group boxes always cast it; notes and frame labels only under neo.
+  boxShadow: Shadow | undefined;
+  labelShadow: Shadow | undefined;
+}
+
+const scoreAuthorSequence = (
+  pair: SequencePair,
+  features: SequenceFeatures,
+  lines: SourceLines,
+  look: SequenceLook,
+): void => {
+  for (const { fills, slot } of features.boxedActors) {
+    const fill = look.actorFill(slot);
+
+    pair(
+      "actorTextColor",
+      fill ? { colour: fill, shadow: look.actorShadow } : { key: "actorBkg", shadow: look.actorShadow },
+      {
+        fills,
+      },
+    );
   }
 
   for (const fills of features.pageActors) {
@@ -208,8 +246,11 @@ const scoreAuthorSequence = (pair: SequencePair, features: SequenceFeatures, lin
   const measure = measurer(pair, features, lines);
 
   measure({ foreground: "signalTextColor" }, features.signals);
-  measure({ foreground: "noteTextColor", background: "noteBkgColor" }, features.notes);
-  measure({ foreground: "labelTextColor", background: "labelBoxBkgColor" }, features.frameLabels);
+  measure({ foreground: "noteTextColor", background: "noteBkgColor", shadow: look.labelShadow }, features.notes);
+  measure(
+    { foreground: "labelTextColor", background: "labelBoxBkgColor", shadow: look.labelShadow },
+    features.frameLabels,
+  );
   measure({ foreground: "loopTextColor" }, features.frameTexts);
   measure({ foreground: "sequenceNumberColor", background: "sequenceNumberBkg" }, features.numbers);
   measure({ foreground: "signalColor", kind: "connector" }, features.messageLines, " (message line)");
@@ -222,7 +263,13 @@ const scoreAuthorSequence = (pair: SequencePair, features: SequenceFeatures, lin
 };
 
 type Measure = (
-  keys: { foreground: string; background?: string; kind?: SequenceSurface["kind"]; variable?: string },
+  keys: {
+    foreground: string;
+    background?: string;
+    shadow?: Shadow | undefined;
+    kind?: SequenceSurface["kind"];
+    variable?: string;
+  },
   backdrops: SequenceBackdrop[],
   label?: string,
 ) => void;
@@ -245,7 +292,9 @@ const measurer =
 
     for (const { region, fills, rect } of placed) {
       const stack = [region.fill, ...fills];
-      const background: SequenceBackground = keys.background ? { key: keys.background } : { stack };
+      const background: SequenceBackground = keys.background
+        ? { key: keys.background, shadow: keys.shadow }
+        : { stack };
 
       const placement = rectPlacement(rect, lines);
 
@@ -287,7 +336,7 @@ function omitUnmeasurableLabels(
   features.lifelines = [];
 }
 
-// Material's sequence rules, measured on Mermaid 11.17.2. They beat theme
+// Material's sequence rules, measured on Mermaid 12.4.0. They beat theme
 // variables; its lifeline rule matches nothing, so lifelines keep the theme.
 // Its number badge rule names #sequencenumber, but Mermaid prefixes marker ids
 // with the diagram's, so the badge takes Material's marker rule: the edge colour.
@@ -346,9 +395,10 @@ export const scoreSequence = async (source: string, viewer: Viewer = GITHUB): Pr
   omitUnmeasurableLabels(features, block);
 
   let variables: Record<Theme, Variables>;
+  let modes: Record<Theme, ModeTheme>;
 
   try {
-    variables = resolveThemes(mermaid, config, modeThemes(viewer)).themes;
+    ({ themes: variables, modes } = resolveThemes(mermaid, config, "sequence", modeConfigs(viewer)));
   } catch (err) {
     // A colour the theme derives others from, such as actorBorder, fails here.
     return block("themeVariables", `Mermaid could not resolve the theme: ${message(err)}`);
@@ -357,13 +407,16 @@ export const scoreSequence = async (source: string, viewer: Viewer = GITHUB): Pr
   const host = viewer.name === "mkdocs-material" ? viewer.host : undefined;
 
   for (const t of THEMES) {
-    const vars = modeVariables(variables[t], host?.[t]);
+    const appearance = modes[t];
+    const vars = modeVariables(variables[t], host?.[t], appearance);
+    const look = sequenceLook(appearance, variables[t]);
 
     // Without a host, arrowheads share the message line's signalColor, which is already measured.
     const themed = host ? hostFeatures(db, host[t], features) : { ...features, arrowheads: [] };
-    const pair = sequencePair({ theme: t, page: canvas[t], vars, lineOf, out });
+    const layer: Layer = (fill, below, group) => shaded(fill, below, group ? look.boxShadow : undefined);
+    const pair = sequencePair({ theme: t, page: canvas[t], vars, lineOf, out, layer });
 
-    scoreAuthorSequence(pair, themed, { rects: rectLines, boxes: boxLines });
+    scoreAuthorSequence(pair, themed, { rects: rectLines, boxes: boxLines }, look);
   }
 
   return out;
@@ -371,10 +424,39 @@ export const scoreSequence = async (source: string, viewer: Viewer = GITHUB): Pr
 
 // The number badge sits on the message colour unless a host repaints it.
 // Mermaid's marker path rule outranks Material's, so arrowheads keep the theme.
-const modeVariables = (vars: Variables, host: HostColours | undefined): Variables =>
-  host
-    ? { ...vars, ...materialVariables(host), themeSignalColor: vars.signalColor }
-    : { ...vars, sequenceNumberBkg: vars.signalColor };
+// Under the neo look Mermaid's rect.note[data-look] rule outranks Material's
+// note fill, though not its note text colour.
+const modeVariables = (vars: Variables, host: HostColours | undefined, appearance: Appearance): Variables => {
+  if (!host) {
+    return { ...vars, sequenceNumberBkg: vars.signalColor };
+  }
+
+  const neo = appearance.look === "neo" ? { noteBkgColor: vars.noteBkgColor } : {};
+
+  return { ...vars, ...materialVariables(host), themeSignalColor: vars.signalColor, ...neo };
+};
+
+// Mermaid's sequence renderer gives each participant box an inline palette
+// fill under a colour theme, which no stylesheet outranks, and under the neo
+// look its own SVG shadow, black for redux and redux-color and white for every
+// other theme. Group boxes take the theme's drop shadow through Mermaid's
+// g rect.rect rule in every look, which misses the rects a rect statement
+// draws at the top level, and notes and frame labels take it under neo; a redux theme's
+// url(#drop-shadow) names no filter in a sequence diagram, so it draws nothing.
+function sequenceLook(appearance: Appearance, vars: Variables): SequenceLook {
+  const palette = isColourTheme(appearance, vars) ? (vars.bkgColorArray as string[]) : [];
+  const css = String(vars.dropShadow ?? "").includes("url(")
+    ? undefined
+    : shadowOf({ ...appearance, look: "neo" }, vars);
+  const black = appearance.theme === "redux" || appearance.theme === "redux-color";
+
+  return {
+    actorFill: (slot) => (palette.length ? palette[slot % palette.length] : undefined),
+    actorShadow: appearance.look === "neo" ? svgShadow(!black) : undefined,
+    boxShadow: css,
+    labelShadow: appearance.look === "neo" ? css : undefined,
+  };
+}
 
 // Material repaints every group box and rect with its node fill, so the model
 // is rebuilt per mode, dropping whatever the shared model already dropped.

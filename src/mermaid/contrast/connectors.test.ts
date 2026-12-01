@@ -107,7 +107,7 @@ test("families are supported, connector-free or explicitly unauditable", async (
   const git = await analyzeMermaid(fenced("gitGraph\n  commit\n  branch feature\n  commit"), ONLY);
 
   assert.deepEqual(names(git), ["Connector contrast cannot be audited"]);
-  assert.match(git[0]?.message ?? "", /gitGraph connectors are not modeled/);
+  assert.match(git[0]?.message ?? "", /gitGraph is out of scope\. Check by eye/);
 
   // Wardley is out of scope: the text policy reports the whole diagram.
   const wardley = await analyzeMermaid(fenced("wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.2, 0.3]\nA -> B"));
@@ -165,7 +165,6 @@ test("readable native family connectors pass in both themes", async () => {
     "requirementDiagram\nrequirement r {\nid: 1\ntext: t\nrisk: low\nverifymethod: test\n}\nelement e {\ntype: x\n}\ne - satisfies -> r",
     "ishikawa-beta\nEffect\n  Cause",
     'railroad-beta\nmain = terminal("x");',
-    "block-beta\n  columns 2\n  a b\n  a --> b",
     "timeline\n  2026 : Launch",
   ]) {
     assert.deepEqual(await findingsOf(source), [], source);
@@ -190,13 +189,4 @@ test("the timeline baseline falls back to black when the palette limit names no 
 
   assert.deepEqual(await findingsOf(labelled("#eeeeee")), ["timeline line | light"]);
   assert.deepEqual(await findingsOf(labelled("inherit")), ["timeline line | dark"]);
-});
-
-test("block edges inside a composite block are explicitly unauditable", async () => {
-  const findings = await analyzeMermaid(
-    fenced("block-beta\n  columns 1\n  block:outer\n    a b\n  end\n  a --> b"),
-    ONLY,
-  );
-
-  assert.match(findings.map((finding) => finding.message).join("\n"), /block edges inside composite blocks/);
 });

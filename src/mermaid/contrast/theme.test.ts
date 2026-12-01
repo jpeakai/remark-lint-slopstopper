@@ -12,7 +12,7 @@ const WHITE = { light: "#ffffff", dark: "#ffffff" };
 const pinned = (theme: string, body: string, themeVariables: Record<string, string> = {}) =>
   `\`\`\`mermaid\n---\nconfig: ${JSON.stringify({ theme, themeVariables })}\n---\n${body}\n\`\`\``;
 
-// The theme names Mermaid 11.17.2 ships, read from its src/themes directory.
+// The theme names Mermaid 12.4.0 ships, read from its src/themes directory.
 const ENGINE_THEMES = [
   "base",
   "dark",
@@ -31,34 +31,22 @@ test("every theme the pinned engine ships is recognised, and unknown names are r
   const mermaid = await getMermaidCore();
 
   for (const theme of ENGINE_THEMES) {
-    assert.equal(themeProblem(mermaid, theme, "flowchart"), null, theme);
+    assert.equal(themeProblem(mermaid, theme), null, theme);
   }
 
-  assert.equal(themeProblem(mermaid, undefined, "flowchart"), null);
-  assert.equal(themeProblem(mermaid, "bogus", "flowchart"), "Mermaid does not define a bogus theme");
-});
-
-test("a theme a renderer branches on is unauditable for that family only", async () => {
-  const mermaid = await getMermaidCore();
-
-  assert.equal(
-    themeProblem(mermaid, "redux-color", "erDiagram"),
-    "erDiagram renders the redux-color theme with paint the audit does not model",
-  );
-  assert.equal(themeProblem(mermaid, "redux-color", "flowchart"), null);
-  assert.equal(themeProblem(mermaid, "redux", "erDiagram"), null);
-  assert.match(themeProblem(mermaid, "redux", "timeline") ?? "", /timeline renders the redux theme/);
+  assert.equal(themeProblem(mermaid, undefined), null);
+  assert.equal(themeProblem(mermaid, "bogus"), "Mermaid does not define a bogus theme");
 });
 
 test("checking a theme restores Mermaid's configuration whether or not it is defined", async () => {
   const mermaid = await getMermaidCore();
   const prior = JSON.stringify(siteConfig(mermaid));
 
-  themeProblem(mermaid, "neo-dark", "flowchart");
+  themeProblem(mermaid, "neo-dark");
 
   assert.equal(JSON.stringify(siteConfig(mermaid)), prior);
 
-  themeProblem(mermaid, "bogus", "flowchart");
+  themeProblem(mermaid, "bogus");
 
   assert.equal(JSON.stringify(siteConfig(mermaid)), prior);
 });
@@ -78,12 +66,8 @@ test("a formerly rejected engine theme is scored from its variables and override
   assert.ok(!text.some((finding) => /cannot be audited/.test(finding.message)), JSON.stringify(text));
 });
 
-test("unknown and branched themes report explicit unauditable errors", async () => {
+test("an unknown theme reports an explicit unauditable error", async () => {
   const unknown = await analyzeMermaid(pinned("bogus", "flowchart LR\n  A --> B"), {
-    rules: [contrastTextBelowAa.id],
-  });
-
-  const branched = await analyzeMermaid(pinned("redux-color", "erDiagram\n  A ||--o{ B : has"), {
     rules: [contrastTextBelowAa.id],
   });
 
@@ -91,5 +75,4 @@ test("unknown and branched themes report explicit unauditable errors", async () 
     unknown.map((finding) => finding.message.split(". ")[0]),
     ["Contrast cannot be audited: Mermaid does not define a bogus theme"],
   );
-  assert.match(branched[0]?.message ?? "", /erDiagram renders the redux-color theme/);
 });

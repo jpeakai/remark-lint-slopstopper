@@ -1,7 +1,7 @@
 # Fixed multiple-diagram corpus
 
 These revisions address the input document's lint findings while preserving its diagram facts.
-Beta input families require Mermaid 11.17.2 or newer.
+Beta input families require Mermaid 12.4.0 or newer.
 C4, TreeView and Cynefin outputs use portable styled flowcharts where native fixed-color surfaces prevent a reliable dual-theme result.
 
 ## Shop architecture
@@ -1120,6 +1120,36 @@ union Mobile,Web: 25
 union Mobile,Store: 12
 union Web,Store: 10
 union Mobile,Web,Store: 5
+```
+
+## Returns desk use cases
+
+Input family: usecase.
+Keep the theme's own use case colours, which hold their contrast in both themes.
+
+```mermaid
+usecase-beta
+actor Buyer
+systemBoundary desk["Returns desk"]
+  Request("Request a return")
+  Refund("Issue a refund")
+end
+Buyer --> Request
+Request ..> : include Refund
+```
+
+## Release notes agent flow
+
+Input family: agentflow.
+Keep the theme's own node and text colours, which hold their contrast in both themes.
+
+```mermaid
+agentflow TB
+  flow writer["Drafting Agent"]
+    draft["Draft the notes"]@{ shape: task }
+    lookup["changelog_search"]@{ shape: tool }
+    draft --> lookup
+  end
 ```
 
 ## Checkout capability evolution

@@ -42,7 +42,7 @@ function vennText(region: string[], sets: string[], ctx: SurfaceContext): string
 
   const fill = vennFill(region[0] ?? "", sets, ctx);
 
-  // Mermaid 11.17.2 derives circle labels with Khroma; intersection labels
+  // Mermaid 12.4.0 derives circle labels with Khroma; intersection labels
   // instead use vennSetTextColor. Reuse its color operations exactly.
   return isDark(ctx.vars.background || "#f4f4f4") ? lighten(fill, 30) : darken(fill, 30);
 }

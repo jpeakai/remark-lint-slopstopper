@@ -10,7 +10,7 @@ import { GITHUB_CANVAS } from "../../../src/mermaid/contrast/theme.ts";
 import { extractStats } from "../../../src/mermaid/parsing/statistics.ts";
 import { diagramDir, diagramNames } from "../paths.ts";
 
-// Each family's modelled Connector paint must equal what Mermaid 11.17.2
+// Each family's modelled Connector paint must equal what Mermaid 12.4.0
 // actually paints in a browser, in both themes.
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
@@ -21,26 +21,23 @@ const executablePath = process.env.CHROME_PATH;
 const SELECTORS: Record<string, string> = {
   architecture: "path.edge, polygon.arrow",
   requirement: "path.relationshipLine",
-  mindmap: "path.edge",
-  eventmodeling: "path.em-relation",
   treeView: "line.treeView-node-line",
   c4: "line[marker-end], path[marker-end]",
   timeline: ".lineWrapper line",
   railroad: "path.railroad-line",
   ishikawa: "line.ishikawa-spine, line.ishikawa-branch, line.ishikawa-sub-branch",
-  block: "path.flowchart-link",
+  usecase: "path.relationship",
 };
 
 const INLINE: Record<string, string> = {
   railroad: 'railroad-beta\nmain = sequence(terminal("x"), nonterminal("value"));',
   ishikawa: "ishikawa-beta\nEffect\n  Cause\n    Detail",
-  block: "block-beta\n  columns 2\n  a b\n  a --> b",
+  usecase:
+    'usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nPay ..> : include Track\nTrack ..> : extend Pay',
 };
 
 const EXAMPLES: Record<string, string> = {
   architecture: "13-",
-  eventmodeling: "16-",
-  mindmap: "20-",
   requirement: "23-",
   c4: "15-",
   timeline: "26-",

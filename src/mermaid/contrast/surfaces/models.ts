@@ -1,6 +1,6 @@
-import { parse as mermaidParse } from "@mermaid-js/parser";
-import type { ArchitectureDB, BlockDB, C4DB, PacketDB, RequirementDB } from "../../compat/types.ts";
-import { compositeOver, withOpacity } from "../colors.ts";
+import type { ArchitectureDB, C4DB, PacketDB, RequirementDB } from "../../compat/types.ts";
+import { compositeOver } from "../colors.ts";
+import { shaded, shadowOf, slotFill } from "../look.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
 
 export function packetSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -25,15 +25,20 @@ export function packetSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, host } = ctx;
   const db = ctx.db as RequirementDB;
+  const shadow = shadowOf(ctx.appearance, v);
 
-  for (const item of [...db.getRequirements().values(), ...db.getElements().values()]) {
+  // Mermaid numbers palette slots over requirements, then elements.
+  for (const [slot, item] of [...db.getRequirements().values(), ...db.getElements().values()].entries()) {
     if (item.cssStyles?.length || item.classes?.some((c) => c !== "default")) {
       throw new Error("requirement custom styles are not modeled");
     }
 
     // HTML labels take Mermaid's .label colour; Material's .node shape and
-    // .nodeLabel rules repaint each box and its text.
-    add(item.name, host?.text ?? v.nodeTextColor ?? v.textColor, host?.nodeFill ?? v.requirementBackground);
+    // .nodeLabel rules repaint each box and its text, and a colour theme's
+    // palette rule outranks Material's fill. The neo outline casts its shadow.
+    const fill = slotFill(ctx.appearance, v, slot) ?? host?.nodeFill ?? v.requirementBackground;
+
+    add(item.name, host?.text ?? v.nodeTextColor ?? v.textColor, shaded(fill, ctx.page, shadow));
   }
 
   if (db.getRelationships().length) {
@@ -51,41 +56,6 @@ function relationshipLabels(ctx: SurfaceContext, add: AddSurface): void {
 
   for (const under of [ctx.page, compositeOver(v.relationColor, ctx.page)]) {
     add("relationship labels", text, host?.canvas ?? compositeOver(box, under));
-  }
-}
-
-export function blockSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v, host } = ctx;
-  const db = ctx.db as BlockDB;
-
-  // A block is drawn over every composite that contains it. A composite keeps
-  // Mermaid's half-faded cluster fill, which outranks Material's .node rect rule;
-  // Material's .node shape and .nodeLabel rules repaint every other block and
-  // all their text.
-  const text = host?.text ?? v.nodeTextColor ?? v.textColor;
-  const visit = (blocks: Block[], behind: string): void => {
-    for (const block of blocks) {
-      const background = compositeOver(blockFill(block, ctx), behind);
-
-      if (visibleBlock(block)) {
-        paintBlock(block, (name) => add(name, text, background));
-      }
-
-      visit(block.children ?? [], visibleBlock(block) ? background : behind);
-    }
-  };
-
-  visit(db.getBlocks(), ctx.page);
-
-  // A label paints its .labelBkg and its .edgeLabel box, both edgeLabelBackground,
-  // over the page and over its own edge line, which runs under it. Material's
-  // .edgeLabel rules set the box to the canvas and the text to its edge colour.
-  if (db.getEdges().some((e) => e.label)) {
-    const box = (under: string) => compositeOver(v.edgeLabelBackground, compositeOver(v.edgeLabelBackground, under));
-
-    for (const under of [ctx.page, compositeOver(v.lineColor, ctx.page)]) {
-      add("edge labels", host?.edge ?? v.textColor, host?.canvas ?? box(under));
-    }
   }
 }
 
@@ -210,93 +180,3 @@ const lastText =
       add(`${name} last line`, host.text, background);
     }
   };
-
-export async function eventmodelingSurfaces(ctx: SurfaceContext, add: AddSurface): Promise<void> {
-  const { vars: v, source, page } = ctx;
-
-  const ast = await mermaidParse("eventmodeling", source);
-  const fillKeys = {
-    ui: "emUiFill",
-    pcr: "emProcessorFill",
-    processor: "emProcessorFill",
-    cmd: "emCommandFill",
-    command: "emCommandFill",
-    rmo: "emReadModelFill",
-    readmodel: "emReadModelFill",
-    evt: "emEventFill",
-    event: "emEventFill",
-  };
-  const lanes = new Set();
-  const laneFill = v.emSwimlaneBackgroundOdd ?? "rgb(250,250,250)";
-
-  for (const frame of ast.frames) {
-    if (!frame.entityIdentifier) {
-      continue;
-    }
-
-    const lane = `${frame.modelEntityType}:${frame.entityIdentifier.split(".")[0]}`;
-
-    lanes.add(lane);
-
-    const fill = v[fillKeys[frame.modelEntityType]];
-
-    if (!fill) {
-      throw new Error(`eventmodeling entity type ${frame.modelEntityType} is not modeled`);
-    }
-
-    // A card's HTML text sets no colour, so it inherits the page's: Material's
-    // typeset colour, or the initial black of GitHub's viewer page.
-    add(frame.entityIdentifier, ctx.host?.pageText ?? "#000000", compositeOver(fill, compositeOver(laneFill, page)));
-  }
-
-  for (const lane of lanes) {
-    // Material's text:not([class]):last-child rule reaches each lane title.
-    add(`swimlane ${lane}`, ctx.host?.text ?? v.textColor, laneFill);
-  }
-}
-
-type Block = ReturnType<BlockDB["getBlocksFlat"]>[number];
-
-// A composite without a label draws no text. A composite's label is centred
-// in it, under its children, so a child in the centre cell of its grid hides it.
-function paintBlock(block: Block, label: (name: string) => void): void {
-  rejectBlockStyles(block);
-
-  if (block.type !== "composite" || (block.label && !centreCovered(block))) {
-    label(block.label ?? block.id);
-  }
-}
-
-function centreCovered(block: Block): boolean {
-  const children = block.children ?? [];
-  const columns = (block as { columns?: number }).columns;
-  const across = columns && columns > 0 ? columns : children.length;
-  const rows = Math.ceil(children.length / across);
-
-  if (across % 2 === 0 || rows % 2 === 0) {
-    return false;
-  }
-
-  // A child spanning several columns moves the cells, so the label is then
-  // measured as visible.
-  if (children.some((child) => ((child as { widthInColumns?: number }).widthInColumns ?? 1) !== 1)) {
-    return false;
-  }
-
-  const centre = children[Math.floor(rows / 2) * across + Math.floor(across / 2)];
-
-  return centre !== undefined && centre.type !== "space";
-}
-
-const blockFill = (block: Block, ctx: SurfaceContext): string =>
-  block.type === "composite" ? withOpacity(ctx.vars.clusterBkg, 0.5) : (ctx.host?.nodeFill ?? ctx.vars.mainBkg);
-
-function visibleBlock(block: Block): boolean {
-  return block.id !== "root" && block.type !== "space";
-}
-
-function rejectBlockStyles(block: Block): void {
-  if (block.styles?.length || block.classes?.length) {
-    throw new Error("block custom styles are not modeled");
-  }
-}

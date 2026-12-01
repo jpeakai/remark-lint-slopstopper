@@ -5,7 +5,7 @@ title: Viewer Profiles are verified against a browser's computed paint, and mkdo
 description: Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope
 status: accepted
 accepted_on: 2026-12-01
-last_changed_on: 2026-12-01
+last_changed_on: 2026-12-02
 tags: [mermaid, contrast, accessibility, viewer]
 
 enforced_in:
@@ -15,6 +15,9 @@ enforced_in:
   - examples/viewer-profiles.yml, which names the comparisons measured with another profile, read by examples/scripts/viewers.ts for strict validation, acceptance and the site
 
 relates_to:
+  - relation: extended_by
+    target: SLOP-0048
+    note: the browser test draws with Mermaid 12.4.0, and the audit scope is recorded there
   - relation: see_also
     target: SLOP-0026
     note: the pinned engine resolves theme colours; this record checks the host's restyling of them

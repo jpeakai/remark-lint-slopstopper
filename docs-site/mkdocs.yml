@@ -61,7 +61,11 @@ extra:
 extra_css:
   - assets/site.css
 
+# Material draws the site's own Mermaid fences with the global mermaid when a
+# page defines one, so the analysis engine's pinned Mermaid replaces the
+# Mermaid 11 Material would load from its CDN.
 extra_javascript:
+  - assets/mermaid.min.js
   - assets/sidebar.js
   - path: assets/diagrams.js
     type: module
