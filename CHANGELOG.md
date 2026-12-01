@@ -7,6 +7,13 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ## Unreleased
 
+## 0.2.2 - 2026-12-01
+
+### Changed
+
+- The logo's skull now meets the gem flush at both its top and its bottom edge, in the logo and both wordmarks.
+- On the documentation site, the README wordmark follows the site's light and dark toggle.
+
 ## 0.2.1 - 2026-12-01
 
 ### Changed
