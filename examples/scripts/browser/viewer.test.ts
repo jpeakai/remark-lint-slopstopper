@@ -489,6 +489,31 @@ function overflowFixtures(): Record<"exact" | "bounded", Record<string, string>>
   return { exact, bounded };
 }
 
+// Use case edge labels (issue #76), as HTML and as SVG text, in every look
+// and theme: one crossing from the page into a boundary, one inside it over
+// its include line, and one over a wide connector whose authored colour the
+// label never takes. The include line is drawn solid, since a widened dashed
+// line leaves too few steady pixels under its label to read, and the use case
+// labels are short enough to stay in their bodies.
+const EDGE_LABELS: Record<string, string> = edgeLabelFixtures();
+
+function edgeLabelFixtures(): Record<string, string> {
+  const body =
+    'usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay]\n  Track("Track")\nend\nBuyer -- "browses" --> Pay\nPay inc@..> : include Track\nTrack wide@-- "ships" --> Buyer\nstyle inc stroke-dasharray:0\nstyle wide stroke:#7c2d12,stroke-width:8px,color:#b91c1c';
+  const cases = [true, false].flatMap((html) =>
+    ["classic", "neo", "handDrawn"].flatMap((look) =>
+      ["viewer", "default", "redux", "redux-color"].map((theme) => ({ html, look, theme })),
+    ),
+  );
+
+  return Object.fromEntries(
+    cases.map(({ html, look, theme }) => [
+      `usecase edge labels ${html ? "html" : "svg"} ${theme} ${look}`,
+      `---\nconfig:\n  htmlLabels: ${html}\n  look: ${look}\n${theme === "viewer" ? "" : `  theme: ${theme}\n`}---\n${body}`,
+    ]),
+  );
+}
+
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
 // Out of scope (SLOP-0048): the analysis reports these families as
@@ -579,6 +604,7 @@ const SOURCES: Record<string, string> = {
   ...AUTHORED,
   ...HAND_DRAWN,
   ...OVERFLOWING,
+  ...EDGE_LABELS,
 };
 
 // Diagrams whose text the model bounds rather than places, so it names every

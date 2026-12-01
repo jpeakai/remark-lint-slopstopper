@@ -18,6 +18,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- See also [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (an edge's authored colour never reaches a use case edge label, so Material has none to replace there)
 - Extended by [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) (swimlane edge labels are measured as Label Nodes there)
 - Extends [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (Material's restyling now covers the precedence between its label colour and an authored text colour)
 - See also [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the families and Mermaid 12.4.0 renderers whose labels render through .nodeLabel are the in-scope ones recorded there)

@@ -412,24 +412,37 @@ function nodeSurfaces(node: Node, scene: Scene, add: AddSurface): void {
   surfacesFor(item.shape)(item, scene, text, add);
 }
 
-// An edge label's .labelBkg box and its paragraph are both painted with
-// edgeLabelBackground, over each backdrop the edge crosses and over the line
-// that runs through it. Material sets the box to its canvas.
+// An edge label's box, over each backdrop the edge crosses and over the line
+// that runs through it. An HTML label's .labelBkg box and its paragraph are
+// both painted with edgeLabelBackground; SVG text sits on one background rect
+// of it. Material fills an HTML label's box with its canvas, and its
+// .edgeLabel .label rect rule clears an SVG label's, so SVG text sits straight
+// on the edge's backdrops and its line.
 function labelBoxBackdrops(edge: UsecaseLayoutEdge, scene: Scene): string[] {
   const { ctx } = scene;
-  const { vars: v } = ctx;
+  const html = drawsHtml(ctx.config, "edge");
 
-  if (ctx.host) {
+  if (ctx.host && html) {
     return [ctx.host.canvas];
   }
 
   const line = edgeStroke(edge, ctx);
+  const layers = ctx.host ? 0 : html ? 2 : 1;
 
   return crossed(edge, scene).flatMap((under) =>
-    [under, compositeOver(line, under)].map((behind) =>
-      compositeOver(v.edgeLabelBackground, compositeOver(v.edgeLabelBackground, behind)),
-    ),
+    [under, compositeOver(line, under)].map((behind) => boxed(ctx.vars.edgeLabelBackground, behind, layers)),
   );
+}
+
+// A backdrop under this many layers of a fill.
+function boxed(fill: string, behind: string, layers: number): string {
+  let backdrop = behind;
+
+  for (let layer = 0; layer < layers; layer++) {
+    backdrop = compositeOver(fill, backdrop);
+  }
+
+  return backdrop;
 }
 
 // What an edge paints that text beside it may sit on: its label's box, and
@@ -441,7 +454,10 @@ function edgeBackdrops(edge: UsecaseLayoutEdge, scene: Scene): string[] {
   return [...(edge.label ? labelBoxBackdrops(edge, scene) : []), ...line];
 }
 
-// Material colours an edge label's text with its edge colour.
+// An edge label takes the theme's text colour from the .edgeLabel rule, never
+// its edge's own styles, which Mermaid sets on the line alone. Material's
+// .edgeLabel p rule colours HTML text with its edge colour, and its
+// text:not([class]):last-child rule fills SVG text with its label colour.
 function edgeSurfaces(edge: UsecaseLayoutEdge, scene: Scene, add: AddSurface): void {
   const { ctx } = scene;
   const { vars: v, host } = ctx;
@@ -450,9 +466,8 @@ function edgeSurfaces(edge: UsecaseLayoutEdge, scene: Scene, add: AddSurface): v
     return;
   }
 
-  const colour = host
-    ? (authoredLabelColour(own(edge).color, drawsHtml(ctx.config, "edge"), host) ?? host.edge)
-    : (own(edge).color ?? v.primaryTextColor);
+  const html = drawsHtml(ctx.config, "edge");
+  const colour = host ? (html ? host.edge : host.text) : v.primaryTextColor;
 
   for (const backdrop of new Set(labelBoxBackdrops(edge, scene))) {
     add(`edge ${edge.label}`, colour, backdrop);
