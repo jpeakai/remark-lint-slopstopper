@@ -579,21 +579,24 @@ function stripFixtures(sources: Record<string, string>, magnified: Set<string>):
   return fixtures;
 }
 
-// Labels that run onto the shapes beside them. Five lines wrapped at 600, the
-// first two longest, cross an actor's head; one long line crosses a wide edge,
+// Labels that run onto the shapes beside them. Five lines wrapped at 900, the
+// first two longest, cross the head of an actor ranked close beside them, far
+// enough to reach it in a font narrower than the one the layout measures; one long line crosses a wide edge,
 // a filled arrowhead, and a note or JSON table that Mermaid paints over it,
 // opaque, translucent, or casting an SVG shadow, which a magnified fixture reads.
 // The shadow is cast by an authored opaque fill, which Material's translucent
 // node fill would otherwise replace. Edges to an actor or a JSON table carry no
-// arrowhead, which the label does not reach.
+// arrowhead, which the label does not reach. An actor's small filled head is
+// magnified too, but a hollow one, whose overlapping strokes would hold a steady
+// line colour no reader takes for a backdrop.
 function besideFixtures(magnified: Set<string>): Record<string, string> {
   const word = "Trackeveryparcelfromthewarehousetothedoorofeverycustomerineverycity";
-  const shorter = "Shipeveryparcelfromthewarehousetoeverydoor";
-  const lines = `${word} ${word} ${shorter} ${shorter} ${shorter}`;
+  const longest = `${word}andeverytownandvillageinthewholecountry`;
+  const lines = `${longest} ${longest} ${word} ${word} ${word}`;
   const head = (look: string, wrap: number) =>
     `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n  usecase:\n    wrappingWidth: ${wrap}\n---\nusecase-beta\n`;
   const actor = (look: string, declared: string) =>
-    `${head(look, 600)}Track("${lines}")\nactor Clerk${declared}\nTrack -- Clerk`;
+    `${head(look, 900).replace("usecase:\n", "usecase:\n    rankSpacing: 10\n")}Track("${lines}")\nactor Clerk${declared}\nTrack -- Clerk`;
   const long = (look: string, rest: string) => `${head(look, 1200)}Track("${word}${word}")\n${rest}`;
   const json = 'json Order@{ "id": 7 }\nTrack -- Order';
   const fixtures: Record<string, string> = {
@@ -615,7 +618,7 @@ function besideFixtures(magnified: Set<string>): Record<string, string> {
     "usecase overflow under a JSON table's shadow": themed(long("neo", `${json}\nstyle Order fill:#dbeafe`), "redux"),
   };
 
-  for (const name of Object.keys(fixtures).filter((name) => /JSON|actor (classic|neo)|business|hollow/.test(name))) {
+  for (const name of Object.keys(fixtures).filter((name) => /JSON|actor (classic|neo)|business/.test(name))) {
     magnified.add(name);
   }
 
