@@ -1200,13 +1200,20 @@ async function sankeyModel(source: string, viewer: Viewer, theme: Theme): Promis
 }
 
 // A pixel whose neighbours all lie within the tolerance of it.
-const settled = (shot: Shot, x: number, y: number, reach: number): string | undefined => {
-  const centre = pixelAt(shot, x, y);
-  const offsets = [...Array(reach * 2 + 1).keys()].map((i) => i - reach);
+// Bytes are compared directly, as close does with parsed colours, since this
+// runs for every pixel a Sankey label inks.
+const nearBytes = (a: Shot, b: Shot, [x, y]: [number, number], [u, v]: [number, number]) => {
+  const at = (y * a.width + x) * a.size;
+  const to = (v * b.width + u) * b.size;
 
-  return offsets.every((dx) => offsets.every((dy) => close(pixelAt(shot, x + dx, y + dy), centre)))
-    ? centre
-    : undefined;
+  return [0, 1, 2].every((i) => Math.abs((a.pixels[at + i] ?? 0) - (b.pixels[to + i] ?? 0)) <= 2);
+};
+
+const settled = (shot: Shot, x: number, y: number, reach: number): string | undefined => {
+  const offsets = [...Array(reach * 2 + 1).keys()].map((i) => i - reach);
+  const steadyHere = offsets.every((dx) => offsets.every((dy) => nearBytes(shot, shot, [x + dx, y + dy], [x, y])));
+
+  return steadyHere ? pixelAt(shot, x, y) : undefined;
 };
 
 // The diagram's matrix from user space to the screen, and each outlined
@@ -1286,7 +1293,7 @@ interface SankeyComparison {
 function sankeyPixel(shots: SankeyShots, x: number, y: number): string | undefined {
   const glyph = settled(shots.glyphs, x, y, 2);
   const backdrop = settled(shots.behind, x, y, 1);
-  const inked = !close(pixelAt(shots.ink, x, y), pixelAt(shots.bare, x, y));
+  const inked = !nearBytes(shots.ink, shots.bare, [x, y], [x, y]);
 
   return inked && glyph && backdrop ? `${glyph} on ${backdrop}` : undefined;
 }
