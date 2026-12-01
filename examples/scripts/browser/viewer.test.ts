@@ -339,7 +339,10 @@ function shapeFixtures(): Record<string, string> {
 // whose labels render through .nodeLabel, in both looks and with HTML and SVG
 // labels (issue #62). Material's .nodeLabel p and .edgeLabel p rules repaint
 // an HTML label over any authored colour; an SVG label keeps it, except an
-// SVG container title, which takes only a class's colour.
+// SVG container title, which takes only a class's colour. The swimlane's edge
+// labels are Label Nodes (issue #69): one stays in its lane, one crossing lanes
+// lands in the lane it leaves and one in the lane it enters, the first takes
+// none of its link style's colour, and the line runs under the glyphs of each.
 const AUTHORED: Record<string, string> = authoredFixtures();
 
 function authoredFixtures(): Record<string, string> {
@@ -354,7 +357,7 @@ function authoredFixtures(): Record<string, string> {
   const entities = (head: string) =>
     `${head}erDiagram\n  ORDER ||--o{ LINE : contains\n  ORDER {\n    string id\n  }\n  style ORDER color:#b91c1c\n  classDef blue color:#1d4ed8\n  class LINE blue`;
   const lanes = (head: string) =>
-    `${head}swimlane-beta LR\n  subgraph Buyer\n    ask[Request return] --> pack[Pack parcel]\n  end\n  subgraph Warehouse\n    check[Inspect parcel]\n  end\n  pack --> check\n  style ask color:#b91c1c\n  classDef blue color:#1d4ed8\n  class pack blue\n  style Buyer color:#b91c1c\n  class Warehouse blue`;
+    `${head}swimlane-beta LR\n  subgraph Buyer\n    ask[Request return] -->|ship| pack[Pack parcel]\n  end\n  subgraph Warehouse\n    check[Inspect parcel] --> stock[Restock]\n  end\n  pack -->|handover| check\n  ask -->|refund| stock\n  style ask color:#b91c1c\n  classDef blue color:#1d4ed8\n  class pack blue\n  style Buyer color:#b91c1c\n  class Warehouse blue\n  linkStyle 0 stroke:#1d4ed8,color:#b91c1c\n  linkStyle 2,3 color:#7c2d12 !important`;
   const agents = (head: string) =>
     `${head}agentflow TB\n  draft["Draft the notes"]@{ shape: task }\n  lookup["changelog_search"]@{ shape: tool }\n  draft -->|asks| lookup\n  style draft color:#b91c1c\n  classDef blue color:#1d4ed8\n  class lookup blue`;
   const usecases = (head: string) =>
@@ -385,6 +388,17 @@ function authoredFixtures(): Record<string, string> {
     fixtures[`${family} authored svg`] = draw(svg);
     fixtures[`${family} authored deprecated`] = draw(deprecated);
   }
+
+  // Swimlane edge labels as SVG text under the classic look too (issue #69).
+  fixtures["swimlane authored svg classic"] = lanes("---\nconfig:\n  htmlLabels: false\n  look: classic\n---\n");
+
+  // A node outside every lane sits in the Default Lane Mermaid draws first,
+  // and labels crossing lanes land in each of the three lanes.
+  const loose = (head: string) =>
+    `${head}swimlane-beta TB\n  subgraph Buyer\n    ask[Return]\n  end\n  subgraph Warehouse\n    check[Inspect]\n  end\n  desk[Desk] -->|log| ask\n  desk -->|escalate| check\n  ask -->|pack| check`;
+
+  fixtures["swimlane default lane svg"] = loose(svg);
+  fixtures["swimlane default lane neo"] = loose("");
 
   return fixtures;
 }

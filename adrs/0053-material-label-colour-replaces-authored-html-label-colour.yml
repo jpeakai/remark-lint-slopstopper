@@ -16,6 +16,9 @@ enforced_in:
   - examples/scripts/browser/viewer.test.ts, whose authored fixtures give each of those families a style statement colour, a class colour, a Markdown label, a linked node, a styled container and an edge label colour, under the classic and neo looks with HTML labels and with the root and deprecated htmlLabels set to false, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes, with the site's and with distinct anchors
 
 relates_to:
+  - relation: extended_by
+    target: SLOP-0055
+    note: swimlane edge labels are measured as Label Nodes there
   - relation: extends
     target: SLOP-0046
     note: Material's restyling now covers the precedence between its label colour and an authored text colour

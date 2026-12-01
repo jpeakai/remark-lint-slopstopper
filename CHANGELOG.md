@@ -93,6 +93,11 @@ Anything under `Unreleased` is on `main` but not yet released.
   Under `redux-color` or `redux-dark-color` that box is the theme's opaque `erEdgeLabelBackground`, which ignores an override.
   Under any other theme it is `edgeLabelBackground` at its own opacity, over the line.
 - An ER entity drawn as SVG text is measured in `textColor`, which differs from `nodeTextColor` under `redux-dark-color`.
+- A swimlane edge label is measured as the Label Node Mermaid 12.4 draws, on every viewer.
+  It follows the root `htmlLabels` alone, so the deprecated `flowchart.htmlLabels: false` leaves it HTML.
+  As SVG text it has no box and sits straight on its lane, and on `mkdocs-material` it keeps an authored colour there.
+  It takes only the first declaration of its link style, and a label whose edge crosses lanes is measured on every lane between the edge's ends.
+- A swimlane node outside every lane is measured in the Default Lane Mermaid 12.4 draws for it, with the next palette slot, instead of on the page.
 
 ## 0.2.2 - 2026-12-01
 

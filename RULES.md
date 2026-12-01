@@ -390,6 +390,9 @@ This holds for flowchart, swimlane, agentflow, class, state, ER, requirement and
 An SVG label, drawn when `htmlLabels` is `false`, keeps its authored colour as an inline fill.
 An SVG flowchart or state container title takes a class's colour but never a `style` statement's, on every viewer.
 Mermaid reads the root `htmlLabels` for node labels, but falls back to the deprecated `flowchart.htmlLabels` for container and edge labels.
+A swimlane edge label is a Label Node in one lane on its edge's route, on every viewer: it reads the root `htmlLabels` alone, takes only the first declaration of its link style, keeping one marked `!important`, and as SVG text has no box, so it sits straight on its lane.
+Its lane depends on the layout, so a label whose edge crosses lanes is measured on every lane between the edge's ends.
+Nodes outside every lane sit in a Default Lane Mermaid draws before the declared ones, filled from the next palette slot.
 Every renderer but the class diagram's appends its own `!important` to the styles it inlines, so a declaration already marked `!important` is invalid and dropped, on every viewer.
 Material repaints every sequence `box` and `rect` with its node fill, and translucent fills are composited before measuring.
 Class and sequence arrowheads keep the theme's line colour, because Material's marker rules do not reach them.
