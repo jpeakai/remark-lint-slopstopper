@@ -1,4 +1,4 @@
-import mermaid from "mermaid-site";
+import mermaid from "mermaid";
 
 let revision = 0;
 let queue = Promise.resolve();

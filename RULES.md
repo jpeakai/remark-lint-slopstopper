@@ -182,10 +182,17 @@ Worked example: [Interpunct in prose](docs-site/docs/examples/prose/punctuation.
 The rule resolves supported styles, theme colours and translucent backgrounds using Color.js.
 The default page canvas follows GitHub; pass the host's opaque `canvas.light` and `canvas.dark` values when different.
 Unsupported CSS or unmodelled surfaces produce unauditable errors instead of passing silently.
-Wardley maps and Cynefin diagrams are out of scope and always unauditable.
-A mindmap is out of scope on `mkdocs-material`, and on any viewer when a node fill is translucent.
+The analysis renders as Mermaid 12.4 does; Mermaid 11 is not supported.
 
-Custom `themeCSS` is unauditable, with one exception: an opaque white text outline for C4 or TreeView text.
+These cases are out of the audit scope, and each is always reported as unauditable with its reason:
+
+- gitGraph, wardley, mindmap and cynefin diagrams
+- block diagrams and event modeling diagrams
+- treemap style modifiers other than fill, colour, stroke and font
+- custom `themeCSS`, other than the two recipes below
+- inline HTML label styles
+
+Custom `themeCSS` is out of scope, with one exception: an opaque white text outline for C4 or TreeView text.
 The outline is drawn before each glyph, so the glyph is measured against it at 4.5:1:
 
 ```css
@@ -215,7 +222,16 @@ Ribbons are filled areas rather than Connectors, so the connector policy does no
 
 A diagram that pins a theme is checked in that theme in both viewer modes, if the pinned Mermaid defines it.
 An unknown theme name is an error rather than a silent fallback to the default colours.
-A few renderers paint redux themes differently by name; those themes are unauditable for the sequence, ER, gitGraph, mindmap and timeline families.
+
+Mermaid 12 gives some families their own default theme and look.
+Flowchart, swimlane, agentflow, class, state, ER, requirement, sequence, use case and Venn diagrams default to the `redux-color` theme and the `neo` look.
+A viewer that names a theme, as GitHub does, overrides the theme but not the look.
+The rule resolves each diagram's theme and look the way Mermaid does, from its front matter, then the viewer, then those defaults.
+
+A colour theme (`redux-color` or `redux-dark-color`) fills each container, class, entity, requirement, participant and agentflow node kind from its palette.
+The `neo` look draws node and container shapes over a drop shadow, which shows through a translucent fill.
+The redux themes repaint timeline nodes, and the `neo` look repaints them in a gradient theme.
+The `handDrawn` look is not yet modelled and reports as unauditable.
 Sequence diagrams are checked through their theme and ordered surface model.
 In a diagram with coloured participant groups (`box`), each label is measured on every backdrop it can overlap:
 
@@ -245,17 +261,18 @@ Each edge is measured over every container it crosses, from each end up to their
 `stroke-opacity` dims only the line, while `opacity` dims the line and its arrowhead.
 Invisible layout links (`~~~`), hidden strokes and node or container borders are not connectors.
 
-Flowchart, class, state and ER edges are supported, as are sequence message lines and lifelines.
+Flowchart, swimlane, agentflow, class, state and ER edges are supported, as are sequence message lines and lifelines.
 Native connectors are also measured, each from the paint Mermaid's renderer uses:
 
-- architecture, block, requirement, event modelling and ishikawa lines with their arrowheads
-- mindmap branch edges in their section colours
+- architecture, requirement and ishikawa lines with their arrowheads
+- use case relationships in their role colours
 - C4 relations and TreeView hierarchy lines
 - railroad tracks
 - the timeline baseline and event connectors
 
 A C4 or timeline arrowhead has no fill of its own and inherits the diagram's text colour.
-Block edges inside a composite block report that they cannot be audited.
+Under the `neo` look a state transition ends in a barb filled with the theme's `transitionColor`.
+An out-of-scope diagram reports its connectors as unauditable too.
 
 Families that draw no relationship lines, such as pie, gantt and xychart, pass without findings.
 Every other family reports that its connectors cannot be audited.
@@ -263,7 +280,6 @@ Every other family reports that its connectors cannot be audited.
 Diagram comparisons:
 
 - [Checkout system context](examples/diagrams/15-C4Context--checkout-system-context--portable-system-context-view/) for C4 relation arrowheads
-- [Fulfilment readiness checklist](examples/diagrams/20-mindmap--fulfilment-readiness-checklist--mindmap-branches/) for mindmap branch edges
 - [Returns responsibility lanes](examples/diagrams/25-swimlane--returns-responsibility-lanes--swimlane-headers-tasks/) for swimlane edges
 
 ### Mermaid viewer profiles
@@ -275,10 +291,11 @@ Each profile is checked against the colours a browser computes for that host's r
 GitHub draws Mermaid in its own viewer frame, and one rule of that viewer's stylesheet reaches the diagram.
 It paints the text of a linked node, from a `click` with `href`, in GitHub's accent blue.
 An authored text colour on that node still wins.
-HTML text that sets no colour of its own, such as an event modeling card, inherits the viewer page's black.
 
-`mkdocs-material` follows Material for MkDocs.
-Material renders the default theme in both palettes and restyles diagrams with its own CSS.
+`mkdocs-material` follows Material for MkDocs with Mermaid 12.4.
+Material initialises Mermaid with no theme in both palettes and restyles diagrams with its own CSS.
+So each family renders in its Mermaid 12 default theme and look: most in Mermaid's default theme, and the families listed above in `redux-color` and `neo`.
+Material loads Mermaid 11 from its CDN unless the site supplies Mermaid itself, so load Mermaid 12.4 as a global `mermaid` before Material's bundle, as this documentation site does.
 Its colours come from the site's palette, so the profile takes measured `host.light` and `host.dark` colours instead of `canvas`:
 
 | Anchor | Material custom property | Paints |
@@ -291,7 +308,7 @@ Its colours come from the site's palette, so the profile takes measured `host.li
 | `clusterFill` | `--md-default-fg-color--lightest` | Flowchart clusters and kanban columns |
 | `accentText` | `--md-accent-bg-color` | Sequence number text |
 | `line` | `--md-mermaid-sequence-actor-line-color` | Unclassed SVG lines, such as the first C4 relationship |
-| `pageText` | `--md-typeset-color` | HTML text that sets no colour, such as event modeling cards |
+| `pageText` | `--md-typeset-color` | HTML text that sets no colour of its own |
 
 Read each computed value on a page in each palette, for example in the browser console:
 
@@ -302,25 +319,26 @@ getComputedStyle(document.body).getPropertyValue("--md-mermaid-edge-color")
 A missing or invalid anchor is a configuration error that names it.
 Material's label boxes use `--md-mermaid-label-bg-color`, which follows `--md-default-bg-color` unless the site overrides it.
 
-The profile models Material's restyling of every family the contrast analysis supports except mindmap, which is out of scope on Material and reported as unauditable.
+The profile models Material's restyling of every family in the audit scope.
 Each family's model is checked against a browser's paint of a Material page in both palettes:
 
-- Flowchart, swimlane, class, state, ER and sequence diagrams take the host colours throughout.
-- Kanban, requirement and block nodes take `nodeFill` and `text`.
-- Kanban columns take `clusterFill`, and a block keeps the faded fill of the composite it sits in.
-- Requirement and block edge labels sit on `canvas` in `edge`.
+- Flowchart, swimlane, agentflow, class, state, ER, use case and sequence text takes the host colours throughout.
+- A colour theme's palette fills outrank Material's node and cluster fills, so light tints sit under the dark palette's light text and fail there.
+- Under the `neo` look a sequence note keeps the theme's note fill, though its text takes `edge`.
+- Kanban and requirement nodes take `nodeFill` and `text`, as do use case notes and JSON tables.
+- Kanban columns take `clusterFill`.
+- Requirement and use case edge labels sit on `canvas` in `edge`.
 - Their lines and arrowheads take `edge`, as do C4 and timeline arrowheads.
 - The first C4 relationship and a requirement containment marker's cross take `line`.
-- Event modeling cards take `pageText`.
 - Timeline events are drawn brightened by Mermaid, text and node alike, and are measured that way.
 
 Material also paints the last unclassed text of each group in `text`.
 It reaches these texts:
 
 - pie legends and gantt axis labels
-- gitGraph branch labels and timeline nodes
+- timeline nodes
 - quadrant chart texts and architecture titles
-- railroad symbols and event modeling lanes
+- railroad symbols
 - the last label of each xychart axis, data series and legend
 - the last text of each C4 boundary and relationship group, and the C4 title
 
@@ -337,6 +355,7 @@ Material's rules leave some families painted exactly as Mermaid's default theme 
 
 So a light radar on Material's dark palette fails.
 Material leaves wardley and cynefin unstyled too, but both are out of scope on every viewer.
+In Mermaid 12 Venn diagrams take `redux-color` and `neo`, which Material leaves unstyled.
 A diagram that sets its own `themeCSS` replaces Material's stylesheet, so it is measured in Mermaid's default theme.
 A Sankey with the Ribbon recipe and a C4 text outline are both measured this way.
 
@@ -353,6 +372,7 @@ Plans must pass independent recoverability, source round-trip and declared-loss 
 A simple fan-out from one node can read more clearly as a list or sentence than as a diagram.
 The rule never applies diagram changes automatically.
 Sequence diagrams are not split because a graph projection would lose message order.
+A use case diagram counts its JSON table rows as rows, and like every family leaves its notes uncounted.
 
 The score is:
 

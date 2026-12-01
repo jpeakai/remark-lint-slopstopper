@@ -112,7 +112,18 @@ options: {
 
 These values approximate Material's default indigo palette.
 Replace them with your site's computed values; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles) for each anchor and how to read it.
-The profile models Material's restyling of every family the analysis supports except mindmap.
-Mindmap, cynefin and wardley are out of scope, so the linter reports them as unauditable; see the [rules](../RULES.md) for where each applies.
+The profile models Material's restyling of every family in the audit scope, drawn with Mermaid 12.4.
+Material loads Mermaid 11 from its CDN unless your site defines a global `mermaid` first, so load Mermaid 12.4 before Material's bundle:
+
+```yaml
+extra_javascript:
+  - assets/mermaid.min.js
+```
+
+Copy `mermaid.min.js` from the `mermaid` 12.4.0 package's `dist` folder into `docs/assets/`.
+
+Mermaid 12 draws most graph families in its `redux-color` theme, whose light palette fills keep their tint in Material's dark palette.
+Light text on those fills fails, so name `theme: default` in a diagram's front matter where the dark palette must pass.
+gitGraph, wardley, mindmap, cynefin, block and event modeling diagrams are out of scope, so the linter reports them as unauditable; see the [rules](../RULES.md) for every out-of-scope case.
 The [Warehouse pick confirmation](../examples/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads.md) comparison is measured this way, with this site's own palettes.
 See the [configuration reference](../reference/configuration.md) for types and the [rules](../RULES.md) for policy-specific limits.

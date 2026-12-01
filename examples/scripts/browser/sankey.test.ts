@@ -13,7 +13,7 @@ import {
 } from "../../../src/mermaid/contrast/surfaces/sankey.ts";
 import { getMermaidCore } from "../../../src/mermaid/parsing/engine.ts";
 
-// The Sankey model must bound what Mermaid 11.17.2 actually draws: node
+// The Sankey model must bound what Mermaid 12.4.0 actually draws: node
 // positions exactly, label and ribbon extents conservatively, and the paint
 // of the documented recipe, in both themes and both label styles.
 

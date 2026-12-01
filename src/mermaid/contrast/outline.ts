@@ -73,7 +73,7 @@ export function textOutline(themeCSS: string, kind: string, config: MermaidConfi
   const selector = OUTLINE_SELECTORS[kind];
 
   if (!selector) {
-    throw new Error("custom themeCSS is not modeled");
+    throw new Error("custom themeCSS is out of scope");
   }
 
   if (kind === "c4" && (config.c4 as { textPlacement?: string } | undefined)?.textPlacement === "fo") {

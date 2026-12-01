@@ -28,7 +28,8 @@ tooling-dirs:
 
 site-assets: | tooling-dirs
 	bun build docs-site/diagrams.js --outdir tmp/site-assets --target browser --splitting --minify
-	cp node_modules/mermaid-site/LICENSE tmp/site-assets/mermaid-LICENSE.txt
+	cp node_modules/mermaid/LICENSE tmp/site-assets/mermaid-LICENSE.txt
+	cp node_modules/mermaid/dist/mermaid.min.js tmp/site-assets/mermaid.min.js
 
 site: site-assets
 	$(MKDOCS) build --strict --config-file docs-site/mkdocs.yml

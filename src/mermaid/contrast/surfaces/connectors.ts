@@ -1,11 +1,12 @@
-import { list, listGetter } from "../../compat/shapes.ts";
-import type { MindmapDB, TreeViewDB } from "../../compat/types.ts";
+import { listGetter } from "../../compat/shapes.ts";
+import type { TreeViewDB } from "../../compat/types.ts";
 import { alphaOf } from "../colors.ts";
 import type { Connectors } from "../rendered.ts";
 import type { SurfaceContext, TextSurface, ThemeVariables } from "../theme.ts";
+import { usecaseConnectors } from "./usecase.ts";
 
 // Connectors of the families whose renderers draw lines from theme paint,
-// measured against Mermaid 11.17.2 in a browser. Each returns one surface per
+// measured against Mermaid 12.4.0 in a browser. Each returns one surface per
 // distinct paint; a line and its arrowhead are separate when they can differ.
 // Guides, borders and invisible layout links are not Connectors.
 
@@ -73,36 +74,6 @@ const requirement: FamilyConnectors = (ctx) => {
   ]);
 };
 
-// Each branch's edges take its section colour, .section-edge-N { stroke: cScale(N+1) }.
-const mindmap: FamilyConnectors = (ctx) => {
-  const root = (ctx.db as MindmapDB).getMindmap();
-  const branches = root ? list<{ children?: unknown[] }>(root.children, "mindmap root children") : [];
-
-  return only(
-    branches.map((_, index) =>
-      surface(`mindmap branch ${index + 1} edge`, ctx.vars[`cScale${(index % 11) + 1}`], ctx.page),
-    ),
-  );
-};
-
-// Relations cross the swimlanes, whose fill the renderer reads from the theme.
-const eventmodeling: FamilyConnectors = (ctx) => {
-  const frames = (ctx.source.match(/^\s*tf\s/gm) ?? []).length;
-
-  if (frames < 2) {
-    return only([]);
-  }
-
-  const lanes = ctx.vars.emSwimlaneBackgroundOdd ?? "rgb(250,250,250)";
-
-  return only(
-    [lanes, ctx.page].flatMap((background) => [
-      surface("eventmodeling relation line", ctx.vars.emRelationStroke ?? "#000", background),
-      surface("eventmodeling relation arrowhead", ctx.vars.emArrowhead ?? "#000000", background),
-    ]),
-  );
-};
-
 // .treeView-node-line { stroke: treeView.lineColor }, black unless configured.
 const treeView: FamilyConnectors = (ctx) => {
   const root = (ctx.db as TreeViewDB).getRoot();
@@ -137,7 +108,9 @@ const c4: FamilyConnectors = (ctx) => {
 // the diagram's text paint.
 const timeline: FamilyConnectors = (ctx) => {
   const limit = Number(ctx.vars.THEME_COLOR_LIMIT ?? 12);
-  const styled = ctx.vars[`cScaleLabel${limit - 1}`];
+
+  // A redux theme strokes the baseline in nodeBorder.
+  const styled = ctx.appearance.theme.includes("redux") ? ctx.vars.nodeBorder : ctx.vars[`cScaleLabel${limit - 1}`];
 
   return only([
     surface("timeline line", colour(styled) ? styled : "black", ctx.page),
@@ -158,52 +131,9 @@ const railroad: FamilyConnectors = (ctx) => {
 // Spine, branches and sub-branches share .ishikawa-* { stroke: lineColor }.
 const ishikawa: FamilyConnectors = (ctx) => only([surface("ishikawa line", ctx.vars.lineColor, ctx.page)]);
 
-interface BlockItem {
-  id?: string;
-  type?: string;
-  children?: BlockItem[];
-}
-
-// Block edges use the flowchart link paint. An edge inside a composite block
-// crosses its translucent cluster fill, which is not modelled.
-const block: FamilyConnectors = (ctx) => {
-  const edges = listGetter<{ start?: string; end?: string }>(ctx.db, "getEdges");
-  const nested = new Set<string>();
-  const visit = (items: BlockItem[], inside: boolean) => {
-    for (const item of items) {
-      if (inside && item.id) {
-        nested.add(item.id);
-      }
-
-      visit(item.children ?? [], inside || item.type === "composite");
-    }
-  };
-
-  visit(listGetter<BlockItem>(ctx.db, "getBlocks"), false);
-
-  if (edges.some((edge) => nested.has(edge.start ?? "") || nested.has(edge.end ?? ""))) {
-    return {
-      surfaces: [],
-      unsupported: ["block edges inside composite blocks cross a cluster fill that is not modelled"],
-    };
-  }
-
-  return only(
-    edges.length
-      ? [
-          // Material's .flowchart-link and marker rules use its edge colour.
-          surface("block edge line", ctx.host?.edge ?? ctx.vars.lineColor, ctx.page),
-          surface("block edge arrowhead", ctx.host?.edge ?? ctx.vars.lineColor, ctx.page),
-        ]
-      : [],
-  );
-};
-
 export const FAMILY_CONNECTORS: Readonly<Record<string, FamilyConnectors>> = {
   architecture,
   requirement,
-  mindmap,
-  eventmodeling,
   treeView,
   c4,
   timeline,
@@ -212,5 +142,5 @@ export const FAMILY_CONNECTORS: Readonly<Record<string, FamilyConnectors>> = {
   railroadAbnf: railroad,
   railroadPeg: railroad,
   ishikawa,
-  block,
+  usecase: usecaseConnectors,
 };

@@ -41,7 +41,7 @@ test("diagram-wide unsupported styling is explicit and yields no surfaces", asyn
 
   const analysis = await analyze(source);
 
-  assert.deepEqual(analysis, { surfaces: [], unsupported: [{ reason: "custom themeCSS is not modeled" }] });
+  assert.deepEqual(analysis, { surfaces: [], unsupported: [{ reason: "custom themeCSS is out of scope" }] });
 });
 
 test("declaration-level unsupported styling carries its selector and line", async () => {
@@ -76,11 +76,11 @@ test("a failure after theme resolution restores Mermaid's site configuration", a
 
   const analysis = await analyze(source);
 
-  assert.deepEqual(analysis.unsupported, [{ reason: "inline HTML label styles are not modeled" }]);
+  assert.deepEqual(analysis.unsupported, [{ reason: "inline HTML label styles are out of scope" }]);
   assert.equal(JSON.stringify(siteConfig(mermaid)), prior);
 });
 
-// Expected colours below were read from Chromium's paint of Mermaid 11.17.2,
+// Expected colours below were read from Chromium's paint of Mermaid 12.4.0,
 // by examples/scripts/browser/viewer.test.ts, not derived from the model.
 const hex = (value: string) => new Color(value).to("srgb").toString({ format: "hex", collapse: false });
 

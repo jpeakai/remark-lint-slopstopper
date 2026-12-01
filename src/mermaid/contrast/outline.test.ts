@@ -40,7 +40,7 @@ test("every mutation of the recipe is rejected with its reason", () => {
     ],
     [`.treeView-node-label { ${RECIPE} stroke: #ffffff; }`, "treeView", /needs exactly one stroke: #ffffff/],
     [`.treeView-node-label { ${RECIPE} } .x { fill: red; }`, "treeView", /must be exactly one rule/],
-    [`text { ${RECIPE} }`, "flowchart", /: custom themeCSS is not modeled$/],
+    [`text { ${RECIPE} }`, "flowchart", /: custom themeCSS is out of scope$/],
   ];
 
   for (const [css, kind, reason] of cases) {

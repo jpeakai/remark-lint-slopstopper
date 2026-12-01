@@ -235,3 +235,31 @@ export function adaptCynefin(db: CynefinView): Structure {
 
   return { nodeIds, edges, subgraphNames, maxDepth: 1 };
 }
+
+interface UsecaseItem {
+  id: string;
+  shape?: string;
+  isGroup?: boolean;
+  label?: string;
+  jsonRows?: unknown[];
+}
+
+// A use case diagram's actors, use cases and JSON tables, its relationships,
+// and its system boundaries, which nest one level deep. A note and the line
+// to it annotate the diagram, as notes do in every other type, and a JSON
+// table's rows are text inside a box the reader has already found.
+export function adaptUsecase(db: AnyDb): Structure {
+  const data = getter<{ nodes: unknown; edges: unknown }>(db, "getData");
+  const nodes = list<UsecaseItem>(data.nodes, "getData().nodes");
+  const edges = list<{ relationshipType?: string }>(data.edges, "getData().edges");
+  const boundaries = nodes.filter((node) => node.isGroup);
+  const items = nodes.filter((node) => !(node.isGroup || node.shape === "note"));
+
+  return {
+    nodeIds: items.map((node) => node.id),
+    edges: edges.filter((edge) => edge.relationshipType !== "note").length,
+    subgraphNames: boundaries.map((node) => node.label ?? node.id),
+    maxDepth: boundaries.length ? 1 : 0,
+    rows: items.reduce((sum, node) => sum + (node.jsonRows?.length ?? 0), 0),
+  };
+}

@@ -8,6 +8,7 @@ import {
   adaptRequirement,
   adaptSankey,
   adaptTimeline,
+  adaptUsecase,
   adaptVenn,
   adaptXychart,
 } from "./collections.ts";
@@ -26,6 +27,10 @@ const CORE_ADAPTERS: Record<string, CoreAdapter> = {
   "flowchart-elk": adaptFlowchart,
   graph: adaptFlowchart,
   swimlane: adaptFlowchart,
+
+  // Agentflow's database keeps the flowchart database's vertices, edges and
+  // subgraphs.
+  agentflow: adaptFlowchart,
   classDiagram: adaptClass,
   "classDiagram-v2": adaptClass,
   class: adaptClass,
@@ -45,6 +50,7 @@ const CORE_ADAPTERS: Record<string, CoreAdapter> = {
   timeline: adaptTimeline,
   journey: adaptJourney,
   venn: adaptVenn,
+  usecase: adaptUsecase,
   xychart: adaptXychart,
   railroad: adaptRailroad,
   railroadEbnf: adaptRailroad,

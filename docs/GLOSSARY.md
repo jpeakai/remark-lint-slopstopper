@@ -36,6 +36,9 @@ flowchart LR
     ACR["Acceptance Record"]:::record
     RDF["Rule Definition"]:::rule
     RRG["Rule Registry"]:::record
+    APP["Appearance"]:::info
+    ASC["Audit Scope"]:::rule
+    PSL["Palette Slot"]:::info
 
     MNT -- states --> REQ
     REQ -- binds --> AGT
@@ -59,6 +62,10 @@ flowchart LR
     ACR -- applies --> FBG
     RRG -- lists --> RDF
     RDF -- declares --> POL
+    VPR -- resolves --> APP
+    APP -- shapes --> SFA
+    APP -- assigns --> PSL
+    ASC -- bounds --> SFA
 
     linkStyle default color:#0f172a
 
@@ -79,6 +86,16 @@ The evidence that one diagram comparison passed its family, facts, findings, ren
 
 An AI coding assistant working in this repo, such as Claude Code or Codex.
 Every Agent is bound by the instructions in [AGENTS.md](../AGENTS.md).
+
+## Appearance
+
+The Mermaid theme and look one diagram renders with in one viewer mode, such as `redux-color` with `neo`.
+Mermaid 12 resolves it from the diagram's front matter, then the viewer's initialisation, then its own per-family defaults, and the Surface Analysis resolves it the same way; see [Mermaid text contrast](../RULES.md#mermaid-text-contrast).
+
+## Audit Scope
+
+The diagram families and styling cases the contrast policies measure.
+Each case outside it, such as a mindmap or custom `themeCSS`, is always reported as unauditable with an out-of-scope reason; [SLOP-0048](../adrs/0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) records the list.
 
 ## Complexity Preset
 
@@ -153,6 +170,11 @@ It is built in [`promotion.ts`](../src/prose/promotion.ts).
 The owner of this repo.
 Only the Maintainer states a Requirement.
 
+## Palette Slot
+
+The position in a colour theme's palette that Mermaid gives one container, class, entity, requirement, participant or agentflow node kind.
+Under `redux-color` each slot has its own light fill, which outranks a viewer's node fill.
+
 ## Portable Translation
 
 An approved change of a diagram example to another Mermaid family that keeps every label, relationship, order and number of the original.
@@ -199,7 +221,7 @@ Mermaid policies read it and own their thresholds; [`analyzeSurfaces`](../src/me
 ## Viewer Profile
 
 How a host paints Mermaid, set by the contrast policies' `viewer` option: `github` or `mkdocs-material`.
-It decides the theme each mode renders and which host colours replace the theme's.
+It decides how each mode initialises Mermaid, from which each diagram's Appearance follows, and which host colours replace the theme's.
 A diagram comparison takes a profile other than `github` from [viewer-profiles.yml](../examples/viewer-profiles.yml).
 See [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles).
 

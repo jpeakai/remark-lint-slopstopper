@@ -77,6 +77,7 @@ Sentence layout, list promotion and punctuation policies offer automatic edits w
 Each edit is verified by reparsing before it is applied.
 The list run policies take a per-rule `minItems` threshold.
 See [RULES.md](RULES.md) for policy behaviour, defaults and fixer limits.
+The Mermaid policies measure diagrams as Mermaid 12.4 renders them; Mermaid 11 is not supported.
 
 ## Run through remark-cli
 

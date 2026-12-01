@@ -1,29 +1,11 @@
 import { compositeOver } from "./colors.ts";
 import { pieSurfaces, quadrantChartSurfaces, radarSurfaces, xychartSurfaces } from "./surfaces/charts.ts";
-import {
-  architectureSurfaces,
-  blockSurfaces,
-  c4Surfaces,
-  eventmodelingSurfaces,
-  packetSurfaces,
-  requirementSurfaces,
-} from "./surfaces/models.ts";
-import {
-  ganttSurfaces,
-  gitGraphSurfaces,
-  journeySurfaces,
-  kanbanSurfaces,
-  timelineSurfaces,
-} from "./surfaces/planning.ts";
+import { architectureSurfaces, c4Surfaces, packetSurfaces, requirementSurfaces } from "./surfaces/models.ts";
+import { ganttSurfaces, journeySurfaces, kanbanSurfaces, timelineSurfaces } from "./surfaces/planning.ts";
 import { vennSurfaces } from "./surfaces/regions.ts";
 import { sankeySurfaces } from "./surfaces/sankey.ts";
-import {
-  ishikawaSurfaces,
-  mindmapSurfaces,
-  railroadSurfaces,
-  treemapSurfaces,
-  treeViewSurfaces,
-} from "./surfaces/trees.ts";
+import { ishikawaSurfaces, railroadSurfaces, treemapSurfaces, treeViewSurfaces } from "./surfaces/trees.ts";
+import { usecaseSurfaces } from "./surfaces/usecase.ts";
 import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "./theme.ts";
 
 // Each family's title paint on the page, where it differs from titleColor.
@@ -71,9 +53,7 @@ type SurfaceAdapter = (ctx: SurfaceContext, add: AddSurface) => void | Promise<v
 const ADAPTERS: Record<string, SurfaceAdapter> = {
   info: (ctx, add) => add("Mermaid version", ctx.vars.textColor),
   pie: pieSurfaces,
-  mindmap: mindmapSurfaces,
   gantt: ganttSurfaces,
-  gitGraph: gitGraphSurfaces,
   packet: packetSurfaces,
   treemap: treemapSurfaces,
   sankey: sankeySurfaces,
@@ -85,19 +65,18 @@ const ADAPTERS: Record<string, SurfaceAdapter> = {
   requirement: requirementSurfaces,
   journey: journeySurfaces,
   timeline: timelineSurfaces,
-  block: blockSurfaces,
   architecture: architectureSurfaces,
   c4: c4Surfaces,
   treeView: treeViewSurfaces,
   venn: vennSurfaces,
+  usecase: usecaseSurfaces,
   railroad: railroadSurfaces,
   railroadEbnf: railroadSurfaces,
   railroadAbnf: railroadSurfaces,
   railroadPeg: railroadSurfaces,
-  eventmodeling: eventmodelingSurfaces,
 };
 
-// Adapters mirror Mermaid 11.17.2's renderer surfaces using its official DBs.
+// Adapters mirror Mermaid 12.4.0's renderer surfaces using its official DBs.
 // Only the collector owns result storage, validation and canvas compositing.
 export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[] | null> {
   const adapter = ADAPTERS[ctx.kind];
@@ -109,7 +88,7 @@ export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[]
   const out: TextSurface[] = [];
   const add: AddSurface = (name, foreground, background = ctx.page) => {
     if (/<[^>]+\b(?:style|color|bgcolor|fill)\s*=/i.test(name)) {
-      throw new Error("inline HTML label styles are not modeled");
+      throw new Error("inline HTML label styles are out of scope");
     }
 
     if (foreground === undefined || background === undefined) {

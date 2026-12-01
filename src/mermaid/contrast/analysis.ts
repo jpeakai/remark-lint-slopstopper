@@ -3,7 +3,7 @@ import { parseDocument } from "yaml";
 import { createDocument } from "../../document/context.ts";
 import { diagramFromText } from "../compat/api.ts";
 import type { Diagram, FlowDB, SequenceDB } from "../compat/types.ts";
-import { getMermaidCore } from "../parsing/engine.ts";
+import { getMermaidCore, type MermaidCore } from "../parsing/engine.ts";
 import type { DiagramStats } from "../parsing/statistics.ts";
 import { readStyles } from "../styling/declarations.ts";
 import { outlined, textOutline } from "./outline.ts";
@@ -13,6 +13,7 @@ import { FAMILY_CONNECTORS } from "./surfaces/connectors.ts";
 import { familySurfaces, titleSurface } from "./surfaces.ts";
 import {
   type Canvas,
+  type ModeTheme,
   resolveThemes,
   type TextSurface,
   THEMES,
@@ -20,7 +21,7 @@ import {
   type ThemeVariables,
   themeProblem,
 } from "./theme.ts";
-import { GITHUB_LINK, type HostColours, modeThemes, type Viewer } from "./viewer.ts";
+import { GITHUB_LINK, type HostColours, modeConfigs, type Viewer } from "./viewer.ts";
 
 // Shared rendered-surface analysis. It discovers what Mermaid paints in each
 // theme and reports styling it cannot model; policies own every threshold.
@@ -66,6 +67,7 @@ const ALIASES: Record<string, string> = {
   "flowchart-v2": "flowchart",
   "flowchart-elk": "flowchart",
   swimlane: "flowchart",
+  agentflow: "flowchart",
   class: "classDiagram",
   "classDiagram-v2": "classDiagram",
   er: "erDiagram",
@@ -140,16 +142,9 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
   const kind = normalKind(stats.diagram_type);
 
   rejectOutOfScope(kind);
-  rejectUnmodelledConfig(config);
 
   // Sankey validates its own ribbon recipe; any other themeCSS must be a text outline.
   const outline = config.themeCSS && kind !== "sankey" ? textOutline(config.themeCSS, kind, config) : undefined;
-
-  const theme = themeProblem(mermaid, config.theme, kind);
-
-  if (theme) {
-    throw new Error(theme);
-  }
 
   const styles = await readStyles(source);
 
@@ -158,16 +153,13 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
   }
 
   const diagram = await diagramFromText(mermaid, source);
-  const { themes, defaults } = resolveThemes(mermaid, config, modeThemes(viewer));
+  const { themes, modes, defaults } = resolveThemes(mermaid, config, stats.diagram_type, modeConfigs(viewer));
+
+  rejectUnmodelledAppearance(mermaid, config, modes);
 
   // A diagram's own themeCSS replaces the themeCSS Material initialises
   // Mermaid with, so none of Material's rules reach it.
   const host = viewer.name === "mkdocs-material" && !config.themeCSS ? viewer.host : undefined;
-
-  // Material restyles mindmap nodes, which this project does not model.
-  if (host && kind === "mindmap") {
-    throw new Error("mindmap on mkdocs-material is out of scope");
-  }
 
   const link = viewer.name === "github" ? GITHUB_LINK : undefined;
   const run: SurfaceRun = {
@@ -176,6 +168,7 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
     type: stats.diagram_type,
     config,
     themes,
+    modes,
     defaults,
     canvas,
     styles,
@@ -209,6 +202,7 @@ type SurfaceRun = {
   type: string;
   config: MermaidConfig;
   themes: Record<Theme, ThemeVariables>;
+  modes: Record<Theme, ModeTheme>;
   defaults: ThemeVariables;
   canvas: Canvas;
   styles: Awaited<ReturnType<typeof readStyles>>;
@@ -222,7 +216,15 @@ type SurfaceRun = {
 };
 
 // Families this project does not audit; they are reported, never passed.
-const OUT_OF_SCOPE: ReadonlySet<string> = new Set(["cynefin", "wardley"]);
+// The audit scope and each family's reason are recorded in SLOP-0048.
+const OUT_OF_SCOPE: ReadonlySet<string> = new Set([
+  "gitGraph",
+  "wardley",
+  "mindmap",
+  "cynefin",
+  "block",
+  "eventmodeling",
+]);
 
 function rejectOutOfScope(kind: string): void {
   if (OUT_OF_SCOPE.has(kind)) {
@@ -230,9 +232,29 @@ function rejectOutOfScope(kind: string): void {
   }
 }
 
-function rejectUnmodelledConfig(config: MermaidConfig): void {
-  if (config.look && config.look !== "classic") {
-    throw new Error(`${config.look} rendering is not modeled`);
+// An authored theme must be one the engine defines, and every mode's
+// resolved theme and look must be one this family's adapter models.
+function rejectUnmodelledAppearance(
+  mermaid: MermaidCore,
+  config: MermaidConfig,
+  modes: Record<Theme, ModeTheme>,
+): void {
+  const authored = themeProblem(mermaid, config.theme);
+
+  if (authored) {
+    throw new Error(authored);
+  }
+
+  for (const { theme, look } of Object.values(modes)) {
+    const problem = themeProblem(mermaid, theme);
+
+    if (problem) {
+      throw new Error(problem);
+    }
+
+    if (look === "handDrawn") {
+      throw new Error(`${look} rendering is not modeled`);
+    }
   }
 }
 
@@ -251,7 +273,7 @@ function diagramTitle(source: string, diagram: Diagram): unknown {
 
 function rejectHtmlLabels(labels: unknown[]): void {
   if (labels.some((label) => typeof label === "string" && /<[^>]+\b(?:style|color|bgcolor|fill)\s*=/i.test(label))) {
-    throw new Error("inline HTML label styles are not modeled");
+    throw new Error("inline HTML label styles are out of scope");
   }
 }
 
@@ -326,6 +348,7 @@ async function collectFamily(run: SurfaceRun, analysis: SurfaceAnalysis, collect
       config: run.config,
       source: run.diagram.text,
       page: run.canvas[theme],
+      appearance: run.modes[theme],
       host: run.host?.[theme],
     };
 

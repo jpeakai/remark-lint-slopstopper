@@ -3,7 +3,7 @@ import type { SequenceActor as Actor, SequenceMessage as Message, SequenceDB } f
 import { isSequenceMessage, type SequenceCodes, sequenceCodes } from "../parsing/adapters/sequence.ts";
 
 // Ordered parser events determine which sequence labels exist and which
-// painted columns lie beneath them. Mermaid 11.17.2 lays participants out in
+// painted columns lie beneath them. Mermaid 12.4.0 lays participants out in
 // declaration order and paints each group as one rectangle from its first to
 // its last member, so a label's possible backdrops follow from the
 // participants it spans.
@@ -55,8 +55,15 @@ interface SequenceLabels {
   arrowheads: SequenceBackdrop[];
 }
 
+// A boxed participant's label, over its group fill, with the palette slot a
+// colour theme paints its box with: its position among every participant.
+export interface BoxedActor {
+  fills: string[];
+  slot: number;
+}
+
 export interface SequenceFeatures extends SequenceLabels {
-  boxedActors: string[][];
+  boxedActors: BoxedActor[];
   pageActors: string[][];
   groups: SequenceGroup[];
   lifelines: SequenceBackdrop[];
@@ -403,10 +410,25 @@ function lifelines(layout: Layout, rects: PaintState["closedRects"]): SequenceBa
   });
 }
 
+function boxedBackdrops(all: Actor[], types: Set<string>, repaint?: string): BoxedActor[] {
+  const seen = new Map<string, BoxedActor>();
+
+  for (const [slot, actor] of all.entries()) {
+    if (actor.description.trim() && types.has(actor.type)) {
+      const fills = [actor.box ? (repaint ?? actor.box.fill) : "transparent"];
+
+      seen.set(`${fills[0]} ${slot}`, { fills, slot });
+    }
+  }
+
+  return [...seen.values()];
+}
+
 // A host stylesheet can repaint every group box and rect with one fill, as
 // Material for MkDocs does with its node background.
 export const sequenceFeatures = (db: SequenceDB, repaint?: string): SequenceFeatures => {
-  const actors = [...db.getActors().values()].filter((actor) => actor.description.trim());
+  const all = [...db.getActors().values()];
+  const actors = all.filter((actor) => actor.description.trim());
   const boxed = new Set(["participant", "collections", "queue"]);
   const unboxed = new Set(["actor", "boundary", "control", "entity", "database"]);
   const { layout, unmeasurable } = layoutOf(db, repaint);
@@ -421,7 +443,7 @@ export const sequenceFeatures = (db: SequenceDB, repaint?: string): SequenceFeat
   reader.finish();
 
   return {
-    boxedActors: actorBackdrops(actors, boxed, repaint),
+    boxedActors: boxedBackdrops(all, boxed, repaint),
     pageActors: actorBackdrops(actors, unboxed, repaint),
     groups: layout.groups,
     lifelines: lifelines(layout, reader.state.closedRects),

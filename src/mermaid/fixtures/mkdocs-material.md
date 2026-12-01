@@ -3,7 +3,21 @@
 These diagrams are measured with the default indigo palette in its light and slate modes.
 Each section names whether it passes or fails there.
 
-## Passing: a flowchart with a cluster
+## Passing: a flowchart with a cluster in the default theme
+
+```mermaid
+---
+config:
+  theme: default
+---
+flowchart LR
+  subgraph Checkout
+    Cart --> Payment
+  end
+  Payment -->|records| Ledger
+```
+
+## Failing: a colour-theme cluster on the dark palette
 
 ```mermaid
 flowchart LR
@@ -13,9 +27,14 @@ flowchart LR
   Payment -->|records| Ledger
 ```
 
-## Passing: sequence messages and notes
+## Passing: classic sequence messages and notes in the default theme
 
 ```mermaid
+---
+config:
+  theme: default
+  look: classic
+---
 sequenceDiagram
   participant Cart
   participant Payment
@@ -23,9 +42,23 @@ sequenceDiagram
   Note over Payment: holds funds
 ```
 
+## Failing: colour-theme participant boxes on the dark palette
+
+```mermaid
+sequenceDiagram
+  participant Cart
+  participant Payment
+  Cart->Payment: authorise card
+```
+
 ## Failing: sequence arrowheads keep the theme on the dark palette
 
 ```mermaid
+---
+config:
+  theme: default
+  look: classic
+---
 sequenceDiagram
   participant Cart
   participant Payment
@@ -35,6 +68,11 @@ sequenceDiagram
 ## Failing: sequence frame labels in the accent colour
 
 ```mermaid
+---
+config:
+  theme: default
+  look: classic
+---
 sequenceDiagram
   participant Cart
   participant Payment

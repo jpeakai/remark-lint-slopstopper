@@ -10,13 +10,11 @@ type FamilyFixture = [string, string, NonNullable<MermaidConfig["themeVariables"
 
 const fixtures: FamilyFixture[] = [
   ["pie", 'pie\n"A": 1', { pieSectionTextColor: "#fff", pie1: "#fff", pieOpacity: 1 }],
-  ["mindmap", "mindmap\nRoot\n  Child", { gitBranchLabel0: "#fff", git0: "#fff" }],
   [
     "gantt",
     "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask: 2026-01-01, 1d",
     { taskTextColor: "#fff", taskBkgColor: "#fff" },
   ],
-  ["gitGraph", 'gitGraph\ncommit id: "a" tag: "v1"', { gitBranchLabel0: "#fff", git0: "#fff" }],
   ["packet", 'packet-beta\n0-15: "Source"', { packet: { labelColor: "#fff", blockFillColor: "#fff" } }],
   ["treemap", 'treemap-beta\n"Root"\n  "Leaf": 10', { treemap: { labelColor: "#fff", leafFillColor: "#fff" } }],
   [
@@ -43,11 +41,21 @@ const fixtures: FamilyFixture[] = [
   ],
   ["journey", "journey\nsection S\nTask: 5: Actor", { textColor: "#fff" }],
   ["timeline", "timeline\nsection S\n2002: A: B", { cScaleLabel1: "#fff", cScale1: "#fff" }],
-  ["block", "block-beta\ncolumns 2\na b\na-->b", { textColor: "#fff", mainBkg: "#fff" }],
   ["architecture", "architecture-beta\nservice api(server)[API]", { textColor: "#fff" }],
   ["c4", 'C4Context\nPerson(u,"User")\nSystem(s,"System")\nRel(u,s,"Uses")', {}, { c4: { person_bg_color: "#fff" } }],
   ["treeView", "treeView-beta\nroot\n  child", { treeView: { labelColor: "#fff" } }],
   ["ishikawa", "ishikawa-beta\nEffect\n  Cause", { textColor: "#fff", mainBkg: "#fff" }],
+  [
+    "usecase",
+    'usecase-beta\nactor A\nsystemBoundary s["Shop"]\n  U("Use")\nend\nA --> U',
+    { primaryTextColor: "#fff", usecaseBkg: "#fff" },
+  ],
+  [
+    "agentflow",
+    'agentflow TB\n  a["Task"]@{ shape: task }\n  b["Tool"]@{ shape: tool }\n  a --> b',
+    { textColor: "#fff", mainBkg: "#fff" },
+    { theme: "default" },
+  ],
 ];
 
 for (const [family, body, themeVariables, settings = {}] of fixtures) {
@@ -155,10 +163,17 @@ test("railroad terminal colors use normalized official IR", async () => {
   assert(!found.some((d) => /cannot parse|cannot be audited/.test(d.message)), JSON.stringify(found));
   assert(found.some((d) => d.message.startsWith("x:") && d.message.includes("1.00:1")));
 });
-test("wardley and cynefin are out of scope and reported, never audited", async () => {
+
+// The audit scope recorded in SLOP-0048: these families are reported on
+// every viewer, never audited.
+test("out-of-scope families are reported, never audited", async () => {
   for (const [family, source] of [
+    ["gitGraph", 'gitGraph\ncommit id: "a"'],
     ["wardley", "wardley-beta\ncomponent A [0.5, 0.5]"],
+    ["mindmap", "mindmap\nRoot\n  Child"],
     ["cynefin", 'cynefin-beta\ncomplex\n"Work"'],
+    ["block", "block-beta\ncolumns 2\na b"],
+    ["eventmodeling", "eventmodeling\ntf 01 ui CartUI"],
   ]) {
     const found = await analyzeMermaid(`\`\`\`mermaid\n${source}\n\`\`\``, TEXT_ONLY);
 
@@ -167,24 +182,7 @@ test("wardley and cynefin are out of scope and reported, never audited", async (
       [
         `Contrast cannot be audited: ${family} is out of scope. Check by eye that its text reaches 4.5:1 in both light and dark themes.`,
       ],
+      family,
     );
   }
-});
-
-test("a mindmap with a translucent node fill is out of scope", async () => {
-  const found = await analyzeMermaid(
-    "```mermaid\n---\nconfig:\n  themeVariables:\n    cScale1: '#1e3a8acc'\n---\nmindmap\n  root((Orders))\n    Picking\n```",
-    TEXT_ONLY,
-  );
-
-  assert.match(found[0]?.message ?? "", /mindmap with translucent node fills is out of scope/);
-});
-test("eventmodeling uses official AST frame type colors", async () => {
-  const found = await analyzeMermaid(
-    '```mermaid\n---\nconfig:\n  themeVariables:\n    emUiFill: "#000000"\n---\neventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem\ntf 03 evt ItemAdded\n```',
-    TEXT_ONLY,
-  );
-
-  assert(!found.some((d) => /cannot parse|cannot be audited/.test(d.message)), JSON.stringify(found));
-  assert(found.some((d) => d.message.startsWith("CartUI:") && d.message.includes("1.00:1")));
 });

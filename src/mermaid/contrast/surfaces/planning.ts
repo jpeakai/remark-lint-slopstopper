@@ -1,6 +1,7 @@
 import { darken, lighten } from "khroma";
-import type { GanttDB, GitGraphDB, JourneyDB, KanbanDB, TimelineDB } from "../../compat/types.ts";
+import type { GanttDB, JourneyDB, KanbanDB, TimelineDB } from "../../compat/types.ts";
 import { alphaOf, brightened, compositeOver, withOpacity } from "../colors.ts";
+import { isColourTheme, layered, type Shadow, shaded, shadowOf } from "../look.ts";
 import type { AddSurface, SurfaceContext, ThemeVariables } from "../theme.ts";
 
 export function ganttSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -34,28 +35,6 @@ export function ganttSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   }
 }
 
-export function gitGraphSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v, config } = ctx;
-  const db = ctx.db as GitGraphDB;
-
-  if (config.gitGraph?.showBranches !== false) {
-    for (const [i, branch] of db.getBranchesAsObjArray().entries()) {
-      // Material's text:not([class]):last-child rule reaches each branch label.
-      add(`branch ${branch.name}`, ctx.host?.text ?? v[`gitBranchLabel${i % 8}`], v[`git${i % 8}`]);
-    }
-  }
-
-  for (const commit of db.getCommitsArray()) {
-    if (config.gitGraph?.showCommitLabel !== false) {
-      add(`commit ${commit.id}`, v.commitLabelColor, withOpacity(v.commitLabelBackground, 0.5));
-    }
-
-    for (const tag of commit.tags ?? []) {
-      add(`tag ${tag}`, v.tagLabelColor, v.tagLabelBackground);
-    }
-  }
-}
-
 export function kanbanSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, page, host } = ctx;
   const db = ctx.db as KanbanDB;
@@ -64,13 +43,15 @@ export function kanbanSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   // cScale(n + 1) lightened by 10 (darkened in a dark theme); a card is the
   // theme background over its column. Material's .cluster rect rule fills
   // every column, its .node rect rule lays a translucent card over it, and
-  // .nodeLabel paints all their text.
+  // .nodeLabel paints all their text. Under the neo look a column casts its
+  // drop shadow; a card's node carries no data-look, so it casts none.
   const nodes = db.getData().nodes;
   const groups = nodes.filter((node) => node.isGroup);
+  const shadow = shadowOf(ctx.appearance, v);
   const columnOf = (id: string | undefined) => {
     const index = groups.findIndex((group) => group.id === id);
 
-    return host ? compositeOver(host.clusterFill, page) : compositeOver(kanbanColumn(v, index + 1), page);
+    return shaded(host ? host.clusterFill : kanbanColumn(v, index + 1), page, shadow);
   };
 
   for (const node of nodes) {
@@ -124,16 +105,55 @@ export function journeySurfaces(ctx: SurfaceContext, add: AddSurface): void {
 // multicolour is disabled. An event node is drawn under a brightness(120%)
 // filter, glyphs and backdrop alike. Material's text:not([class]):last-child
 // rule reaches every node's text.
+// How Mermaid 12.4.0's timeline stylesheet paints section n's nodes. A redux
+// theme paints each node in mainBkg, or in a colour theme its border palette
+// colour, with nodeBorder text, and under the neo look draws it through its
+// own SVG drop shadow: black at 6%, or white at 20% on a dark theme. Under
+// the neo look a gradient theme's node rule fills every section with mainBkg.
+// Other themes fill section n with cScale n and its cScaleLabel text.
+function timelinePaint(ctx: SurfaceContext) {
+  const { vars: v, appearance } = ctx;
+  const redux = appearance.theme.includes("redux");
+  const dark = appearance.theme.includes("dark");
+  const palette = isColourTheme(appearance, v) ? (v.borderColorArray as string[]) : [];
+  const gradient = !redux && appearance.look === "neo" && v.useGradient && appearance.theme !== "neutral";
+  const shadow: Shadow | undefined =
+    redux && appearance.look === "neo"
+      ? { colour: dark ? "rgba(255, 255, 255, 0.2)" : "rgba(0, 0, 0, 0.06)", filter: "svg" }
+      : undefined;
+
+  const fill = (index: number): string | undefined => {
+    if (redux) {
+      return palette.length && !dark ? palette[index % palette.length] : v.mainBkg;
+    }
+
+    return gradient ? v.mainBkg : v[`cScale${index}`];
+  };
+
+  return {
+    text: (index: number) =>
+      ctx.host?.text ?? (redux ? v.nodeBorder : timelineLabel(v[`cScaleLabel${index}`], v.textColor)),
+
+    // The node with its shadow, before an event's brightness filter and the page.
+    fill: (index: number) => {
+      const own = fill(index);
+
+      return own === undefined ? undefined : layered(own, shadow);
+    },
+  };
+}
+
 export function timelineSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v, config, host } = ctx;
+  const { vars: v, config } = ctx;
   const db = ctx.db as TimelineDB;
 
   const sections = db.getSections();
   const limit = Number(v.THEME_COLOR_LIMIT ?? 12);
+  const paint = timelinePaint(ctx);
   const node = (name: string, number: number, event = false) => {
     const index = number % limit;
-    const text = host?.text ?? timelineLabel(v[`cScaleLabel${index}`], v.textColor);
-    const fill = v[`cScale${index}`];
+    const text = paint.text(index);
+    const fill = paint.fill(index);
 
     if (event && text !== undefined && fill !== undefined) {
       add(name, brightened(text, EVENT_BRIGHTNESS), brightened(fill, EVENT_BRIGHTNESS));

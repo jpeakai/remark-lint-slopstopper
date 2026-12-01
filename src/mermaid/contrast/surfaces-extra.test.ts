@@ -2,11 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import contrastTextBelowAa from "../../rules/mermaid/contrast-text-below-aa.ts";
 import { analyzeMermaid } from "../analyze.ts";
-import { extractStats } from "../parsing/statistics.ts";
-import { analyzeSurfaces } from "./analysis.ts";
 import { titleSurface } from "./surfaces.ts";
 import type { ThemeVariables } from "./theme.ts";
-import { GITHUB_CANVAS } from "./theme.ts";
 
 test("title surfaces respect family colours, defaults and the host canvas", () => {
   const page = "#ffffff";
@@ -41,16 +38,6 @@ function fenced(source: string): string {
   );
 }
 
-test("block spacer cells are omitted while labelled edges still receive contrast checks", async () => {
-  const source = 'block-beta\ncolumns 3\na["A"] space b["B"]\na-- "Connects" -->b';
-
-  const findings = await analyzeMermaid(fenced(source), { rules: [contrastTextBelowAa.id] });
-
-  assert(!findings.some((finding) => /cannot be audited|cannot parse/.test(finding.message)));
-  assert(findings.some((finding) => finding.message.startsWith("edge labels:") && finding.message.includes("1.00:1")));
-  assert(!findings.some((finding) => finding.message.startsWith("space:")));
-});
-
 test("unknown architecture icons audit their rendered fallback text in both themes", async () => {
   const findings = await analyzeMermaid(fenced("architecture-beta\nservice api(missing)[API]"), {
     rules: [contrastTextBelowAa.id],
@@ -72,18 +59,4 @@ test("nested C4 boundaries resolve inherited backgrounds and include the diagram
   assert(findings.some((finding) => finding.message.startsWith("outer:") && finding.message.includes("#0d1117")));
   assert(findings.some((finding) => finding.message.startsWith("inner:") && finding.message.includes("#0d1117")));
   assert(findings.some((finding) => finding.message.startsWith("C4 title:") && finding.message.includes("dark theme")));
-});
-
-const surfacesOf = async (source: string) =>
-  (
-    await analyzeSurfaces(source, await extractStats(source), { name: "github", canvas: GITHUB_CANVAS })
-  ).surfaces.filter((surface) => surface.theme === "light");
-
-test("a block composite's label shows only where no child covers the composite's centre", async () => {
-  const covered = await surfacesOf('block-beta\n  block:grp["Store"]\n    a["Shelf"]\n  end');
-
-  const between = await surfacesOf('block-beta\n  block:grp["Store"]\n    a["Shelf"] b["Bin"]\n  end');
-
-  assert.ok(!covered.some((surface) => surface.name === "Store"));
-  assert.ok(between.some((surface) => surface.name === "Store"));
 });

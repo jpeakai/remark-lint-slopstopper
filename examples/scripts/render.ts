@@ -14,7 +14,7 @@ import { canonicalExample, diagramDir, diagramName, diagramNames, ownedOutput } 
 // is checked against the scenario matrix the parsed fences demand.
 
 // The site renderer, pinned separately from the analysis engine.
-const MERMAID_SITE = fileURLToPath(new URL("../../node_modules/mermaid-site/", import.meta.url));
+const MERMAID_SITE = fileURLToPath(new URL("../../node_modules/mermaid/", import.meta.url));
 
 export const THEMES = { light: "default", dark: "dark" } as const;
 export const BACKGROUNDS = { white: "#ffffff", black: "#000000", transparent: "transparent" } as const;

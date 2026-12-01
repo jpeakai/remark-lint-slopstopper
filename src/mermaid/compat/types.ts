@@ -22,8 +22,6 @@ export type { FlowDB } from "mermaid/dist/diagrams/flowchart/flowDb.js";
 
 export type { FlowEdge } from "mermaid/dist/diagrams/flowchart/types.js";
 
-export type { GitGraphDB } from "mermaid/dist/diagrams/git/gitGraphTypes.js";
-
 export type { IshikawaDB } from "mermaid/dist/diagrams/ishikawa/ishikawaDb.js";
 
 export type { MindmapDB } from "mermaid/dist/diagrams/mindmap/mindmapDb.js";
@@ -56,7 +54,6 @@ export type { Edge as LayoutEdge, LayoutData, Node as LayoutNode } from "mermaid
 
 export type XYChartDB = typeof import("mermaid/dist/diagrams/xychart/xychartDb.js").default;
 export type QuadrantDB = typeof import("mermaid/dist/diagrams/quadrant-chart/quadrantDb.js").default;
-export type BlockDB = typeof import("mermaid/dist/diagrams/block/blockDB.js").default;
 export type C4DB = typeof import("mermaid/dist/diagrams/c4/c4Db.js").default;
 export type GanttDB = typeof import("mermaid/dist/diagrams/gantt/ganttDb.js").default;
 export type KanbanDB = typeof import("mermaid/dist/diagrams/kanban/kanbanDb.js").default;
@@ -64,3 +61,9 @@ export type JourneyDB = typeof import("mermaid/dist/diagrams/user-journey/journe
 export type TimelineDB = typeof import("mermaid/dist/diagrams/timeline/timelineDb.js").default;
 
 export type { RailroadStyleOptions } from "mermaid/dist/diagrams/railroad/railroadTypes.js";
+
+export type {
+  UsecaseLayoutCluster,
+  UsecaseLayoutEdge,
+  UsecaseLayoutNode,
+} from "mermaid/dist/diagrams/usecase/usecaseTypes.js";

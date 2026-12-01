@@ -8,7 +8,6 @@ import { chromium } from "playwright";
 const root = resolve(import.meta.dirname, "..");
 const prefix = "/remark-lint-slopstopper/";
 const site = join(root, "tmp/site");
-const mermaid = join(root, "node_modules/mermaid/dist/mermaid.min.js");
 const comparisons = (await readdir(join(root, "examples", "diagrams"))).filter((name) => /^\d{2}-/.test(name));
 const mime = { ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".html": "text/html" };
 let server;
@@ -85,12 +84,13 @@ test("Examples groups every diagram pair by family after the Prose group", async
   await page.close();
 });
 
-// Material draws a mkdocs-material comparison itself; serve the Mermaid it
-// requests from the pinned copy so the page renders offline.
+// Material draws a mkdocs-material comparison with the pinned Mermaid the
+// site supplies; a request for Material's CDN Mermaid is refused, so a page
+// that fell back to it would fail to render.
 async function newPage(options) {
   const page = await browser.newPage(options);
 
-  await page.route("https://unpkg.com/**", (route) => route.fulfill({ path: mermaid, contentType: "text/javascript" }));
+  await page.route("https://unpkg.com/**", (route) => route.abort());
 
   return page;
 }

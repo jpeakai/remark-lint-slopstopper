@@ -47,10 +47,11 @@
 | [SLOP-0041](0041-standalone-cli-runs-the-native-remark-engine.md) | The standalone CLI runs the native remark engine with explicit write controls | accepted |
 | [SLOP-0042](0042-biome-remains-the-only-typescript-linter.md) | Biome remains the only TypeScript linter with a 120-character wrapping target | superseded |
 | [SLOP-0043](0043-eslint-only-enforces-blank-line-placement.md) | ESLint only enforces blank-line placement while Biome owns other TypeScript checks | accepted |
-| [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) | Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family | accepted |
+| [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) | Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family | superseded |
 | [SLOP-0045](0045-rule-definitions-live-in-src-rules-with-one-registry.md) | Each policy is one Rule Definition under src/rules, listed in one registry | accepted |
 | [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) | Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family in scope | accepted |
 | [SLOP-0047](0047-release-deploys-skip-repeat-browser-checks.md) | A release deploy builds the site without repeating the browser checks | accepted |
+| [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) | Mermaid 12.4 is the supported engine, its per-family appearance is modelled, and nine cases are out of the audit scope | accepted |
 # By group
 
 ## architecture
@@ -98,6 +99,7 @@
 * [SLOP-0038](0038-a-stub-names-exactly-one-thing-and-draws-each-edge-once.md) - Stubs name their group as the overview shows it, share a box in flowcharts, and never repeat an edge
 * [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) - A pinned theme counts when the pinned Mermaid defines it, unless that family's renderer branches on its name
 * [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) - Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope
+* [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) - Pin Mermaid 12.4.0, drop Mermaid 11, and report nine named cases as out of scope
 ## model
 
 * [SLOP-0004](0004-lazy-language-view-on-nodes.md) - node.data.language exposes projected text at once and one memoised sentence Promise only when a rule asks for it
@@ -192,6 +194,7 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0026 --depended_on_by--> SLOP-0028
 * SLOP-0027 --see_also--> SLOP-0026
 * SLOP-0027 --see_also--> SLOP-0028
+* SLOP-0028 --see_also--> SLOP-0048
 * SLOP-0028 --depends_on--> SLOP-0026
 * SLOP-0028 --see_also--> SLOP-0027
 * SLOP-0028 --depends_on--> SLOP-0007
@@ -224,10 +227,15 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0039 --see_also--> SLOP-0006
 * SLOP-0042 --superseded_by--> SLOP-0043
 * SLOP-0043 --supersedes--> SLOP-0042
+* SLOP-0044 --superseded_by--> SLOP-0048
 * SLOP-0044 --see_also--> SLOP-0026
 * SLOP-0044 --see_also--> SLOP-0028
 * SLOP-0045 --supersedes--> SLOP-0009
 * SLOP-0045 --see_also--> SLOP-0031
+* SLOP-0046 --extended_by--> SLOP-0048
 * SLOP-0046 --see_also--> SLOP-0026
 * SLOP-0046 --see_also--> SLOP-0028
 * SLOP-0047 --see_also--> SLOP-0040
+* SLOP-0048 --supersedes--> SLOP-0044
+* SLOP-0048 --extends--> SLOP-0046
+* SLOP-0048 --see_also--> SLOP-0028

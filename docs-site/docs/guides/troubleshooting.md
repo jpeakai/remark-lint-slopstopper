@@ -12,6 +12,8 @@ Start with the symptom, then recheck the affected file after making a change.
 | A concept is unrecognised | Check `CONCEPTS.md` in `VFile.cwd` and its heading-plus-paragraph structure |
 | Mermaid reports cannot-evaluate | Resolve syntax errors or unsupported styles before evaluating the diagram |
 | A diagram stays unchanged in fix mode | Mermaid policies supply guidance without automatic edits |
+| Mermaid reports a diagram or style is out of scope | Check its contrast by eye; the [audit scope](../RULES.md#mermaid-text-contrast) lists every case the policies never measure |
+| A diagram that passed on Mermaid 11 now fails | Mermaid 12 draws most graph families in `redux-color`; name `theme: default` in its front matter, or pick colours that pass on both palettes |
 | The CLI rejects TypeScript imports | Use `bunx --bun remark-cli` or the required Node.js version |
 
 ## Check errors separately from edits
