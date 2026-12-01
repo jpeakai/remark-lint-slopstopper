@@ -3,7 +3,7 @@ type: Architecture Decision
 title: A use case label is measured on every backdrop a bound on its glyphs may reach, its body, a wide outline, a shadow, its boundary and, past the layout's clearance, anything not placed wholly before it
 description: Measure each use case label on every backdrop a bound on its glyphs may reach
 tags: [mermaid, contrast, accessibility, usecase]
-status: accepted
+status: superseded
 accepted_on: 2026-12-02
 enforced_in:
   - src/mermaid/contrast/surfaces/usecase-geometry.ts, which bounds each use case label's glyphs about its body from its text, label form, look, fonts, wrapping width and minimum width, decides whether they may leave the body or its wide outline's inner edge, how far they may run past the laid-out box, and which shapes Mermaid's layout places wholly before the node
@@ -19,6 +19,8 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- Superseded by [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (a shape painted after the label covers it rather than lies under it, short SVG labels are bounded by their ink in their viewer's faces, and every backdrop is proven exactly)
+- Extended by [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (use case edge labels, which its fixtures left out, are measured as Mermaid draws them as HTML and as SVG text)
 - Extends [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) (the glyph-width bound Venn text is measured with now bounds use case labels too)
 - See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the SVG use case labels that record left undrawn wider than their shape are now drawn by the overflow fixtures)
 

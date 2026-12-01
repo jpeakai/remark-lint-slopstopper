@@ -275,6 +275,7 @@ const TRANSLUCENT: Record<string, string> = {
   ...shapeFixtures(),
   ...entityStyleFixtures(),
   ...relationshipLabelFixtures(),
+  ...htmlRelationshipLabelFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
@@ -549,17 +550,53 @@ function relationshipLabelFixtures(): Record<string, string> {
   return fixtures;
 }
 
-// Use case labels that run past their bodies (issue #70). An SVG label starts
-// at its body's centre, so under a wrapping width wider than the body a long
-// word crosses an ellipse's wide outline, or a rectangle's shadow, onto what is
-// behind it, and past its laid-out box's clearance onto the page: in the
-// classic look across its boundary, and in the neo look from outside one, as
-// the edge of a boundary's shadow is too thin to hold a colour a glyph pixel
-// can be read on. An HTML label of the same word, and a business label, stay
-// in their bodies.
-const { exact: OVERFLOWING, bounded: OVERFLOWING_BOUNDED } = overflowFixtures();
+// ER relationship labels drawn as HTML, in each look, under the viewer's own
+// theme and every theme name set in front matter (issue #72). Mermaid picks
+// the label's box by the theme's name alone, and its neo labelBkg rule never
+// reaches the label's div, which carries no data-look. Each is also drawn
+// with an empty borderColorArray in front matter, which Mermaid drops, as an
+// array-valued theme variable is no config key, so a colour theme keeps its
+// palette.
+function htmlRelationshipLabelFixtures(): Record<string, string> {
+  const body = "erDiagram\n  ORDER ||--o{ LINE : contains\n  LINE }o--|| SHIP : ships";
+  const themes = ["viewer", "default", "base", "dark", "forest", "neutral", "redux", "redux-dark"];
+  const fixtures: Record<string, string> = {};
 
-function overflowFixtures(): Record<"exact" | "bounded", Record<string, string>> {
+  for (const look of ["classic", "neo", "handDrawn"]) {
+    for (const theme of [...themes, "redux-color", "redux-dark-color"]) {
+      const themed = theme === "viewer" ? "" : `  theme: ${theme}\n`;
+      const head = `---\nconfig:\n  look: ${look}\n${themed}`;
+
+      fixtures[`erDiagram html relationship label ${theme} ${look}`] = `${head}---\n${body}`;
+      fixtures[`erDiagram html relationship label no palette ${theme} ${look}`] =
+        `${head}  themeVariables:\n    borderColorArray: []\n---\n${body}`;
+    }
+  }
+
+  return fixtures;
+}
+
+// A fixture source under a theme set in its front matter.
+const themed = (source: string, theme: string) => source.replace("---\nconfig:\n", `---\nconfig:\n  theme: ${theme}\n`);
+
+// Use case labels that run past their bodies (issues #70 and #77). An SVG
+// label starts at its body's centre, so under a wrapping width wider than the
+// body a long word crosses an ellipse's wide outline, or a rectangle's shadow,
+// onto what is behind it, and past its laid-out box's clearance onto the page,
+// across its boundary or its boundary's shadow. An HTML label of the same
+// word, and a business label, stay in their bodies. A 4-unit SVG shadow strip
+// holds a steady colour only a pixel or two wide, so a fixture that crosses
+// one is magnified: drawn at four device pixels to a CSS pixel and read on
+// every device pixel, with a backdrop steady over a whole CSS pixel as before.
+const { exact: OVERFLOWING, bounded: OVERFLOWING_BOUNDED, magnified: MAGNIFIED } = overflowFixtures();
+
+const scaleOf = (family: string) => (MAGNIFIED.has(family) ? 4 : 1);
+
+function overflowFixtures(): {
+  exact: Record<string, string>;
+  bounded: Record<string, string>;
+  magnified: Set<string>;
+} {
   const long = "everyparcelfromthewarehousetothedoor";
   const outline = "\nstyle Track stroke:#7c2d12,stroke-width:8px";
   const shapes: Record<string, string> = {
@@ -576,30 +613,154 @@ function overflowFixtures(): Record<"exact" | "bounded", Record<string, string>>
   };
 
   const exact: Record<string, string> = {};
-  const bounded: Record<string, string> = {};
+  const magnified = new Set<string>();
 
   for (const look of ["neo", "classic"]) {
     for (const [name, shape] of Object.entries(shapes)) {
       exact[`usecase overflow ${name} html ${look}`] = draw(true, look, shape);
-
-      // A neo rectangle's shadow is four units wide, so where a glyph
-      // crosses it, it may or may not hold a steady colour to read.
-      const svg = look === "neo" && name === "rect" ? bounded : exact;
-
-      svg[`usecase overflow ${name} svg ${look}`] = draw(false, look, shape);
+      exact[`usecase overflow ${name} svg ${look}`] = draw(false, look, shape);
     }
   }
 
-  // Across a neo boundary's shadow; and, top to bottom, where the layout ranks
-  // nothing wholly before the label, beside every shape the diagram paints.
+  // Across a neo rectangle's own shadow and a neo boundary's.
   const ellipse = shapes.ellipse ?? "";
+  const strips = stripFixtures(
+    {
+      "usecase overflow rect svg neo": draw(false, "neo", shapes.rect ?? ""),
+      "usecase overflow ellipse svg neo across its boundary": draw(false, "neo", ellipse, true),
+    },
+    magnified,
+  );
+
+  // Top to bottom, where the layout ranks nothing wholly before the label,
+  // beside every shape the diagram paints, which the model bounds: the note
+  // and JSON table, painted after it, cover it.
   const busy = '\nnote for Pay "Daily"\njson Order@{ "id": 7 }\nTrack --> Order';
 
-  bounded["usecase overflow ellipse svg neo across its boundary"] = draw(false, "neo", ellipse, true);
-  bounded["usecase overflow beside everything"] =
-    draw(false, "classic", ellipse).replace("usecase-beta", "usecase-beta\ndirection TB") + busy;
+  const bounded = {
+    "usecase overflow beside everything":
+      draw(false, "classic", ellipse).replace("usecase-beta", "usecase-beta\ndirection TB") + busy,
+  };
 
-  return { exact, bounded };
+  return {
+    exact: { ...exact, ...strips, ...besideFixtures(magnified), ...shortLabelFixtures() },
+    bounded,
+    magnified,
+  };
+}
+
+// Each fixture crossing a shadow strip in the viewer's theme and under the
+// redux themes, whose shadows are SVG on both viewers, all magnified.
+function stripFixtures(sources: Record<string, string>, magnified: Set<string>): Record<string, string> {
+  const fixtures = Object.fromEntries(
+    Object.entries(sources).flatMap(([name, source]) => [
+      [name, source],
+      ...["redux", "redux-dark"].map((theme) => [`${name} ${theme}`, themed(source, theme)]),
+    ]),
+  );
+
+  for (const name of Object.keys(fixtures)) {
+    magnified.add(name);
+  }
+
+  return fixtures;
+}
+
+// Labels that run onto the shapes beside them. Five lines wrapped at 900, the
+// first two longest, cross the head of an actor ranked close beside them, far
+// enough to reach it in a font narrower than the one the layout measures; one long line crosses a wide edge,
+// a filled arrowhead, and a note or JSON table that Mermaid paints over it,
+// opaque, translucent, or casting an SVG shadow, which a magnified fixture reads.
+// The shadow is cast by an authored opaque fill, which Material's translucent
+// node fill would otherwise replace. Edges to an actor or a JSON table carry no
+// arrowhead, which the label does not reach. An actor's small filled head is
+// magnified too, but a hollow one, whose overlapping strokes would hold a steady
+// line colour no reader takes for a backdrop.
+function besideFixtures(magnified: Set<string>): Record<string, string> {
+  const word = "Trackeveryparcelfromthewarehousetothedoorofeverycustomerineverycity";
+  const longest = `${word}andeverytownandvillageinthewholecountry`;
+  const lines = `${longest} ${longest} ${word} ${word} ${word}`;
+  const head = (look: string, wrap: number) =>
+    `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n  usecase:\n    wrappingWidth: ${wrap}\n---\nusecase-beta\n`;
+  const actor = (look: string, declared: string) =>
+    `${head(look, 900).replace("usecase:\n", "usecase:\n    rankSpacing: 10\n")}Track("${lines}")\nactor Clerk${declared}\nTrack -- Clerk`;
+  const long = (look: string, rest: string) => `${head(look, 1200)}Track("${word}${word}")\n${rest}`;
+  const json = 'json Order@{ "id": 7 }\nTrack -- Order';
+  const fixtures: Record<string, string> = {
+    "usecase overflow onto an actor classic": actor("classic", ""),
+    "usecase overflow onto an actor neo": actor("neo", ""),
+    "usecase overflow onto a business actor": actor("classic", "@{ business: true }"),
+    "usecase overflow onto a hollow actor": actor("classic", "@{ type: hollow }"),
+    "usecase overflow onto an actor handDrawn": actor("handDrawn", ""),
+    "usecase overflow onto a wide edge": long(
+      "classic",
+      "Pay[Pay]\nTrack wide@--> Pay\nstyle wide stroke:#7c2d12,stroke-width:8px",
+    ),
+    "usecase overflow under a note": long("classic", 'note for Track "Daily"').replace(
+      "usecase-beta",
+      "usecase-beta\ndirection RL",
+    ),
+    "usecase overflow under a JSON table": long("classic", json),
+    "usecase overflow under a translucent JSON table": long("classic", `${json}\nstyle Order fill:#1d4ed880`),
+    "usecase overflow under a JSON table's shadow": themed(long("neo", `${json}\nstyle Order fill:#dbeafe`), "redux"),
+  };
+
+  for (const name of Object.keys(fixtures).filter((name) => /JSON|actor (classic|neo)|business/.test(name))) {
+    magnified.add(name);
+  }
+
+  return fixtures;
+}
+
+// Short SVG labels that a bound on any font says leave their bodies, but whose
+// ink stays inside in every face their theme's font stack may draw them in.
+function shortLabelFixtures(): Record<string, string> {
+  const body =
+    'usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nPay --> Track';
+  const cases = ["classic", "neo"].flatMap((look) =>
+    ["viewer", "default", "redux", "redux-color", "redux-dark"].map((theme) => ({ look, theme })),
+  );
+
+  return Object.fromEntries(
+    cases.map(({ look, theme }) => {
+      const source = `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n---\n${body}`;
+
+      return [`usecase short labels svg ${theme} ${look}`, theme === "viewer" ? source : themed(source, theme)];
+    }),
+  );
+}
+
+// Use case edge labels (issues #76 and #77), as HTML and as SVG text, in every look
+// and theme: one crossing from the page into a boundary, one inside it over
+// its include line, and one over a wide connector whose authored colour the
+// label never takes. The include line is drawn solid, since a widened dashed
+// line leaves too few steady pixels under its label to read, and the use case
+// labels are short enough to stay in their bodies.
+const EDGE_LABELS: Record<string, string> = edgeLabelFixtures();
+
+function edgeLabelFixtures(): Record<string, string> {
+  const body =
+    'usecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay]\n  Track("Track")\nend\nBuyer -- "browses" --> Pay\nPay inc@..> : include Track\nTrack wide@-- "ships" --> Buyer\nstyle inc stroke-dasharray:0\nstyle wide stroke:#7c2d12,stroke-width:8px,color:#b91c1c';
+
+  // The deprecated flowchart.htmlLabels setting, with no htmlLabels of its
+  // own, draws the edge labels as SVG text and the use case labels as HTML.
+  const forms: Record<string, string> = {
+    html: "  htmlLabels: true\n",
+    svg: "  htmlLabels: false\n",
+    "flowchart svg": "  flowchart:\n    htmlLabels: false\n",
+  };
+  const cases = Object.entries(forms).flatMap(([form, setting]) =>
+    ["classic", "neo", "handDrawn"].flatMap((look) =>
+      ["viewer", "default", "redux", "redux-color"].map((theme) => ({ form, setting, look, theme })),
+    ),
+  );
+
+  return Object.fromEntries(
+    cases.map(({ form, setting, look, theme }) => [
+      `usecase edge labels ${form} ${theme} ${look}`,
+      `---\nconfig:\n${setting}  look: ${look}\n${theme === "viewer" ? "" : `  theme: ${theme}\n`}---\n${body}`,
+    ]),
+  );
 }
 
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
@@ -693,6 +854,7 @@ const SOURCES: Record<string, string> = {
   ...LANE_PATHS,
   ...HAND_DRAWN,
   ...OVERFLOWING,
+  ...EDGE_LABELS,
 };
 
 // Diagrams whose text the model bounds rather than places, so it names every
@@ -892,13 +1054,24 @@ const pixelAt = (shot: Shot, x: number, y: number): string => {
 };
 
 // A pixel whose eight neighbours share its colour, so it is not an
-// antialiased edge of a glyph, line or shape.
+// antialiased edge of a glyph, line or shape. On a magnified page the
+// neighbourhood reaches as far in CSS pixels, a reach in device pixels times
+// the scale.
 const steady = (shot: Shot, x: number, y: number, reach = 1): string | undefined => {
-  const centre = pixelAt(shot, x, y);
-  const offsets = [...Array(reach * 2 + 1).keys()].map((i) => i - reach);
-  const around = offsets.flatMap((dx) => offsets.map((dy) => pixelAt(shot, x + dx, y + dy)));
+  const { pixels, width, size } = shot;
+  const centre = (y * width + x) * size;
+  const same = (at: number) =>
+    pixels[at] === pixels[centre] && pixels[at + 1] === pixels[centre + 1] && pixels[at + 2] === pixels[centre + 2];
 
-  return around.every((colour) => colour === centre) ? centre : undefined;
+  for (let dy = -reach; dy <= reach; dy++) {
+    for (let dx = -reach; dx <= reach; dx++) {
+      if (!same(((y + dy) * width + x + dx) * size)) {
+        return;
+      }
+    }
+  }
+
+  return pixelAt(shot, x, y);
 };
 
 async function shoot(page: Page): Promise<Shot> {
@@ -1037,11 +1210,12 @@ function connectorPaths(page: Page, root: string): Promise<{ width: number; poin
 // through its middle, so a rotated label is sampled on its glyphs and a
 // backdrop that changes under the label is seen.
 // A label over handDrawn pens is sampled on nearly every row, since a
-// pixel wholly under every pen that reaches it is sparse where pens overlap.
-function along({ box, matrix }: LabelGeometry, dense: boolean): [number, number][] {
-  const count = Math.max(2, Math.floor(box.width));
+// pixel wholly under every pen that reaches it is sparse where pens overlap,
+// and so is a magnified label, on every device pixel it covers.
+function along({ box, matrix }: LabelGeometry, dense: boolean, scale = 1): [number, number][] {
+  const count = Math.max(2, Math.floor(box.width * scale));
   const rows = dense
-    ? [...Array(Math.max(5, Math.ceil(box.height * 0.9))).keys()].map(
+    ? [...Array(Math.max(5, Math.ceil(box.height * scale * 0.9))).keys()].map(
         (i, _, all) => 0.05 + (0.9 * i) / (all.length - 1),
       )
     : [0.3, 0.4, 0.5, 0.6, 0.7];
@@ -1051,7 +1225,7 @@ function along({ box, matrix }: LabelGeometry, dense: boolean): [number, number]
       const local: [number, number] = [box.x + (box.width * (i + 0.5)) / count, box.y + box.height * row];
       const [x, y] = matrix ? apply(matrix, local) : local;
 
-      return [Math.floor(x), Math.floor(y)];
+      return [Math.floor(x * scale), Math.floor(y * scale)];
     }),
   );
 }
@@ -1070,11 +1244,15 @@ function crossed(label: LabelGeometry, paths: { width: number; points: [number, 
   return paths.some((path) => (label.edge || path.width >= 4) && path.points.some(inside));
 }
 
-async function labelsOf(page: Page, root: string, dense: boolean): Promise<Painted["texts"]> {
+async function labelsOf(page: Page, root: string, dense: boolean, scale: number): Promise<Painted["texts"]> {
   const labels = await labelGeometry(page, root);
   const paths = await connectorPaths(page, root);
 
-  return labels.map((label) => ({ what: label.what, points: along(label, dense), crossed: crossed(label, paths) }));
+  return labels.map((label) => ({
+    what: label.what,
+    points: along(label, dense || scale > 1, scale),
+    crossed: crossed(label, paths),
+  }));
 }
 
 // Every connector's stroke and arrowhead fill; then text and connectors are
@@ -1180,13 +1358,14 @@ function pairsOf(
   texts: Painted["texts"],
   shots: { ink: Shot; bare: Shot; glyphs: Shot; behind: Shot },
   note = "",
+  scale = 1,
 ): string[] {
   const { ink, bare, glyphs, behind } = shots;
   const pairs: string[] = [];
 
   const backdropAt = (x: number, y: number, cover: PenCover) => {
     if (cover === "free") {
-      return steady(behind, x, y);
+      return steady(behind, x, y, scale);
     }
 
     return cover === "pen" ? pixelAt(behind, x, y) : undefined;
@@ -1484,10 +1663,10 @@ const seen = (pair: string, where: string): void => {
 };
 
 // Reads every label and connector of the diagram staged under the root.
-async function paintOf(page: Page, root: string, handDrawn: boolean): Promise<Paint> {
+async function paintOf(page: Page, root: string, handDrawn: boolean, scale: number): Promise<Paint> {
   SEEN.clear();
 
-  const texts = await labelsOf(page, root, handDrawn);
+  const texts = await labelsOf(page, root, handDrawn, scale);
   const strokes = await connectorsOf(page, root);
 
   // A class's !important text rule outranks the hiding stylesheet, so each
@@ -1507,7 +1686,7 @@ async function paintOf(page: Page, root: string, handDrawn: boolean): Promise<Pa
 
   await stage(page, root, "glyph");
 
-  const pairs = pairsOf(texts, { ink, bare, glyphs: await shoot(page), behind: bare });
+  const pairs = pairsOf(texts, { ink, bare, glyphs: await shoot(page), behind: bare }, "", scale);
   const crossed = texts.filter((text) => text.crossed);
 
   if (crossed.length) {
@@ -1525,7 +1704,7 @@ async function paintOf(page: Page, root: string, handDrawn: boolean): Promise<Pa
       await coverPens(page, root, crossed, behind);
     }
 
-    pairs.push(...pairsOf(crossed, { ink, bare, glyphs, behind }, " over a connector"));
+    pairs.push(...pairsOf(crossed, { ink, bare, glyphs, behind }, " over a connector", scale));
   }
 
   return { pairs: [...new Set(pairs)].sort(), strokes: [...new Set(strokes.map(hex))].sort(), pens: painted.length };
@@ -1618,8 +1797,8 @@ async function modelled(source: string, viewer: Viewer, theme: Theme) {
 // Material renders into a closed shadow root; opening it lets the test read
 // the same nodes. The site supplies the pinned Mermaid itself, so a request
 // for Material's CDN Mermaid is refused rather than served.
-async function materialPage(palette?: string): Promise<Page> {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+async function materialPage(palette?: string, scale = 1): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: scale });
 
   await page.route("https://unpkg.com/**", (route) => route.abort());
   await page.addInitScript(() => {
@@ -1695,7 +1874,7 @@ async function materialDraw(page: Page, family: string, theme: Theme, source = D
 async function materialPaint(page: Page, family: string, theme: Theme) {
   await materialDraw(page, family, theme);
 
-  return paintOf(page, "#viewer-stage", isHandDrawn(family));
+  return paintOf(page, "#viewer-stage", isHandDrawn(family), scaleOf(family));
 }
 
 // Draws the diagram as GitHub's viewer does, with its theme choice and the
@@ -1740,11 +1919,11 @@ async function githubDraw(page: Page, family: string, theme: Theme, source = DRA
 async function githubPaint(page: Page, family: string, theme: Theme) {
   await githubDraw(page, family, theme);
 
-  return paintOf(page, "#viewer-stage", isHandDrawn(family));
+  return paintOf(page, "#viewer-stage", isHandDrawn(family), scaleOf(family));
 }
 
-async function githubPage(): Promise<Page> {
-  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+async function githubPage(scale = 1): Promise<Page> {
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1000 }, deviceScaleFactor: scale });
 
   await page.setContent(
     '<!doctype html><html data-color-mode="light" data-light-theme="light" data-dark-theme="dark"><body><div id="viewer-stage" class="mermaid"></div></body></html>',
@@ -1756,7 +1935,7 @@ async function githubPage(): Promise<Page> {
 }
 
 async function materialMatches(family: string, palette: string | undefined, compare = sameSet): Promise<void> {
-  const page = await materialPage(palette);
+  const page = await materialPage(palette, scaleOf(family));
   const host = await materialHost(page);
   const viewer: Viewer = {
     name: "mkdocs-material",
@@ -1915,7 +2094,7 @@ for (const family of Object.keys(SOURCES).filter((name) => inScope(name, "mkdocs
 }
 
 async function githubMatches(family: string, compare = sameSet): Promise<void> {
-  const page = await githubPage();
+  const page = await githubPage(scaleOf(family));
 
   for (const theme of ["light", "dark"] as const) {
     const model = await modelled(DRAWN[family] ?? "", { name: "github", canvas: GITHUB_CANVAS }, theme);

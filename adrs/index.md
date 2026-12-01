@@ -58,8 +58,10 @@
 | [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) | A flowchart label is measured on the backdrop its shape paints under it, and a shape that drops its label measures no text | accepted |
 | [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) | On mkdocs-material an HTML label is measured in Material's label colour over any authored colour, and an SVG label in its authored colour | accepted |
 | [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) | A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends | superseded |
-| [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) | A use case label is measured on every backdrop a bound on its glyphs may reach, its body, a wide outline, a shadow, its boundary and, past the layout's clearance, anything not placed wholly before it | accepted |
+| [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) | A use case label is measured on every backdrop a bound on its glyphs may reach, its body, a wide outline, a shadow, its boundary and, past the layout's clearance, anything not placed wholly before it | superseded |
+| [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) | A use case edge label takes the theme's text colour, never its edge's style, and as SVG text sits on one layer of its box, which Material clears | accepted |
 | [SLOP-0058](0058-swimlane-labels-are-measured-on-the-lanes-mermaid-stacks-between-their-ends.md) | A swimlane edge label is measured as a Label Node on each lane Mermaid stacks between its edge's ends, and one whose edge ends on a lane on everything those lanes hold | accepted |
+| [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) | A use case label is measured on every backdrop painted under the glyphs a bound may reach, through every shape painted over them, and a short SVG label by its ink in the faces its viewer may draw | accepted |
 # By group
 
 ## architecture
@@ -115,7 +117,9 @@
 * [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) - The Label Colour Precedence is modelled per label form and verified in Chromium on both viewer profiles
 * [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) - Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles
 * [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) - Measure each use case label on every backdrop a bound on its glyphs may reach
+* [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) - Measure use case edge labels as HTML and SVG text as Mermaid draws them
 * [SLOP-0058](0058-swimlane-labels-are-measured-on-the-lanes-mermaid-stacks-between-their-ends.md) - Swimlane labels follow Mermaid's lane order, lane-ended edges and nested boxes
+* [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) - Measure use case labels on what is painted under and over them, short SVG ones by their ink
 ## model
 
 * [SLOP-0004](0004-lazy-language-view-on-nodes.md) - node.data.language exposes projected text at once and one memoised sentence Promise only when a rule asks for it
@@ -267,11 +271,13 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0049 --see_also--> SLOP-0046
 * SLOP-0049 --see_also--> SLOP-0028
 * SLOP-0050 --extends--> SLOP-0048
+* SLOP-0050 --extended_by--> SLOP-0059
 * SLOP-0051 --extends--> SLOP-0048
 * SLOP-0051 --see_also--> SLOP-0046
 * SLOP-0051 --see_also--> SLOP-0028
 * SLOP-0052 --extends--> SLOP-0048
 * SLOP-0052 --see_also--> SLOP-0046
+* SLOP-0053 --see_also--> SLOP-0057
 * SLOP-0053 --extended_by--> SLOP-0055
 * SLOP-0053 --extends--> SLOP-0046
 * SLOP-0053 --see_also--> SLOP-0048
@@ -279,8 +285,16 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0055 --superseded_by--> SLOP-0058
 * SLOP-0055 --extends--> SLOP-0053
 * SLOP-0055 --see_also--> SLOP-0046
+* SLOP-0056 --superseded_by--> SLOP-0059
+* SLOP-0056 --extended_by--> SLOP-0057
 * SLOP-0056 --extends--> SLOP-0050
 * SLOP-0056 --see_also--> SLOP-0053
+* SLOP-0057 --extends--> SLOP-0056
+* SLOP-0057 --see_also--> SLOP-0053
+* SLOP-0057 --see_also--> SLOP-0059
 * SLOP-0058 --supersedes--> SLOP-0055
 * SLOP-0058 --see_also--> SLOP-0046
 * SLOP-0058 --see_also--> SLOP-0051
+* SLOP-0059 --supersedes--> SLOP-0056
+* SLOP-0059 --extends--> SLOP-0050
+* SLOP-0059 --see_also--> SLOP-0057

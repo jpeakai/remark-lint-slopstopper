@@ -228,6 +228,10 @@ It then measures each one on every region its glyphs may reach, overlaps include
 Glyph extents are bounded from the widest common sans-serif advances, so text near a region's edge may be measured on the neighbouring region too.
 A region label drawn before a circle that covers it is measured through that circle's fill.
 
+A use case label that runs past its body is measured on every backdrop its glyphs may reach: a wide outline, the shadow and boundary behind it and, past the layout's clearance, whatever Mermaid paints before it there.
+A note, JSON table or later use case painted over it is a Cover, which hides the glyphs when opaque and tints them and their backdrop when translucent.
+On `github` a short SVG label is bounded by its ink in each Face its theme's font stack names, and every other label by the widest common sans-serif advances.
+
 A `style` statement is measured where Mermaid paints it:
 
 - on a set, its fill and `fill-opacity`, its outline `stroke` and width, and its label `color`
@@ -258,6 +262,9 @@ A styled ER entity with attributes is measured as Mermaid 12.4 draws its box and
 With `htmlLabels: false` an ER entity is drawn as SVG text in `textColor`.
 Its relationship labels sit on a box of `erEdgeLabelBackground` under a colour theme, which ignores an override, and of `edgeLabelBackground` under any other.
 On `mkdocs-material` that box is cleared, so the label sits on the line and what lies behind it.
+
+Drawn as HTML, an ER relationship label takes `nodeTextColor`, falling back to `textColor`.
+Under a colour theme it sits on the theme's opaque `erEdgeLabelBackground` in every look, and under any other theme on `tertiaryColor` at half opacity, over the line.
 
 Each flowchart label is measured on what its node shape paints under it:
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { facesOf } from "./text-extent.ts";
 import { beyond, bodyLabel, clearance, type LabelSpec, leaves, placedBefore } from "./usecase-geometry.ts";
 
 // Widths below are worked by hand from text-extent.ts's advances, in
@@ -126,4 +127,53 @@ test("a boundary no edge crosses is laid out across its diagram's direction", ()
   assert.deepEqual([...placedBefore("Track", inside, own, "LR")], []);
   assert.deepEqual([...placedBefore("Track", inside, own, "TB")], ["Pay"]);
   assert.deepEqual([...placedBefore("Track", inside, links, "LR")].sort(), ["Buyer", "Pay"]);
+});
+
+const REDUX = facesOf('"Recursive Variable", arial, sans-serif');
+const DEFAULT = facesOf('"trebuchet ms", verdana, arial, sans-serif');
+
+test("a short SVG label is bounded by its ink in its faces, and stays in a body any font would leave", () => {
+  const track = spec({ label: "Track parcel", rootSize: 14 });
+
+  // Chromium draws "Track parcel" in Arial at 14 from 0 to 76.5, inside an
+  // ellipse of 80 by 28; the widest advances run it to 95.
+  assert.equal(leaves(bodyLabel(track)), true);
+
+  const body = bodyLabel({ ...track, faces: REDUX });
+
+  assert.equal(body.rx, 80);
+  close(body.ry, ((906 + 212) / 1000) * 14 * 0.5 - 0.5 + 20);
+
+  assert.equal(body.glyphs.length, 11);
+  assert.equal(leaves(body), false);
+  assert.ok(Math.max(...body.glyphs.map((glyph) => glyph.right)) < 80);
+});
+
+test("a short SVG label may be drawn in any face its stack names, so Verdana takes Pay order past a rectangle", () => {
+  // Verdana's "Pay order" advances 4.828 ems, 77 units at 16, past the neo
+  // rectangle's half width of 76, and 68 at 14, inside it.
+  assert.equal(leaves(bodyLabel(spec({ label: "Pay order", shape: "rect", faces: DEFAULT }))), true);
+  assert.equal(leaves(bodyLabel(spec({ label: "Pay order", shape: "rect", rootSize: 14, faces: DEFAULT }))), false);
+});
+
+test("a label wider than the minimum width, with a stereotype, or outside its faces keeps the widest-advance bound", () => {
+  for (const label of ["Ship every order to every customer", "café"]) {
+    assert.equal(bodyLabel(spec({ label, faces: DEFAULT })).glyphs.length, 1, label);
+  }
+
+  assert.equal(bodyLabel(spec({ stereotype: "Core", faces: DEFAULT })).glyphs.length, 1);
+});
+
+test("an SVG label draws an authored <br> as text, on one line", () => {
+  assert.equal(bodyLabel(spec({ label: "a<br/>b" })).ry, (1.5 * 16) / 2 + 20);
+  assert.equal(bodyLabel(spec({ label: "a<br/>b", html: true })).ry, (2 * 1.5 * 12) / 2 + 20);
+});
+
+test("a business use case's SVG stereotype wraps at the wrapping width; as HTML it does not", () => {
+  const stereotype = "Corestereotypeverylongname";
+  const svg = bodyLabel(spec({ shape: "usecaseBusiness", label: "Refund", stereotype }));
+  const html = bodyLabel(spec({ shape: "usecaseBusiness", label: "Refund", stereotype, html: true }));
+
+  assert.equal(svg.rx, 80);
+  assert.ok(html.rx > 80);
 });

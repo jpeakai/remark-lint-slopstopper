@@ -93,6 +93,9 @@ Anything under `Unreleased` is on `main` but not yet released.
   Under `redux-color` or `redux-dark-color` that box is the theme's opaque `erEdgeLabelBackground`, which ignores an override.
   Under any other theme it is `edgeLabelBackground` at its own opacity, over the line.
 - An ER entity drawn as SVG text is measured in `textColor`, which differs from `nodeTextColor` under `redux-dark-color`.
+- An ER relationship label drawn as HTML is measured in `nodeTextColor`, as Mermaid 12.4's ER label rule paints it, where it was measured in `textColor`.
+  The two differ under `redux-dark` and `redux-dark-color`.
+  Its box under `redux-color` or `redux-dark-color` is picked by the theme's name alone, as Mermaid picks it, in every look.
 - A use case label that runs past its body is measured on every backdrop its glyphs may reach.
   An SVG label starts at its body's centre, so a long one crosses a wide outline, a rectangle's shadow and the boundary behind it, and, past the layout's clearance, may reach the page and any shape the layout does not place wholly before it.
 - An SVG label of a use case ellipse or rectangle is measured in `textColor`, the svg root's fill, which it inherits.
@@ -106,6 +109,16 @@ Anything under `Unreleased` is on `main` but not yet released.
 - A `handDrawn` swimlane lane's body is measured as the palette hatching a colour theme gives it, or as what lies behind it, instead of an authored fill that reaches only its title strip.
 - A Nested Box, a subgraph inside a swimlane lane, is measured as the flowchart subgraph box Mermaid draws, with its own `htmlLabels` setting, pen and `neo` shadow.
   Its title, which the layout leaves no room for, is also measured beneath each of its children, so one hidden by an opaque child now fails.
+- A use case edge label is measured in the theme's text colour, never its edge's authored colour, which Mermaid sets on the line alone.
+  As SVG text it sits on one layer of its translucent box, over the line under it.
+  `mkdocs-material`: as SVG text it is measured in `text`, on the backdrop and line its cleared box shows.
+- A short SVG use case label, such as "Track parcel" or "Pay order", is no longer measured on a boundary Chromium never draws it over.
+  On `github` it is bounded by its ink in the fonts its theme's font stack names, so it stays in its body under the redux themes.
+- A note or JSON table that Mermaid paints over an overflowing use case label hides it, or tints both the label and what lies beneath when translucent, rather than being measured under it.
+  A filled arrowhead beside an overflowing label is measured under it, and a JSON table's shadow is cast twice, by its box and its cells.
+- A use case note drawn as SVG text is measured in its own fill, which it inherits, so it is reported as unreadable.
+- A use case actor under the `handDrawn` look is measured on its `mainBkg` hatching.
+- An SVG use case label draws an authored `<br>` as text and wraps a business use case's stereotype, and is bounded so.
 
 ## 0.2.2 - 2026-12-01
 

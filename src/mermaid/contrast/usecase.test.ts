@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import Color from "colorjs.io";
 import { extractStats } from "../parsing/statistics.ts";
 import { analyzeSurfaces } from "./analysis.ts";
 import { GITHUB_CANVAS } from "./theme.ts";
@@ -137,7 +138,7 @@ test("an SVG label of an ellipse takes the svg root's text colour", async () => 
   assert.equal(surfaces.get("Track"), "#333 on #ececff");
 });
 
-test("top to bottom, an overflowing label is measured beside every shape the diagram paints", async () => {
+test("top to bottom, an overflowing label is measured beside every shape painted before it", async () => {
   const source = WIDE(
     `direction TB\nactor Buyer\nactor Clerk@{ type: hollow }\nsystemBoundary shop["Shop"]\n  Pay[Pay]\n  Track("${TRACK}")\nend\nBuyer --> Pay\nPay --> Track\nnote for Pay "Daily"\njson Order@{ "id": 7 }\nTrack -- "ships" --> Order`,
     "\nstyle Buyer fill:#fde68a\nstyle shop stroke:#1d4ed8,stroke-width:6px\nstyle Order stroke-width:6px",
@@ -145,15 +146,47 @@ test("top to bottom, an overflowing label is measured beside every shape the dia
 
   const github = await backdrops(source, GITHUB, TRACK);
 
-  for (const colour of ["#fde68a", "#1d4ed8", "#fff5ad", "#ffffff"]) {
+  for (const colour of ["#fde68a", "#1d4ed8", "#ffffff"]) {
     assert.ok(github.has(colour), `${colour} in ${[...github]}`);
   }
+
+  // Mermaid paints the note after every use case, so its opaque fill hides
+  // the glyphs it covers rather than lies under them.
+  assert.ok(!github.has("#fff5ad"), `the note is not under the label: ${[...github]}`);
 
   const material = await backdrops(source, MATERIAL, TRACK);
 
   // Material's node fill reaches every actor glyph, the hollow one too.
   assert.ok(material.has(HOST.canvas));
   assert.ok(material.size > 4);
+});
+
+test("a translucent JSON table painted over an overflowing label tints its glyphs and the page under it", async () => {
+  const source = WIDE(`Track("${TRACK}")\njson Order@{ "id": 7 }\nTrack --> Order`, "\nstyle Order fill:#1d4ed880");
+
+  const analysis = await analyzeSurfaces(source, await extractStats(source), GITHUB);
+  const pairs = analysis.surfaces
+    .filter((surface) => surface.theme === "light" && surface.name === TRACK)
+    .map((surface) => `${surface.foreground} on ${surface.background}`);
+
+  // #1d4ed8 at 128/255 over the text colour #333333 is (40, 65, 134), over
+  // the white page (142, 166, 235); the table's cells lay a second layer of it
+  // over its whole box, which makes (34, 71, 175) and (85, 122, 226).
+  const near = (colour: string, [r, g, b]: number[]) => {
+    const channels = (new Color(colour).to("srgb").coords as number[]).map((c) => Math.round(c * 255));
+
+    return [r, g, b].every((value, i) => Math.abs((channels[i] ?? 0) - (value ?? 0)) <= 1);
+  };
+
+  const has = (glyph: number[], backdrop: number[]) =>
+    pairs.some((pair) => {
+      const [fg = "", , bg = ""] = pair.split(" ");
+
+      return near(fg, glyph) && near(bg, backdrop);
+    });
+
+  assert.ok(!has([40, 65, 134], [142, 166, 235]), `${pairs}`);
+  assert.ok(has([34, 71, 175], [85, 122, 226]), `${pairs}`);
 });
 
 test("a colour theme tints an actor glyph and a wide boundary outline beside an overflowing label", async () => {
@@ -178,4 +211,75 @@ test("a stroke width that is not a length is reported", async () => {
   const analysis = await analyzeSurfaces(source, await extractStats(source), GITHUB);
 
   assert.match(analysis.unsupported[0]?.reason ?? "", /stroke-width thick is not a length in pixels/);
+});
+
+// An edge label over a translucent box: GitHub's default edgeLabelBackground
+// is #e8e8e8 at 80%, so one layer over the page is #ededed and two are
+// #e9e9e9; over the #7c2d12 line, #d2c3bd and #e4e1df.
+const LABELLED = (html: boolean) =>
+  `---\nconfig:\n  htmlLabels: ${html}\n---\nusecase-beta\nactor Buyer\nPay[Pay order]\nBuyer wide@-- "browses" --> Pay\nstyle wide stroke:#7c2d12,stroke-width:8px,color:#b91c1c`;
+
+test("an SVG edge label sits on one layer of its box, over the page and its line", async () => {
+  assert.deepEqual([...(await backdrops(LABELLED(false), GITHUB, "edge browses"))].sort(), ["#d2c3bd", "#ededed"]);
+  assert.deepEqual([...(await backdrops(LABELLED(true), GITHUB, "edge browses"))].sort(), ["#e4e1df", "#e9e9e9"]);
+});
+
+test("an edge label never takes its edge's authored colour", async () => {
+  for (const html of [true, false]) {
+    const surfaces = await light(LABELLED(html), GITHUB);
+
+    assert.equal(surfaces.get("edge browses")?.split(" on ")[0], "#131300");
+  }
+});
+
+test("Material clears an SVG edge label's box and fills its text with its label colour", async () => {
+  assert.deepEqual([...(await backdrops(LABELLED(false), MATERIAL, "edge browses"))].sort(), ["#7c2d12", HOST.canvas]);
+  assert.equal((await light(LABELLED(false), MATERIAL)).get("edge browses")?.split(" on ")[0], HOST.text);
+  assert.equal((await light(LABELLED(true), MATERIAL)).get("edge browses"), `${HOST.edge} on ${HOST.canvas}`);
+});
+
+test("an SVG note's text inherits the note's fill, so it is measured on its own colour", async () => {
+  const source = `---\nconfig:\n  htmlLabels: false\n---\n${SOURCE}`;
+
+  assert.equal((await light(source, GITHUB)).get("note Daily"), "#fff5ad on #fff5ad");
+});
+
+test("a filled arrowhead beside an overflowing label lies under it, but a hollow one does not", async () => {
+  const arrow = await backdrops(WIDE(`direction TB\nTrack("${TRACK}")\nPay[Pay]\nPay --> Track`), GITHUB, TRACK);
+
+  const hollow = await backdrops(WIDE(`direction TB\nTrack("${TRACK}")\nPay[Pay]\nPay --|> Track`), GITHUB, TRACK);
+
+  // GitHub's default lineColor is #333333.
+  assert.ok(arrow.has("#333333"), `${[...arrow]}`);
+  assert.ok(!hollow.has("#333333"), `${[...hollow]}`);
+});
+
+test("a handDrawn actor beside an overflowing label is hatched in mainBkg, never actorBkg", async () => {
+  const source = WIDE(`direction TB\nactor Buyer\nTrack("${TRACK}")\nBuyer --> Track`).replace(
+    "look: classic",
+    "look: handDrawn\n  themeVariables:\n    actorBkg: '#fedcba'",
+  );
+
+  const github = await backdrops(source, GITHUB, TRACK);
+
+  // The default theme's mainBkg is #ececff.
+  assert.ok(github.has("#ececff"), `${[...github]}`);
+  assert.ok(!github.has("#fedcba"), `${[...github]}`);
+});
+
+test("a JSON table casts its SVG shadow twice, by its box and its cells, over the label it covers", async () => {
+  const source = WIDE(`Track("${TRACK}${TRACK}")\njson Order@{ "id": 7 }\nTrack -- Order`)
+    .replace("look: classic", "look: neo\n  theme: redux")
+    .replace("wrappingWidth: 300", "wrappingWidth: 1200");
+
+  const analysis = await analyzeSurfaces(source, await extractStats(source), GITHUB);
+  const behind = analysis.surfaces
+    .filter((surface) => surface.theme === "light" && surface.name === `${TRACK}${TRACK}`)
+    .map((surface) => new Color(surface.background).to("srgb").coords.map((c) => Math.round((c ?? 0) * 255)));
+
+  // Black at 6% over the white page, twice: 255 to 240 to 226 a channel.
+  assert.ok(
+    behind.some((channels) => channels.every((value) => Math.abs(value - 226) <= 1)),
+    JSON.stringify(behind),
+  );
 });

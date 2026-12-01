@@ -51,6 +51,8 @@ flowchart LR
     VRG["Venn Region"]:::info
     PEN["Pen"]:::info
     RDX["Redux Theme"]:::info
+    CVR["Cover"]:::info
+    FCE["Face"]:::info
 
     MNT -- states --> REQ
     REQ -- binds --> AGT
@@ -90,6 +92,8 @@ flowchart LR
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
     APP -- may name --> RDX
+    CVR -- tints --> LOV
+    FCE -- bounds --> LOV
 
     linkStyle default color:#0f172a
 
@@ -138,6 +142,12 @@ A line that joins diagram elements, such as a graph edge with its arrowhead, a s
 Borders, axes and invisible layout links are not Connectors.
 The Surface Analysis lists Connectors separately from text, and only the connector contrast policy reads them.
 
+## Cover
+
+The paint of a use case, note or JSON table that Mermaid draws after an overflowing use case label, over its glyphs.
+An opaque Cover hides the glyphs; a translucent fill or an SVG shadow tints the glyphs and the backdrop beneath them alike.
+It is modelled in [`usecase.ts`](../src/mermaid/contrast/surfaces/usecase.ts).
+
 ## Custom Policy
 
 One of this package's own lint rules, enabled through `@jpeakai/remark-lint-slopstopper/remark`.
@@ -167,6 +177,12 @@ This repo's declared documentation conventions, in [docs/CONVENTIONS.md](CONVENT
 
 The shared, lazily built view of one markdown document that every Custom Policy reads.
 It is created by [`createDocument`](../src/document/context.ts).
+
+## Face
+
+A font a viewer may draw a font stack's text in, as advances and ink extents of each printable character.
+Trebuchet MS, Verdana and Arial have one, Arial's also bounding Liberation Sans; a stack naming any other font has none.
+The Faces live in [`text-extent.ts`](../src/mermaid/contrast/surfaces/text-extent.ts).
 
 ## Finding Budget
 
@@ -211,7 +227,8 @@ A label whose edge ends on a lane itself has no rank in the layout, so it is als
 ## Label Overflow
 
 The glyphs of a use case label that Mermaid draws past its body.
-An SVG label starts at its body's centre, so one wider than half the body runs past its edge, onto a wide outline, a shadow, the boundary behind it and, past the layout's clearance, whatever the layout may place there.
+An SVG label starts at its body's centre, so one wider than half the body runs past its edge, onto a wide outline, a shadow, the boundary behind it and, past the layout's clearance, whatever the layout may place there before it, under the Cover of whatever is painted after it.
+A short SVG label is bounded by its ink in each Face its font stack names.
 It is bounded in [`usecase-geometry.ts`](../src/mermaid/contrast/surfaces/usecase-geometry.ts).
 
 ## Lane Order
