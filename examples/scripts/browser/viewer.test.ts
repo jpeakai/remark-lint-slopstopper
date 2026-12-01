@@ -255,6 +255,7 @@ const TRANSLUCENT: Record<string, string> = {
   "gantt translucent":
     "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
   ...shapeFixtures(),
+  ...entityStyleFixtures(),
   "venn translucent":
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
@@ -355,6 +356,40 @@ function authoredFixtures(): Record<string, string> {
 
     fixtures[`${family} authored svg`] = draw(svg);
     fixtures[`${family} authored deprecated`] = draw(deprecated);
+  }
+
+  return fixtures;
+}
+
+// ER entities styled by a style statement and by a classDef, with fills at
+// 80% opacity and a text colour, in both looks: under the viewer's own theme
+// (GitHub's default or dark, Material's ER default redux-color), and under
+// default and redux set in front matter. Entities with attributes have odd
+// and even rows; one has none, and one sets only its stroke and colour. SVG
+// text, drawn with htmlLabels off, is measured on the entities alone.
+function entityStyleFixtures(): Record<string, string> {
+  const styled = [
+    "  ORDER {\n    string id\n    int total\n    string note\n  }",
+    "  LINE {\n    string sku\n    int qty\n  }",
+    "  NOTE {\n    string text\n  }",
+    "  style ORDER fill:#1e3a8acc,color:#ffffff",
+    "  style NOTE stroke:#7c2d12,color:#7c2d12",
+    "  classDef rust fill:#7c2d12cc,color:#fef3c7",
+    "  class LINE,SHIP rust",
+  ];
+  const relations = ["  ORDER ||--o{ LINE : contains", "  LINE }o--|| SHIP : ships", "  ORDER ||--|| NOTE : has"];
+  const body = ["erDiagram", ...relations, ...styled].join("\n");
+  const entities = ["erDiagram", "  SHIP", ...styled].join("\n");
+  const fixtures: Record<string, string> = {};
+
+  for (const look of ["classic", "neo"]) {
+    for (const theme of ["viewer", "default", "redux"]) {
+      const themed = theme === "viewer" ? "" : `  theme: ${theme}\n`;
+
+      fixtures[`erDiagram entity style ${theme} ${look}`] = `---\nconfig:\n  look: ${look}\n${themed}---\n${body}`;
+      fixtures[`erDiagram entity style svg text ${theme} ${look}`] =
+        `---\nconfig:\n  htmlLabels: false\n  look: ${look}\n${themed}---\n${entities}`;
+    }
   }
 
   return fixtures;

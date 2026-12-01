@@ -44,6 +44,7 @@ flowchart LR
     LCP["Label Colour Precedence"]:::rule
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
+    RDX["Redux Theme"]:::info
 
     MNT -- states --> REQ
     REQ -- binds --> AGT
@@ -76,6 +77,7 @@ flowchart LR
     VPR -- decides --> LCP
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
+    APP -- may name --> RDX
 
     linkStyle default color:#0f172a
 
@@ -207,6 +209,11 @@ Each one is listed with its reason and fact check in [translations.yml](../examp
 Text a Venn diagram attaches to a set or an overlap with a `text` statement, such as `text Mobile "app only"`.
 Mermaid draws it after every area, centred in a cell over the area of those sets.
 A long word may overflow into a neighbouring Venn Region.
+
+## Redux Theme
+
+One of Mermaid 12's `redux`, `redux-dark`, `redux-color` and `redux-dark-color` themes.
+Mermaid 12.4 draws some shapes apart under them: a styled ER entity takes its authored styles inline on every path, and its rows draw no fill.
 
 ## Render Failure
 
