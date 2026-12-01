@@ -350,6 +350,7 @@ async function collectFamily(run: SurfaceRun, analysis: SurfaceAnalysis, collect
       page: run.canvas[theme],
       appearance: run.modes[theme],
       host: run.host?.[theme],
+      directives: run.styles.directives,
     };
 
     if (data) {
