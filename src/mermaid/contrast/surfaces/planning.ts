@@ -1,3 +1,4 @@
+import { darken, lighten } from "khroma";
 import type { GanttDB, GitGraphDB, JourneyDB, KanbanDB, TimelineDB, WardleyDB } from "../../compat/types.ts";
 import { alphaOf, brightened, compositeOver, withOpacity } from "../colors.ts";
 import type { AddSurface, SurfaceContext, ThemeVariables } from "../theme.ts";
@@ -17,7 +18,8 @@ export function ganttSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   });
 
   // Material's text:not([class]):last-child rule reaches each axis tick label.
-  add("axis labels", ctx.host?.text ?? v.textColor);
+  // Tick labels sit in .grid .tick groups drawn at 0.8 opacity.
+  add("axis labels", withOpacity(ctx.host?.text ?? v.textColor, 0.8));
 
   for (const task of db.getTasks()) {
     const bg = backgrounds[Math.max(0, sections.indexOf(task.section))] ?? page;
@@ -58,15 +60,35 @@ export function kanbanSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, page, host } = ctx;
   const db = ctx.db as KanbanDB;
 
-  // Material's .cluster rect rule fills each column, its .node rect rule lays a
-  // translucent card over it, and .nodeLabel paints all their text.
-  const column = host ? host.clusterFill : page;
-  const card = host ? compositeOver(host.nodeFill, compositeOver(host.clusterFill, page)) : v.background;
+  // Column n, counted from one, is .section-n, which Mermaid fills with
+  // cScale(n + 1) lightened by 10 (darkened in a dark theme); a card is the
+  // theme background over its column. Material's .cluster rect rule fills
+  // every column, its .node rect rule lays a translucent card over it, and
+  // .nodeLabel paints all their text.
+  const nodes = db.getData().nodes;
+  const groups = nodes.filter((node) => node.isGroup);
+  const columnOf = (id: string | undefined) => {
+    const index = groups.findIndex((group) => group.id === id);
 
-  for (const node of db.getData().nodes) {
-    add(node.label ?? node.id, host?.text ?? v.textColor, node.isGroup ? column : card);
+    return host ? compositeOver(host.clusterFill, page) : compositeOver(kanbanColumn(v, index + 1), page);
+  };
+
+  for (const node of nodes) {
+    const column = columnOf(node.isGroup ? node.id : node.parentId);
+
+    add(
+      node.label ?? node.id,
+      host?.text ?? v.textColor,
+      node.isGroup ? column : compositeOver(host?.nodeFill ?? v.background, column),
+    );
   }
 }
+
+const kanbanColumn = (v: ThemeVariables, section: number): string => {
+  const fill = v[`cScale${section + 1}`];
+
+  return v.darkMode ? darken(fill, 10) : lighten(fill, 10);
+};
 
 export function journeySurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, config } = ctx;
@@ -103,7 +125,7 @@ export function journeySurfaces(ctx: SurfaceContext, add: AddSurface): void {
 // filter, glyphs and backdrop alike. Material's text:not([class]):last-child
 // rule reaches every node's text.
 export function timelineSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const { vars: v, config, page, host } = ctx;
+  const { vars: v, config, host } = ctx;
   const db = ctx.db as TimelineDB;
 
   const sections = db.getSections();
@@ -114,7 +136,7 @@ export function timelineSurfaces(ctx: SurfaceContext, add: AddSurface): void {
     const fill = v[`cScale${index}`];
 
     if (event && text !== undefined && fill !== undefined) {
-      add(name, brightened(text, EVENT_BRIGHTNESS), brightened(compositeOver(fill, page), EVENT_BRIGHTNESS));
+      add(name, brightened(text, EVENT_BRIGHTNESS), brightened(fill, EVENT_BRIGHTNESS));
     } else {
       add(name, text, fill);
     }
@@ -141,6 +163,26 @@ export function timelineSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 
 const EVENT_BRIGHTNESS = 1.2;
 
+// An anchor's label is drawn black, an evolved component's in evolutionStroke.
+const wardleyLabel = (node: { className?: string }, options: ThemeVariables): string =>
+  node.className === "anchor"
+    ? "#000"
+    : node.className === "evolved"
+      ? options.evolutionStroke
+      : options.componentLabelColor;
+
+// An annotation's number sits in a white circle, and with an annotations box
+// its text sits in a white box; both are axis text.
+function wardleyAnnotations(data: ReturnType<WardleyDB["getWardleyData"]>, text: string, add: AddSurface): void {
+  for (const annotation of data.annotations) {
+    add(`annotation ${annotation.number}`, text, "white");
+
+    if (data.annotationsBox && annotation.text) {
+      add(`annotation ${annotation.text}`, text, "white");
+    }
+  }
+}
+
 export function wardleySurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, defaults } = ctx;
   const db = ctx.db as WardleyDB;
@@ -152,16 +194,14 @@ export function wardleySurfaces(ctx: SurfaceContext, add: AddSurface): void {
   add("axes and stages", options.axisTextColor, background);
 
   for (const node of data.nodes) {
-    add(node.label, options.componentLabelColor, background);
+    add(node.label, wardleyLabel(node, options), background);
   }
 
   for (const note of data.notes) {
     add(`note ${note.text ?? note}`, options.axisTextColor, background);
   }
 
-  for (const annotation of data.annotations) {
-    add(`annotation ${annotation.text ?? annotation}`, options.annotationTextColor, options.annotationFill);
-  }
+  wardleyAnnotations(data, options.axisTextColor, add);
 
   for (const link of data.links) {
     if (link.label) {

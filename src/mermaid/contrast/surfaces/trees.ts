@@ -10,9 +10,8 @@ import type {
 } from "../../compat/types.ts";
 import { walkTree } from "../../parsing/model.ts";
 import { propertiesOf } from "../../styling/properties.ts";
-import { compositeOver } from "../colors.ts";
+import { compositeOver, withOpacity } from "../colors.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
-import type { HostColours } from "../viewer.ts";
 
 export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v } = ctx;
@@ -24,41 +23,153 @@ export function mindmapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
     return;
   }
 
-  // Material's .node shape and .nodeLabel rules repaint every node and its text.
-  if (ctx.host) {
-    hostedMindmap(root, ctx.host, add);
-  } else {
-    themedMindmap(root, v, add);
-  }
-}
+  // Edges run under the nodes into each child's centre, so a translucent child
+  // shows its branch's edge behind its text; they leave the root at its rim.
+  const edge = (index: number) => v[`cScale${(index % 11) + 1}`];
 
-function themedMindmap(root: MindmapNode, v: SurfaceContext["vars"], add: AddSurface): void {
-  add(root.descr, v.gitBranchLabel0, v.git0);
+  // Whether an edge reaches far enough under a node to meet its text depends
+  // on the layout, so those backdrops are possible rather than certain.
+  const paint = (descr: string, [text, fill]: [string, string], edges: string[]) => {
+    add(descr, text, compositeOver(fill, ctx.page));
+
+    for (const colour of edges) {
+      add(descr, text, compositeOver(fill, compositeOver(colour, ctx.page)), true);
+    }
+  };
+
+  paint(root.descr, mindmapPaint(ctx, undefined, root), []);
 
   for (const [index, branch] of root.children.entries()) {
     for (const { node } of walkTree(branch)) {
-      const i = (index % 11) + 1;
-      const disabled = node.class?.split?.(/\s+/).includes("disabled");
-
-      add(node.descr, disabled ? "#efefef" : v[`cScaleLabel${i}`], disabled ? "lightgray" : v[`cScale${i}`]);
+      paint(node.descr, mindmapPaint(ctx, index, node), [edge(index)]);
     }
   }
 }
 
 type MindmapNode = NonNullable<ReturnType<MindmapDB["getMindmap"]>>;
 
-function hostedMindmap(root: MindmapNode, host: HostColours, add: AddSurface): void {
-  for (const { node } of walkTree(root)) {
-    add(node.descr, host.text, host.nodeFill);
+// A node's text and fill: its branch's cScale pair, git0 for the root, light grey
+// when disabled. Material's .node shape and .nodeLabel rules repaint every node.
+function mindmapPaint(ctx: SurfaceContext, branch: number | undefined, node: MindmapNode): [string, string] {
+  const { vars: v, host } = ctx;
+  const i = ((branch ?? 0) % 11) + 1;
+
+  if (host) {
+    return [host.text, host.nodeFill];
+  }
+
+  if (branch === undefined) {
+    return [v.gitBranchLabel0, v.git0];
+  }
+
+  return node.class?.split?.(/\s+/).includes("disabled")
+    ? ["#efefef", "lightgray"]
+    : [v[`cScaleLabel${i}`], v[`cScale${i}`]];
+}
+
+// The renderer lays the tree out with d3, children sorted by descending total,
+// and colours by name through two ordinal scales whose domains grow in the
+// order it asks them: every section, the root first, then every leaf. A
+// section is its colour at 0.6 opacity over its parent; a leaf is its parent's
+// colour at 0.3. Labels and values take the label scale inline, so the
+// treemap theme options' CSS never reaches them.
+export function treemapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
+  const db = ctx.db as TreeMapDB;
+  const root = laidTreemap(db.getRoot());
+  const sections = [root, ...breadthFirst(root)].filter((item) => item.children.length);
+  const leaves = preOrder(root).filter((item) => !item.children.length);
+  const fill = ordinal(["transparent", ...TREEMAP_RANGE.map((i) => ctx.vars[`cScale${i}`])]);
+  const label = ordinal(TREEMAP_RANGE.map((i) => ctx.vars[`cScaleLabel${i}`]));
+  const settings = {
+    ...(db as { getConfig?: () => { showValues?: boolean } }).getConfig?.(),
+    ...(ctx.config as { treemap?: { showValues?: boolean } }).treemap,
+  };
+  const values = settings.showValues !== false;
+
+  for (const section of sections) {
+    fill(section.node.name);
+  }
+
+  for (const section of sections.filter((item) => item.depth > 0)) {
+    label(section.node.name);
+  }
+
+  const backdrop = new Map<Laid, string>([[root, ctx.page]]);
+  const paint = (item: Laid, colour: string, opacity: number) => {
+    const own = treemapProperties(item.node);
+    const behind = (item.parent && backdrop.get(item.parent)) ?? ctx.page;
+    const background = compositeOver(withOpacity(own.fill ?? colour, opacity), behind);
+    const text = own.color ?? label(item.node.name);
+
+    backdrop.set(item, background);
+    add(item.node.name, text, background);
+
+    if (values && item.value) {
+      add(`${item.node.name} value`, text, background);
+    }
+  };
+
+  for (const section of sections.filter((item) => item.depth > 0)) {
+    paint(section, fill(section.node.name), 0.6);
+  }
+
+  for (const leaf of leaves) {
+    paint(leaf, fill((leaf.parent ?? leaf).node.name), 0.3);
   }
 }
 
-export function treemapSurfaces(ctx: SurfaceContext, add: AddSurface): void {
-  const db = ctx.db as TreeMapDB;
+const TREEMAP_RANGE = [...Array(12).keys()];
 
-  for (const node of db.getRoot().children) {
-    paintTreemap(node, ctx, add, ctx.page);
+interface Laid {
+  node: TreemapNode;
+  parent: Laid | undefined;
+  depth: number;
+  value: number;
+  children: Laid[];
+}
+
+function laidTreemap(node: TreemapNode, parent?: Laid): Laid {
+  const item: Laid = { node, parent, depth: parent ? parent.depth + 1 : 0, value: node.value ?? 0, children: [] };
+
+  item.children = (node.children ?? []).map((child) => laidTreemap(child, item));
+  item.value += item.children.reduce((sum, child) => sum + child.value, 0);
+  item.children.sort((a, b) => b.value - a.value);
+
+  return item;
+}
+
+function breadthFirst(root: Laid): Laid[] {
+  const out: Laid[] = [];
+
+  for (let queue = [...root.children]; queue.length; ) {
+    const item = queue.shift() as Laid;
+
+    out.push(item);
+    queue.push(...item.children);
   }
+
+  return out;
+}
+
+const preOrder = (item: Laid): Laid[] => [item, ...item.children.flatMap(preOrder)];
+
+// d3's scaleOrdinal: each new name takes the next colour, cycling the range.
+function ordinal(range: (string | undefined)[]): (name: string) => string {
+  const domain = new Map<string, number>();
+
+  return (name) => {
+    if (!domain.has(name)) {
+      domain.set(name, domain.size);
+    }
+
+    const colour = range[(domain.get(name) ?? 0) % range.length];
+
+    if (colour === undefined) {
+      throw new Error(`treemap ${name} has no resolved theme colour`);
+    }
+
+    return colour;
+  };
 }
 
 export function treeViewSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -101,29 +212,6 @@ function treemapProperties(node: TreemapNode): Record<string, string> {
   }
 
   return own;
-}
-
-function paintTreemap(node: TreemapNode, ctx: SurfaceContext, add: AddSurface, parent: string): void {
-  const options = {
-    sectionFillColor: "#efefef",
-    leafFillColor: "#efefef",
-    labelColor: ctx.vars.textColor,
-    valueColor: ctx.vars.textColor,
-    ...ctx.vars.treemap,
-  };
-  const own = treemapProperties(node);
-  const fill = own.fill ?? (node.children?.length ? options.sectionFillColor : options.leafFillColor);
-  const background = compositeOver(fill, parent);
-
-  add(node.name, own.color ?? options.labelColor, background);
-
-  if (node.value !== undefined && ctx.vars.treemap?.showValues !== false) {
-    add(`${node.name} value`, own.color ?? options.valueColor, background);
-  }
-
-  for (const child of node.children ?? []) {
-    paintTreemap(child, ctx, add, background);
-  }
 }
 
 export function railroadSurfaces(ctx: SurfaceContext, add: AddSurface): void {

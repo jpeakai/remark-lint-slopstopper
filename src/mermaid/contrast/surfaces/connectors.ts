@@ -1,5 +1,5 @@
 import { list, listGetter } from "../../compat/shapes.ts";
-import type { MindmapDB, TreeViewDB } from "../../compat/types.ts";
+import type { MindmapDB, TreeViewDB, WardleyDB } from "../../compat/types.ts";
 import { alphaOf } from "../colors.ts";
 import type { Connectors } from "../rendered.ts";
 import type { SurfaceContext, TextSurface, ThemeVariables } from "../theme.ts";
@@ -199,7 +199,28 @@ const block: FamilyConnectors = (ctx) => {
   );
 };
 
+// Links and pipeline links take linkStroke, trends evolutionStroke, each with
+// its arrowhead, over the map's background.
+const wardley: FamilyConnectors = (ctx) => {
+  const options = { ...ctx.defaults.wardley, ...ctx.vars.wardley } as Record<string, string>;
+  const data = (ctx.db as WardleyDB).getWardleyData();
+  const background = options.backgroundColor ?? ctx.vars.background ?? "#fff";
+  const link = options.linkStroke ?? "#000";
+  const evolution = options.evolutionStroke ?? "#dc3545";
+  const flows = data.links.some((item) => (item as { flow?: string }).flow);
+  const piped = data.pipelines.some((pipeline) => pipeline.componentIds.length > 1);
+
+  return only([
+    ...(data.links.length || piped ? [surface("wardley link", link, background)] : []),
+    ...(flows ? [surface("wardley link arrowhead", link, background)] : []),
+    ...(data.trends.length
+      ? [surface("wardley trend", evolution, background), surface("wardley trend arrowhead", evolution, background)]
+      : []),
+  ]);
+};
+
 export const FAMILY_CONNECTORS: Readonly<Record<string, FamilyConnectors>> = {
+  wardley,
   architecture,
   requirement,
   mindmap,

@@ -94,10 +94,14 @@ test("an HTML edge label shows its paragraph box over the backdrop it crosses", 
 
   assert.deepEqual(await paintOf(clustered, (name) => name === "edge 0"), [
     ["light", "#333333", "#eaeae7"],
+
+    // The edge runs under its own label, and the box lets a tenth of it through.
+    ["light", "#333333", "#d6d6d6"],
     ["dark", "#cccccc", "#585858"],
   ]);
   assert.deepEqual(await paintOf("stateDiagram-v2\n  A --> B : submit", (name) => name.startsWith("edge")), [
     ["light", "#333333", "#ededed"],
+    ["light", "#333333", "#c4c4c4"],
     ["dark", "#cccccc", "#585858"],
   ]);
 

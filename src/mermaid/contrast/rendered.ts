@@ -331,7 +331,16 @@ function labelSurfaces(edge: Edge, index: number, { ctx, nodes, background }: Sc
     return [];
   }
 
-  const boxes = new Set(lineBackdrops(nodes, background, edge).map((backdrop) => edgeBackground(ctx, backdrop)));
+  // The label is centred on its own edge, so a translucent box also shows the
+  // line through it, over each backdrop the edge crosses.
+  const { stroke, dim, whole } = strokeOf(edge, ctx);
+  const through = (backdrop: string) => compositeOver(paint(stroke, dim * whole), backdrop);
+  const boxes = new Set(
+    lineBackdrops(nodes, background, edge).flatMap((backdrop) => [
+      edgeBackground(ctx, backdrop),
+      edgeBackground(ctx, through(backdrop)),
+    ]),
+  );
 
   return [...boxes].map((box) => ({
     name: `edge ${ctx.kind === "flowchart" ? index : edge.id}`,

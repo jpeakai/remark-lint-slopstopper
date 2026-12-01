@@ -10,6 +10,7 @@ import { inflateSync } from "node:zlib";
 import Color from "colorjs.io";
 import { type Browser, chromium, type Page } from "playwright";
 import { analyzeSurfaces } from "../../../src/mermaid/contrast/analysis.ts";
+import { compositeOver } from "../../../src/mermaid/contrast/colors.ts";
 import { GITHUB_CANVAS, type Theme } from "../../../src/mermaid/contrast/theme.ts";
 import type { HostColours, Viewer } from "../../../src/mermaid/contrast/viewer.ts";
 import { extractStats } from "../../../src/mermaid/parsing/statistics.ts";
@@ -108,6 +109,8 @@ stateDiagram-v2
 // Material's page.
 const RESTYLED: Record<string, string> = {
   pie: 'pie\n  title Orders\n  "Kept": 3\n  "Returned": 1',
+  sankey:
+    '---\nconfig:\n  themeCSS: ".link { mix-blend-mode: normal !important; stroke-opacity: 0.16; }"\n  sankey:\n    linkColor: source\n    nodeColors: { Placed: "#1d4ed8", Shipped: "#047857", Delivered: "#b91c1c" }\n---\nsankey-beta\n\nPlaced,Shipped,10\nShipped,Delivered,8',
   mindmap: "mindmap\n  root((Orders))\n    Picking\n      Shelves\n    Packing",
   gantt:
     "gantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
@@ -122,7 +125,7 @@ const RESTYLED: Record<string, string> = {
   journey: "journey\n  title Returns\n  section Request\n    Find order: 5: Buyer\n    Ship parcel: 3: Buyer, Support",
   timeline: "timeline\n  title Migration\n  section 2026\n    Jan : Contract\n    Feb : Tracing",
   block:
-    'block-beta\n  columns 3\n  a["Queue"] b["Worker"] c(("Done"))\n  block:grp\n    d["Shelf"]\n  end\n  a -- "push" --> b\n  b --> c',
+    'block-beta\n  columns 3\n  a["Queue"] b["Worker"] c(("Done"))\n  block:grp["Store"]\n    d["Shelf"]\n  end\n  a -- "push" --> b\n  b --> c',
   architecture:
     "architecture-beta\n  group core(cloud)[Core]\n  service api(server)[API] in core\n  service db(database)[DB] in core\n  api:R -[calls]-> L:db",
   c4: 'C4Context\n  title Checkout\n  Person(u, "User", "Buys")\n  System(s, "System", "Sells")\n  System_Ext(x, "Bank")\n  Rel(u, s, "Uses", "HTTPS")\n  Rel(s, x, "Pays")',
@@ -157,8 +160,31 @@ const OWN_THEME_CSS: Record<string, string> = {
   c4: '---\nconfig:\n  themeCSS: "text { paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }"\n---\nC4Context\n  Person(u, "User")\n  System(s, "System")\n  Rel(u, s, "Uses")',
 };
 
-// Every family measured on Material's page.
-const SOURCES: Record<string, string> = { ...DIAGRAMS, ...RESTYLED };
+// Diagrams whose text sits on a translucent fill, composited over what is behind it.
+const TRANSLUCENT: Record<string, string> = {
+  "erDiagram translucent":
+    "---\nconfig:\n  themeVariables:\n    tertiaryColor: '#1e3a8acc'\n---\nerDiagram\n  ORDER ||--o{ LINE : contains",
+  "flowchart translucent":
+    "flowchart LR\n  subgraph shop[Shop]\n    cart[Cart] -->|checkout| pay[Payment]\n  end\n  style shop fill:#1e3a8acc",
+  "kanban translucent":
+    "---\nconfig:\n  themeVariables:\n    cScale2: '#1e3a8acc'\n    background: '#fef3c7cc'\n---\nkanban\n  todo[Todo]\n    task[Pack parcel]",
+  "mindmap translucent":
+    "---\nconfig:\n  themeVariables:\n    cScale1: '#1e3a8acc'\n    git0: '#7c2d12cc'\n---\nmindmap\n  root((Orders))\n    Picking",
+  "journey translucent":
+    "---\nconfig:\n  themeVariables:\n    fillType0: '#1e3a8acc'\n---\njourney\n  section Request\n    Find order: 5: Buyer",
+  "timeline translucent":
+    "---\nconfig:\n  themeVariables:\n    cScale0: '#1e3a8acc'\n---\ntimeline\n  section 2026\n    Jan : Contract",
+  "pie translucent": '---\nconfig:\n  themeVariables:\n    pie1: \'#1e3a8acc\'\n---\npie\n  "Kept": 3\n  "Returned": 1',
+  "eventmodeling translucent":
+    "---\nconfig:\n  themeVariables:\n    emUiFill: 'rgba(30,58,138,0.8)'\n    emEventFill: 'rgba(124,45,18,0.8)'\n---\neventmodeling\n  tf 01 ui Basket\n  tf 02 evt OrderPlaced ->> 01",
+  "gantt translucent":
+    "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
+};
+
+// Every family fixture, each measured on both hosts. A fixture's family is
+// the first word of its name.
+const SOURCES: Record<string, string> = { ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...TRANSLUCENT };
+const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
 // The connector elements of each family; arrowheads are read from their markers.
 const CONNECTORS: Record<string, string> = {
@@ -178,6 +204,9 @@ const CONNECTORS: Record<string, string> = {
   railroadEbnf: "path.railroad-line",
   railroadAbnf: "path.railroad-line",
   railroadPeg: "path.railroad-line",
+  treeView: "line.treeView-node-line",
+  wardley: "line.wardley-link, line.wardley-trend, line.wardley-pipeline-evolution-link",
+  ishikawa: "line.ishikawa-spine, line.ishikawa-branch, line.ishikawa-sub-branch",
   eventmodeling: "path.em-relation",
 };
 
@@ -212,8 +241,8 @@ const DISTINCT_PALETTE = `body[data-md-color-scheme] {
 }`;
 
 interface Painted {
-  // Each label's text colour and where to sample the colour behind it.
-  texts: { foreground: string; what: string; x: number; y: number }[];
+  // Each label and the points across it where its glyph and backdrop are sampled.
+  texts: { what: string; points: [number, number][]; crossed: boolean }[];
 
   // The stroke and arrowhead fill of every connector.
   strokes: string[];
@@ -257,9 +286,18 @@ after(async () => {
 const hex = (value: string) => new Color(value).to("srgb").toString({ format: "hex", collapse: false });
 const channels = (value: string) => (new Color(value).to("srgb").coords as number[]).map((c) => Math.round(c * 255));
 
-// One screenshot pixel, read from Chromium's uncompressed-row PNG.
-function pngPixel(png: Buffer): string {
+// A decoded screenshot: every pixel of the viewport, read row by row from
+// Chromium's PNG and its per-row filters.
+interface Shot {
+  width: number;
+  pixels: Uint8Array;
+  size: number;
+}
+
+// The header fields and concatenated image data of a PNG.
+function pngChunks(png: Buffer): { width: number; colourType: number; data: Buffer } {
   const chunks: Buffer[] = [];
+  let width = 0;
   let colourType = 0;
 
   for (let at = 8; at < png.length; ) {
@@ -268,24 +306,107 @@ function pngPixel(png: Buffer): string {
     const data = png.subarray(at + 8, at + 8 + length);
 
     if (type === "IHDR") {
+      width = data.readUInt32BE(0);
       colourType = data.readUInt8(9);
-    } else if (type === "IDAT") {
+    }
+
+    if (type === "IDAT") {
       chunks.push(data);
     }
 
     at += length + 12;
   }
 
-  // A one-pixel row has no neighbours, so every PNG filter leaves it raw.
-  const [, r = 0, g = 0, b = 0] = inflateSync(Buffer.concat(chunks));
+  return { width, colourType, data: Buffer.concat(chunks) };
+}
+
+const paeth = (left: number, up: number, corner: number): number => {
+  const p = left + up - corner;
+  const [a, b, c] = [Math.abs(p - left), Math.abs(p - up), Math.abs(p - corner)];
+
+  return a <= b && a <= c ? left : b <= c ? up : corner;
+};
+
+// The byte a PNG row filter predicts from the left, upper and upper-left bytes.
+const predict = (filter: number, left: number, up: number, corner: number): number =>
+  [0, left, up, Math.floor((left + up) / 2), paeth(left, up, corner)][filter] ?? 0;
+
+function decodePng(png: Buffer): Shot {
+  const { width, colourType, data } = pngChunks(png);
 
   assert.ok([2, 6].includes(colourType), `unexpected PNG colour type ${colourType}`);
 
-  return `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+  const size = colourType === 6 ? 4 : 3;
+  const stride = width * size;
+  const raw = inflateSync(data);
+  const rows = raw.length / (stride + 1);
+  const pixels = new Uint8Array(rows * stride);
+  const byte = (at: number) => pixels[at] ?? 0;
+
+  const unfilter = (row: number) => {
+    const filter = raw[row * (stride + 1)] ?? 0;
+    const start = row * stride;
+    const above = (i: number) => (row ? byte(start - stride + i) : 0);
+
+    for (let i = 0; i < stride; i++) {
+      const left = i >= size ? byte(start + i - size) : 0;
+      const corner = i >= size ? above(i - size) : 0;
+
+      pixels[start + i] = ((raw[start + row + 1 + i] ?? 0) + predict(filter, left, above(i), corner)) & 255;
+    }
+  };
+
+  for (let row = 0; row < rows; row++) {
+    unfilter(row);
+  }
+
+  return { width, pixels, size };
 }
 
-// Each label's text colour and where to sample the colour behind it.
-function labelsOf(page: Page, root: string): Promise<Painted["texts"]> {
+const pixelAt = (shot: Shot, x: number, y: number): string => {
+  const at = (y * shot.width + x) * shot.size;
+
+  return `#${[0, 1, 2].map((i) => (shot.pixels[at + i] ?? 0).toString(16).padStart(2, "0")).join("")}`;
+};
+
+// A pixel whose eight neighbours share its colour, so it is not an
+// antialiased edge of a glyph, line or shape.
+const steady = (shot: Shot, x: number, y: number, reach = 1): string | undefined => {
+  const centre = pixelAt(shot, x, y);
+  const offsets = [...Array(reach * 2 + 1).keys()].map((i) => i - reach);
+  const around = offsets.flatMap((dx) => offsets.map((dy) => pixelAt(shot, x + dx, y + dy)));
+
+  return around.every((colour) => colour === centre) ? centre : undefined;
+};
+
+async function shoot(page: Page): Promise<Shot> {
+  return decodePng(await page.screenshot());
+}
+
+// A label's own box and the matrix from it to the screen; an HTML label's box
+// is already on the screen.
+interface LabelGeometry {
+  what: string;
+  edge: boolean;
+  box: { x: number; y: number; width: number; height: number };
+  matrix: [number, number, number, number, number, number] | null;
+}
+
+type Matrix = NonNullable<LabelGeometry["matrix"]>;
+
+const apply = ([a, b, c, d, e, f]: Matrix, [x, y]: [number, number]): [number, number] => [
+  a * x + c * y + e,
+  b * x + d * y + f,
+];
+
+const invert = ([a, b, c, d, e, f]: Matrix): Matrix => {
+  const det = a * d - b * c;
+
+  return [d / det, -b / det, -c / det, a / det, (c * f - d * e) / det, (b * e - a * f) / det];
+};
+
+// Every label is marked with its text colour for the glyph passes.
+function labelGeometry(page: Page, root: string): Promise<LabelGeometry[]> {
   return page.evaluate((rootSelector) => {
     const host = document.querySelector(rootSelector) as HTMLElement;
     const scope = (host.shadowRoot ?? host) as ParentNode;
@@ -296,33 +417,86 @@ function labelsOf(page: Page, root: string): Promise<Painted["texts"]> {
         !element.closest("defs, style"),
     );
 
-    // A brightness() filter on an ancestor scales the glyphs as it does the
-    // backdrop the screenshot reads, so the text colour is scaled to match.
-    const filtered = (element: Element, colour: string) => {
-      let scale = 1;
+    const placed = (element: Element) => {
+      const m = element instanceof SVGGraphicsElement ? element.getScreenCTM() : null;
+      const { x, y, width, height } = m ? (element as SVGGraphicsElement).getBBox() : element.getBoundingClientRect();
 
-      for (let at: Element | null = element; at; at = at.parentElement) {
-        scale *= Number(getComputedStyle(at).filter.match(/brightness\(([\d.]+)\)/)?.[1] ?? 1);
-      }
-
-      const [r = 0, g = 0, b = 0, a = 1] = (colour.match(/[\d.]+/g) ?? []).map(Number);
-      const channel = (value: number) => Math.min(255, Math.round(value * scale));
-
-      return scale === 1 ? colour : `rgba(${channel(r)}, ${channel(g)}, ${channel(b)}, ${a})`;
+      return { box: { x, y, width, height }, matrix: m ? ([m.a, m.b, m.c, m.d, m.e, m.f] as Matrix) : null };
     };
 
-    return labelled.map((element) => {
-      const style = getComputedStyle(element);
-      const box = element.getBoundingClientRect();
+    const describe = (element: Element) =>
+      `${element.tagName}.${element.getAttribute("class") ?? ""} ${element.textContent?.trim().slice(0, 20)}`;
+
+    return labelled.map((element, index) => {
+      element.setAttribute("data-viewer-label", String(index));
+      element.setAttribute(
+        "data-viewer-colour",
+        getComputedStyle(element)[element instanceof SVGElement ? "fill" : "color"],
+      );
+
+      return { what: describe(element), edge: Boolean(element.closest(".edgeLabel")), ...placed(element) };
+    });
+  }, root);
+}
+
+// Each connector's stroke width and a point of it every pixel, on the screen.
+function connectorPaths(page: Page, root: string): Promise<{ width: number; points: [number, number][] }[]> {
+  return page.evaluate((rootSelector) => {
+    const host = document.querySelector(rootSelector) as HTMLElement;
+    const scope = (host.shadowRoot ?? host) as ParentNode;
+    const paths = [...scope.querySelectorAll<SVGGeometryElement>((host.dataset.connectors ?? "") || "none")];
+
+    return paths.map((path) => {
+      const matrix = path.getScreenCTM() as DOMMatrix;
+      const length = matrix ? Math.ceil(path.getTotalLength()) : 0;
 
       return {
-        foreground: filtered(element, element instanceof SVGElement ? style.fill : style.color),
-        what: `${element.tagName}.${element.getAttribute("class") ?? ""} ${element.textContent?.trim().slice(0, 20)}`,
-        x: Math.floor(box.left + box.width / 2),
-        y: Math.floor(box.top + box.height / 2),
+        width: Number.parseFloat(getComputedStyle(path).strokeWidth),
+        points: [...Array(length).keys()].map((at): [number, number] => {
+          const point = path.getPointAtLength(at).matrixTransform(matrix);
+
+          return [point.x, point.y];
+        }),
       };
     });
   }, root);
+}
+
+// Points along a label's own baseline direction every pixel, on five rows
+// through its middle, so a rotated label is sampled on its glyphs and a
+// backdrop that changes under the label is seen.
+function along({ box, matrix }: LabelGeometry): [number, number][] {
+  const count = Math.max(2, Math.floor(box.width));
+
+  return [0.3, 0.4, 0.5, 0.6, 0.7].flatMap((row) =>
+    [...Array(count).keys()].map((i): [number, number] => {
+      const local: [number, number] = [box.x + (box.width * (i + 0.5)) / count, box.y + box.height * row];
+      const [x, y] = matrix ? apply(matrix, local) : local;
+
+      return [Math.floor(x), Math.floor(y)];
+    }),
+  );
+}
+
+// An edge label sits on its own edge; any other label counts only a line
+// broad enough to be a backdrop, such as a gitGraph branch.
+function crossed(label: LabelGeometry, paths: { width: number; points: [number, number][] }[]): boolean {
+  const { box, matrix } = label;
+  const back = matrix ? invert(matrix) : null;
+  const inside = (point: [number, number]) => {
+    const [x, y] = back ? apply(back, point) : point;
+
+    return x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height;
+  };
+
+  return paths.some((path) => (label.edge || path.width >= 4) && path.points.some(inside));
+}
+
+async function labelsOf(page: Page, root: string): Promise<Painted["texts"]> {
+  const labels = await labelGeometry(page, root);
+  const paths = await connectorPaths(page, root);
+
+  return labels.map((label) => ({ what: label.what, points: along(label), crossed: crossed(label, paths) }));
 }
 
 // Every connector's stroke and arrowhead fill; then text and connectors are
@@ -352,6 +526,7 @@ function connectorsOf(page: Page, root: string): Promise<string[]> {
     ];
     const hide = document.createElement("style");
 
+    hide.id = "viewer-hide";
     hide.textContent =
       "text, tspan { fill: transparent !important; stroke: transparent !important; } foreignObject * { color: transparent !important; text-decoration: none !important; }" +
       `${connector} { stroke: transparent !important; }`;
@@ -361,20 +536,118 @@ function connectorsOf(page: Page, root: string): Promise<string[]> {
   }, root);
 }
 
+// The glyph pass paints every label as a thick stroke of its own colour, with
+// no fill, so a pixel inside a glyph is the text colour as painted: over its
+// backdrop, under anything drawn after it and through any filter. The wide
+// pass draws the connectors broad enough to sample where they run under a
+// label; the bare pass hides the text again.
+function stage(page: Page, root: string, step: "ink" | "glyph" | "bare"): Promise<void> {
+  return page.evaluate(
+    ({ rootSelector, step }) => {
+      const host = document.querySelector(rootSelector) as HTMLElement;
+      const scope = (host.shadowRoot ?? host) as ParentNode;
+
+      const propertiesOf = (element: HTMLElement): [string, string][] => {
+        const colour = step === "bare" ? "transparent" : (element.getAttribute("data-viewer-colour") ?? "");
+        const stroke = step === "glyph" ? colour : "transparent";
+
+        // Wide enough to close every counter and gap of a glyph at its size.
+        const width = `${Math.max(6, Number.parseFloat(getComputedStyle(element).fontSize) * 0.9)}px`;
+
+        return element instanceof SVGElement
+          ? [
+              ["fill", colour],
+              ["stroke", stroke],
+              ["stroke-width", width],
+              ["stroke-linejoin", "round"],
+              ["clip-path", "none"],
+            ]
+          : [
+              ["color", colour],
+              ["-webkit-text-stroke", `${width} ${stroke}`],
+            ];
+      };
+
+      for (const element of scope.querySelectorAll<HTMLElement>("[data-viewer-label]")) {
+        for (const [property, value] of propertiesOf(element)) {
+          element.style.setProperty(property, value, "important");
+        }
+      }
+    },
+    { rootSelector: root, step },
+  );
+}
+
+// Draws the connectors broad enough to sample where they run under a label.
+function widen(page: Page, root: string): Promise<void> {
+  return page.evaluate((rootSelector) => {
+    const host = document.querySelector(rootSelector) as HTMLElement;
+    const scope = (host.shadowRoot ?? host) as ParentNode;
+    const connector = (host.dataset.connectors ?? "") || "none";
+    const hide = scope.querySelector("#viewer-hide") as HTMLStyleElement;
+
+    hide.textContent = (hide.textContent ?? "").replace(
+      `${connector} { stroke: transparent !important; }`,
+      `${connector} { stroke-width: 12px !important; }`,
+    );
+  }, root);
+}
+
+// Each steady glyph pixel over its steady backdrop, read only where the text
+// itself inks the page: where drawing it changes a pixel. Text covered by
+// something drawn over it inks nothing, so a reader sees no text there.
+function pairsOf(
+  texts: Painted["texts"],
+  shots: { ink: Shot; bare: Shot; glyphs: Shot; behind: Shot },
+  note = "",
+): string[] {
+  const { ink, bare, glyphs, behind } = shots;
+  const pairs: string[] = [];
+
+  const pairAt = (x: number, y: number) => {
+    const glyph = steady(glyphs, x, y, 2);
+    const backdrop = steady(behind, x, y);
+    const inked = !close(pixelAt(ink, x, y), pixelAt(bare, x, y));
+
+    return inked && glyph && backdrop && !close(glyph, backdrop) ? `${glyph} on ${backdrop}` : undefined;
+  };
+
+  for (const text of texts) {
+    for (const pair of text.points.map(([x, y]) => pairAt(x, y)).filter((item) => item !== undefined)) {
+      pairs.push(pair);
+
+      if (process.env.VIEWER_DEBUG) {
+        console.log(`${pair} <- ${text.what}${note}`);
+      }
+    }
+  }
+
+  return pairs;
+}
+
 // Reads every label and connector of the diagram staged under the root.
 async function paintOf(page: Page, root: string): Promise<{ pairs: string[]; strokes: string[] }> {
   const texts = await labelsOf(page, root);
   const strokes = await connectorsOf(page, root);
-  const pairs: string[] = [];
+  const bare = await shoot(page);
 
-  for (const text of texts) {
-    const behind = pngPixel(await page.screenshot({ clip: { x: text.x, y: text.y, width: 1, height: 1 } }));
+  await stage(page, root, "ink");
 
-    pairs.push(`${hex(text.foreground)} on ${behind}`);
+  const ink = await shoot(page);
 
-    if (process.env.VIEWER_DEBUG) {
-      console.log(`${hex(text.foreground)} on ${behind} <- ${text.what}`);
-    }
+  await stage(page, root, "glyph");
+
+  const pairs = pairsOf(texts, { ink, bare, glyphs: await shoot(page), behind: bare });
+  const crossed = texts.filter((text) => text.crossed);
+
+  if (crossed.length) {
+    await widen(page, root);
+
+    const glyphs = await shoot(page);
+
+    await stage(page, root, "bare");
+
+    pairs.push(...pairsOf(crossed, { ink, bare, glyphs, behind: await shoot(page) }, " over a connector"));
   }
 
   return { pairs: [...new Set(pairs)].sort(), strokes: [...new Set(strokes.map(hex))].sort() };
@@ -392,15 +665,23 @@ const closePair = (a: string, b: string) => {
   return close(af, bf) && close(ab, bb);
 };
 
-function sameSet(model: string[], browserSet: string[], same: (a: string, b: string) => boolean, label: string): void {
-  const both = `${label}\n  model:   ${model.join(", ")}\n  browser: ${browserSet.join(", ")}`;
+// Every certain colour the model names is painted, and every painted colour is
+// one the model names, certain or possible.
+function sameSet(
+  model: string[] | { pairs: string[]; possible: string[] },
+  browserSet: string[],
+  same: (a: string, b: string) => boolean,
+  label: string,
+): void {
+  const [certain, possible] = Array.isArray(model) ? [model, []] : [model.pairs, model.possible];
+  const both = `${label}\n  model:   ${certain.join(", ")}\n  possible: ${possible.join(", ")}\n  browser: ${browserSet.join(", ")}`;
 
   assert.ok(
-    model.every((colour) => browserSet.some((painted) => same(colour, painted))),
+    certain.every((colour) => browserSet.some((painted) => same(colour, painted))),
     both,
   );
   assert.ok(
-    browserSet.every((painted) => model.some((colour) => same(colour, painted))),
+    browserSet.every((painted) => [...certain, ...possible].some((colour) => same(colour, painted))),
     both,
   );
 }
@@ -409,22 +690,32 @@ async function modelled(source: string, viewer: Viewer, theme: Theme) {
   const stats = await extractStats(source);
   const analysis = await analyzeSurfaces(source, stats, viewer);
 
-  // A gap every viewer shares, such as a family whose connectors are not
-  // modelled, is not the viewer's; the viewer must add none of its own.
-  const shared =
-    viewer.name === "github"
-      ? []
-      : (await analyzeSurfaces(source, stats, { name: "github", canvas: GITHUB_CANVAS })).unsupported;
+  // The only gap allowed is a family whose connectors are not modelled, such
+  // as gitGraph, which every viewer shares; text is always fully modelled,
+  // and Material adds no gap of its own.
+  const shared = (await analyzeSurfaces(source, stats, { name: "github", canvas: GITHUB_CANVAS })).unsupported;
 
+  assert.ok(
+    shared.every((gap) => gap.scope === "connector"),
+    "the diagram's text is fully modelled",
+  );
   assert.deepEqual(analysis.unsupported, shared, "the viewer adds no unmodelled styling");
 
   const ofTheme = analysis.surfaces.filter((surface) => surface.theme === theme);
-  const pairs = ofTheme
-    .filter((surface) => surface.kind !== "connector")
-    .map((surface) => `${hex(surface.foreground)} on ${hex(surface.background)}`);
+
+  // The browser's glyph pixel is the text colour composited over its backdrop.
+  const pairOf = (surface: (typeof ofTheme)[number]) =>
+    `${hex(compositeOver(surface.foreground, surface.background))} on ${hex(surface.background)}`;
+  const labels = ofTheme.filter((surface) => surface.kind !== "connector");
+  const pairs = new Set(labels.filter((surface) => !surface.possible).map(pairOf));
+  const possible = labels.filter((surface) => surface.possible).map(pairOf);
   const strokes = ofTheme.filter((surface) => surface.kind === "connector").map((surface) => hex(surface.foreground));
 
-  return { pairs: [...new Set(pairs)].sort(), strokes: [...new Set(strokes)].sort() };
+  return {
+    pairs: [...pairs].sort(),
+    possible: [...new Set(possible)].filter((pair) => !pairs.has(pair)).sort(),
+    strokes: [...new Set(strokes)].sort(),
+  };
 }
 
 // Material renders into a closed shadow root; opening it lets the test read
@@ -487,15 +778,16 @@ async function materialPaint(page: Page, family: string, theme: Theme) {
       host.className = "mermaid";
       host.dataset.connectors = connectors;
       host.dataset.markerStrokes = markerStrokes;
-      host.style.cssText = "position: fixed; inset: 0 auto auto 0; z-index: 10; background: var(--md-default-bg-color)";
+      host.style.cssText =
+        "position: fixed; inset: 0 auto auto 0; z-index: 10; width: 1400px; background: var(--md-default-bg-color)";
       (document.querySelector("article") as HTMLElement).append(host);
       host.attachShadow({ mode: "open" }).innerHTML = svg;
     },
     {
       source: SOURCES[family] ?? "",
       scheme: SCHEMES[theme],
-      connectors: CONNECTORS[family] ?? "",
-      markerStrokes: MARKER_STROKES[family] ?? "",
+      connectors: CONNECTORS[kindOf(family)] ?? "",
+      markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
     },
   );
 
@@ -506,7 +798,7 @@ async function materialPaint(page: Page, family: string, theme: Theme) {
 // stylesheet rules that reach the diagram.
 async function githubPaint(page: Page, family: string, theme: Theme) {
   await page.evaluate(
-    async ({ source, mode, connectors }) => {
+    async ({ source, mode, connectors, markerStrokes }) => {
       document.documentElement.dataset.colorMode = mode;
 
       const runtime = (
@@ -527,9 +819,15 @@ async function githubPaint(page: Page, family: string, theme: Theme) {
       const host = document.getElementById("viewer-stage") as HTMLElement;
 
       host.dataset.connectors = connectors;
+      host.dataset.markerStrokes = markerStrokes;
       host.innerHTML = svg;
     },
-    { source: DIAGRAMS[family] ?? "", mode: theme, connectors: CONNECTORS[family] ?? "" },
+    {
+      source: SOURCES[family] ?? "",
+      mode: theme,
+      connectors: CONNECTORS[kindOf(family)] ?? "",
+      markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
+    },
   );
 
   return paintOf(page, "#viewer-stage");
@@ -560,7 +858,7 @@ async function materialMatches(family: string, palette: string | undefined): Pro
     const model = await modelled(SOURCES[family] ?? "", viewer, theme);
     const browserPaint = await materialPaint(page, family, theme);
 
-    sameSet(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
+    sameSet(model, browserPaint.pairs, closePair, `${family} ${theme} labels`);
     sameSet(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
   }
 
@@ -675,15 +973,15 @@ for (const family of Object.keys(SOURCES)) {
   }
 }
 
-for (const family of Object.keys(DIAGRAMS)) {
+for (const family of Object.keys(SOURCES)) {
   test(`github ${family} paint matches the model in both modes`, async () => {
     const page = await githubPage();
 
     for (const theme of ["light", "dark"] as const) {
-      const model = await modelled(DIAGRAMS[family] ?? "", { name: "github", canvas: GITHUB_CANVAS }, theme);
+      const model = await modelled(SOURCES[family] ?? "", { name: "github", canvas: GITHUB_CANVAS }, theme);
       const browserPaint = await githubPaint(page, family, theme);
 
-      sameSet(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
+      sameSet(model, browserPaint.pairs, closePair, `${family} ${theme} labels`);
       sameSet(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
     }
 

@@ -42,6 +42,9 @@ export interface AnalyzedSurface {
 
   // Diagram-relative source line, when the surface comes from authored source.
   line?: number;
+
+  // Present when the backdrop is reached only in some layouts.
+  possible?: true;
 }
 
 export interface UnsupportedStyling {
@@ -128,6 +131,7 @@ const collector =
       foreground: surface.foreground,
       background: surface.background,
       ...(surface.line === undefined ? {} : { line: surface.line }),
+      ...(surface.possible ? { possible: true as const } : {}),
     });
   };
 

@@ -11,6 +11,11 @@ export interface TextSurface {
   foreground: string;
   background: string;
   line?: number;
+
+  // A backdrop the text reaches only in some layouts, such as an edge that
+  // runs under a node's label; it is measured, though a given render may not
+  // show it.
+  possible?: boolean;
 }
 export interface SurfaceContext {
   kind: string;
@@ -24,7 +29,12 @@ export interface SurfaceContext {
   // The mkdocs-material host anchors for this mode; absent for other viewers.
   host?: HostColours | undefined;
 }
-export type AddSurface = (name: string, foreground: string | undefined, background?: string) => void;
+export type AddSurface = (
+  name: string,
+  foreground: string | undefined,
+  background?: string,
+  possible?: boolean,
+) => void;
 
 // Shared host canvas validation and Mermaid theme transactions.
 

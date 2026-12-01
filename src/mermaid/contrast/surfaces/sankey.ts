@@ -86,6 +86,9 @@ interface Ribbon {
   name: string;
   colour: string;
   box: Box;
+
+  // A level ribbon fills its whole box, so a label inside that box is under it throughout.
+  level: boolean;
 }
 
 export interface Box {
@@ -96,6 +99,8 @@ export interface Box {
 }
 
 const overlaps = (a: Box, b: Box) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const contains = (outer: Box, inner: Box) =>
+  outer.left <= inner.left && outer.right >= inner.right && outer.top <= inner.top && outer.bottom >= inner.bottom;
 
 interface LaidNode {
   id: string;
@@ -231,7 +236,7 @@ export function readSankeyGraph(db: unknown): SankeyGraph {
 export interface SankeyGeometry {
   nodes: LaidNode[];
   labels: Map<string, Box>;
-  ribbons: { name: string; source: string; target: string; box: Box }[];
+  ribbons: { name: string; source: string; target: string; box: Box; level: boolean }[];
 }
 
 // Mermaid's node positions with conservative label and ribbon boxes.
@@ -250,6 +255,7 @@ export function sankeyGeometry({ nodes, links }: SankeyGraph, conf: SankeyConfig
       source: link.source.id,
       target: link.target.id,
       box: ribbonBox(link),
+      level: Math.abs(link.y0 - link.y1) < 0.5,
     })),
   };
 }
@@ -267,16 +273,23 @@ interface LabelPaint {
 }
 
 // A label once for every combination of the ribbons over it, in paint order.
-function measureLabel(id: string, over: Ribbon[], paint: LabelPaint, add: AddSurface): void {
+function measureLabel(
+  id: string,
+  { over, always }: { over: Ribbon[]; always: Ribbon[] },
+  paint: LabelPaint,
+  add: AddSurface,
+): void {
   if (over.length > RIBBON_OVERLAP_LIMIT) {
     throw new Error(
       `label ${id} lies under ${over.length} ribbons, more than the ${RIBBON_OVERLAP_LIMIT} the audit combines`,
     );
   }
 
-  for (const set of subsets(over)) {
-    const tint = (base: string) => set.reduce((below, ribbon) => compositeOver(ribbon.colour, below), base);
-    const under = set.length ? ` under ${set.map((ribbon) => ribbon.name).join(", ")}` : "";
+  // A label wholly inside a level ribbon is under it in every combination.
+  for (const set of [...subsets(over)].filter((items: Ribbon[]) => always.every((ribbon) => items.includes(ribbon)))) {
+    const tint = (base: string) =>
+      set.reduce((below: string, ribbon: Ribbon) => compositeOver(ribbon.colour, below), base);
+    const under = set.length ? ` under ${set.map((ribbon: Ribbon) => ribbon.name).join(", ")}` : "";
 
     add(
       `${id}${under}`,
@@ -295,6 +308,7 @@ export async function sankeySurfaces(ctx: SurfaceContext, add: AddSurface): Prom
     name: ribbon.name,
     colour: withOpacity(ribbonColour(conf, ribbon.source, ribbon.target), RIBBON_OPACITY),
     box: ribbon.box,
+    level: ribbon.level,
   }));
   const backing = conf.labelStyle === "outlined" ? ctx.vars.mainBkg || ctx.vars.background || "#fff" : ctx.page;
   const paint = { glyph: ctx.vars.textColor, backing, page: ctx.page };
@@ -302,7 +316,10 @@ export async function sankeySurfaces(ctx: SurfaceContext, add: AddSurface): Prom
   for (const [id, box] of geometry.labels) {
     measureLabel(
       id,
-      ribbons.filter((ribbon) => overlaps(ribbon.box, box)),
+      {
+        over: ribbons.filter((ribbon) => overlaps(ribbon.box, box)),
+        always: ribbons.filter((ribbon) => ribbon.level && contains(ribbon.box, box)),
+      },
       paint,
       add,
     );

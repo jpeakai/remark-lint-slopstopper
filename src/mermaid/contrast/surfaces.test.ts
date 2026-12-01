@@ -72,7 +72,7 @@ for (const [family, body, themeVariables, settings = {}] of fixtures) {
 
 test("Venn region text resolves overlapping translucent set fills", async () => {
   const source =
-    '```mermaid\n---\nconfig:\n  themeVariables:\n    vennSetTextColor: "#ffffff"\n    venn1: "#ffffff"\n    venn2: "#ffffff"\n---\nvenn-beta\nset A: 10\nset B: 20\nunion A,B: 5\n```';
+    '```mermaid\n---\nconfig:\n  themeVariables:\n    vennSetTextColor: "#ffffff"\n    venn1: "#ffffff"\n    venn2: "#ffffff"\n---\nvenn-beta\nset A: 10\nset B: 20\nunion A,B["Both"]: 5\n```';
 
   const found = await analyzeMermaid(source, TEXT_ONLY);
 
@@ -163,7 +163,7 @@ test("cynefin labels use layered domain fills in both themes", async () => {
 });
 test("eventmodeling uses official AST frame type colors", async () => {
   const found = await analyzeMermaid(
-    '```mermaid\n---\nconfig:\n  themeVariables:\n    emUiFill: "#ffffff"\n    textColor: "#ffffff"\n---\neventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem\ntf 03 evt ItemAdded\n```',
+    '```mermaid\n---\nconfig:\n  themeVariables:\n    emUiFill: "#000000"\n---\neventmodeling\ntf 01 ui CartUI\ntf 02 cmd AddItem\ntf 03 evt ItemAdded\n```',
     TEXT_ONLY,
   );
 

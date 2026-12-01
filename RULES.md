@@ -273,6 +273,7 @@ Each profile is checked against the colours a browser computes for that host's r
 GitHub draws Mermaid in its own viewer frame, and one rule of that viewer's stylesheet reaches the diagram.
 It paints the text of a linked node, from a `click` with `href`, in GitHub's accent blue.
 An authored text colour on that node still wins.
+HTML text that sets no colour of its own, such as an event modeling card, inherits the viewer page's black.
 
 `mkdocs-material` follows Material for MkDocs.
 Material renders the default theme in both palettes and restyles diagrams with its own CSS.

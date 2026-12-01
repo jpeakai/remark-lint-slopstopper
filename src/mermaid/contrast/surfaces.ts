@@ -40,6 +40,12 @@ const PAGE_TITLES: Record<string, (vars: ThemeVariables, defaults: ThemeVariable
 
   // A C4 title has no fill of its own and inherits the root text paint.
   c4: (vars) => vars.textColor,
+
+  // These titles, and ishikawa's head, which its database reports as the
+  // title, are unfilled root text.
+  journey: (vars) => vars.textColor,
+  timeline: (vars) => vars.textColor,
+  ishikawa: (vars) => vars.textColor,
   packet: (vars) => vars.packet?.titleColor ?? "black",
   treemap: (vars) => vars.treemap?.titleColor ?? vars.titleColor,
   cynefin: (vars, defaults) => vars.cynefin?.labelColor ?? defaults.cynefin.labelColor,
@@ -51,6 +57,13 @@ export function titleSurface(
   defaults: ThemeVariables,
   page: string,
 ): Omit<TextSurface, "name"> {
+  // The wardley title is axis text on the map's own background.
+  if (kind === "wardley") {
+    const wardley = { ...defaults.wardley, ...vars.wardley };
+
+    return { foreground: wardley.axisTextColor, background: wardley.backgroundColor };
+  }
+
   if (kind === "xychart") {
     const xy = { ...defaults.xyChart, ...vars.xyChart };
 
@@ -105,7 +118,7 @@ export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[]
   }
 
   const out: TextSurface[] = [];
-  const add: AddSurface = (name, foreground, background = ctx.page) => {
+  const add: AddSurface = (name, foreground, background = ctx.page, possible = false) => {
     if (/<[^>]+\b(?:style|color|bgcolor|fill)\s*=/i.test(name)) {
       throw new Error("inline HTML label styles are not modeled");
     }
@@ -118,6 +131,7 @@ export async function familySurfaces(ctx: SurfaceContext): Promise<TextSurface[]
       name,
       foreground,
       background: compositeOver(background, ctx.page),
+      ...(possible ? { possible } : {}),
     });
   };
 

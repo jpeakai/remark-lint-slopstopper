@@ -31,13 +31,26 @@ export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void 
       throw new Error("requirement custom styles are not modeled");
     }
 
-    // Material's .node shape and .nodeLabel rules repaint each box and its text.
-    add(item.name, host?.text ?? v.requirementTextColor, host?.nodeFill ?? v.requirementBackground);
+    // HTML labels take Mermaid's .label colour; Material's .node shape and
+    // .nodeLabel rules repaint each box and its text.
+    add(item.name, host?.text ?? v.nodeTextColor ?? v.textColor, host?.nodeFill ?? v.requirementBackground);
   }
 
-  // Its .edgeLabel rules set the label box to the canvas and the text to its edge colour.
   if (db.getRelationships().length) {
-    add("relationship labels", host?.edge ?? v.relationLabelColor, host?.canvas ?? v.relationLabelBackground);
+    relationshipLabels(ctx, add);
+  }
+}
+
+// The label box is Mermaid's .labelBkg, over the page and over the relation line
+// that runs under it. Material's .edgeLabel rules set it to the canvas and the
+// text to its edge colour.
+function relationshipLabels(ctx: SurfaceContext, add: AddSurface): void {
+  const { vars: v, host } = ctx;
+  const box = v.requirementEdgeLabelBackground ?? v.edgeLabelBackground;
+  const text = host?.edge ?? v.nodeTextColor ?? v.textColor;
+
+  for (const under of [ctx.page, compositeOver(v.relationColor, ctx.page)]) {
+    add("relationship labels", text, host?.canvas ?? compositeOver(box, under));
   }
 }
 
@@ -64,9 +77,15 @@ export function blockSurfaces(ctx: SurfaceContext, add: AddSurface): void {
 
   visit(db.getBlocks(), ctx.page);
 
-  // Its .edgeLabel rules set the label box to the canvas and the text to its edge colour.
+  // A label paints its .labelBkg and its .edgeLabel box, both edgeLabelBackground,
+  // over the page and over its own edge line, which runs under it. Material's
+  // .edgeLabel rules set the box to the canvas and the text to its edge colour.
   if (db.getEdges().some((e) => e.label)) {
-    add("edge labels", host?.edge ?? v.textColor, host?.canvas ?? v.edgeLabelBackground);
+    const box = (under: string) => compositeOver(v.edgeLabelBackground, compositeOver(v.edgeLabelBackground, under));
+
+    for (const under of [ctx.page, compositeOver(v.lineColor, ctx.page)]) {
+      add("edge labels", host?.edge ?? v.textColor, host?.canvas ?? box(under));
+    }
   }
 }
 
@@ -151,7 +170,8 @@ export function c4Surfaces(ctx: SurfaceContext, add: AddSurface): void {
   c4Relationships(db.getRels(), page, { add, last });
 
   if (db.getTitle()) {
-    add("C4 title", host?.text ?? "black");
+    // The title has no fill of its own and takes the root text paint.
+    add("C4 title", host?.text ?? ctx.vars.textColor);
   }
 }
 
@@ -224,8 +244,9 @@ export async function eventmodelingSurfaces(ctx: SurfaceContext, add: AddSurface
       throw new Error(`eventmodeling entity type ${frame.modelEntityType} is not modeled`);
     }
 
-    // A card's HTML text sets no colour, so on Material it inherits the page's.
-    add(frame.entityIdentifier, ctx.host?.pageText ?? v.textColor, compositeOver(fill, compositeOver(laneFill, page)));
+    // A card's HTML text sets no colour, so it inherits the page's: Material's
+    // typeset colour, or the initial black of GitHub's viewer page.
+    add(frame.entityIdentifier, ctx.host?.pageText ?? "#000000", compositeOver(fill, compositeOver(laneFill, page)));
   }
 
   for (const lane of lanes) {
@@ -236,13 +257,35 @@ export async function eventmodelingSurfaces(ctx: SurfaceContext, add: AddSurface
 
 type Block = ReturnType<BlockDB["getBlocksFlat"]>[number];
 
-// A composite without a label draws no text.
+// A composite without a label draws no text. A composite's label is centred
+// in it, under its children, so a child in the centre cell of its grid hides it.
 function paintBlock(block: Block, label: (name: string) => void): void {
   rejectBlockStyles(block);
 
-  if (block.type !== "composite" || block.label) {
+  if (block.type !== "composite" || (block.label && !centreCovered(block))) {
     label(block.label ?? block.id);
   }
+}
+
+function centreCovered(block: Block): boolean {
+  const children = block.children ?? [];
+  const columns = (block as { columns?: number }).columns;
+  const across = columns && columns > 0 ? columns : children.length;
+  const rows = Math.ceil(children.length / across);
+
+  if (across % 2 === 0 || rows % 2 === 0) {
+    return false;
+  }
+
+  // A child spanning several columns moves the cells, so the label is then
+  // measured as visible.
+  if (children.some((child) => ((child as { widthInColumns?: number }).widthInColumns ?? 1) !== 1)) {
+    return false;
+  }
+
+  const centre = children[Math.floor(rows / 2) * across + Math.floor(across / 2)];
+
+  return centre !== undefined && centre.type !== "space";
 }
 
 const blockFill = (block: Block, ctx: SurfaceContext): string =>

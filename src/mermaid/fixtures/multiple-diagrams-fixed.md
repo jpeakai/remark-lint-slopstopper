@@ -684,11 +684,12 @@ flowchart LR
 ## Checkout release work
 
 Input family: kanban.
-Remove the fixed white text override and use blue borders while keeping adaptive text for lane headings and cards.
+Remove the fixed white text override and use blue borders.
+Pair dark text with light columns and white cards, since lane fills do not follow the theme.
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryBorderColor":"#2563eb"}}
+config: {"themeVariables":{"primaryBorderColor":"#2563eb","textColor":"#0a0a0a","background":"#ffffff","cScale2":"#e0f2fe","cScale3":"#ede9fe","cScale4":"#dcfce7","cScale5":"#fef3c7"}}
 ---
 kanban
   backlog[Backlog]
@@ -752,11 +753,12 @@ pie
 ## Reservation safety requirements
 
 Input family: requirement.
-Pair requirement cards and relationship labels with explicit blue and slate backgrounds without changing IDs, risks or verification methods.
+Pair dark label text with light blue cards and white relationship labels.
+Keep every ID, risk and verification method.
 
 ```mermaid
 ---
-config: {"themeVariables":{"requirementTextColor":"#fff","requirementBackground":"#2563eb","relationLabelColor":"#fff","relationLabelBackground":"#334155"}}
+config: {"themeVariables":{"nodeTextColor":"#0a0a0a","textColor":"#0a0a0a","requirementBackground":"#dbeafe","edgeLabelBackground":"#ffffff"}}
 ---
 requirementDiagram
   requirement reservation_expiry {
@@ -942,11 +944,12 @@ block-beta
 ## Order placement event model
 
 Input family: eventmodeling.
-Use translucent palette fills for UI, command, event and read-model cards so adaptive text remains readable on both host canvases.
+Use light opaque fills for UI, command, event and read-model cards.
+Card text inherits the page colour, which stays dark on both host canvases.
 
 ```mermaid
 ---
-config: {"themeVariables":{"emUiFill":"#2563eb22","emCommandFill":"#7c3aed22","emEventFill":"#0f766e22","emReadModelFill":"#0f766e22","emProcessorFill":"#7c3aed22","emSwimlaneBackgroundOdd":"#64748b11"}}
+config: {"themeVariables":{"emUiFill":"#dbeafe","emCommandFill":"#ede9fe","emEventFill":"#ccfbf1","emReadModelFill":"#ccfbf1","emProcessorFill":"#ede9fe","emSwimlaneBackgroundOdd":"#64748b11"}}
 ---
 eventmodeling
   tf 01 ui Basket
@@ -1038,8 +1041,8 @@ treemap-beta
   "Transport":::section
     "Domestic": 30:::leaf
     "International": 20:::leaf
-classDef section fill:#7c3aed,color:#fff,stroke:#ddd6fe
-classDef leaf fill:#0f766e,color:#fff,stroke:#99f6e4
+classDef section fill:#ddd6fe,color:#0a0a0a,stroke:#7c3aed
+classDef leaf fill:#99f6e4,color:#0a0a0a,stroke:#0f766e
 ```
 
 ## Order query builder grammar

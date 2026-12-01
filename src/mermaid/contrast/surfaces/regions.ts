@@ -13,6 +13,11 @@ export function vennSurfaces(ctx: SurfaceContext, add: AddSurface): void {
   }
 
   for (const region of db.getSubsetData()) {
+    // An intersection without a label of its own draws an empty text.
+    if (region.sets.length > 1 && !(region as { label?: string }).label) {
+      continue;
+    }
+
     const key = [...region.sets].sort().join("|");
     const background = region.sets.reduce(
       (backing, id) => compositeOver(withOpacity(vennFill(id, sets, ctx), 0.1), backing),
@@ -82,8 +87,15 @@ function cynefinDomain(ctx: SurfaceContext, db: CynefinView, name: DomainName, a
       : [quadrants[CYNEFIN_DOMAINS.indexOf(name)]];
   const items = db.getDomains().get(name)?.items ?? [];
 
+  // Confusion's label sits just above the centre and its description just
+  // below, so they lie over the top and bottom quadrants under its blob.
+  const described = ctx.config.cynefin?.showDomainDescriptions !== false;
+  const half = (from: number) => (name === "confusion" && described ? backgrounds.slice(from, from + 2) : backgrounds);
+
   for (const background of backgrounds) {
-    paintCynefinLayer({ ctx, name, options, items, background }, add);
+    const layer = { ctx, name, options, items, background };
+
+    paintCynefinLayer(layer, add, { label: half(0).includes(background), description: half(2).includes(background) });
   }
 }
 
@@ -95,11 +107,21 @@ interface CynefinLayer {
   background: string;
 }
 
-function paintCynefinLayer({ ctx, name, options, items, background }: CynefinLayer, add: AddSurface): void {
-  add(`${name} domain`, options.labelColor, background);
+function paintCynefinLayer(
+  { ctx, name, options, items, background }: CynefinLayer,
+  add: AddSurface,
+  shown: { label: boolean; description: boolean },
+): void {
+  // Confusion's texts straddle the quadrant seams and the boundaries that wind
+  // through the centre, so which quadrants each reaches depends on the layout.
+  const possible = name === "confusion";
 
-  if (ctx.config.cynefin?.showDomainDescriptions !== false) {
-    add(`${name} description`, options.textColor, background);
+  if (shown.label) {
+    add(`${name} domain`, options.labelColor, background, possible);
+  }
+
+  if (shown.description && ctx.config.cynefin?.showDomainDescriptions !== false) {
+    add(`${name} description`, options.textColor, background, possible);
   }
 
   const visible = name === "confusion" ? items.slice(0, 3) : items;

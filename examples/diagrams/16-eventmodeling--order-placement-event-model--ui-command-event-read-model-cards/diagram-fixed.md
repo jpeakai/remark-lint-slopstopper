@@ -6,10 +6,10 @@ Family detector: `eventmodeling`.
 ---
 config:
   themeVariables:
-    emUiFill: 'rgba(150,217,255,0.12)'
-    emCommandFill: 'rgba(203,201,255,0.12)'
-    emEventFill: 'rgba(255,193,136,0.12)'
-    emReadModelFill: 'rgba(234,207,90,0.12)'
+    emUiFill: '#96d9ff'
+    emCommandFill: '#cbc9ff'
+    emEventFill: '#ffc188'
+    emReadModelFill: '#eacf5a'
 ---
 eventmodeling
   tf 01 ui Basket

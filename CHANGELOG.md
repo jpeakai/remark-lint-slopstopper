@@ -22,11 +22,20 @@ Anything under `Unreleased` is on `main` but not yet released.
 - `mkdocs-material`: a diagram that sets its own `themeCSS` is measured in Mermaid's default theme, because it replaces Material's stylesheet.
 - Timeline titles are now measured, nodes in their own section colour, and events under the brightness Mermaid draws them with.
   Some timelines that passed before now fail.
-- Block diagram blocks inside a composite are measured over its faded fill, and a composite without a label is no longer measured.
+- Block diagram blocks inside a composite are measured over its faded fill.
+  A composite's label is measured only when no child covers the composite's centre.
+- A translucent edge label box is also measured over its own edge, which shows through it.
+- `github`: event modeling card text is measured in black, the colour it inherits from GitHub's viewer page.
+- Kanban columns, treemap sections and leaves, and requirement labels are measured in the colours Mermaid paints them.
+- Journey, timeline, ishikawa and C4 titles, wardley anchors and wardley annotations are measured in their painted colours.
+- Gantt axis labels are measured at the opacity Mermaid draws them with.
+- Venn intersections without a label are no longer measured.
+- Mindmap edges behind translucent nodes are measured as possible backdrops.
 
 ### Added
 
 - A diagram comparison measured with the `mkdocs-material` profile, linked from RULES.md.
+- Wardley connectors are now measured.
 
 ## 0.2.2 - 2026-12-01
 
