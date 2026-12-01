@@ -37,6 +37,10 @@ Anything under `Unreleased` is on `main` but not yet released.
 - Journey, timeline, ishikawa and C4 titles are measured in their painted colours.
 - Gantt axis labels are measured at the opacity Mermaid draws them with.
 - Venn intersections without a label are no longer measured.
+- A Sankey label is reported once, at the worst point of the box around it, naming the Ribbons over that point.
+  It is measured over any node it crosses, and on `mkdocs-material` in the colours Material paints Sankey nodes and its last label.
+- A Sankey diagram with a circular flow is reported as a Render Failure under `mermaid/parse-diagram-unparseable`, since Mermaid draws an error instead, rather than as unauditable.
+- A Sankey `themeCSS` other than the normal-blend recipe is reported as custom `themeCSS` out of scope.
 - Venn labels are placed with Mermaid's own venn.js layout and measured on every region their glyphs may reach.
   A label inside a circle drawn after it is measured through that circle's fill, and each circle takes its palette colour in drawing order.
   Some Venn diagrams that passed before now fail.
@@ -48,6 +52,8 @@ Anything under `Unreleased` is on `main` but not yet released.
 - Venn `style` statements and positioned `text` are measured, including text on an overlap, instead of being reported as unauditable.
 - Timelines in the redux themes, and in the `neo` look, are measured in the colours those renderers paint instead of being reported as unauditable.
 - Sequence and ER diagrams in the colour themes are measured instead of being reported as unauditable.
+- Every Sankey diagram that renders is measured instead of being reported as unauditable.
+  Mermaid's native multiply-blended Ribbons and gradient Ribbons are modelled, as are nodes without a colour, translucent node colours, zero or negative volumes, colours that are not CSS colours and labels under any number of Ribbons.
 
 ### Removed
 
