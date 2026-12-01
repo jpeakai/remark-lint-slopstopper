@@ -37,11 +37,15 @@ Anything under `Unreleased` is on `main` but not yet released.
 - Journey, timeline, ishikawa and C4 titles are measured in their painted colours.
 - Gantt axis labels are measured at the opacity Mermaid draws them with.
 - Venn intersections without a label are no longer measured.
+- Venn labels are placed with Mermaid's own venn.js layout and measured on every region their glyphs may reach.
+  A label inside a circle drawn after it is measured through that circle's fill, and each circle takes its palette colour in drawing order.
+  Some Venn diagrams that passed before now fail.
 
 ### Added
 
 - A diagram comparison measured with the `mkdocs-material` profile, linked from RULES.md.
 - Use case and agentflow diagrams, new in Mermaid 12, are measured for complexity and contrast on both viewer profiles.
+- Venn `style` statements and positioned `text` are measured, including text on an overlap, instead of being reported as unauditable.
 - Timelines in the redux themes, and in the `neo` look, are measured in the colours those renderers paint instead of being reported as unauditable.
 - Sequence and ER diagrams in the colour themes are measured instead of being reported as unauditable.
 
