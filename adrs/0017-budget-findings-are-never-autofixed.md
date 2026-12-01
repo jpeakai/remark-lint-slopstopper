@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: Sentence and paragraph budget findings are reported and never autofixed
-description: The word and sentence budget policies have no fixer, because shortening or breaking prose is a decision about meaning
-tags: [rules, scope]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/prose/rules/sentence-word-budget-exceeded.ts and src/prose/rules/paragraph-sentence-budget-exceeded.ts, which return diagnostics with no fix
-  - src/rules.ts, where FIXABLE_RULE names sentence-one-per-line alone
-  - RULES.md, whose policy table lists no automatic edit for either budget
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0017: Sentence and paragraph budget findings are reported and never autofixed
 
-<!-- GENERATED from SLOP-0017 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Depends on [SLOP-0014](0014-every-edit-is-verified-before-it-is-exposed.md) (verification forbids the word changes a length fix would need)
-- Extended by [SLOP-0018](0018-sentence-budget-finding-estimates-clauses.md) (the sentence finding estimates clauses to guide a split)
-- Extended by [SLOP-0019](0019-paragraph-budget-finding-suggests-breaks.md) (the paragraph finding suggests where to break)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | The word and sentence budget policies have no fixer, because shortening or breaking prose is a decision about meaning |
+| **Tags** | rules, scope |
+| **Relates to** | Depends on [SLOP-0014](0014-every-edit-is-verified-before-it-is-exposed.md) (verification forbids the word changes a length fix would need)<br>Extended by [SLOP-0018](0018-sentence-budget-finding-estimates-clauses.md) (the sentence finding estimates clauses to guide a split)<br>Extended by [SLOP-0019](0019-paragraph-budget-finding-suggests-breaks.md) (the paragraph finding suggests where to break) |
+| **Enforced in** | src/prose/rules/sentence-word-budget-exceeded.ts and src/prose/rules/paragraph-sentence-budget-exceeded.ts, which return diagnostics with no fix<br>src/rules.ts, where FIXABLE_RULE names sentence-one-per-line alone<br>RULES.md, whose policy table lists no automatic edit for either budget |
 
 ## Decision
 

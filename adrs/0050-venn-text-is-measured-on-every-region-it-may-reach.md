@@ -1,26 +1,12 @@
----
-type: Architecture Decision
-title: Venn style statements and positioned text are modelled, and each Venn text is measured on every region its glyphs may reach
-description: Lay Venn text out with venn.js as Mermaid does and measure it on every region a bound on its glyphs reaches
-tags: [mermaid, contrast, accessibility, venn]
-status: accepted
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/styling/adapters.ts, whose Venn style reader keys each style statement by the sorted targets the renderer paints, or by a positioned text's id
-  - src/mermaid/contrast/surfaces/venn-geometry.ts, which repeats Mermaid 12.4.0's venn.js layouts for the circles, region labels and positioned text cells, and bounds each text's glyphs
-  - src/mermaid/contrast/surfaces/text-extent.ts, which bounds text width by the widest advance of each printable ASCII character in Verdana, Trebuchet MS, Arial, Helvetica and Tahoma, plus a tenth, and any other character at one em
-  - src/mermaid/contrast/surfaces/regions.ts, which paints every circle fill, styled intersection fill and wide outline in drawing order and measures each text on every combination of them under its bound
-  - examples/scripts/browser/venn.test.ts, which requires the modelled circles, label anchors and text cells to equal Chromium's and every drawn glyph to stay inside its bound
-  - examples/scripts/browser/viewer.test.ts, which requires the styled, nested and translucent Venn fixtures to match Chromium's paint exactly on both viewer profiles in both modes, and an overflowing word and a random layout to paint nothing the model does not name
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0050: Venn style statements and positioned text are modelled, and each Venn text is measured on every region its glyphs may reach
 
-<!-- GENERATED from SLOP-0050 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (Venn style statements and positioned text, left to issue #54 there, are now in the audit)
-- Extended by [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (the widest-advance table bounds every use case label but a short SVG one whose font stack names its faces)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-02 |
+| **Summary** | Lay Venn text out with venn.js as Mermaid does and measure it on every region a bound on its glyphs reaches |
+| **Tags** | mermaid, contrast, accessibility, venn |
+| **Relates to** | Extends [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (Venn style statements and positioned text, left to issue #54 there, are now in the audit)<br>Extended by [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (the widest-advance table bounds every use case label but a short SVG one whose font stack names its faces)<br>Extended by [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) (the glyph-width bound Venn text is measured with now bounds use case labels too) |
+| **Enforced in** | src/mermaid/styling/adapters.ts, whose Venn style reader keys each style statement by the sorted targets the renderer paints, or by a positioned text's id<br>src/mermaid/contrast/surfaces/venn-geometry.ts, which repeats Mermaid 12.4.0's venn.js layouts for the circles, region labels and positioned text cells, and bounds each text's glyphs<br>src/mermaid/contrast/surfaces/text-extent.ts, which bounds text width by the widest advance of each printable ASCII character in Verdana, Trebuchet MS, Arial, Helvetica and Tahoma, plus a tenth, and any other character at one em<br>src/mermaid/contrast/surfaces/regions.ts, which paints every circle fill, styled intersection fill and wide outline in drawing order and measures each text on every combination of them under its bound<br>examples/scripts/browser/venn.test.ts, which requires the modelled circles, label anchors and text cells to equal Chromium's and every drawn glyph to stay inside its bound<br>examples/scripts/browser/viewer.test.ts, which requires the styled, nested and translucent Venn fixtures to match Chromium's paint exactly on both viewer profiles in both modes, and an overflowing word and a random layout to paint nothing the model does not name |
 
 ## Decision
 

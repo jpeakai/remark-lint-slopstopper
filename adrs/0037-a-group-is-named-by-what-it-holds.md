@@ -1,25 +1,12 @@
----
-type: Architecture Decision
-title: A split plan names each group by what it holds, never by one arbitrary member
-description: Regions, heads, families, lanes, ranges, fans, spans and member lists name a group before any single member does
-tags: [mermaid, complexity, split, labels]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/splitting/labels/text.ts, rangeLabel, familyLabel, laneLabel, fanLabel, spanLabel, pairLabel, listedOthers and LABEL_CAP
-  - src/mermaid/splitting/labels/groups.ts, labelChoices, qualifiedLabel, spanOf, fanOf and groupNaming, which order the choices
-  - src/mermaid/splitting/labels/ranking.ts, which names a chain-like group by the member its flow enters at
-  - src/mermaid/splitting/validation/labels.ts, which accepts each label form only as recomputed from the group's members
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0037: A split plan names each group by what it holds, never by one arbitrary member
 
-<!-- GENERATED from SLOP-0037 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Tested by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (every group label is accepted only as recomputed from its members)
-- See also [SLOP-0036](0036-author-families-keep-groups-apart.md) (a group holding a whole dotted family is named by it)
-- See also [SLOP-0038](0038-a-stub-names-exactly-one-thing-and-draws-each-edge-once.md) (a stub finds its group by the label the overview shows)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Regions, heads, families, lanes, ranges, fans, spans and member lists name a group before any single member does |
+| **Tags** | mermaid, complexity, split, labels |
+| **Relates to** | Tested by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (every group label is accepted only as recomputed from its members)<br>See also [SLOP-0036](0036-author-families-keep-groups-apart.md) (a group holding a whole dotted family is named by it)<br>See also [SLOP-0038](0038-a-stub-names-exactly-one-thing-and-draws-each-edge-once.md) (a stub finds its group by the label the overview shows) |
+| **Enforced in** | src/mermaid/splitting/labels/text.ts, rangeLabel, familyLabel, laneLabel, fanLabel, spanLabel, pairLabel, listedOthers and LABEL_CAP<br>src/mermaid/splitting/labels/groups.ts, labelChoices, qualifiedLabel, spanOf, fanOf and groupNaming, which order the choices<br>src/mermaid/splitting/labels/ranking.ts, which names a chain-like group by the member its flow enters at<br>src/mermaid/splitting/validation/labels.ts, which accepts each label form only as recomputed from the group's members |
 
 ## Decision
 

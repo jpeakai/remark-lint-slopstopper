@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: ESLint only enforces blank-line placement while Biome owns other TypeScript checks
-description: Separate tool responsibilities automate breathing space without competing formatting rules
-tags: [quality, formatting, tooling]
-status: accepted
-accepted_on: 2026-10-27
-enforced_in:
-  - eslint.config.mjs, whose explicit rule set only controls blank-line placement
-  - biome.json, which retains required braces, the 120-character target and code-quality rules
-  - package.json, whose format and lint scripts apply and check both tools
-  - CODING_STANDARDS.md, which defines the tool boundary and formatter order
-generated: { by: human:maintainer, at: 2026-10-27T00:00:00Z }
----
+# SLOP-0043: ESLint only enforces blank-line placement while Biome owns other TypeScript checks
 
-<!-- GENERATED from SLOP-0043 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Supersedes [SLOP-0042](0042-biome-remains-the-only-typescript-linter.md) (Blank-line placement becomes automatic through a narrowly scoped companion linter)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-27 |
+| **Summary** | Separate tool responsibilities automate breathing space without competing formatting rules |
+| **Tags** | quality, formatting, tooling |
+| **Relates to** | Supersedes [SLOP-0042](0042-biome-remains-the-only-typescript-linter.md) (Blank-line placement becomes automatic through a narrowly scoped companion linter) |
+| **Enforced in** | eslint.config.mjs, whose explicit rule set only controls blank-line placement<br>biome.json, which retains required braces, the 120-character target and code-quality rules<br>package.json, whose format and lint scripts apply and check both tools<br>CODING_STANDARDS.md, which defines the tool boundary and formatter order |
 
 ## Decision
 

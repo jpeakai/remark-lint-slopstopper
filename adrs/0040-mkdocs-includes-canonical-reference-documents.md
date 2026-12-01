@@ -1,19 +1,12 @@
----
-type: Architecture Decision
-title: The MkDocs site includes canonical reference documents at build time
-description: Task guides live in docs-site, while a build hook exposes the existing reference documents without duplicate sources
-tags: [documentation, tooling]
-status: accepted
-accepted_on: 2026-10-26
-enforced_in:
-  - docs-site/mkdocs.yml, which defines the reading order and strict link validation
-  - docs-site/hooks.py, which exposes canonical repository documents as build-time files
-  - pyproject.toml and uv.lock, which resolve the documentation and decision-rendering dependencies
-  - the site and site-serve targets in Makefile
-generated: { by: human:maintainer, at: 2026-10-26T00:00:00Z }
----
+# SLOP-0040: The MkDocs site includes canonical reference documents at build time
 
-<!-- GENERATED from SLOP-0040 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-26 |
+| **Summary** | Task guides live in docs-site, while a build hook exposes the existing reference documents without duplicate sources |
+| **Tags** | documentation, tooling |
+| **Relates to** | See also [SLOP-0047](0047-release-deploys-skip-repeat-browser-checks.md) (the strict MkDocs build that validates links stays in every run) |
+| **Enforced in** | docs-site/mkdocs.yml, which defines the reading order and strict link validation<br>docs-site/hooks.py, which exposes canonical repository documents as build-time files<br>pyproject.toml and uv.lock, which resolve the documentation and decision-rendering dependencies<br>the site and site-serve targets in Makefile |
 
 ## Decision
 

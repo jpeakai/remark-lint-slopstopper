@@ -166,6 +166,13 @@ For documentation diagrams, run the published Mermaid parse, complexity and dual
 
 Update the [package architecture](ARCHITECTURE.md) for shared contract changes, the [Mermaid README](../src/mermaid/README.md) for subsystem changes, and the [splitting README](../src/mermaid/splitting/README.md) for planner changes.
 
+## Record a decision
+
+Write each binding decision as a new `adrs/NNNN-slug.md` from [the record template](../adrs/TEMPLATE.md), with the next free number, in the same change that makes it.
+Add it to [the index](../adrs/README.md), and add each relation to the Relates to row of both records.
+A change of mind is a new record that supersedes the old one; only the old record's Status and Relates to rows change.
+Run `make adr-audit`, which fetches the adr skill's audit at a pinned commit and fails on any red finding.
+
 ## Release a version
 
 Releases publish to npm from GitHub Actions through Trusted Publishing, so no npm token is stored anywhere.

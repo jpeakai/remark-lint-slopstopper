@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: The page canvas is a contrast rule option that defaults to GitHub's light and dark pages
-description: Page-backed surfaces are scored on an opaque canvas.light and canvas.dark the host may set
-tags: [mermaid, contrast, configuration]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/contrast/theme.ts, GITHUB_CANVAS and canvasColourProblem
-  - src/mermaid/contrast/policy.ts, resolvedCanvas, which merges the canvas option over GitHub's and throws on a bad colour
-  - src/types.ts, the canvas field of RuleOptions
-  - RULES.md, Mermaid text contrast
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0027: The page canvas is a contrast rule option that defaults to GitHub's light and dark pages
 
-<!-- GENERATED from SLOP-0027 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (page-backed surfaces are scored on the canvas)
-- See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (a canvas that cannot be read is a usage error, as unmodelled styling is a finding)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Page-backed surfaces are scored on an opaque canvas.light and canvas.dark the host may set |
+| **Tags** | mermaid, contrast, configuration |
+| **Relates to** | See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (page-backed surfaces are scored on the canvas)<br>See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (a canvas that cannot be read is a usage error, as unmodelled styling is a finding) |
+| **Enforced in** | src/mermaid/contrast/theme.ts, GITHUB_CANVAS and canvasColourProblem<br>src/mermaid/contrast/policy.ts, resolvedCanvas, which merges the canvas option over GitHub's and throws on a bad colour<br>src/types.ts, the canvas field of RuleOptions<br>RULES.md, Mermaid text contrast |
 
 ## Decision
 

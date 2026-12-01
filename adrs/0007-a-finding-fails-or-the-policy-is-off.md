@@ -1,22 +1,12 @@
----
-type: Architecture Decision
-title: A custom policy's finding is a fatal error, or the policy is off
-description: Custom severities accept only error or off, and a Mermaid diagram that cannot be evaluated is an error too
-tags: [policy, severity, mermaid]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/remark/plugin.ts, whose Severity type admits only boolean, 0, 2, off and error, and which marks every emitted message fatal
-  - src/mermaid/analyze.ts, which reports a parse failure as mermaid/parse-diagram-unparseable for the selected policy
-  - RULES.md, Entry points and severity
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0007: A custom policy's finding is a fatal error, or the policy is off
 
-<!-- GENERATED from SLOP-0007 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Depended on by [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (an unauditable surface is a failing finding, not an advisory note)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Custom severities accept only error or off, and a Mermaid diagram that cannot be evaluated is an error too |
+| **Tags** | policy, severity, mermaid |
+| **Relates to** | Depended on by [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (an unauditable surface is a failing finding, not an advisory note) |
+| **Enforced in** | src/remark/plugin.ts, whose Severity type admits only boolean, 0, 2, off and error, and which marks every emitted message fatal<br>src/mermaid/analyze.ts, which reports a parse failure as mermaid/parse-diagram-unparseable for the selected policy<br>RULES.md, Entry points and severity |
 
 ## Decision
 

@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: Where Mermaid exposes nothing, the narrowest workaround is used and refuses when it would guess
-description: Source alignment, the zenuml detector and declaration reading are small workarounds that place only what is certain
-tags: [mermaid, parsing, dependencies]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/styling/source.ts, whose sourceLines anchors a parsed line only when exactly one body line past the frontmatter can be it
-  - src/mermaid/styling/lexer.ts, which recovers a statement's position from the official lexer's tokens
-  - src/mermaid/styling/properties.ts, which follows Mermaid's declaration ordering and unsetting
-  - src/mermaid/parsing/engine.ts, which registers a one-line zenuml detector through registerExternalDiagrams
-  - src/mermaid/splitting/labels/text.ts, whose htmlEntities reverses Mermaid's entity placeholders
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0024: Where Mermaid exposes nothing, the narrowest workaround is used and refuses when it would guess
 
-<!-- GENERATED from SLOP-0024 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Scoped exception to [SLOP-0022](0022-diagrams-are-measured-by-mermaids-own-parsers.md) (the only places the package does not take a fact straight from Mermaid's result)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Source alignment, the zenuml detector and declaration reading are small workarounds that place only what is certain |
+| **Tags** | mermaid, parsing, dependencies |
+| **Relates to** | Scoped exception to [SLOP-0022](0022-diagrams-are-measured-by-mermaids-own-parsers.md) (the only places the package does not take a fact straight from Mermaid's result) |
+| **Enforced in** | src/mermaid/styling/source.ts, whose sourceLines anchors a parsed line only when exactly one body line past the frontmatter can be it<br>src/mermaid/styling/lexer.ts, which recovers a statement's position from the official lexer's tokens<br>src/mermaid/styling/properties.ts, which follows Mermaid's declaration ordering and unsetting<br>src/mermaid/parsing/engine.ts, which registers a one-line zenuml detector through registerExternalDiagrams<br>src/mermaid/splitting/labels/text.ts, whose htmlEntities reverses Mermaid's entity placeholders |
 
 ## Decision
 

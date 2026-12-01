@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family
-description: A pinned theme counts when the pinned Mermaid defines it, unless that family's renderer branches on its name
-tags: [mermaid, contrast, accessibility]
-status: superseded
-accepted_on: 2026-11-12
-enforced_in:
-  - src/mermaid/contrast/theme.ts, whose themeProblem asks the engine whether it defines the theme and checks THEME_BRANCHES for the family
-  - src/mermaid/contrast/analysis.ts and sequence.ts, which report a themeProblem as an unauditable error
-  - src/mermaid/contrast/theme.test.ts, which checks every theme the pinned engine ships, an unknown name and a branched family
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0044: Theme selection is delegated to the pinned Mermaid engine, with theme-name renderer branches unauditable per family
 
-<!-- GENERATED from SLOP-0044 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Superseded by [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the engine now resolves each family's own theme and look, and the renderer branches on theme names are modelled)
-- See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (the engine that resolves theme colours also decides which themes exist)
-- See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (an unknown theme or an unmodelled renderer branch is reported, not guessed)
+| Field | Value |
+|---|---|
+| **Status** | Superseded by [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md), accepted 2026-11-12, last changed 2026-12-02 |
+| **Summary** | A pinned theme counts when the pinned Mermaid defines it, unless that family's renderer branches on its name |
+| **Tags** | mermaid, contrast, accessibility |
+| **Relates to** | Superseded by [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the engine now resolves each family's own theme and look, and the renderer branches on theme names are modelled)<br>See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (the engine that resolves theme colours also decides which themes exist)<br>See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (an unknown theme or an unmodelled renderer branch is reported, not guessed) |
+| **Enforced in** | src/mermaid/contrast/theme.ts, whose themeProblem asks the engine whether it defines the theme and checks THEME_BRANCHES for the family<br>src/mermaid/contrast/analysis.ts and sequence.ts, which report a themeProblem as an unauditable error<br>src/mermaid/contrast/theme.test.ts, which checks every theme the pinned engine ships, an unknown name and a branched family |
 
 ## Decision
 

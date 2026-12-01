@@ -1,26 +1,12 @@
----
-type: Architecture Decision
-title: Every diagram is read through Mermaid's own parsers, never by scanning its text
-description: Mermaid policies take nodes, edges, styles and shapes from Mermaid core and @mermaid-js/parser results
-tags: [mermaid, parsing]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/parsing/engine.ts, which owns the Mermaid lifecycle, type detection and the bounded memoBySource cache
-  - src/mermaid/parsing/statistics.ts and src/mermaid/parsing/adapters/, which read official databases and typed Langium models
-  - src/mermaid/parsing/graph.ts, the canonical graph projection every split plan starts from
-  - src/mermaid/styling/declarations.ts, which reads style declarations through the official parser callbacks
-  - review of every change, per CONTRIBUTING.md, which keeps official parser access inside the serial Mermaid job
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0022: Every diagram is read through Mermaid's own parsers, never by scanning its text
 
-<!-- GENERATED from SLOP-0022 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Excepted by [SLOP-0024](0024-gaps-in-mermaids-parsers-get-the-narrowest-workaround.md) (the few places Mermaid exposes nothing, each with one narrow workaround)
-- See also [SLOP-0023](0023-a-diagram-is-a-mermaid-code-node-of-the-host-tree.md) (the fence a diagram comes from is read from the host tree)
-- Depended on by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (emitted sources are checked by parsing them again with the same parsers)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Mermaid policies take nodes, edges, styles and shapes from Mermaid core and @mermaid-js/parser results |
+| **Tags** | mermaid, parsing |
+| **Relates to** | Excepted by [SLOP-0024](0024-gaps-in-mermaids-parsers-get-the-narrowest-workaround.md) (the few places Mermaid exposes nothing, each with one narrow workaround)<br>See also [SLOP-0023](0023-a-diagram-is-a-mermaid-code-node-of-the-host-tree.md) (the fence a diagram comes from is read from the host tree)<br>Depended on by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (emitted sources are checked by parsing them again with the same parsers) |
+| **Enforced in** | src/mermaid/parsing/engine.ts, which owns the Mermaid lifecycle, type detection and the bounded memoBySource cache<br>src/mermaid/parsing/statistics.ts and src/mermaid/parsing/adapters/, which read official databases and typed Langium models<br>src/mermaid/parsing/graph.ts, the canonical graph projection every split plan starts from<br>src/mermaid/styling/declarations.ts, which reads style declarations through the official parser callbacks<br>review of every change, per CONTRIBUTING.md, which keeps official parser access inside the serial Mermaid job |
 
 ## Decision
 

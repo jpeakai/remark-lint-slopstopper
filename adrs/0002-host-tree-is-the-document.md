@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: Every policy reads the mdast tree the remark host already parsed
-description: The adapter hands the host's own tree to createDocument, and only string callers parse, once, with the shared parser
-tags: [parsing, architecture]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/remark/plugin.ts, whose reporter passes the host tree and VFile source to createDocument
-  - src/document/context.ts, whose createDocument parses with remark-parse, GFM and frontmatter only when no tree is given
-  - src/remark/plugin.test.ts, which requires fresh diagnostics for identical source in different host trees
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0002: Every policy reads the mdast tree the remark host already parsed
 
-<!-- GENERATED from SLOP-0002 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Depended on by [SLOP-0012](0012-edits-splice-source-never-stringify.md) (an edit addresses source through the offsets the tree carries)
-- Depended on by [SLOP-0003](0003-shared-document-context-per-round.md) (the shared context wraps the one tree of the round)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | The adapter hands the host's own tree to createDocument, and only string callers parse, once, with the shared parser |
+| **Tags** | parsing, architecture |
+| **Relates to** | Depended on by [SLOP-0012](0012-edits-splice-source-never-stringify.md) (an edit addresses source through the offsets the tree carries)<br>Depended on by [SLOP-0003](0003-shared-document-context-per-round.md) (the shared context wraps the one tree of the round) |
+| **Enforced in** | src/remark/plugin.ts, whose reporter passes the host tree and VFile source to createDocument<br>src/document/context.ts, whose createDocument parses with remark-parse, GFM and frontmatter only when no tree is given<br>src/remark/plugin.test.ts, which requires fresh diagnostics for identical source in different host trees |
 
 ## Decision
 

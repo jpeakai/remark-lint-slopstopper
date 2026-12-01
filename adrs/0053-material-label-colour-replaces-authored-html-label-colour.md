@@ -1,28 +1,12 @@
----
-type: Architecture Decision
-title: On mkdocs-material an HTML label is measured in Material's label colour over any authored colour, and an SVG label in its authored colour
-description: The Label Colour Precedence is modelled per label form and verified in Chromium on both viewer profiles
-tags: [mermaid, contrast, accessibility, viewer]
-status: accepted
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/contrast/label-colour.ts, which decides from the root htmlLabels and the deprecated flowchart.htmlLabels whether a node, container, swimlane lane or edge label is drawn as HTML, and which authored colour reaches it on each viewer
-  - src/mermaid/contrast/rendered.ts, src/mermaid/contrast/surfaces/usecase.ts and src/mermaid/contrast/surfaces/models.ts, which measure flowchart, swimlane, agentflow, class, state, ER, use case and requirement labels through that precedence
-  - src/mermaid/styling/properties.ts, whose inlinedPropertiesOf drops an authored !important declaration where the renderer appends its own, as the browser drops the invalid result, and keeps its value where the class diagram renderer inlines it as written
-  - src/mermaid/styling/adapters.ts, which reads agentflow and requirement style and classDef statements so their authored colours are measured instead of reported as unmodelled
-  - examples/scripts/browser/viewer.test.ts, whose authored fixtures give each of those families a style statement colour, a class colour, a Markdown label, a linked node, a styled container and an edge label colour, under the classic and neo looks with HTML labels and with the root and deprecated htmlLabels set to false, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes, with the site's and with distinct anchors
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0053: On mkdocs-material an HTML label is measured in Material's label colour over any authored colour, and an SVG label in its authored colour
 
-<!-- GENERATED from SLOP-0053 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (an edge's authored colour never reaches a use case edge label, so Material has none to replace there)
-- Extended by [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) (swimlane edge labels are measured as Label Nodes there)
-- Extends [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (Material's restyling now covers the precedence between its label colour and an authored text colour)
-- See also [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the families and Mermaid 12.4.0 renderers whose labels render through .nodeLabel are the in-scope ones recorded there)
-- See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (agentflow and requirement styles are now modelled rather than reported as unmodelled)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-02 |
+| **Summary** | The Label Colour Precedence is modelled per label form and verified in Chromium on both viewer profiles |
+| **Tags** | mermaid, contrast, accessibility, viewer |
+| **Relates to** | See also [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (an edge's authored colour never reaches a use case edge label, so Material has none to replace there)<br>Extended by [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) (swimlane edge labels are measured as Label Nodes there)<br>Extends [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (Material's restyling now covers the precedence between its label colour and an authored text colour)<br>See also [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the families and Mermaid 12.4.0 renderers whose labels render through .nodeLabel are the in-scope ones recorded there)<br>See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (agentflow and requirement styles are now modelled rather than reported as unmodelled)<br>See also [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) (the SVG use case labels that record left undrawn wider than their shape are now drawn by the overflow fixtures) |
+| **Enforced in** | src/mermaid/contrast/label-colour.ts, which decides from the root htmlLabels and the deprecated flowchart.htmlLabels whether a node, container, swimlane lane or edge label is drawn as HTML, and which authored colour reaches it on each viewer<br>src/mermaid/contrast/rendered.ts, src/mermaid/contrast/surfaces/usecase.ts and src/mermaid/contrast/surfaces/models.ts, which measure flowchart, swimlane, agentflow, class, state, ER, use case and requirement labels through that precedence<br>src/mermaid/styling/properties.ts, whose inlinedPropertiesOf drops an authored !important declaration where the renderer appends its own, as the browser drops the invalid result, and keeps its value where the class diagram renderer inlines it as written<br>src/mermaid/styling/adapters.ts, which reads agentflow and requirement style and classDef statements so their authored colours are measured instead of reported as unmodelled<br>examples/scripts/browser/viewer.test.ts, whose authored fixtures give each of those families a style statement colour, a class colour, a Markdown label, a linked node, a styled container and an edge label colour, under the classic and neo looks with HTML labels and with the root and deprecated htmlLabels set to false, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes, with the site's and with distinct anchors |
 
 ## Decision
 

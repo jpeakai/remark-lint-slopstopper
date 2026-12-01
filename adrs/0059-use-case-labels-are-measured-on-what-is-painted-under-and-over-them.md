@@ -1,26 +1,12 @@
----
-type: Architecture Decision
-title: A use case label is measured on every backdrop painted under the glyphs a bound may reach, through every shape painted over them, and a short SVG label by its ink in the faces its viewer may draw
-description: Measure use case labels on what is painted under and over them, short SVG ones by their ink
-tags: [mermaid, contrast, accessibility, usecase, viewer]
-status: accepted
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/contrast/surfaces/text-extent.ts, which holds the faces a theme's font stack may draw in, Arial's bounding Liberation Sans, and each printable character's advance and ink in them
-  - src/mermaid/contrast/surfaces/usecase-geometry.ts, which bounds a short SVG label's ink in every face its font stack may draw it in, and every other label's glyphs with the widest-advance table, about the body Mermaid sizes from them
-  - src/mermaid/contrast/surfaces/usecase.ts, which measures each use case label on its body, a wide outline it may cross, the backdrop and SVG shadow past its body and, past the clearance, every backdrop painted before it but those placed wholly before it, and through the paint of every shape painted after it that does not hide it
-  - examples/scripts/browser/usecase.test.ts, which requires every glyph's ink inside the model's bound in the default and redux themes, the short labels it names inside their bodies, a label leaving its body only where the model allows, the run past the laid-out box within the model's, and every boundary and other shape beyond the clearance
-  - examples/scripts/browser/viewer.test.ts, whose overflow fixtures require the modelled pairs to equal Chromium's paint on both viewer profiles in both modes, over SVG shadow strips sampled at four device pixels to a unit, actor glyphs, a wide edge, filled arrowheads, notes and JSON tables painted over the label, and short labels in every theme, and whose bounded fixture requires every pair painted beside every shape to be one the model names
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0059: A use case label is measured on every backdrop painted under the glyphs a bound may reach, through every shape painted over them, and a short SVG label by its ink in the faces its viewer may draw
 
-<!-- GENERATED from SLOP-0059 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Supersedes [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) (a shape painted after a use case label covers it rather than lies under it, a short SVG label is bounded by its ink in its viewer's faces, and every backdrop that record bounded is now proven exactly)
-- Extends [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) (the widest-advance table still bounds every use case label but a short SVG one whose font stack names its faces)
-- See also [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (the use case edge labels that record measures are also drawn as SVG text under the deprecated flowchart.htmlLabels setting)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-02 |
+| **Summary** | Measure use case labels on what is painted under and over them, short SVG ones by their ink |
+| **Tags** | mermaid, contrast, accessibility, usecase, viewer |
+| **Relates to** | Extends [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) (the widest-advance table still bounds every use case label but a short SVG one whose font stack names its faces)<br>See also [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (the use case edge labels that record measures are also drawn as SVG text under the deprecated flowchart.htmlLabels setting)<br>Supersedes [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) (a shape painted after a use case label covers it rather than lies under it, a short SVG label is bounded by its ink in its viewer's faces, and every backdrop that record bounded is now proven exactly) |
+| **Enforced in** | src/mermaid/contrast/surfaces/text-extent.ts, which holds the faces a theme's font stack may draw in, Arial's bounding Liberation Sans, and each printable character's advance and ink in them<br>src/mermaid/contrast/surfaces/usecase-geometry.ts, which bounds a short SVG label's ink in every face its font stack may draw it in, and every other label's glyphs with the widest-advance table, about the body Mermaid sizes from them<br>src/mermaid/contrast/surfaces/usecase.ts, which measures each use case label on its body, a wide outline it may cross, the backdrop and SVG shadow past its body and, past the clearance, every backdrop painted before it but those placed wholly before it, and through the paint of every shape painted after it that does not hide it<br>examples/scripts/browser/usecase.test.ts, which requires every glyph's ink inside the model's bound in the default and redux themes, the short labels it names inside their bodies, a label leaving its body only where the model allows, the run past the laid-out box within the model's, and every boundary and other shape beyond the clearance<br>examples/scripts/browser/viewer.test.ts, whose overflow fixtures require the modelled pairs to equal Chromium's paint on both viewer profiles in both modes, over SVG shadow strips sampled at four device pixels to a unit, actor glyphs, a wide edge, filled arrowheads, notes and JSON tables painted over the label, and short labels in every theme, and whose bounded fixture requires every pair painted beside every shape to be one the model names |
 
 ## Decision
 

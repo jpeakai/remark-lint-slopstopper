@@ -1,26 +1,12 @@
----
-type: Architecture Decision
-title: Paragraph and text nodes carry a language view that analyses on first read
-description: node.data.language exposes projected text at once and one memoised sentence Promise only when a rule asks for it
-tags: [model, language]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/document/language-view.ts, whose non-enumerable sentences getter loads Compromise and memoises one Promise
-  - src/document/context.ts, whose attachViews sets data.language on every paragraph and text node
-  - src/document/language-view.test.ts and src/remark/plugin.test.ts, which pin laziness and that prose-only runs never load Mermaid
-  - package.json, which exports the view as remark-lint-slopstopper/language-view
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0004: Paragraph and text nodes carry a language view that analyses on first read
 
-<!-- GENERATED from SLOP-0004 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0003](0003-shared-document-context-per-round.md) (the view is the language data the context shares)
-- Depended on by [SLOP-0018](0018-sentence-budget-finding-estimates-clauses.md) (the clause count reads each sentence from the view)
-- Depended on by [SLOP-0019](0019-paragraph-budget-finding-suggests-breaks.md) (the break plan reads sentences and their terms from the view)
-- Extended by [SLOP-0005](0005-concepts-file-is-project-vocabulary.md) (the view tags project terms before it builds sentences)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | node.data.language exposes projected text at once and one memoised sentence Promise only when a rule asks for it |
+| **Tags** | model, language |
+| **Relates to** | Extends [SLOP-0003](0003-shared-document-context-per-round.md) (the view is the language data the context shares)<br>Depended on by [SLOP-0018](0018-sentence-budget-finding-estimates-clauses.md) (the clause count reads each sentence from the view)<br>Depended on by [SLOP-0019](0019-paragraph-budget-finding-suggests-breaks.md) (the break plan reads sentences and their terms from the view)<br>Extended by [SLOP-0005](0005-concepts-file-is-project-vocabulary.md) (the view tags project terms before it builds sentences) |
+| **Enforced in** | src/document/language-view.ts, whose non-enumerable sentences getter loads Compromise and memoises one Promise<br>src/document/context.ts, whose attachViews sets data.language on every paragraph and text node<br>src/document/language-view.test.ts and src/remark/plugin.test.ts, which pin laziness and that prose-only runs never load Mermaid<br>package.json, which exports the view as remark-lint-slopstopper/language-view |
 
 ## Decision
 

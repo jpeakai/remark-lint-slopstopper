@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: Fixes splice source ranges and the adapter never stringifies the tree
-description: An edit replaces a source range, the compiler returns the edited source, and rounds repeat until no edit remains
-tags: [fixing, architecture]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/document/edits.ts, whose applyEdits rejects overlapping ranges and splices from the end of the source
-  - src/remark/plugin.ts, which reparses after each changed round and replaces the compiler with one that returns the edited source
-  - src/remark/plugin.test.ts, which requires headings, code, CRLF, frontmatter offsets and untouched bytes to survive fixes
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0012: Fixes splice source ranges and the adapter never stringifies the tree
 
-<!-- GENERATED from SLOP-0012 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Depends on [SLOP-0002](0002-host-tree-is-the-document.md) (ranges are addressed through the offsets the parsed tree supplies)
-- Depended on by [SLOP-0014](0014-every-edit-is-verified-before-it-is-exposed.md) (one spliced range is cheap to verify)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | An edit replaces a source range, the compiler returns the edited source, and rounds repeat until no edit remains |
+| **Tags** | fixing, architecture |
+| **Relates to** | Depends on [SLOP-0002](0002-host-tree-is-the-document.md) (ranges are addressed through the offsets the parsed tree supplies)<br>Depended on by [SLOP-0014](0014-every-edit-is-verified-before-it-is-exposed.md) (one spliced range is cheap to verify) |
+| **Enforced in** | src/document/edits.ts, whose applyEdits rejects overlapping ranges and splices from the end of the source<br>src/remark/plugin.ts, which reparses after each changed round and replaces the compiler with one that returns the edited source<br>src/remark/plugin.test.ts, which requires headings, code, CRLF, frontmatter offsets and untouched bytes to survive fixes |
 
 ## Decision
 

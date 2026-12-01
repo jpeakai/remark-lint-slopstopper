@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: A sentence budget finding estimates clauses to guide a split
-description: The clause count is the larger of marker words and Compromise verbs, and the message names a target sentence count
-tags: [rules, messages, language]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/document/language-view.ts, whose sentence model counts clauses as the larger of marker matches plus one and doc.verbs()
-  - src/prose/rules/sentence-word-budget-exceeded.ts, whose message reports potential clauses and a target sentence count
-  - src/prose/analyze.test.ts, which pins the clause and verb signals in the message
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0018: A sentence budget finding estimates clauses to guide a split
 
-<!-- GENERATED from SLOP-0018 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0017](0017-budget-findings-are-never-autofixed.md) (the rule stays report-only, and its message carries the guidance a rewrite needs)
-- Depends on [SLOP-0004](0004-lazy-language-view-on-nodes.md) (the rule reads each sentence and its clause count from the language view)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | The clause count is the larger of marker words and Compromise verbs, and the message names a target sentence count |
+| **Tags** | rules, messages, language |
+| **Relates to** | Extends [SLOP-0017](0017-budget-findings-are-never-autofixed.md) (the rule stays report-only, and its message carries the guidance a rewrite needs)<br>Depends on [SLOP-0004](0004-lazy-language-view-on-nodes.md) (the rule reads each sentence and its clause count from the language view) |
+| **Enforced in** | src/document/language-view.ts, whose sentence model counts clauses as the larger of marker matches plus one and doc.verbs()<br>src/prose/rules/sentence-word-budget-exceeded.ts, whose message reports potential clauses and a target sentence count<br>src/prose/analyze.test.ts, which pins the clause and verb signals in the message |
 
 ## Decision
 

@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: A use case edge label takes the theme's text colour, never its edge's style, and as SVG text sits on one layer of its box, which Material clears
-description: Measure use case edge labels as HTML and SVG text as Mermaid draws them
-tags: [mermaid, contrast, accessibility, usecase, viewer]
-status: accepted
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/contrast/surfaces/usecase.ts, which colours every use case edge label with primaryTextColor, or on Material with its edge colour as HTML and its label colour as SVG text, and measures it on two layers of edgeLabelBackground as HTML, one as SVG text, and none of Material's cleared SVG box, over each backdrop its edge crosses and over its line
-  - src/mermaid/contrast/usecase.test.ts, which checks the layers, the line under them, the ignored edge colour and Material's cleared box against independently computed colours
-  - examples/scripts/browser/viewer.test.ts, whose use case edge label fixtures draw a label crossing into a boundary, one inside it over a solid include line, and one over a wide connector with an authored colour, as HTML and as SVG text under the classic, neo and handDrawn looks and the viewer's, default, redux and redux-color themes, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0057: A use case edge label takes the theme's text colour, never its edge's style, and as SVG text sits on one layer of its box, which Material clears
 
-<!-- GENERATED from SLOP-0057 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) (the edge labels that record's fixtures left out are now measured and verified as they paint)
-- See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (Material's label rules reach use case edge labels too, but the edge's authored colour never reaches them to be replaced)
-- See also [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (use case edge labels are also drawn as SVG text under the deprecated flowchart.htmlLabels setting, which the fixtures now cover)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-02 |
+| **Summary** | Measure use case edge labels as HTML and SVG text as Mermaid draws them |
+| **Tags** | mermaid, contrast, accessibility, usecase, viewer |
+| **Relates to** | Extends [SLOP-0056](0056-use-case-labels-are-measured-on-every-backdrop-they-may-reach.md) (the edge labels that record's fixtures left out are now measured and verified as they paint)<br>See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (Material's label rules reach use case edge labels too, but the edge's authored colour never reaches them to be replaced)<br>See also [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (use case edge labels are also drawn as SVG text under the deprecated flowchart.htmlLabels setting, which the fixtures now cover) |
+| **Enforced in** | src/mermaid/contrast/surfaces/usecase.ts, which colours every use case edge label with primaryTextColor, or on Material with its edge colour as HTML and its label colour as SVG text, and measures it on two layers of edgeLabelBackground as HTML, one as SVG text, and none of Material's cleared SVG box, over each backdrop its edge crosses and over its line<br>src/mermaid/contrast/usecase.test.ts, which checks the layers, the line under them, the ignored edge colour and Material's cleared box against independently computed colours<br>examples/scripts/browser/viewer.test.ts, whose use case edge label fixtures draw a label crossing into a boundary, one inside it over a solid include line, and one over a wide connector with an authored colour, as HTML and as SVG text under the classic, neo and handDrawn looks and the viewer's, default, redux and redux-color themes, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes |
 
 ## Decision
 

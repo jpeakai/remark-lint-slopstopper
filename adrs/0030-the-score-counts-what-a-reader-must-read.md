@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: The visual complexity score counts what a reader must read, not every record the parser keeps
-description: Markers, notes and control lines are left out, and boxes, blocks and attribute rows are counted
-tags: [mermaid, complexity, parsing]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/parsing/adapters/sequence.ts, which counts messages and leaves out notes, activations and control lines
-  - src/mermaid/parsing/adapters/graphs.ts, which drops state markers and notes and counts entity attributes and class members as rows
-  - src/mermaid/complexity/metrics.ts, calculateComplexity and its edge, row, subgraph and depth weights
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0030: The visual complexity score counts what a reader must read, not every record the parser keeps
 
-<!-- GENERATED from SLOP-0030 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0029](0029-thresholds-are-rule-options-not-environment.md) (the thresholds are compared against this score)
-- See also [SLOP-0035](0035-a-plan-makes-the-fewest-folds-and-says-why-it-was-flagged.md) (a plan's overview and details are measured by this score)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Markers, notes and control lines are left out, and boxes, blocks and attribute rows are counted |
+| **Tags** | mermaid, complexity, parsing |
+| **Relates to** | See also [SLOP-0029](0029-thresholds-are-rule-options-not-environment.md) (the thresholds are compared against this score)<br>See also [SLOP-0035](0035-a-plan-makes-the-fewest-folds-and-says-why-it-was-flagged.md) (a plan's overview and details are measured by this score) |
+| **Enforced in** | src/mermaid/parsing/adapters/sequence.ts, which counts messages and leaves out notes, activations and control lines<br>src/mermaid/parsing/adapters/graphs.ts, which drops state markers and notes and counts entity attributes and class members as rows<br>src/mermaid/complexity/metrics.ts, calculateComplexity and its edge, row, subgraph and depth weights |
 
 ## Decision
 

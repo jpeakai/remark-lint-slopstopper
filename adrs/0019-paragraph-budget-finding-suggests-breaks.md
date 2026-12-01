@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: A paragraph budget finding suggests breaks from lexical cohesion
-description: Paragraphs over the sentence budget report topic groups, break points and content terms per sentence
-tags: [rules, messages, language]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/prose/paragraph-plan.ts, which scores cohesion from shared content lemmas, back-references and openers and picks budget-respecting breaks
-  - src/prose/rules/paragraph-sentence-budget-exceeded.ts, whose message names the topic groups, breaks and cues
-  - src/prose/analyze.test.ts, which pins the counting and the suggested breaks
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0019: A paragraph budget finding suggests breaks from lexical cohesion
 
-<!-- GENERATED from SLOP-0019 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0017](0017-budget-findings-are-never-autofixed.md) (like a long sentence, a long paragraph is reported and never moved by a fixer)
-- Depends on [SLOP-0004](0004-lazy-language-view-on-nodes.md) (the plan reads sentences and their terms from the paragraph's view)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Paragraphs over the sentence budget report topic groups, break points and content terms per sentence |
+| **Tags** | rules, messages, language |
+| **Relates to** | Extends [SLOP-0017](0017-budget-findings-are-never-autofixed.md) (like a long sentence, a long paragraph is reported and never moved by a fixer)<br>Depends on [SLOP-0004](0004-lazy-language-view-on-nodes.md) (the plan reads sentences and their terms from the paragraph's view) |
+| **Enforced in** | src/prose/paragraph-plan.ts, which scores cohesion from shared content lemmas, back-references and openers and picks budget-respecting breaks<br>src/prose/rules/paragraph-sentence-budget-exceeded.ts, whose message names the topic groups, breaks and cues<br>src/prose/analyze.test.ts, which pins the counting and the suggested breaks |
 
 ## Decision
 

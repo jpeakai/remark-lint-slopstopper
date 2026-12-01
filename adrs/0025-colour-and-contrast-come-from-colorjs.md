@@ -1,21 +1,12 @@
----
-type: Architecture Decision
-title: Colour parsing, compositing and WCAG contrast come only from colorjs.io
-description: No hand-written colour parser, luminance formula, alpha blend or contrast ratio
-tags: [mermaid, contrast, dependencies]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/contrast/colors.ts, whose wcagRatio, alphaOf, withOpacity and compositeOver call colorjs.io
-  - review of every change, which refuses colour maths written outside colors.ts
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0025: Colour parsing, compositing and WCAG contrast come only from colorjs.io
 
-<!-- GENERATED from SLOP-0025 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (Mermaid resolves the colours, and colorjs.io scores them)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | No hand-written colour parser, luminance formula, alpha blend or contrast ratio |
+| **Tags** | mermaid, contrast, dependencies |
+| **Relates to** | See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (Mermaid resolves the colours, and colorjs.io scores them) |
+| **Enforced in** | src/mermaid/contrast/colors.ts, whose wcagRatio, alphaOf, withOpacity and compositeOver call colorjs.io<br>review of every change, which refuses colour maths written outside colors.ts |
 
 ## Decision
 

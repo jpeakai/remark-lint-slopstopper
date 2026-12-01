@@ -1,27 +1,12 @@
----
-type: Architecture Decision
-title: Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family in scope
-description: Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope
-tags: [mermaid, contrast, accessibility, viewer]
-status: accepted
-accepted_on: 2026-12-01
-enforced_in:
-  - examples/scripts/browser/viewer.test.ts, which draws a diagram of every family the analysis supports on a page of the built documentation site under Material's own bundle, palettes and themeCSS, reads the host anchors from that page's computed custom properties, and requires the modelled label and connector colours to equal the painted ones; it repeats this with every anchor set to a distinct colour, requires the families whose paint Material leaves untouched to paint exactly as on a plain page, requires a diagram's own themeCSS to replace Material's, requires each out-of-scope diagram to be reported as unauditable, and checks every family on a github page in both modes against the viewer stylesheet rules in examples/scripts/browser/fixtures/github-viewer.css; translucent fills sit behind text in fixtures of their own, and colours are read where the text inks the page, from the glyph as painted and the backdrop beneath, with each connector that runs under a label drawn wide enough to read
-  - the surface and connector adapters under src/mermaid/contrast/, which take the host anchors and model the Material rules that reach each family, including the positional text:not([class]):last-child rule from each renderer's drawing order
-  - src/mermaid/contrast/analysis.ts, which hands the host anchors to every family and withholds them when a diagram sets its own themeCSS, and reports wardley, cynefin and a mindmap on Material as out of scope
-  - examples/viewer-profiles.yml, which names the comparisons measured with another profile, read by examples/scripts/viewers.ts for strict validation, acceptance and the site
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0046: Viewer Profiles are verified against a browser's computed paint, and mkdocs-material models Material's restyling of every family in scope
 
-<!-- GENERATED from SLOP-0046 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extended by [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the precedence between Material's label colour and an authored text colour is modelled there)
-- See also [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) (the flowchart shape backdrops are verified against browser paint in fixtures of their own)
-- Extended by [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the browser test draws with Mermaid 12.4.0, and the audit scope is recorded there)
-- See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (the pinned engine resolves theme colours; this record checks the host's restyling of them)
-- See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (styling the model cannot resolve is reported, not guessed; Material's restyling is resolved for every family in scope)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-01, last changed 2026-12-02 |
+| **Summary** | Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope |
+| **Tags** | mermaid, contrast, accessibility, viewer |
+| **Relates to** | Extended by [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the precedence between Material's label colour and an authored text colour is modelled there)<br>See also [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) (the flowchart shape backdrops are verified against browser paint in fixtures of their own)<br>Extended by [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the browser test draws with Mermaid 12.4.0, and the audit scope is recorded there)<br>See also [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (the pinned engine resolves theme colours; this record checks the host's restyling of them)<br>See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (styling the model cannot resolve is reported, not guessed; Material's restyling is resolved for every family in scope)<br>See also [SLOP-0049](0049-every-sankey-case-is-modelled-point-by-point.md) (the Sankey paint is verified against Chromium on both viewer profiles, pixel by pixel rather than as a set of colours)<br>See also [SLOP-0051](0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) (the pen model is verified against Chromium's paint for both viewer profiles)<br>See also [SLOP-0055](0055-swimlane-edge-labels-are-label-nodes-in-a-lane.md) (the swimlane edge labels are verified against browser paint like every other surface) |
+| **Enforced in** | examples/scripts/browser/viewer.test.ts, which draws a diagram of every family the analysis supports on a page of the built documentation site under Material's own bundle, palettes and themeCSS, reads the host anchors from that page's computed custom properties, and requires the modelled label and connector colours to equal the painted ones; it repeats this with every anchor set to a distinct colour, requires the families whose paint Material leaves untouched to paint exactly as on a plain page, requires a diagram's own themeCSS to replace Material's, requires each out-of-scope diagram to be reported as unauditable, and checks every family on a github page in both modes against the viewer stylesheet rules in examples/scripts/browser/fixtures/github-viewer.css; translucent fills sit behind text in fixtures of their own, and colours are read where the text inks the page, from the glyph as painted and the backdrop beneath, with each connector that runs under a label drawn wide enough to read<br>the surface and connector adapters under src/mermaid/contrast/, which take the host anchors and model the Material rules that reach each family, including the positional text:not([class]):last-child rule from each renderer's drawing order<br>src/mermaid/contrast/analysis.ts, which hands the host anchors to every family and withholds them when a diagram sets its own themeCSS, and reports wardley, cynefin and a mindmap on Material as out of scope<br>examples/viewer-profiles.yml, which names the comparisons measured with another profile, read by examples/scripts/viewers.ts for strict validation, acceptance and the site |
 
 ## Decision
 

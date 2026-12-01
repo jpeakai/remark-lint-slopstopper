@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: Label families the author wrote keep a suggested group to one family under the strict rules
-description: Dotted namespaces, id prefixes and shared status stems are read as the author's grouping and are not mixed first
-tags: [mermaid, complexity, split]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/splitting/labels/stems.ts, stageOf, statusFamilies, mixesFamilies and oneFamily
-  - src/mermaid/splitting/planning/constraints.ts, STRICT, LOOSE and RELAXED, the rule sets walked in order
-  - src/mermaid/splitting/planning/candidates.ts, which reads a status family for labels leading with a bare id
-  - src/mermaid/splitting/strategies/communities.ts, idFamilies, which offers each id family whole before any pair
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0036: Label families the author wrote keep a suggested group to one family under the strict rules
 
-<!-- GENERATED from SLOP-0036 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0033](0033-a-split-plan-follows-the-authors-structure.md) (label families are the author's grouping too)
-- See also [SLOP-0037](0037-a-group-is-named-by-what-it-holds.md) (a group holding a whole dotted family is named by it)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Dotted namespaces, id prefixes and shared status stems are read as the author's grouping and are not mixed first |
+| **Tags** | mermaid, complexity, split |
+| **Relates to** | See also [SLOP-0033](0033-a-split-plan-follows-the-authors-structure.md) (label families are the author's grouping too)<br>See also [SLOP-0037](0037-a-group-is-named-by-what-it-holds.md) (a group holding a whole dotted family is named by it) |
+| **Enforced in** | src/mermaid/splitting/labels/stems.ts, stageOf, statusFamilies, mixesFamilies and oneFamily<br>src/mermaid/splitting/planning/constraints.ts, STRICT, LOOSE and RELAXED, the rule sets walked in order<br>src/mermaid/splitting/planning/candidates.ts, which reads a status family for labels leading with a bare id<br>src/mermaid/splitting/strategies/communities.ts, idFamilies, which offers each id family whole before any pair |
 
 ## Decision
 

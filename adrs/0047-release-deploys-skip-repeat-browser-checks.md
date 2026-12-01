@@ -1,22 +1,12 @@
----
-type: Architecture Decision
-title: A release deploy builds the site without repeating the browser checks
-description: The Docs deploy after Publish builds strictly and deploys, while every other run keeps the browser checks
-tags: [ci, documentation-site]
-status: accepted
-accepted_on: 2026-12-01
-enforced_in:
-  - .github/workflows/docs.yml, whose mode step sets checks=false only for a workflow_run event and gates every browser step on it
-  - .github/workflows/docs.yml, which caches the Playwright browser build keyed on the installed Playwright version and installs only system packages on a cache hit
-  - docs/documentation-site.md, which states which deploys run the browser checks
-generated: { by: human:maintainer, at: 2026-12-01T00:00:00Z }
----
+# SLOP-0047: A release deploy builds the site without repeating the browser checks
 
-<!-- GENERATED from SLOP-0047 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0040](0040-mkdocs-includes-canonical-reference-documents.md) (the strict MkDocs build that validates links stays in every run)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-01 |
+| **Summary** | The Docs deploy after Publish builds strictly and deploys, while every other run keeps the browser checks |
+| **Tags** | ci, documentation-site |
+| **Relates to** | See also [SLOP-0040](0040-mkdocs-includes-canonical-reference-documents.md) (the strict MkDocs build that validates links stays in every run) |
+| **Enforced in** | .github/workflows/docs.yml, whose mode step sets checks=false only for a workflow_run event and gates every browser step on it<br>.github/workflows/docs.yml, which caches the Playwright browser build keyed on the installed Playwright version and installs only system packages on a cache hit<br>docs/documentation-site.md, which states which deploys run the browser checks |
 
 ## Decision
 

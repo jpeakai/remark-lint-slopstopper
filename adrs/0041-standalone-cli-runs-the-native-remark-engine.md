@@ -1,19 +1,12 @@
----
-type: Architecture Decision
-title: The standalone CLI runs the native remark engine with explicit write controls
-description: A scoped binary supplies the remark engine, default policies and verified source edits
-tags: [cli, configuration, packaging, fixing]
-status: accepted
-accepted_on: 2026-10-27
-enforced_in:
-  - package.json, whose scoped package declares the compiled standalone binary and runtime engine dependency
-  - src/cli/arguments.ts, which maps convenience flags into existing plugin options
-  - src/cli/run.ts, which delegates discovery and configuration to unified-engine and writes verified source edits only on explicit request
-  - src/cli/run.test.ts, which verifies real files, configuration, stdin, suppression, remaining findings and runtime failures
-generated: { by: human:maintainer, at: 2026-10-27T00:00:00Z }
----
+# SLOP-0041: The standalone CLI runs the native remark engine with explicit write controls
 
-<!-- GENERATED from SLOP-0041 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-27 |
+| **Summary** | A scoped binary supplies the remark engine, default policies and verified source edits |
+| **Tags** | cli, configuration, packaging, fixing |
+| **Relates to** | - |
+| **Enforced in** | package.json, whose scoped package declares the compiled standalone binary and runtime engine dependency<br>src/cli/arguments.ts, which maps convenience flags into existing plugin options<br>src/cli/run.ts, which delegates discovery and configuration to unified-engine and writes verified source edits only on explicit request<br>src/cli/run.test.ts, which verifies real files, configuration, stdin, suppression, remaining findings and runtime failures |
 
 ## Decision
 

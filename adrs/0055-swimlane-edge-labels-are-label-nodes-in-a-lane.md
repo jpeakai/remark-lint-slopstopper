@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends
-description: Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles
-tags: [mermaid, contrast, accessibility, viewer]
-status: accepted
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/contrast/rendered.ts, which measures a swimlane edge label through the node's htmlLabels setting and its first link style alone, with no box behind SVG text, on each lane between its edge's ends and over its line, and puts the nodes outside every lane in the Default Lane Mermaid adds
-  - src/mermaid/contrast/analysis.ts, which hands a swimlane's layout data to the model with that Default Lane
-  - src/mermaid/contrast/label-colour.test.ts, which checks the setting, the link style, the missing box and the lanes a crossing label is measured on, on both viewer profiles
-  - examples/scripts/browser/viewer.test.ts, whose swimlane authored fixtures draw a label in its own lane, a crossing label that lands in the lane it leaves and one that lands in the lane it enters, and labels from a node outside every lane that land in the Default Lane, the lane between and the lane beyond, under the classic and neo looks as HTML and as SVG text, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0055: A swimlane edge label is measured as the Label Node Mermaid draws, on every lane between its edge's ends
 
-<!-- GENERATED from SLOP-0055 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the swimlane edge labels its authored fixtures left out follow the Label Colour Precedence as Label Nodes)
-- See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the swimlane edge labels are verified against browser paint like every other surface)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-02 |
+| **Summary** | Swimlane edge labels are modelled as Label Nodes and verified in Chromium on both viewer profiles |
+| **Tags** | mermaid, contrast, accessibility, viewer |
+| **Relates to** | Extends [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the swimlane edge labels its authored fixtures left out follow the Label Colour Precedence as Label Nodes)<br>See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the swimlane edge labels are verified against browser paint like every other surface) |
+| **Enforced in** | src/mermaid/contrast/rendered.ts, which measures a swimlane edge label through the node's htmlLabels setting and its first link style alone, with no box behind SVG text, on each lane between its edge's ends and over its line, and puts the nodes outside every lane in the Default Lane Mermaid adds<br>src/mermaid/contrast/analysis.ts, which hands a swimlane's layout data to the model with that Default Lane<br>src/mermaid/contrast/label-colour.test.ts, which checks the setting, the link style, the missing box and the lanes a crossing label is measured on, on both viewer profiles<br>examples/scripts/browser/viewer.test.ts, whose swimlane authored fixtures draw a label in its own lane, a crossing label that lands in the lane it leaves and one that lands in the lane it enters, and labels from a node outside every lane that land in the Default Lane, the lane between and the lane beyond, under the classic and neo looks as HTML and as SVG text, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes |
 
 ## Decision
 

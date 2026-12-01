@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: Every Sankey diagram that renders is measured point by point, and a circular flow is a Render Failure
-description: Measure each Sankey label at every point, and report a circular flow as a Render Failure
-tags: [mermaid, contrast, accessibility, sankey]
-status: accepted
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/contrast/surfaces/sankey.ts, which follows Mermaid 12.4.0's d3-sankey layout, finds the Ribbons over each point from their stroked curves, blends them by multiplying each sRGB channel natively or normally under the recipe, interpolates a gradient Ribbon's colour along its run, and reports each label's worst pair over a conservative box around it
-  - src/mermaid/analyze.ts, which reports a Sankey diagram whose layout fails, such as a circular flow, as a Render Failure under mermaid/parse-diagram-unparseable
-  - examples/scripts/browser/viewer.test.ts, which compares every settled glyph pixel of each Sankey label with the model's paint at that point on both viewer profiles in both modes, and checks that no such pixel reads worse than the reported pair
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0049: Every Sankey diagram that renders is measured point by point, and a circular flow is a Render Failure
 
-<!-- GENERATED from SLOP-0049 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (closes the Sankey cases that record left to issue #53)
-- See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the Sankey paint is verified against Chromium on both viewer profiles, pixel by pixel rather than as a set of colours)
-- See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (a diagram Mermaid cannot draw is reported as a Render Failure, never scored or passed)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-02 |
+| **Summary** | Measure each Sankey label at every point, and report a circular flow as a Render Failure |
+| **Tags** | mermaid, contrast, accessibility, sankey |
+| **Relates to** | Extends [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (closes the Sankey cases that record left to issue #53)<br>See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the Sankey paint is verified against Chromium on both viewer profiles, pixel by pixel rather than as a set of colours)<br>See also [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (a diagram Mermaid cannot draw is reported as a Render Failure, never scored or passed) |
+| **Enforced in** | src/mermaid/contrast/surfaces/sankey.ts, which follows Mermaid 12.4.0's d3-sankey layout, finds the Ribbons over each point from their stroked curves, blends them by multiplying each sRGB channel natively or normally under the recipe, interpolates a gradient Ribbon's colour along its run, and reports each label's worst pair over a conservative box around it<br>src/mermaid/analyze.ts, which reports a Sankey diagram whose layout fails, such as a circular flow, as a Render Failure under mermaid/parse-diagram-unparseable<br>examples/scripts/browser/viewer.test.ts, which compares every settled glyph pixel of each Sankey label with the model's paint at that point on both viewer profiles in both modes, and checks that no such pixel reads worse than the reported pair |
 
 ## Decision
 

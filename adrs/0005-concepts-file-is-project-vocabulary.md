@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: A project's CONCEPTS.md supplies the term names the language view tags as nouns
-description: Each defined heading in CONCEPTS.md in the working directory becomes a literal noun phrase for that context's sentences
-tags: [model, language, concepts]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/document/concepts.ts, which reads CONCEPTS.md from the working directory and keeps headings of depth two or more followed by a paragraph
-  - src/document/language-view.ts, which tags the terms with Compromise's lookup and never calls the global addWords
-  - src/document/context.ts and src/remark/plugin.ts, which pass VFile.cwd or the caller's cwd and share one lazy snapshot per context
-  - src/document/concepts.test.ts, which pins the parse, a missing file and a failing read
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0005: A project's CONCEPTS.md supplies the term names the language view tags as nouns
 
-<!-- GENERATED from SLOP-0005 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0004](0004-lazy-language-view-on-nodes.md) (the view tags project terms before it builds sentences)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Each defined heading in CONCEPTS.md in the working directory becomes a literal noun phrase for that context's sentences |
+| **Tags** | model, language, concepts |
+| **Relates to** | Extends [SLOP-0004](0004-lazy-language-view-on-nodes.md) (the view tags project terms before it builds sentences) |
+| **Enforced in** | src/document/concepts.ts, which reads CONCEPTS.md from the working directory and keeps headings of depth two or more followed by a paragraph<br>src/document/language-view.ts, which tags the terms with Compromise's lookup and never calls the global addWords<br>src/document/context.ts and src/remark/plugin.ts, which pass VFile.cwd or the caller's cwd and share one lazy snapshot per context<br>src/document/concepts.test.ts, which pins the parse, a missing file and a failing read |
 
 ## Decision
 

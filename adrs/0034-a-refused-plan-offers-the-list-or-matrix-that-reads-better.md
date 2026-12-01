@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: A dense mesh or an unsorted star gets no plan, and the finding offers the matrix or list that reads better
-description: Shapes no fold can summarise are refused with a reason and a list or matrix built from the whole graph
-tags: [mermaid, complexity, split]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/splitting/index.ts, isDenseMesh, isStar, DENSE_MESH, STAR and refuseFor
-  - src/mermaid/splitting/presentation/alternatives.ts, starList and meshMatrix, which build the alternative from the original graph
-  - src/mermaid/splitting/presentation/alternatives.test.ts
-  - src/mermaid/complexity/policy.ts, which prints the alternative in the finding
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0034: A dense mesh or an unsorted star gets no plan, and the finding offers the matrix or list that reads better
 
-<!-- GENERATED from SLOP-0034 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0031](0031-mermaid-policies-report-and-never-edit-a-diagram.md) (where no plan fits, the finding carries a list or matrix instead)
-- See also [SLOP-0033](0033-a-split-plan-follows-the-authors-structure.md) (a diagram with no structure to fold gets a list or matrix)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Shapes no fold can summarise are refused with a reason and a list or matrix built from the whole graph |
+| **Tags** | mermaid, complexity, split |
+| **Relates to** | Extends [SLOP-0031](0031-mermaid-policies-report-and-never-edit-a-diagram.md) (where no plan fits, the finding carries a list or matrix instead)<br>See also [SLOP-0033](0033-a-split-plan-follows-the-authors-structure.md) (a diagram with no structure to fold gets a list or matrix) |
+| **Enforced in** | src/mermaid/splitting/index.ts, isDenseMesh, isStar, DENSE_MESH, STAR and refuseFor<br>src/mermaid/splitting/presentation/alternatives.ts, starList and meshMatrix, which build the alternative from the original graph<br>src/mermaid/splitting/presentation/alternatives.test.ts<br>src/mermaid/complexity/policy.ts, which prints the alternative in the finding |
 
 ## Decision
 

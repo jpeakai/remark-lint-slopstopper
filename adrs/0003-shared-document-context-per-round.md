@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: Whole-document data is derived once per round on a shared DocumentContext
-description: Every enabled policy in a reporting round reads one DocumentContext, so derived data is computed once and agrees
-tags: [architecture, rules]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/remark/plugin.ts, whose reporter builds one DocumentContext per round and passes it to every configured policy
-  - src/document/context.ts, where projections and language views are memoised in context-local WeakMaps
-  - src/prose/analyze.ts, which hands the same context to every enabled prose rule
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0003: Whole-document data is derived once per round on a shared DocumentContext
 
-<!-- GENERATED from SLOP-0003 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Depends on [SLOP-0002](0002-host-tree-is-the-document.md) (the context wraps the host tree of the round)
-- Extended by [SLOP-0004](0004-lazy-language-view-on-nodes.md) (language analysis is the costliest data the context shares)
-- See also [SLOP-0010](0010-shared-code-groups-by-the-data-it-takes.md) (the context says what a rule is handed, and that record says where code reading it lives)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Every enabled policy in a reporting round reads one DocumentContext, so derived data is computed once and agrees |
+| **Tags** | architecture, rules |
+| **Relates to** | Depends on [SLOP-0002](0002-host-tree-is-the-document.md) (the context wraps the host tree of the round)<br>Extended by [SLOP-0004](0004-lazy-language-view-on-nodes.md) (language analysis is the costliest data the context shares)<br>See also [SLOP-0010](0010-shared-code-groups-by-the-data-it-takes.md) (the context says what a rule is handed, and that record says where code reading it lives) |
+| **Enforced in** | src/remark/plugin.ts, whose reporter builds one DocumentContext per round and passes it to every configured policy<br>src/document/context.ts, where projections and language views are memoised in context-local WeakMaps<br>src/prose/analyze.ts, which hands the same context to every enabled prose rule |
 
 ## Decision
 

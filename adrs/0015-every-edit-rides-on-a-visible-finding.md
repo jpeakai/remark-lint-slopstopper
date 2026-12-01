@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: An edit is applied only through a visible finding of a fixable policy
-description: A fix travels on the diagnostic its check reports, so a passing or suppressed passage is never rewritten
-tags: [fixing, verification]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/types.ts, where TextEdit is an optional fix field on Diagnostic
-  - src/remark/plugin.ts, whose visibleEdits takes edits only from findings still visible after remark-message-control, and only from fixable policies
-  - src/prose/rules/sentence-one-per-line.ts, which reports both a soft wrap and several sentences on one line, the two shapes its fixer rewrites
-  - src/remark/plugin.test.ts, which requires suppressed findings to expose no edit
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0015: An edit is applied only through a visible finding of a fixable policy
 
-<!-- GENERATED from SLOP-0015 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0014](0014-every-edit-is-verified-before-it-is-exposed.md) (beyond a verified edit, no edit touches a passage the check passed)
-- See also [SLOP-0021](0021-comma-run-of-code-spans-is-a-hidden-list.md) (that check reports runs its fixer refuses, the other half of keeping check and fix in step)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | A fix travels on the diagnostic its check reports, so a passing or suppressed passage is never rewritten |
+| **Tags** | fixing, verification |
+| **Relates to** | Extends [SLOP-0014](0014-every-edit-is-verified-before-it-is-exposed.md) (beyond a verified edit, no edit touches a passage the check passed)<br>See also [SLOP-0021](0021-comma-run-of-code-spans-is-a-hidden-list.md) (that check reports runs its fixer refuses, the other half of keeping check and fix in step) |
+| **Enforced in** | src/types.ts, where TextEdit is an optional fix field on Diagnostic<br>src/remark/plugin.ts, whose visibleEdits takes edits only from findings still visible after remark-message-control, and only from fixable policies<br>src/prose/rules/sentence-one-per-line.ts, which reports both a soft wrap and several sentences on one line, the two shapes its fixer rewrites<br>src/remark/plugin.test.ts, which requires suppressed findings to expose no edit |
 
 ## Decision
 

@@ -1,28 +1,12 @@
----
-type: Architecture Decision
-title: A use case label is measured on every backdrop a bound on its glyphs may reach, its body, a wide outline, a shadow, its boundary and, past the layout's clearance, anything not placed wholly before it
-description: Measure each use case label on every backdrop a bound on its glyphs may reach
-tags: [mermaid, contrast, accessibility, usecase]
-status: superseded
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/contrast/surfaces/usecase-geometry.ts, which bounds each use case label's glyphs about its body from its text, label form, look, fonts, wrapping width and minimum width, decides whether they may leave the body or its wide outline's inner edge, how far they may run past the laid-out box, and which shapes Mermaid's layout places wholly before the node
-  - src/mermaid/contrast/surfaces/text-extent.ts, whose widest-advance bound from SLOP-0050 the use case bound reuses
-  - src/mermaid/contrast/surfaces/usecase.ts, which measures each use case label on its body, a wide outline it may cross, the backdrop and SVG shadow past its body, and, past the clearance, every backdrop the diagram paints but those placed wholly before it
-  - src/mermaid/contrast/look.ts, whose cast gives the colour an SVG drop shadow paints past a shape's edge
-  - examples/scripts/browser/usecase.test.ts, which requires every drawn glyph inside the model's bound, a label leaving its body only where the model allows, the run past the laid-out box within the model's, and every boundary and other shape beyond the clearance, for HTML and SVG labels in both looks
-  - examples/scripts/browser/viewer.test.ts, whose overflow fixtures require the modelled pairs to equal Chromium's paint on both viewer profiles in both modes for ellipse, rectangle and business use cases with HTML and SVG labels in both looks, and whose bounded fixtures require every pair painted across a neo shadow, or beside every shape, to be one the model names
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0056: A use case label is measured on every backdrop a bound on its glyphs may reach, its body, a wide outline, a shadow, its boundary and, past the layout's clearance, anything not placed wholly before it
 
-<!-- GENERATED from SLOP-0056 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Superseded by [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (a shape painted after the label covers it rather than lies under it, short SVG labels are bounded by their ink in their viewer's faces, and every backdrop is proven exactly)
-- Extended by [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (use case edge labels, which its fixtures left out, are measured as Mermaid draws them as HTML and as SVG text)
-- Extends [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) (the glyph-width bound Venn text is measured with now bounds use case labels too)
-- See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the SVG use case labels that record left undrawn wider than their shape are now drawn by the overflow fixtures)
+| Field | Value |
+|---|---|
+| **Status** | Superseded by [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md), accepted 2026-12-02 |
+| **Summary** | Measure each use case label on every backdrop a bound on its glyphs may reach |
+| **Tags** | mermaid, contrast, accessibility, usecase |
+| **Relates to** | Superseded by [SLOP-0059](0059-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) (a shape painted after the label covers it rather than lies under it, short SVG labels are bounded by their ink in their viewer's faces, and every backdrop is proven exactly)<br>Extended by [SLOP-0057](0057-use-case-edge-labels-take-no-edge-style.md) (use case edge labels, which its fixtures left out, are measured as Mermaid draws them as HTML and as SVG text)<br>Extends [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) (the glyph-width bound Venn text is measured with now bounds use case labels too)<br>See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (the SVG use case labels that record left undrawn wider than their shape are now drawn by the overflow fixtures) |
+| **Enforced in** | src/mermaid/contrast/surfaces/usecase-geometry.ts, which bounds each use case label's glyphs about its body from its text, label form, look, fonts, wrapping width and minimum width, decides whether they may leave the body or its wide outline's inner edge, how far they may run past the laid-out box, and which shapes Mermaid's layout places wholly before the node<br>src/mermaid/contrast/surfaces/text-extent.ts, whose widest-advance bound from SLOP-0050 the use case bound reuses<br>src/mermaid/contrast/surfaces/usecase.ts, which measures each use case label on its body, a wide outline it may cross, the backdrop and SVG shadow past its body, and, past the clearance, every backdrop the diagram paints but those placed wholly before it<br>src/mermaid/contrast/look.ts, whose cast gives the colour an SVG drop shadow paints past a shape's edge<br>examples/scripts/browser/usecase.test.ts, which requires every drawn glyph inside the model's bound, a label leaving its body only where the model allows, the run past the laid-out box within the model's, and every boundary and other shape beyond the clearance, for HTML and SVG labels in both looks<br>examples/scripts/browser/viewer.test.ts, whose overflow fixtures require the modelled pairs to equal Chromium's paint on both viewer profiles in both modes for ellipse, rectangle and business use cases with HTML and SVG labels in both looks, and whose bounded fixtures require every pair painted across a neo shadow, or beside every shape, to be one the model names |
 
 ## Decision
 

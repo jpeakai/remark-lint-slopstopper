@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: Code complexity is gated by Biome rules that fail the build
-description: Every Biome complexity rule runs at error, with cognitive complexity capped at 10, and bun run check fails past it
-tags: [quality, tooling]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - biome.json, which enables the complexity group at error and sets maxAllowedComplexity to 10
-  - package.json, whose lint script runs biome check --error-on-warnings inside bun run check
-  - .github/workflows/check.yml, which runs bun run check on every push to main and every pull request
-  - CODING_STANDARDS.md, whose TypeScript table points at the Biome config
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0011: Code complexity is gated by Biome rules that fail the build
 
-<!-- GENERATED from SLOP-0011 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Depends on [SLOP-0010](0010-shared-code-groups-by-the-data-it-takes.md) (a long function splits into helpers that sit in the layer whose data they read)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Every Biome complexity rule runs at error, with cognitive complexity capped at 10, and bun run check fails past it |
+| **Tags** | quality, tooling |
+| **Relates to** | Depends on [SLOP-0010](0010-shared-code-groups-by-the-data-it-takes.md) (a long function splits into helpers that sit in the layer whose data they read) |
+| **Enforced in** | biome.json, which enables the complexity group at error and sets maxAllowedComplexity to 10<br>package.json, whose lint script runs biome check --error-on-warnings inside bun run check<br>.github/workflows/check.yml, which runs bun run check on every push to main and every pull request<br>CODING_STANDARDS.md, whose TypeScript table points at the Biome config |
 
 ## Decision
 

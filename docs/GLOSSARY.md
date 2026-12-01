@@ -16,7 +16,6 @@ flowchart LR
     AGT["Agent"]:::people
     REQ["Requirement"]:::rule
     DRC["Decision Record"]:::record
-    GEN["Generated File"]:::record
     DIA["Dialect"]:::record
     POL["Custom Policy"]:::rule
     PRE["Complexity Preset"]:::rule
@@ -55,7 +54,6 @@ flowchart LR
     MNT -- states --> REQ
     REQ -- binds --> AGT
     DRC -- records --> REQ
-    DRC -- renders --> GEN
     DIA -- places --> DRC
     PRE -- tunes --> POL
     CON -- feeds --> DOC
@@ -151,8 +149,8 @@ Each has a full identifier such as `prose/sentence-one-per-line` and one Rule De
 
 ## Decision Record
 
-One accepted decision in [`adrs/`](../adrs), authored as YAML with its markdown generated.
-It is never rewritten, and a later Decision Record supersedes it through a typed relation.
+One accepted decision in [`adrs/`](../adrs), authored as one markdown file named by its `SLOP-NNNN` id.
+It is never rewritten, and a later Decision Record supersedes it, with the relation recorded on both records.
 
 ## Default Lane
 
@@ -185,10 +183,6 @@ The Faces live in [`text-extent.ts`](../src/mermaid/contrast/surfaces/text-exten
 The most Diagnostics one diagram example may report for a rule, surface and theme, with the reason for the known limitation.
 Budgets bound regression tests only; the plugin still reports every finding.
 They live in [finding-budgets.yml](../examples/finding-budgets.yml).
-
-## Generated File
-
-A file rendered from a source by `make fix`, and never edited by hand.
 
 ## Host Anchor
 

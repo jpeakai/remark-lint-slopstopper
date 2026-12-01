@@ -1,27 +1,12 @@
----
-type: Architecture Decision
-title: A split plan is offered only after an independent contract and a reparse of every emitted source
-description: The verifier recomputes the expected facts and parses each overview and detail again with Mermaid's parsers
-tags: [mermaid, complexity, verification]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/splitting/validation/contract.ts, checkContract, which gathers every violation for a build and its nested builds
-  - src/mermaid/splitting/validation/round-trip.ts, which reparses each emitted source and compares its graph with the plan
-  - src/mermaid/splitting/validation/recovery.ts, labels.ts and overview.ts, which check recovery, labels, partition, edges and rows
-  - src/mermaid/splitting/index.ts, firstPassing, which offers only a build with no violations
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0032: A split plan is offered only after an independent contract and a reparse of every emitted source
 
-<!-- GENERATED from SLOP-0032 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0031](0031-mermaid-policies-report-and-never-edit-a-diagram.md) (the plan a finding carries is checked before it is offered, and still never applied)
-- Depends on [SLOP-0022](0022-diagrams-are-measured-by-mermaids-own-parsers.md) (emitted sources are checked by parsing them again with the same parsers)
-- Tests [SLOP-0033](0033-a-split-plan-follows-the-authors-structure.md) (the contract refuses a plan that moves a marker, hides a region or merges an edge)
-- Tests [SLOP-0037](0037-a-group-is-named-by-what-it-holds.md) (every group label is accepted only as recomputed from its members)
-- Tests [SLOP-0038](0038-a-stub-names-exactly-one-thing-and-draws-each-edge-once.md) (stub texts must have one reading, and half edges are read as a set)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | The verifier recomputes the expected facts and parses each overview and detail again with Mermaid's parsers |
+| **Tags** | mermaid, complexity, verification |
+| **Relates to** | Extends [SLOP-0031](0031-mermaid-policies-report-and-never-edit-a-diagram.md) (the plan a finding carries is checked before it is offered, and still never applied)<br>Depends on [SLOP-0022](0022-diagrams-are-measured-by-mermaids-own-parsers.md) (emitted sources are checked by parsing them again with the same parsers)<br>Tests [SLOP-0033](0033-a-split-plan-follows-the-authors-structure.md) (the contract refuses a plan that moves a marker, hides a region or merges an edge)<br>Tests [SLOP-0037](0037-a-group-is-named-by-what-it-holds.md) (every group label is accepted only as recomputed from its members)<br>Tests [SLOP-0038](0038-a-stub-names-exactly-one-thing-and-draws-each-edge-once.md) (stub texts must have one reading, and half edges are read as a set) |
+| **Enforced in** | src/mermaid/splitting/validation/contract.ts, checkContract, which gathers every violation for a build and its nested builds<br>src/mermaid/splitting/validation/round-trip.ts, which reparses each emitted source and compares its graph with the plan<br>src/mermaid/splitting/validation/recovery.ts, labels.ts and overview.ts, which check recovery, labels, partition, edges and rows<br>src/mermaid/splitting/index.ts, firstPassing, which offers only a build with no violations |
 
 ## Decision
 

@@ -1,24 +1,12 @@
----
-type: Architecture Decision
-title: Theme colours come from Mermaid's own theme engine on a pinned Mermaid version
-description: Both light and dark theme variables are resolved by Mermaid itself, never copied into the package
-tags: [mermaid, contrast, accessibility]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/contrast/theme.ts, whose resolveThemes initialises Mermaid per theme, reads the resolved themeVariables and restores the prior configuration
-  - src/mermaid/contrast/sequence.ts and sequence-model.ts, which score sequence surfaces from those resolved variables
-  - package.json, which pins mermaid to an exact version
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0026: Theme colours come from Mermaid's own theme engine on a pinned Mermaid version
 
-<!-- GENERATED from SLOP-0026 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0025](0025-colour-and-contrast-come-from-colorjs.md) (Mermaid resolves the colours, and colorjs.io scores them)
-- See also [SLOP-0027](0027-the-page-canvas-is-a-rule-option-that-defaults-to-github.md) (page-backed surfaces are scored on the canvas)
-- Depended on by [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (what the theme engine cannot resolve is reported, not assumed)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Both light and dark theme variables are resolved by Mermaid itself, never copied into the package |
+| **Tags** | mermaid, contrast, accessibility |
+| **Relates to** | See also [SLOP-0025](0025-colour-and-contrast-come-from-colorjs.md) (Mermaid resolves the colours, and colorjs.io scores them)<br>See also [SLOP-0027](0027-the-page-canvas-is-a-rule-option-that-defaults-to-github.md) (page-backed surfaces are scored on the canvas)<br>Depended on by [SLOP-0028](0028-unmodelled-styling-is-an-error-never-a-guess.md) (what the theme engine cannot resolve is reported, not assumed)<br>See also [SLOP-0044](0044-theme-selection-is-delegated-to-the-pinned-engine.md) (the engine that resolves theme colours also decides which themes exist)<br>See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the pinned engine resolves theme colours; this record checks the host's restyling of them) |
+| **Enforced in** | src/mermaid/contrast/theme.ts, whose resolveThemes initialises Mermaid per theme, reads the resolved themeVariables and restores the prior configuration<br>src/mermaid/contrast/sequence.ts and sequence-model.ts, which score sequence surfaces from those resolved variables<br>package.json, which pins mermaid to an exact version |
 
 ## Decision
 

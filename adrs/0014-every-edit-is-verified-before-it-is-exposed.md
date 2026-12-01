@@ -1,27 +1,12 @@
----
-type: Architecture Decision
-title: Every edit is reparsed and compared with the original before a finding may carry it
-description: An edit that changes visible words or structure beyond its declared change is withdrawn, alone and as a batch
-tags: [fixing, safety, verification]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/document/context.ts, whose safeEdit compares the reparsed structure and visible words with the original for one edit
-  - src/document/context.ts, whose validateBatch strips every edit when the combined result fails the same comparison
-  - src/prose/analyze.ts, which validates the batch of every prose round before returning it
-  - CONTRIBUTING.md, under Add an automatic edit deliberately
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0014: Every edit is reparsed and compared with the original before a finding may carry it
 
-<!-- GENERATED from SLOP-0014 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Depends on [SLOP-0012](0012-edits-splice-source-never-stringify.md) (verification is cheap because an edit is a single spliced range)
-- Extends [SLOP-0013](0013-a-fixer-refuses-when-unsure.md) (verification withdraws an edit on behalf of a fixer that did not refuse)
-- Tested by [SLOP-0016](0016-fix-behaviour-is-tested-on-real-inputs.md) (tests assert the words, structure and surrounding bytes an edit must keep)
-- Depended on by [SLOP-0017](0017-budget-findings-are-never-autofixed.md) (shortening text changes the words verification protects)
-- Extended by [SLOP-0015](0015-every-edit-rides-on-a-visible-finding.md) (a verified edit is applied only through a finding that is still visible)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | An edit that changes visible words or structure beyond its declared change is withdrawn, alone and as a batch |
+| **Tags** | fixing, safety, verification |
+| **Relates to** | Depends on [SLOP-0012](0012-edits-splice-source-never-stringify.md) (verification is cheap because an edit is a single spliced range)<br>Extends [SLOP-0013](0013-a-fixer-refuses-when-unsure.md) (verification withdraws an edit on behalf of a fixer that did not refuse)<br>Tested by [SLOP-0016](0016-fix-behaviour-is-tested-on-real-inputs.md) (tests assert the words, structure and surrounding bytes an edit must keep)<br>Depended on by [SLOP-0017](0017-budget-findings-are-never-autofixed.md) (shortening text changes the words verification protects)<br>Extended by [SLOP-0015](0015-every-edit-rides-on-a-visible-finding.md) (a verified edit is applied only through a finding that is still visible) |
+| **Enforced in** | src/document/context.ts, whose safeEdit compares the reparsed structure and visible words with the original for one edit<br>src/document/context.ts, whose validateBatch strips every edit when the combined result fails the same comparison<br>src/prose/analyze.ts, which validates the batch of every prose round before returning it<br>CONTRIBUTING.md, under Add an automatic edit deliberately |
 
 ## Decision
 

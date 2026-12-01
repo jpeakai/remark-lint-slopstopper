@@ -1,25 +1,12 @@
----
-type: Architecture Decision
-title: Mermaid policies report findings with guidance and never edit a diagram
-description: Contrast and complexity expose no fix, and a split plan is a recommendation a human applies
-tags: [mermaid, fixing, safety]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/rules.ts, whose FIXABLE_RULE is the sentence layout policy alone
-  - src/remark/plugin.ts, which selects edits only from visible FIXABLE_RULE findings
-  - src/mermaid/complexity/policy.ts, which formats a split plan into the diagnostic message and returns no edit
-  - src/mermaid/contrast/policy.ts, which reports ratios and unauditable surfaces without a replacement colour
-  - CONTRIBUTING.md, which forbids rewriting Mermaid fences through a generic Markdown serializer
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0031: Mermaid policies report findings with guidance and never edit a diagram
 
-<!-- GENERATED from SLOP-0031 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extended by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (the plan a finding carries is checked before it is offered, and still never applied)
-- Extended by [SLOP-0034](0034-a-refused-plan-offers-the-list-or-matrix-that-reads-better.md) (where no plan fits, the finding carries a list or matrix instead)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Contrast and complexity expose no fix, and a split plan is a recommendation a human applies |
+| **Tags** | mermaid, fixing, safety |
+| **Relates to** | Extended by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (the plan a finding carries is checked before it is offered, and still never applied)<br>Extended by [SLOP-0034](0034-a-refused-plan-offers-the-list-or-matrix-that-reads-better.md) (where no plan fits, the finding carries a list or matrix instead)<br>See also [SLOP-0045](0045-rule-definitions-live-in-src-rules-with-one-registry.md) (a Mermaid Rule Definition declares no fixes, because Mermaid policies never edit a diagram) |
+| **Enforced in** | src/rules.ts, whose FIXABLE_RULE is the sentence layout policy alone<br>src/remark/plugin.ts, which selects edits only from visible FIXABLE_RULE findings<br>src/mermaid/complexity/policy.ts, which formats a split plan into the diagnostic message and returns no edit<br>src/mermaid/contrast/policy.ts, which reports ratios and unauditable surfaces without a replacement colour<br>CONTRIBUTING.md, which forbids rewriting Mermaid fences through a generic Markdown serializer |
 
 ## Decision
 

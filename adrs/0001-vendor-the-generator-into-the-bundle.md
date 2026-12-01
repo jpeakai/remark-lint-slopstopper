@@ -1,18 +1,12 @@
----
-type: Architecture Decision
-title: The bundle carries its own copy of the okf-yaml generator, schema and templates
-description: The adr skill's renderer is vendored into adrs/ and run by uv, so the bundle renders from a clone alone
-tags: [tooling, okf-yaml]
-status: accepted
-accepted_on: 2026-10-24
-enforced_in:
-  - adrs/okf_render.py, adrs/templates/ and adrs/record.schema.json
-  - the fix target in the Makefile, which renders the bundle against the vendored schema
-  - the ci target, which fails when a regenerate leaves the tree dirty
-generated: { by: human:maintainer, at: 2026-10-24T00:00:00Z }
----
+# SLOP-0001: The bundle carries its own copy of the okf-yaml generator, schema and templates
 
-<!-- GENERATED from SLOP-0001 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
+| Field | Value |
+|---|---|
+| **Status** | Superseded by [SLOP-0060](0060-decisions-are-authored-one-markdown-file-per-decision.md), accepted 2026-10-24, last changed 2026-12-02 |
+| **Summary** | The adr skill's renderer is vendored into adrs/ and run by uv, so the bundle renders from a clone alone |
+| **Tags** | tooling, okf-yaml |
+| **Relates to** | Superseded by [SLOP-0060](0060-decisions-are-authored-one-markdown-file-per-decision.md) (the vendored okf-yaml generator, schema and templates are retired with the YAML sources they rendered) |
+| **Enforced in** | adrs/okf_render.py, adrs/templates/ and adrs/record.schema.json<br>the fix target in the Makefile, which renders the bundle against the vendored schema<br>the ci target, which fails when a regenerate leaves the tree dirty |
 
 ## Decision
 

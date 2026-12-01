@@ -1,22 +1,12 @@
----
-type: Architecture Decision
-title: A diagram is a mermaid code node of the host's tree, mapped back to the source by line
-description: Fences come from the mdast tree the remark host supplies, and findings map to absolute Markdown offsets
-tags: [mermaid, markdown, parsing]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/markdown.ts, whose fences visits code nodes with lang mermaid and whose sourceLocation maps a diagram line to Markdown offsets
-  - src/mermaid/analyze.ts, which evaluates each fence independently in document order
-  - src/mermaid/corpus.test.ts and examples/multiple-diagrams.md, which exercise many fences in one document
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0023: A diagram is a mermaid code node of the host's tree, mapped back to the source by line
 
-<!-- GENERATED from SLOP-0023 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- See also [SLOP-0022](0022-diagrams-are-measured-by-mermaids-own-parsers.md) (the fence's text is then read only through Mermaid's parsers)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Fences come from the mdast tree the remark host supplies, and findings map to absolute Markdown offsets |
+| **Tags** | mermaid, markdown, parsing |
+| **Relates to** | See also [SLOP-0022](0022-diagrams-are-measured-by-mermaids-own-parsers.md) (the fence's text is then read only through Mermaid's parsers) |
+| **Enforced in** | src/mermaid/markdown.ts, whose fences visits code nodes with lang mermaid and whose sourceLocation maps a diagram line to Markdown offsets<br>src/mermaid/analyze.ts, which evaluates each fence independently in document order<br>src/mermaid/corpus.test.ts and examples/multiple-diagrams.md, which exercise many fences in one document |
 
 ## Decision
 

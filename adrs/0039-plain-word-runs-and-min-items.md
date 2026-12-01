@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: A long plain-word run is a hidden list, and every run rule takes a minItems option
-description: list-comma-plain-run reports plain series from five items, and minItems sets each run rule's threshold
-tags: [rules, list, fixing, configuration]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/prose/rules/list-comma-plain-run.ts, whose default threshold is five items
-  - src/prose/promotion.ts, where minItemsOf rejects any value that is not a whole number of at least 2
-  - RULES.md, which documents each run rule's minItems default
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0039: A long plain-word run is a hidden list, and every run rule takes a minItems option
 
-<!-- GENERATED from SLOP-0039 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0021](0021-comma-run-of-code-spans-is-a-hidden-list.md) (plain-word series get their own rule, and minItems tunes the code-run threshold too)
-- See also [SLOP-0006](0006-configuration-is-remark-plugin-options.md) (minItems is set like any other rule option)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | list-comma-plain-run reports plain series from five items, and minItems sets each run rule's threshold |
+| **Tags** | rules, list, fixing, configuration |
+| **Relates to** | Extends [SLOP-0021](0021-comma-run-of-code-spans-is-a-hidden-list.md) (plain-word series get their own rule, and minItems tunes the code-run threshold too)<br>See also [SLOP-0006](0006-configuration-is-remark-plugin-options.md) (minItems is set like any other rule option) |
+| **Enforced in** | src/prose/rules/list-comma-plain-run.ts, whose default threshold is five items<br>src/prose/promotion.ts, where minItemsOf rejects any value that is not a whole number of at least 2<br>RULES.md, which documents each run rule's minItems default |
 
 ## Decision
 

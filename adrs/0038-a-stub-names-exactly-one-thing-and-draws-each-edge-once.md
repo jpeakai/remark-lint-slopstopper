@@ -1,25 +1,12 @@
----
-type: Architecture Decision
-title: A detail's stub text has exactly one reading, and each edge it stands for is drawn once
-description: Stubs name their group as the overview shows it, share a box in flowcharts, and never repeat an edge
-tags: [mermaid, complexity, split, labels]
-status: accepted
-accepted_on: 2026-10-25
-enforced_in:
-  - src/mermaid/splitting/labels/context.ts, the IN and FROM stub forms
-  - src/mermaid/splitting/labels/text.ts, rangeEnds and spanEnds, which let a stub for a member a group label names show its own label
-  - src/mermaid/splitting/presentation/graphs.ts, boxChoices, which boxes a flowchart detail's stubs for one group while the detail meets its target
-  - src/mermaid/splitting/projection/detail.ts and projection/quotient.ts, which draw edges alike from one group into a member once
-  - src/mermaid/splitting/validation/recovery.ts, which reads half edges between a group and one member as one half per label and cardinality
-generated: { by: human:maintainer, at: 2026-10-25T00:00:00Z }
----
+# SLOP-0038: A detail's stub text has exactly one reading, and each edge it stands for is drawn once
 
-<!-- GENERATED from SLOP-0038 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Tested by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (stub texts must have one reading, and half edges are read as a set)
-- See also [SLOP-0037](0037-a-group-is-named-by-what-it-holds.md) (a stub finds its group by the label the overview shows)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | Stubs name their group as the overview shows it, share a box in flowcharts, and never repeat an edge |
+| **Tags** | mermaid, complexity, split, labels |
+| **Relates to** | Tested by [SLOP-0032](0032-a-split-plan-is-verified-independently-and-by-reparse.md) (stub texts must have one reading, and half edges are read as a set)<br>See also [SLOP-0037](0037-a-group-is-named-by-what-it-holds.md) (a stub finds its group by the label the overview shows) |
+| **Enforced in** | src/mermaid/splitting/labels/context.ts, the IN and FROM stub forms<br>src/mermaid/splitting/labels/text.ts, rangeEnds and spanEnds, which let a stub for a member a group label names show its own label<br>src/mermaid/splitting/presentation/graphs.ts, boxChoices, which boxes a flowchart detail's stubs for one group while the detail meets its target<br>src/mermaid/splitting/projection/detail.ts and projection/quotient.ts, which draw edges alike from one group into a member once<br>src/mermaid/splitting/validation/recovery.ts, which reads half edges between a group and one member as one half per label and cardinality |
 
 ## Decision
 

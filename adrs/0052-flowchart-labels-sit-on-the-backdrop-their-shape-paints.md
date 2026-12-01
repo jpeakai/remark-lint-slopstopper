@@ -1,23 +1,12 @@
----
-type: Architecture Decision
-title: A flowchart label is measured on the backdrop its shape paints under it, and a shape that drops its label measures no text
-description: Each flowchart shape's Label Backdrop is modelled and verified in Chromium
-tags: [mermaid, contrast, accessibility, viewer]
-status: accepted
-accepted_on: 2026-12-02
-enforced_in:
-  - src/mermaid/contrast/node-shapes.ts, which lists every name of each shape that fills its label twice, sets it off its fill, drops it or prints its own glyph, and composites the Label Backdrop from those lists
-  - src/mermaid/contrast/rendered.ts, which measures each flowchart, swimlane and agentflow node's label on its Label Backdrop, skips a shape that draws no label, measures the console glyph, and treats a note or composite shape in a flowchart as the flowchart paints it
-  - examples/scripts/browser/viewer.test.ts, whose translucent shape fixtures draw every flowchart shape under the classic and neo looks with fills at 80% opacity, and a business use case and actor under a translucent fill, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes
-generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
----
+# SLOP-0052: A flowchart label is measured on the backdrop its shape paints under it, and a shape that drops its label measures no text
 
-<!-- GENERATED from SLOP-0052 by okf_render.py. Do not edit; edit the .yml and regenerate. -->
-
-## Relates to
-
-- Extends [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the per-family appearance modelled for Mermaid 12.4 now covers each flowchart shape's paint under its label)
-- See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the shape backdrops are verified against browser paint like every other surface)
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-12-02 |
+| **Summary** | Each flowchart shape's Label Backdrop is modelled and verified in Chromium |
+| **Tags** | mermaid, contrast, accessibility, viewer |
+| **Relates to** | Extends [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the per-family appearance modelled for Mermaid 12.4 now covers each flowchart shape's paint under its label)<br>See also [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) (the shape backdrops are verified against browser paint like every other surface) |
+| **Enforced in** | src/mermaid/contrast/node-shapes.ts, which lists every name of each shape that fills its label twice, sets it off its fill, drops it or prints its own glyph, and composites the Label Backdrop from those lists<br>src/mermaid/contrast/rendered.ts, which measures each flowchart, swimlane and agentflow node's label on its Label Backdrop, skips a shape that draws no label, measures the console glyph, and treats a note or composite shape in a flowchart as the flowchart paints it<br>examples/scripts/browser/viewer.test.ts, whose translucent shape fixtures draw every flowchart shape under the classic and neo looks with fills at 80% opacity, and a business use case and actor under a translucent fill, and require the modelled colours to equal Chromium's paint on both viewer profiles in both modes |
 
 ## Decision
 
