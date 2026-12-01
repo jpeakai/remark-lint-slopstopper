@@ -179,3 +179,28 @@ test("a stroke width that is not a length is reported", async () => {
 
   assert.match(analysis.unsupported[0]?.reason ?? "", /stroke-width thick is not a length in pixels/);
 });
+
+// An edge label over a translucent box: GitHub's default edgeLabelBackground
+// is #e8e8e8 at 80%, so one layer over the page is #ededed and two are
+// #e9e9e9; over the #7c2d12 line, #d2c3bd and #e4e1df.
+const LABELLED = (html: boolean) =>
+  `---\nconfig:\n  htmlLabels: ${html}\n---\nusecase-beta\nactor Buyer\nPay[Pay order]\nBuyer wide@-- "browses" --> Pay\nstyle wide stroke:#7c2d12,stroke-width:8px,color:#b91c1c`;
+
+test("an SVG edge label sits on one layer of its box, over the page and its line", async () => {
+  assert.deepEqual([...(await backdrops(LABELLED(false), GITHUB, "edge browses"))].sort(), ["#d2c3bd", "#ededed"]);
+  assert.deepEqual([...(await backdrops(LABELLED(true), GITHUB, "edge browses"))].sort(), ["#e4e1df", "#e9e9e9"]);
+});
+
+test("an edge label never takes its edge's authored colour", async () => {
+  for (const html of [true, false]) {
+    const surfaces = await light(LABELLED(html), GITHUB);
+
+    assert.equal(surfaces.get("edge browses")?.split(" on ")[0], "#131300");
+  }
+});
+
+test("Material clears an SVG edge label's box and fills its text with its label colour", async () => {
+  assert.deepEqual([...(await backdrops(LABELLED(false), MATERIAL, "edge browses"))].sort(), ["#7c2d12", HOST.canvas]);
+  assert.equal((await light(LABELLED(false), MATERIAL)).get("edge browses")?.split(" on ")[0], HOST.text);
+  assert.equal((await light(LABELLED(true), MATERIAL)).get("edge browses"), `${HOST.edge} on ${HOST.canvas}`);
+});

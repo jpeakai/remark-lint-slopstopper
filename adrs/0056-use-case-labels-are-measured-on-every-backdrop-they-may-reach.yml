@@ -17,6 +17,9 @@ enforced_in:
   - examples/scripts/browser/viewer.test.ts, whose overflow fixtures require the modelled pairs to equal Chromium's paint on both viewer profiles in both modes for ellipse, rectangle and business use cases with HTML and SVG labels in both looks, and whose bounded fixtures require every pair painted across a neo shadow, or beside every shape, to be one the model names
 
 relates_to:
+  - relation: extended_by
+    target: SLOP-0057
+    note: use case edge labels, which its fixtures left out, are measured as Mermaid draws them as HTML and as SVG text
   - relation: extends
     target: SLOP-0050
     note: the glyph-width bound Venn text is measured with now bounds use case labels too

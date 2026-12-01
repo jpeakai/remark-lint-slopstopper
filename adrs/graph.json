@@ -815,6 +815,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0057",
+        "label": "0057",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0057-use-case-edge-labels-take-no-edge-style.md",
+        "title": "A use case edge label takes the theme's text colour, never its edge's style, and as SVG text sits on one layer of its box, which Material clears",
+        "description": "Measure use case edge labels as HTML and SVG text as Mermaid draws them",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, usecase, viewer"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0002-depended_on_by-SLOP-0012",
         "source": "SLOP-0002",
         "target": "SLOP-0012",
@@ -2025,6 +2038,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0053-see_also-SLOP-0057",
+        "source": "SLOP-0053",
+        "target": "SLOP-0057",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "an edge's authored colour never reaches a use case edge label, so Material has none to replace there"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0053-extended_by-SLOP-0055",
         "source": "SLOP-0053",
         "target": "SLOP-0055",
@@ -2085,6 +2108,16 @@
     },
     {
       "data": {
+        "id": "SLOP-0056-extended_by-SLOP-0057",
+        "source": "SLOP-0056",
+        "target": "SLOP-0057",
+        "label": "extended by",
+        "relation": "extended_by",
+        "note": "use case edge labels, which its fixtures left out, are measured as Mermaid draws them as HTML and as SVG text"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0056-extends-SLOP-0050",
         "source": "SLOP-0056",
         "target": "SLOP-0050",
@@ -2101,6 +2134,26 @@
         "label": "see also",
         "relation": "see_also",
         "note": "the SVG use case labels that record left undrawn wider than their shape are now drawn by the overflow fixtures"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0057-extends-SLOP-0056",
+        "source": "SLOP-0057",
+        "target": "SLOP-0056",
+        "label": "extends",
+        "relation": "extends",
+        "note": "the edge labels that record's fixtures left out are now measured and verified as they paint"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0057-see_also-SLOP-0053",
+        "source": "SLOP-0057",
+        "target": "SLOP-0053",
+        "label": "see also",
+        "relation": "see_also",
+        "note": "Material's label rules reach use case edge labels too, but the edge's authored colour never reaches them to be replaced"
       }
     }
   ],
