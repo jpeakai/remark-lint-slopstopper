@@ -39,6 +39,7 @@ flowchart LR
     APP["Appearance"]:::info
     ASC["Audit Scope"]:::rule
     PSL["Palette Slot"]:::info
+    RFL["Render Failure"]:::info
     LBD["Label Backdrop"]:::info
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
@@ -69,6 +70,7 @@ flowchart LR
     APP -- shapes --> SFA
     APP -- assigns --> PSL
     ASC -- bounds --> SFA
+    RFL -- is reported as --> DIG
     LBD -- feeds --> SFA
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
@@ -198,6 +200,12 @@ Text a Venn diagram attaches to a set or an overlap with a `text` statement, suc
 Mermaid draws it after every area, centred in a cell over the area of those sets.
 A long word may overflow into a neighbouring Venn Region.
 
+## Render Failure
+
+A diagram that parses but that Mermaid's renderer cannot draw, so readers see an error in its place.
+A Sankey diagram with a circular flow is one.
+It is reported by the parse Diagnostic, `mermaid/parse-diagram-unparseable`, never as unauditable.
+
 ## Requirement
 
 Something the Maintainer has stated the project must do or must never do.
@@ -217,6 +225,7 @@ The identifier lists and the fix order derive from it, and it fails to typecheck
 
 The filled band a Sankey diagram draws for one flow, with a width proportional to its volume.
 A Ribbon is painted over the node labels it crosses, so text contrast measures those labels through it.
+Natively it multiplies the colour channels under it at half opacity, and by default its colour runs as a gradient from its source node's colour to its target's.
 Ribbons are not Connectors.
 
 ## Split Plan

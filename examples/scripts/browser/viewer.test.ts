@@ -8,11 +8,20 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { inflateSync } from "node:zlib";
 import Color from "colorjs.io";
+import type { MermaidConfig } from "mermaid";
 import { type Browser, chromium, type Page } from "playwright";
+import { diagramFromText } from "../../../src/mermaid/compat/api.ts";
 import { analyzeSurfaces } from "../../../src/mermaid/contrast/analysis.ts";
-import { compositeOver } from "../../../src/mermaid/contrast/colors.ts";
-import { GITHUB_CANVAS, type Theme } from "../../../src/mermaid/contrast/theme.ts";
-import type { HostColours, Viewer } from "../../../src/mermaid/contrast/viewer.ts";
+import { compositeOver, wcagRatio } from "../../../src/mermaid/contrast/colors.ts";
+import {
+  paintAt,
+  type SankeyScene,
+  type SceneLabel,
+  sankeyScene,
+} from "../../../src/mermaid/contrast/surfaces/sankey.ts";
+import { GITHUB_CANVAS, resolveThemes, type Theme } from "../../../src/mermaid/contrast/theme.ts";
+import { type HostColours, modeConfigs, type Viewer } from "../../../src/mermaid/contrast/viewer.ts";
+import { getMermaidCore } from "../../../src/mermaid/parsing/engine.ts";
 import { extractStats } from "../../../src/mermaid/parsing/statistics.ts";
 import { viewerProfiles } from "../viewers.ts";
 
@@ -184,8 +193,8 @@ const UNSTYLED: Record<string, string> = {
   ishikawa: "ishikawa-beta\nLate delivery\n  Carrier\n    Capacity\n  Warehouse",
 };
 
-// Diagrams that set their own themeCSS, which replaces Material's: an auditable
-// Sankey must carry the normal-blend Ribbon recipe, and C4 the text outline.
+// Diagrams that set their own themeCSS, which replaces Material's: the Sankey
+// normal-blend Ribbon recipe and the C4 text outline.
 const OWN_THEME_CSS: Record<string, string> = {
   sankey:
     '---\nconfig:\n  themeCSS: ".link { mix-blend-mode: normal !important; stroke-opacity: 0.16; }"\n  sankey:\n    linkColor: source\n    nodeColors: { Placed: "#1d4ed8", Shipped: "#047857", Delivered: "#b91c1c" }\n---\nsankey-beta\n\nPlaced,Shipped,10\nShipped,Delivered,8',
@@ -969,7 +978,7 @@ async function materialHost(page: Page): Promise<Record<Theme, HostColours>> {
 
 // Draws the diagram as Material does: Material's initialised Mermaid renders
 // it into a shadow root inside the article, under the palette for the mode.
-async function materialPaint(page: Page, family: string, theme: Theme) {
+async function materialDraw(page: Page, family: string, theme: Theme, source = DRAWN[family] ?? ""): Promise<void> {
   await page.evaluate(
     async ({ source, scheme, connectors, markerStrokes }) => {
       document.body.dataset.mdColorScheme = scheme;
@@ -990,19 +999,23 @@ async function materialPaint(page: Page, family: string, theme: Theme) {
       host.attachShadow({ mode: "open" }).innerHTML = svg;
     },
     {
-      source: DRAWN[family] ?? "",
+      source,
       scheme: SCHEMES[theme],
       connectors: CONNECTORS[kindOf(family)] ?? "",
       markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
     },
   );
+}
+
+async function materialPaint(page: Page, family: string, theme: Theme) {
+  await materialDraw(page, family, theme);
 
   return paintOf(page, "#viewer-stage");
 }
 
 // Draws the diagram as GitHub's viewer does, with its theme choice and the
 // stylesheet rules that reach the diagram.
-async function githubPaint(page: Page, family: string, theme: Theme) {
+async function githubDraw(page: Page, family: string, theme: Theme, source = DRAWN[family] ?? ""): Promise<void> {
   await page.evaluate(
     async ({ source, mode, connectors, markerStrokes }) => {
       document.documentElement.dataset.colorMode = mode;
@@ -1029,12 +1042,16 @@ async function githubPaint(page: Page, family: string, theme: Theme) {
       host.innerHTML = svg;
     },
     {
-      source: DRAWN[family] ?? "",
+      source,
       mode: theme,
       connectors: CONNECTORS[kindOf(family)] ?? "",
       markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
     },
   );
+}
+
+async function githubPaint(page: Page, family: string, theme: Theme) {
+  await githubDraw(page, family, theme);
 
   return paintOf(page, "#viewer-stage");
 }
@@ -1236,4 +1253,273 @@ for (const family of Object.keys(BOUNDED)) {
   test(`github ${family} paint is named by the model in both modes`, async () => {
     await githubMatches(family, named);
   });
+}
+
+// Sankey labels lie under Ribbons that multiply-blend or blend normally, run
+// a gradient along their length and cross one another, so the paint behind a
+// label changes from pixel to pixel. Each glyph pixel a label inks is compared
+// with the model's paint at that point: the glyph and the backdrop it is read
+// against, both within two units a channel. A gradient is dithered, so a
+// pixel counts as settled when its neighbours all lie within that tolerance.
+const RECIPE_CSS = '  themeCSS: ".link { mix-blend-mode: normal !important; stroke-opacity: 0.16; }"\n';
+const sankeyConfigured = (config: string, flows: string) => `---\nconfig:\n${config}---\nsankey-beta\n\n${flows}`;
+const ORDER_FLOWS =
+  "Placed,Paid,60\nPlaced,Declined,12\nPaid,Shipped,50\nPaid,Refunded,10\nDeclined,Retried,8\nRetried,Shipped,8";
+
+const SANKEY: Record<string, string> = {
+  "sankey native": `sankey-beta\n\n${ORDER_FLOWS}`,
+  "sankey outlined": sankeyConfigured("  sankey:\n    labelStyle: outlined\n    linkColor: source\n", ORDER_FLOWS),
+  "sankey recipe": sankeyConfigured(
+    `${RECIPE_CSS}  sankey:\n    nodeColors: { Placed: "#1d4ed8cc", Shipped: "#047857" }\n`,
+    ORDER_FLOWS,
+  ),
+  "sankey literal": sankeyConfigured(
+    '  sankey:\n    showValues: false\n    linkColor: "#7c3aed99"\n    nodeColors: { Paid: "#b91c1c80" }\n',
+    ORDER_FLOWS,
+  ),
+  "sankey target": sankeyConfigured(
+    "  sankey:\n    linkColor: target\n    nodeAlignment: left\n",
+    "Placed,Paid,30\nPlaced,Kept,1\nPlaced,Lost,1\nPlaced,Late,1\nPlaced,Held,1\nPlaced,Gone,1\nPaid,Shipped,0",
+  ),
+  "sankey unknown gradient stop": sankeyConfigured('  sankey:\n    nodeColors: { Paid: "nonsense" }\n', ORDER_FLOWS),
+  "sankey unknown stroke": sankeyConfigured(
+    '  sankey:\n    linkColor: source\n    nodeColors: { Placed: "nonsense", Refunded: "#0e7490" }\n',
+    ORDER_FLOWS,
+  ),
+  "sankey over nodes": "sankey-beta\n\nRegionalwarehousedispatchandconsolidationcentre,Hub,10\nHub,Door,10",
+};
+
+// The model's scene for one mode, built as the analysis builds it.
+async function sankeyModel(source: string, viewer: Viewer, theme: Theme): Promise<SankeyScene> {
+  const mermaid = await getMermaidCore();
+  const config = (await mermaid.parse(source)).config as MermaidConfig;
+  const diagram = await diagramFromText(mermaid, source);
+  const { themes, modes, defaults } = resolveThemes(mermaid, config, "sankey", modeConfigs(viewer));
+
+  return sankeyScene({
+    kind: "sankey",
+    db: diagram.db,
+    vars: themes[theme],
+    defaults,
+    config,
+    source: diagram.text,
+    page: viewer.canvas[theme],
+    appearance: modes[theme],
+    host: viewer.name === "mkdocs-material" && !config.themeCSS ? viewer.host[theme] : undefined,
+  });
+}
+
+// A pixel whose neighbours all lie within the tolerance of it.
+// Bytes are compared directly, as close does with parsed colours, since this
+// runs for every pixel a Sankey label inks.
+const nearBytes = (a: Shot, b: Shot, [x, y]: [number, number], [u, v]: [number, number]) => {
+  const at = (y * a.width + x) * a.size;
+  const to = (v * b.width + u) * b.size;
+
+  return [0, 1, 2].every((i) => Math.abs((a.pixels[at + i] ?? 0) - (b.pixels[to + i] ?? 0)) <= 2);
+};
+
+const settled = (shot: Shot, x: number, y: number, reach: number): string | undefined => {
+  const offsets = [...Array(reach * 2 + 1).keys()].map((i) => i - reach);
+  const steadyHere = offsets.every((dx) => offsets.every((dy) => nearBytes(shot, shot, [x + dx, y + dy], [x, y])));
+
+  return steadyHere ? pixelAt(shot, x, y) : undefined;
+};
+
+// The diagram's matrix from user space to the screen, and each outlined
+// label's outline colour.
+function sankeyStage(page: Page, root: string): Promise<Matrix> {
+  return page.evaluate((rootSelector) => {
+    const host = document.querySelector(rootSelector) as HTMLElement;
+    const scope = (host.shadowRoot ?? host) as ParentNode;
+    const m = (scope.querySelector("svg") as SVGSVGElement).getScreenCTM() as DOMMatrix;
+
+    for (const outline of scope.querySelectorAll(".sankey-label-bg")) {
+      outline.setAttribute("data-viewer-outline", getComputedStyle(outline).stroke);
+    }
+
+    return [m.a, m.b, m.c, m.d, m.e, m.f] as Matrix;
+  }, root);
+}
+
+// An outlined label's backdrop is its outline: each outline text is painted
+// as a thick stroke of the outline colour, with the label text hidden.
+function outlineBackdrop(page: Page, root: string): Promise<void> {
+  return page.evaluate((rootSelector) => {
+    const host = document.querySelector(rootSelector) as HTMLElement;
+    const scope = (host.shadowRoot ?? host) as ParentNode;
+
+    for (const outline of scope.querySelectorAll<SVGTextElement>("[data-viewer-outline]")) {
+      const colour = outline.getAttribute("data-viewer-outline") ?? "";
+      const width = `${Number.parseFloat(getComputedStyle(outline).fontSize) * 0.9}px`;
+
+      for (const [property, value] of [
+        ["fill", colour],
+        ["stroke", colour],
+        ["stroke-width", width],
+      ]) {
+        outline.style.setProperty(property as string, value as string, "important");
+      }
+    }
+  }, root);
+}
+
+interface SankeyShots {
+  ink: Shot;
+  bare: Shot;
+  glyphs: Shot;
+  behind: Shot;
+}
+
+async function sankeyShots(page: Page, root: string): Promise<SankeyShots> {
+  await connectorsOf(page, root);
+
+  const bare = await shoot(page);
+
+  await stage(page, root, "ink");
+
+  const ink = await shoot(page);
+
+  await stage(page, root, "glyph");
+
+  const glyphs = await shoot(page);
+
+  await stage(page, root, "bare");
+  await outlineBackdrop(page, root);
+
+  return { ink, bare, glyphs, behind: await shoot(page) };
+}
+
+interface SankeyComparison {
+  compared: number;
+  ribbons: number;
+  mismatches: string[];
+
+  // The model's pair at each compared pixel, by label, each equal to the browser's.
+  painted: Map<string, string[]>;
+}
+
+// The glyph and backdrop the browser paints at a pixel the label inks, when both are settled.
+function sankeyPixel(shots: SankeyShots, x: number, y: number): string | undefined {
+  const glyph = settled(shots.glyphs, x, y, 2);
+  const backdrop = settled(shots.behind, x, y, 1);
+  const inked = !nearBytes(shots.ink, shots.bare, [x, y], [x, y]);
+
+  return inked && glyph && backdrop ? `${glyph} on ${backdrop}` : undefined;
+}
+
+// The model's label for a drawn one, whose description keeps the first twenty
+// characters of its text.
+function sankeyLabel(scene: SankeyScene, label: LabelGeometry): SceneLabel {
+  const prefix = label.what.split(/\s+/)[1] ?? "";
+  const modelled = scene.labels.find((item) => item.id.startsWith(prefix));
+
+  assert.ok(modelled, `${label.what} is a modelled label`);
+
+  return modelled;
+}
+
+// Every settled glyph pixel a label inks, against the model at its centre.
+function compareSankey(
+  scene: SankeyScene,
+  labels: LabelGeometry[],
+  matrix: Matrix,
+  shots: SankeyShots,
+): SankeyComparison {
+  const back = invert(matrix);
+  const result: SankeyComparison = { compared: 0, ribbons: 0, mismatches: [], painted: new Map() };
+
+  for (const label of labels.filter((item) => !item.what.includes("sankey-label-bg"))) {
+    const modelled = sankeyLabel(scene, label);
+    const { id } = modelled;
+
+    for (const [x, y] of along(label)) {
+      const pair = sankeyPixel(shots, x, y);
+
+      if (!pair) {
+        continue;
+      }
+
+      const [ux, uy] = apply(back, [x + 0.5, y + 0.5]);
+      const model = paintAt(scene, modelled, ux, uy);
+
+      result.compared++;
+      result.ribbons = Math.max(result.ribbons, model.under.length);
+      result.painted.set(id, [...(result.painted.get(id) ?? []), `${model.glyph} on ${model.backdrop}`]);
+
+      if (!closePair(`${model.glyph} on ${model.backdrop}`, pair)) {
+        result.mismatches.push(`${id} at ${x},${y}: model ${model.glyph} on ${model.backdrop}, browser ${pair}`);
+      }
+    }
+  }
+
+  return result;
+}
+
+async function sankeyMatches(page: Page, family: string, viewer: Viewer, theme: Theme): Promise<void> {
+  const source = SANKEY[family] ?? "";
+  const scene = await sankeyModel(source, viewer, theme);
+  const labels = await labelGeometry(page, "#viewer-stage");
+  const matrix = await sankeyStage(page, "#viewer-stage");
+  const comparison = compareSankey(scene, labels, matrix, await sankeyShots(page, "#viewer-stage"));
+  const what = `${family} on ${viewer.name} ${theme}`;
+
+  assert.deepEqual(comparison.mismatches.slice(0, 20), [], what);
+  assert.ok(comparison.compared >= 100, `${what} compares ${comparison.compared} glyph pixels`);
+  assert.ok(comparison.ribbons >= 1, `${what} reads a label under a Ribbon`);
+  await sankeyReported(source, viewer, theme, comparison.painted);
+}
+
+// The analysis reports each label's worst pair over a box around it, so no
+// pair at a pixel the label inks, which equals the browser's paint, reads worse.
+async function sankeyReported(source: string, viewer: Viewer, theme: Theme, painted: Map<string, string[]>) {
+  const analysis = await analyzeSurfaces(source, await extractStats(source), viewer);
+
+  assert.deepEqual(analysis.unsupported, [], "every Sankey case is modelled");
+
+  for (const [id, pairs] of painted) {
+    const surface = analysis.surfaces.find((item) => item.theme === theme && item.name.split(" ")[0] === id);
+    const ratio = (pair: string) => wcagRatio(pair.split(" ")[0] ?? "", pair.split(" ")[2] ?? "");
+
+    assert.ok(surface, id);
+    assert.ok(
+      wcagRatio(surface.foreground, surface.background) <= Math.min(...pairs.map(ratio)),
+      `${id} ${theme}: reported ${surface.foreground} on ${surface.background}, painted ${pairs.reduce((worst, pair) => (ratio(pair) < ratio(worst) ? pair : worst))}`,
+    );
+  }
+}
+
+for (const family of Object.keys(SANKEY)) {
+  test(`github ${family} paint matches the model at every glyph pixel in both modes`, async () => {
+    const page = await githubPage();
+
+    for (const theme of ["light", "dark"] as const) {
+      await githubDraw(page, "sankey", theme, SANKEY[family]);
+      await sankeyMatches(page, family, { name: "github", canvas: GITHUB_CANVAS }, theme);
+    }
+
+    await page.close();
+  });
+
+  for (const [palette, css] of [
+    ["the site's palettes", undefined],
+    ["distinct anchors", DISTINCT_PALETTE],
+  ] as const) {
+    test(`mkdocs-material ${family} paint matches the model at every glyph pixel with ${palette}`, async () => {
+      const page = await materialPage(css);
+      const host = await materialHost(page);
+      const viewer: Viewer = {
+        name: "mkdocs-material",
+        canvas: { light: host.light.canvas, dark: host.dark.canvas },
+        host,
+      };
+
+      for (const theme of ["light", "dark"] as const) {
+        await materialDraw(page, "sankey", theme, SANKEY[family]);
+        await sankeyMatches(page, family, viewer, theme);
+      }
+
+      await page.close();
+    });
+  }
 }

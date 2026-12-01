@@ -3,6 +3,7 @@ import { MERMAID_RULE_DEFINITIONS } from "../rules/index.ts";
 import type { MermaidFence, MermaidRule } from "../rules/types.ts";
 import type { Diagnostic, PolicyRuleId, RuleOptions } from "../types.ts";
 import { analyzeSurfaces, type SurfaceAnalysis } from "./contrast/analysis.ts";
+import { sankeyRenderFailure } from "./contrast/surfaces/sankey.ts";
 import { resolveViewer } from "./contrast/viewer.ts";
 import { type Fence, fences, sourceLocation } from "./markdown.ts";
 import { extractStats } from "./parsing/statistics.ts";
@@ -59,6 +60,12 @@ async function analyze(document: DocumentContext, options: MermaidOptions): Prom
   return out;
 }
 
+// The Render Failure of a diagram that parses, or null when Mermaid draws it.
+// Only a Sankey diagram parses and then fails to draw: its layout rejects a
+// circular flow.
+const renderFailure = (source: string, type: string): Promise<string | null> =>
+  type === "sankey" ? sankeyRenderFailure(source) : Promise.resolve(null);
+
 async function analyzeFence(node: Fence, rules: MermaidRule[], options: MermaidOptions, report: Report): Promise<void> {
   const stats = await extractStats(node.value);
 
@@ -67,6 +74,17 @@ async function analyzeFence(node: Fence, rules: MermaidRule[], options: MermaidO
       PARSE_RULE,
       `Mermaid cannot parse this diagram: ${stats.error}. Correct the Mermaid syntax before checking contrast or complexity.`,
       stats.error_line ?? 1,
+    );
+
+    return;
+  }
+
+  const unrenderable = await renderFailure(node.value, stats.diagram_type);
+
+  if (unrenderable) {
+    report(
+      PARSE_RULE,
+      `Mermaid cannot render this diagram: ${unrenderable}. Readers see an error instead of the diagram; correct it before checking contrast or complexity.`,
     );
 
     return;
