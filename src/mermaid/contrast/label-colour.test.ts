@@ -213,8 +213,9 @@ test("a handDrawn nested box is hatched in clusterBkg, where its lane's body is 
 });
 
 test("a nested box's title is also measured beneath each child, seen through its fill", async () => {
+  // The classic look casts no shadow under the child.
   const body = nested(
-    SVG,
+    "---\nconfig:\n  look: classic\n  htmlLabels: false\n---\n",
     "  classDef blue color:#eeeeee\n  class box blue\n  style b1 fill:#00000080\n  style A fill:#ffffff",
   );
 

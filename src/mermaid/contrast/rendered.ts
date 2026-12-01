@@ -485,7 +485,7 @@ function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: str
 
 // Mermaid 12.4.0's swimlane layout fits a box nested in a lane to its children
 // with no room for its title, which it draws first, so the title may lie
-// beneath any of them, seen through its fill.
+// beneath any of them, seen through its fill and the neo shadow under it.
 function buriedTitle(node: RenderNode, ctx: PaintContext, title: TextSurface): TextSurface[] {
   if (ctx.type !== "swimlane" || !isContainer(node) || isLane(node, ctx)) {
     return [];
@@ -495,12 +495,13 @@ function buriedTitle(node: RenderNode, ctx: PaintContext, title: TextSurface): T
 
   return children.map((child) => {
     const fill = nodeFill(child, ctx, properties(child, ctx));
+    const shadow = shadowUnder(child, ctx);
 
     return {
       ...title,
       name: `${node.id} beneath ${child.id}`,
-      foreground: compositeOver(fill, compositeOver(title.foreground, title.background)),
-      background: compositeOver(fill, title.background),
+      foreground: shaded(fill, compositeOver(title.foreground, title.background), shadow),
+      background: shaded(fill, title.background, shadow),
     };
   });
 }
