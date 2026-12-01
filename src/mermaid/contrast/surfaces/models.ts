@@ -1,6 +1,6 @@
 import type { ArchitectureDB, C4DB, PacketDB, RequirementDB } from "../../compat/types.ts";
 import { compositeOver } from "../colors.ts";
-import { shaded, shadowOf, slotFill } from "../look.ts";
+import { isHandDrawn, shaded, shadowOf, slotFill } from "../look.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
 
 export function packetSurfaces(ctx: SurfaceContext, add: AddSurface): void {
@@ -36,7 +36,10 @@ export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void 
     // HTML labels take Mermaid's .label colour; Material's .node shape and
     // .nodeLabel rules repaint each box and its text, and a colour theme's
     // palette rule outranks Material's fill. The neo outline casts its shadow.
-    const fill = slotFill(ctx.appearance, v, slot) ?? host?.nodeFill ?? v.requirementBackground;
+    // A handDrawn box hatches in mainBkg, a pen neither rule reaches.
+    const fill = isHandDrawn(ctx.appearance)
+      ? v.mainBkg
+      : (slotFill(ctx.appearance, v, slot) ?? host?.nodeFill ?? v.requirementBackground);
 
     add(item.name, host?.text ?? v.nodeTextColor ?? v.textColor, shaded(fill, ctx.page, shadow));
   }

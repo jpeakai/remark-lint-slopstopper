@@ -5,7 +5,7 @@ import type { LayoutEdge as Edge, LayoutData, LayoutNode as Node } from "../comp
 import { propertiesOf } from "../styling/properties.ts";
 import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "./colors.ts";
-import { isColourTheme, type Shadow, shaded, shadowOf, slotFill } from "./look.ts";
+import { isColourTheme, isHandDrawn, type Shadow, shaded, shadowOf, slotFill, slotPen } from "./look.ts";
 import type { TextSurface, ThemeVariables } from "./theme.ts";
 import type { HostColours } from "./viewer.ts";
 
@@ -82,6 +82,10 @@ function defaultFill(node: RenderNode, ctx: PaintContext): string {
     return "transparent";
   }
 
+  if (isHandDrawn(ctx.appearance)) {
+    return handDrawnPen(node, ctx);
+  }
+
   const slot = paletteFill(node, ctx);
 
   if (slot) {
@@ -120,6 +124,39 @@ function containerFill(node: RenderNode, ctx: PaintContext): string {
   }
 
   return ctx.vars.compositeBackground;
+}
+
+// The pen a handDrawn shape hatches its fill with, from Mermaid 12.4.0's
+// shapes and clusters: a node's is mainBkg and a note's noteBkgColor. A
+// flowchart container's is clusterBkg until a colour theme's palette rule
+// strokes its paths in the slot's border colour. A swimlane lane hatches only
+// its title strip and an agentflow flow nothing, so what is behind shows
+// through. A composite state's body is a solid box, as in the classic look.
+function handDrawnPen(node: RenderNode, ctx: PaintContext): string {
+  if (isNote(node)) {
+    return ctx.vars.noteBkgColor;
+  }
+
+  if (!isContainer(node)) {
+    return ctx.vars.mainBkg;
+  }
+
+  if (ctx.type === "agentflow" || ctx.type === "swimlane") {
+    return "transparent";
+  }
+
+  if (ctx.kind === "stateDiagram") {
+    return containerFill(node, ctx);
+  }
+
+  return slotPen(ctx.appearance, ctx.vars, node.colorIndex) ?? ctx.vars.clusterBkg;
+}
+
+// A handDrawn lane's title strip is hatched in clusterBkg, or in a colour
+// theme with a fill palette, the slot's fill, by a rule that strokes the
+// strip's first path. An authored fill restrokes it inline.
+function lanePen(node: RenderNode, ctx: PaintContext, own: Record<string, string>): string {
+  return own.fill ?? slotFill(ctx.appearance, ctx.vars, node.colorIndex) ?? ctx.vars.clusterBkg;
 }
 
 // HTML labels inherit `color`; SVG text ignores it.
@@ -251,8 +288,25 @@ function backdropReader(ctx: PaintContext, nodes: Map<string, RenderNode>) {
 
     const fill = properties(node).fill ?? defaultFill(node, ctx);
 
-    return shaded(fill, background(node.parentId, seen), shadowUnder(node, ctx));
+    return shaded(fill, underlay(node, ctx, background(node.parentId, seen)), shadowUnder(node, ctx));
   };
+}
+
+const REDUX_THEMES = new Set(["redux", "redux-dark", "redux-color", "redux-dark-color"]);
+
+// Mermaid 12.4.0 draws a handDrawn entity over a solid copy of itself in the
+// theme's background, which a redux theme fills inline and Material's entity
+// rule otherwise refills with its canvas.
+function underlay(node: RenderNode, ctx: PaintContext, behind: string): string {
+  if (ctx.kind !== "erDiagram" || isContainer(node) || !isHandDrawn(ctx.appearance)) {
+    return behind;
+  }
+
+  const solid = REDUX_THEMES.has(ctx.appearance.theme)
+    ? ctx.vars.background
+    : (ctx.host?.canvas ?? ctx.vars.background);
+
+  return compositeOver(solid, behind);
 }
 
 function stateTitleBackground(
@@ -261,14 +315,20 @@ function stateTitleBackground(
   own: Record<string, string>,
   background: (id?: string) => string,
 ): string {
+  if (ctx.type === "swimlane" && isContainer(node) && isHandDrawn(ctx.appearance)) {
+    return compositeOver(lanePen(node, ctx, own), background(node.parentId));
+  }
+
   if (ctx.kind !== "stateDiagram" || !isContainer(node)) {
     return background(node.id);
   }
 
+  // Material's rule fills a rect, which a handDrawn title strip is not.
+  const host = isHandDrawn(ctx.appearance) ? undefined : ctx.host?.nodeFill;
   const strip =
     own.fill ??
     (looked(node) ? slotFill(ctx.appearance, ctx.vars, node.colorIndex) : undefined) ??
-    ctx.host?.nodeFill ??
+    host ??
     ctx.vars.compositeTitleBackground;
 
   return shaded(strip, background(node.parentId), looked(node) ? shadowOf(ctx.appearance, ctx.vars) : undefined);
@@ -306,9 +366,7 @@ function erRows(
   own: Record<string, string>,
   paint: { foreground: string; background: string },
 ): TextSurface[] {
-  const slot = paletteFill(node, ctx);
-  const odd = slot ?? ctx.host?.nodeFill ?? ctx.vars.rowOdd;
-  const rows = [odd, own.fill ?? slot ?? ctx.host?.nodeFill ?? ctx.vars.rowEven];
+  const rows = isHandDrawn(ctx.appearance) ? handDrawnRows(node, ctx) : classicRows(node, ctx, own);
 
   return rows.map((fill, i) => ({
     name: `${node.label ?? node.id} ${i ? "rowEven" : "rowOdd"}`,
@@ -317,6 +375,20 @@ function erRows(
     line: directiveLine(node, ctx.directives),
   }));
 }
+
+function classicRows(node: RenderNode, ctx: PaintContext, own: Record<string, string>): string[] {
+  const slot = paletteFill(node, ctx);
+  const odd = slot ?? ctx.host?.nodeFill ?? ctx.vars.rowOdd;
+
+  return [odd, own.fill ?? slot ?? ctx.host?.nodeFill ?? ctx.vars.rowEven];
+}
+
+// A handDrawn row hatches in its own theme colour, which no palette, host or
+// authored rule restrokes. A theme without one, as the redux themes are,
+// leaves the row unhatched over the entity's own pen. An entity of one
+// attribute has no even row.
+const handDrawnRows = (node: RenderNode, ctx: PaintContext): string[] =>
+  [ctx.vars.rowOdd ?? "transparent", ctx.vars.rowEven ?? "transparent"].slice(0, node.attributes?.length ?? 0);
 
 // The layers an HTML edge label paints behind its text, measured on Mermaid
 // 12.4.0: a half-opacity labelBkg backing, then the paragraph's own box. The

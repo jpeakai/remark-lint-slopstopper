@@ -53,6 +53,7 @@
 | [SLOP-0047](0047-release-deploys-skip-repeat-browser-checks.md) | A release deploy builds the site without repeating the browser checks | accepted |
 | [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) | Mermaid 12.4 is the supported engine, its per-family appearance is modelled, and nine cases are out of the audit scope | accepted |
 | [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) | Venn style statements and positioned text are modelled, and each Venn text is measured on every region its glyphs may reach | accepted |
+| [SLOP-0051](0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) | A handDrawn scribble is measured as the flat colour of its pen, and the handDrawn look is audited in every family it reaches | accepted |
 # By group
 
 ## architecture
@@ -102,6 +103,7 @@
 * [SLOP-0046](0046-viewer-profiles-are-verified-against-browser-paint.md) - Profile colours must equal a browser's paint of the host; Material is modelled for every family in scope
 * [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) - Pin Mermaid 12.4.0, drop Mermaid 11, and report nine named cases as out of scope
 * [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) - Lay Venn text out with venn.js as Mermaid does and measure it on every region a bound on its glyphs reaches
+* [SLOP-0051](0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) - Text over rough.js hatching is measured against the hatch pen's colour, as for a classic fill
 ## model
 
 * [SLOP-0004](0004-lazy-language-view-on-nodes.md) - node.data.language exposes projected text at once and one memoised sentence Promise only when a rule asks for it
@@ -242,4 +244,8 @@ The same edge set is rendered as prose in [graph.md](graph.md), and as data in [
 * SLOP-0048 --extends--> SLOP-0046
 * SLOP-0048 --see_also--> SLOP-0028
 * SLOP-0048 --extended_by--> SLOP-0050
+* SLOP-0048 --extended_by--> SLOP-0051
 * SLOP-0050 --extends--> SLOP-0048
+* SLOP-0051 --extends--> SLOP-0048
+* SLOP-0051 --see_also--> SLOP-0046
+* SLOP-0051 --see_also--> SLOP-0028

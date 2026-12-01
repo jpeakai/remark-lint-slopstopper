@@ -248,7 +248,9 @@ The rule resolves each diagram's theme and look the way Mermaid does, from its f
 A colour theme (`redux-color` or `redux-dark-color`) fills each container, class, entity, requirement, participant and agentflow node kind from its palette.
 The `neo` look draws node and container shapes over a drop shadow, which shows through a translucent fill.
 The redux themes repaint timeline nodes, and the `neo` look repaints them in a gradient theme.
-The `handDrawn` look is not yet modelled and reports as unauditable.
+The `handDrawn` look fills shapes with rough.js hatching, lines drawn in a pen with gaps between them.
+Text is measured against the flat colour of that pen, composited over what lies behind the shape, as for a classic fill.
+The pen is the colour rough.js is given, as the stylesheet rules that reach a rough.js path restroke it: Material's node and cluster fills miss it, and a colour theme strokes a container's pen in its palette border colour.
 Sequence diagrams are checked through their theme and ordered surface model.
 In a diagram with coloured participant groups (`box`), each label is measured on every backdrop it can overlap:
 

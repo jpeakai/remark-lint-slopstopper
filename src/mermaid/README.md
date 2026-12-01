@@ -148,7 +148,7 @@ Theme transactions restore Mermaid configuration between theme resolutions.
 The Viewer Profile in [`contrast/viewer.ts`](contrast/viewer.ts) picks each mode's theme and, for Material for MkDocs, the host colours that replace theme defaults.
 [`viewer.test.ts`](../../examples/scripts/browser/viewer.test.ts) checks each profile against a browser's paint of its host; re-run it on every Mermaid or Material bump.
 [`contrast/theme.ts`](contrast/theme.ts) accepts a pinned theme when the engine defines it, and resolves each mode's theme and look per family as Mermaid 12 does.
-[`contrast/look.ts`](contrast/look.ts) models what the `neo` look and the colour themes paint beyond theme variables: drop shadows and palette slots.
+[`contrast/look.ts`](contrast/look.ts) models what the `neo` and `handDrawn` looks and the colour themes paint beyond theme variables: drop shadows, palette slots and the Pen a handDrawn shape is hatched with.
 Re-read the renderers that branch on a theme or look name on every Mermaid bump.
 
 ## Complexity and recommendations
