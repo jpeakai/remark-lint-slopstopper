@@ -48,7 +48,9 @@ See [the example guide](../examples/README.md) for the repair workflow and skill
 
 The `Docs` workflow builds the site on every push and pull request, as a check.
 It deploys to GitHub Pages only after the `Publish` workflow releases a version, so the live site always matches the latest release.
+A deploy after a release builds the site in strict mode and skips the browser checks, because its commit already passed them on its pull request and on `main`.
 To redeploy without a release, run `gh workflow run docs.yml --ref main`.
+A manual deploy runs every browser check before it deploys.
 
 ## Choose the source to edit
 
