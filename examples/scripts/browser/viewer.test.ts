@@ -175,7 +175,7 @@ const UNSTYLED: Record<string, string> = {
   radar: 'radar-beta\n  axis speed["Speed"], cost["Cost"], reach["Reach"]\n  curve now["Now"]{3,4,3}',
   treemap: 'treemap-beta\n"Fulfilment"\n  "Warehouse"\n    "Picking": 34\n  "Transport"\n    "Domestic": 30',
   treeView: "treeView-beta\ncheckout\n  api\n    orders.ts\n  workers",
-  venn: "venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25",
+  venn: 'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Web browser\ntext Mobile,Web both["Both kinds"]',
   packet: 'packet-beta\n  0-15: "Source"\n  16-31: "Destination"',
   info: "info",
   wardley:
@@ -218,6 +218,10 @@ const VARIANTS: Record<string, string> = {
     '---\nconfig:\n  look: classic\n---\nusecase-beta\nactor Buyer\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nPay ..> : include Track\nnote for Track "Daily"\njson Order@{ "id": 7 }\nTrack --> Order',
   "usecase rotate":
     '---\nconfig:\n  usecase:\n    colorScheme: rotate\n---\nusecase-beta\nactor Buyer\nactor Clerk\nsystemBoundary shop["Shop"]\n  Pay[Pay order]\n  Track("Track parcel")\nend\nBuyer --> Pay\nClerk --> Track',
+  "venn styled":
+    'venn-beta\ntitle Channels\nset Mobile["Mobile apps"]: 70\nset Web: 65\nset Store: 40\nunion Mobile,Web["Both"]: 25\nunion Web,Store: 15\ntext Mobile "app only"\ntext Mobile,Web shared["web and app"]\ntext Store kiosk\nstyle Mobile fill:#1d4ed8, color:#1e3a8a\nstyle Mobile,Web fill:#fde68a, color:#7c2d12\nstyle Store stroke:#7c2d12, stroke-width:3\nstyle shared color:#14532d',
+  "venn nested":
+    'venn-beta\nset A: 20\nset B: 20\nunion A,B["shared"]: 8\nset C: 60\nunion A,C: 20\nunion B,C: 20\nunion A,B,C: 8\ntext A,B "pair"\ntext C "outer"\nstyle C fill:#0f766e, fill-opacity:0.3',
 };
 
 // Diagrams whose text sits on a translucent fill, composited over what is behind it.
@@ -242,6 +246,8 @@ const TRANSLUCENT: Record<string, string> = {
   "gantt translucent":
     "---\nconfig:\n  themeVariables:\n    taskBkgColor: '#1e3a8acc'\n    sectionBkgColor: '#7c2d12cc'\n---\ngantt\n  dateFormat YYYY-MM-DD\n  section Rollout\n  Pilot warehouse :a1, 2026-01-01, 20d\n  Launch party :after a1, 1d",
   ...shapeFixtures(),
+  "venn translucent":
+    'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
 
 // Flowchart shapes under fills at 80% opacity, in both looks (SLOP-0052).
@@ -298,6 +304,18 @@ function shapeFixtures(): Record<string, string> {
 // Every family fixture, each measured on both hosts. A fixture's family is
 // the first word of its name.
 const SOURCES: Record<string, string> = { ...DIAGRAMS, ...RESTYLED, ...UNSTYLED, ...VARIANTS, ...TRANSLUCENT };
+
+// Diagrams whose text the model bounds rather than places, so it names every
+// backdrop the text may reach: a word that overflows its cell across a wide
+// outline into the next region, and a layout venn.js may start at random.
+// Every pair the browser paints must be one the model names.
+const BOUNDED: Record<string, string> = {
+  "venn overflow":
+    'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "Mobileappandtabletcustomersworldwideeverywhere"\nstyle Web stroke:#7c2d12, stroke-width:12',
+  "venn random":
+    "venn-beta\nset A: 10\nset B: 13\nset C: 16\nset D: 19\nset E: 22\nunion A,B: 3\nunion A,C: 4\nunion B,C: 2\nunion C,D: 5\nunion A,D: 2\nunion D,E: 3\nunion B,E: 1",
+};
+const DRAWN: Record<string, string> = { ...SOURCES, ...BOUNDED };
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
 // Out of scope (SLOP-0048): the analysis reports these families as
@@ -561,8 +579,24 @@ function labelGeometry(page: Page, root: string): Promise<LabelGeometry[]> {
       }
 
       const { offsetWidth: width, offsetHeight: height } = element as HTMLElement;
+      const [left, right] = acrossRun(element, m, [x, x + width]);
 
-      return { box: { x, y, width, height }, matrix: [m.a, m.b, m.c, m.d, m.e, m.f] as Matrix };
+      return { box: { x: left, y, width: right - left, height }, matrix: [m.a, m.b, m.c, m.d, m.e, m.f] as Matrix };
+    };
+
+    // Text that overflows its box, such as a Venn text's long word, is
+    // sampled across its whole run; a rotated label keeps its own box.
+    const acrossRun = (element: Element, m: DOMMatrix, [left, right]: number[]): number[] => {
+      const range = document.createRange();
+
+      range.selectNodeContents(element);
+
+      const run = range.getBoundingClientRect();
+      const [from = left, to = right] = [run.left, run.right].map(
+        (side) => new DOMPoint(side, run.top).matrixTransform(m.inverse()).x,
+      );
+
+      return m.b || m.c ? [left, right] : [Math.min(left ?? 0, from), Math.max(right ?? 0, to)];
     };
 
     const inSvg = (element: SVGGraphicsElement) => {
@@ -842,6 +876,14 @@ function sameSet(model: string[], browserSet: string[], same: (a: string, b: str
   );
 }
 
+// Every painted colour is one the model names, though the model may name more.
+function named(model: string[], browserSet: string[], same: (a: string, b: string) => boolean, label: string): void {
+  assert.ok(
+    browserSet.every((painted) => model.some((colour) => same(colour, painted))),
+    `${label}\n  model:   ${model.join(", ")}\n  browser: ${browserSet.join(", ")}`,
+  );
+}
+
 async function modelled(source: string, viewer: Viewer, theme: Theme) {
   const stats = await extractStats(source);
   const analysis = await analyzeSurfaces(source, stats, viewer);
@@ -948,7 +990,7 @@ async function materialPaint(page: Page, family: string, theme: Theme) {
       host.attachShadow({ mode: "open" }).innerHTML = svg;
     },
     {
-      source: SOURCES[family] ?? "",
+      source: DRAWN[family] ?? "",
       scheme: SCHEMES[theme],
       connectors: CONNECTORS[kindOf(family)] ?? "",
       markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
@@ -987,7 +1029,7 @@ async function githubPaint(page: Page, family: string, theme: Theme) {
       host.innerHTML = svg;
     },
     {
-      source: SOURCES[family] ?? "",
+      source: DRAWN[family] ?? "",
       mode: theme,
       connectors: CONNECTORS[kindOf(family)] ?? "",
       markerStrokes: MARKER_STROKES[kindOf(family)] ?? "",
@@ -1009,7 +1051,7 @@ async function githubPage(): Promise<Page> {
   return page;
 }
 
-async function materialMatches(family: string, palette: string | undefined): Promise<void> {
+async function materialMatches(family: string, palette: string | undefined, compare = sameSet): Promise<void> {
   const page = await materialPage(palette);
   const host = await materialHost(page);
   const viewer: Viewer = {
@@ -1019,11 +1061,11 @@ async function materialMatches(family: string, palette: string | undefined): Pro
   };
 
   for (const theme of ["light", "dark"] as const) {
-    const model = await modelled(SOURCES[family] ?? "", viewer, theme);
+    const model = await modelled(DRAWN[family] ?? "", viewer, theme);
     const browserPaint = await materialPaint(page, family, theme);
 
-    sameSet(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
-    sameSet(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
+    compare(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
+    compare(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
   }
 
   await page.close();
@@ -1166,18 +1208,32 @@ for (const family of Object.keys(SOURCES).filter((name) => inScope(name, "mkdocs
   }
 }
 
+async function githubMatches(family: string, compare = sameSet): Promise<void> {
+  const page = await githubPage();
+
+  for (const theme of ["light", "dark"] as const) {
+    const model = await modelled(DRAWN[family] ?? "", { name: "github", canvas: GITHUB_CANVAS }, theme);
+    const browserPaint = await githubPaint(page, family, theme);
+
+    compare(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
+    compare(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
+  }
+
+  await page.close();
+}
+
 for (const family of Object.keys(SOURCES).filter((name) => inScope(name, "github"))) {
   test(`github ${family} paint matches the model in both modes`, async () => {
-    const page = await githubPage();
+    await githubMatches(family);
+  });
+}
 
-    for (const theme of ["light", "dark"] as const) {
-      const model = await modelled(SOURCES[family] ?? "", { name: "github", canvas: GITHUB_CANVAS }, theme);
-      const browserPaint = await githubPaint(page, family, theme);
-
-      sameSet(model.pairs, browserPaint.pairs, closePair, `${family} ${theme} labels`);
-      sameSet(model.strokes, browserPaint.strokes, close, `${family} ${theme} connectors`);
-    }
-
-    await page.close();
+for (const family of Object.keys(BOUNDED)) {
+  test(`mkdocs-material ${family} paint is named by the model`, async () => {
+    await materialMatches(family, undefined, named);
+    await materialMatches(family, DISTINCT_PALETTE, named);
+  });
+  test(`github ${family} paint is named by the model in both modes`, async () => {
+    await githubMatches(family, named);
   });
 }

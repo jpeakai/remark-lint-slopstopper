@@ -217,6 +217,40 @@ const classDiagram: Reader = {
   },
 };
 
+interface VennStyle {
+  targets: string[];
+  styles: Record<string, string>;
+}
+
+const declarations = (entry: VennStyle): string[] =>
+  Object.entries(entry.styles).map(([property, value]) => `${property}:${value}`);
+
+// A Venn style statement styles a region by its sets, or a positioned text by
+// its id. The DB sorts each statement's targets, which is how the renderer
+// keys the region it paints, so they are read back after it runs.
+const venn: Reader = {
+  hooks: {
+    addStyleData: (_args, db, apply) => {
+      apply();
+
+      const entry = call<VennStyle[]>(db, "getStyleData").at(-1);
+
+      return entry ? { kind: "style", ids: [entry.targets.join("|")], styles: declarations(entry) } : null;
+    },
+  },
+  styled: (db) => {
+    const merged = new Map<string, string[]>();
+
+    for (const entry of call<VennStyle[]>(db, "getStyleData")) {
+      const key = entry.targets.join("|");
+
+      merged.set(key, [...(merged.get(key) ?? []), ...declarations(entry)]);
+    }
+
+    return [...merged].map(([selector, own]) => ({ kind: "style", selector, inherited: [], own }));
+  },
+};
+
 // The reader for each mermaid diagram type.
 export const READERS: Readonly<Record<string, Reader>> = {
   flowchart,
@@ -228,4 +262,5 @@ export const READERS: Readonly<Record<string, Reader>> = {
   stateDiagram: state,
   class: classDiagram,
   classDiagram,
+  venn,
 };

@@ -1,8 +1,9 @@
-// Follow Mermaid's declaration ordering and unsetting semantics.
+// Follow Mermaid's declaration ordering and unsetting semantics. A comma inside
+// parentheses, as in rgba(...), belongs to its value.
 export function propertiesOf(styles: string[]): Record<string, string> {
   const properties: Record<string, string> = {};
 
-  for (const raw of styles.flatMap((style) => style.split(","))) {
+  for (const raw of styles.flatMap((style) => style.split(/,(?![^(]*\))/))) {
     if (!raw.includes(":")) {
       continue;
     }

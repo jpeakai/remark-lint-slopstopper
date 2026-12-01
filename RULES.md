@@ -220,6 +220,23 @@ An `outlined` label is measured over its outline in `mainBkg`.
 Gradient Ribbons, circular flows, non-positive volumes and labels under more than four Ribbons are reported as unauditable.
 Ribbons are filled areas rather than Connectors, so the connector policy does not measure them.
 
+Venn text is measured on the Venn Regions under it.
+The rule follows Mermaid's own venn.js layouts to place each region label and each Positioned Text (`text Mobile "app only"`).
+It then measures each one on every region its glyphs may reach, overlaps included.
+Glyph extents are bounded from the widest common sans-serif advances, so text near a region's edge may be measured on the neighbouring region too.
+A region label drawn before a circle that covers it is measured through that circle's fill.
+
+A `style` statement is measured where Mermaid paints it:
+
+- on a set, its fill and `fill-opacity`, its outline `stroke` and width, and its label `color`
+- on an intersection, such as `style Mobile,Web`, its opaque `fill` and label `color`
+- on a Positioned Text's id, that text's `color`
+
+An outline at least 4 units wide is measured as a backdrop; a thinner one is a line.
+A style value the browser would not parse is reported as unauditable.
+Four or more sets whose overlaps venn.js's greedy layout cannot fit may be laid out from a random start.
+Their text is measured on every combination of circles.
+
 A diagram that pins a theme is checked in that theme in both viewer modes, if the pinned Mermaid defines it.
 An unknown theme name is an error rather than a silent fallback to the default colours.
 

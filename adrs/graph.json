@@ -724,6 +724,19 @@
     },
     {
       "data": {
+        "id": "SLOP-0050",
+        "label": "0050",
+        "parent": "group-mermaid",
+        "colour": "#0284c7",
+        "file": "0050-venn-text-is-measured-on-every-region-it-may-reach.md",
+        "title": "Venn style statements and positioned text are modelled, and each Venn text is measured on every region its glyphs may reach",
+        "description": "Lay Venn text out with venn.js as Mermaid does and measure it on every region a bound on its glyphs reaches",
+        "status": "accepted",
+        "tags": "mermaid, contrast, accessibility, venn"
+      }
+    },
+    {
+      "data": {
         "id": "SLOP-0052",
         "label": "0052",
         "parent": "group-mermaid",
@@ -1793,6 +1806,26 @@
         "label": "extended by",
         "relation": "extended_by",
         "note": "each flowchart shape's paint under its label is modelled there"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0048-extended_by-SLOP-0050",
+        "source": "SLOP-0048",
+        "target": "SLOP-0050",
+        "label": "extended by",
+        "relation": "extended_by",
+        "note": "Venn style statements and positioned text, issue #54, are modelled"
+      }
+    },
+    {
+      "data": {
+        "id": "SLOP-0050-extends-SLOP-0048",
+        "source": "SLOP-0050",
+        "target": "SLOP-0048",
+        "label": "extends",
+        "relation": "extends",
+        "note": "Venn style statements and positioned text, left to issue #54 there, are now in the audit"
       }
     },
     {

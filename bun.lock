@@ -8,6 +8,7 @@
         "@mermaid-js/parser": "2.0.1",
         "@statelyai/graph": "2.6.0",
         "@types/mdast": "4.0.4",
+        "@upsetjs/venn.js": "2.0.0",
         "colorjs.io": "0.6.1",
         "compromise": "14.18.0",
         "cytoscape": "3.34.4",

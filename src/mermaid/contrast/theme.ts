@@ -2,6 +2,7 @@ import type { MermaidConfig } from "mermaid";
 import { type Appearance, appearanceOf, definesTheme, siteConfig } from "../compat/api.ts";
 import type { DiagramDB } from "../compat/types.ts";
 import type { MermaidCore } from "../parsing/engine.ts";
+import type { StyleDirective } from "../styling/types.ts";
 import { alphaOf } from "./colors.ts";
 import type { HostColours } from "./viewer.ts";
 
@@ -26,8 +27,14 @@ export interface SurfaceContext {
 
   // The mkdocs-material host anchors for this mode; absent for other viewers.
   host?: HostColours | undefined;
+
+  // The diagram's style statements, as its family's style reader resolves them.
+  directives?: readonly StyleDirective[];
 }
-export type AddSurface = (name: string, foreground: string | undefined, background?: string) => void;
+
+// A surface the adapter found: its text colour, the colour behind it, and the
+// diagram-relative line of the style statement that set either, when one did.
+export type AddSurface = (name: string, foreground: string | undefined, background?: string, line?: number) => void;
 
 // Shared host canvas validation and Mermaid theme transactions.
 

@@ -28,6 +28,9 @@ relates_to:
   - relation: extended_by
     target: SLOP-0052
     note: each flowchart shape's paint under its label is modelled there
+  - relation: extended_by
+    target: SLOP-0050
+    note: "Venn style statements and positioned text, issue #54, are modelled"
 
 decision:
   given: Mermaid 12 changed what an unconfigured diagram looks like. Flowchart, swimlane, agentflow, class, state, ER, requirement, sequence, use case and Venn diagrams default to the redux-color theme and the neo look, which tint containers, entities and participants from a palette and draw node shapes over a drop shadow. A viewer that names a theme, as GitHub does, still renders those families in the neo look, and Material for MkDocs, which names none, renders them in redux-color. Mermaid 12 also adds use case and agentflow diagrams. The maintainer's escape-hatch triage set which cases stay outside the audit
