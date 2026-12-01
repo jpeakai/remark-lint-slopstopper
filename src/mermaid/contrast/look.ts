@@ -17,6 +17,16 @@ export const isReduxTheme = (appearance: Appearance): boolean => REDUX_THEMES.ha
 export const isColourTheme = (appearance: Appearance, vars: ThemeVariables): boolean =>
   COLOUR_THEMES.has(appearance.theme) && Array.isArray(vars.borderColorArray) && vars.borderColorArray.length > 0;
 
+// The fill of an SVG ER relationship label's box. Mermaid 12.4.0's ER
+// stylesheet fills it with erEdgeLabelBackground under a colour theme, by
+// name alone, and with edgeLabelBackground under any other. A colour theme
+// sets erEdgeLabelBackground after applying overrides, so it stays opaque.
+export function erLabelBox(appearance: Appearance, vars: ThemeVariables): string {
+  const own = COLOUR_THEMES.has(appearance.theme) ? vars.erEdgeLabelBackground : undefined;
+
+  return own || vars.edgeLabelBackground;
+}
+
 // The fill a colour theme's stylesheet gives a palette slot, or undefined when
 // the theme has no background palette, as redux-dark-color has none.
 export function slotFill(appearance: Appearance, vars: ThemeVariables, slot: number | undefined): string | undefined {

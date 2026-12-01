@@ -114,6 +114,31 @@ test("an HTML edge label shows its paragraph box over the backdrop it crosses", 
   assert.ok(channels(er?.[2] ?? "").every((value, index) => Math.abs(value - (painted[index] ?? 0)) <= 1));
 });
 
+test("an SVG ER relationship label sits on its theme's label box, and entity text takes textColor", async () => {
+  const svg = (theme: string, overrides = "") =>
+    `---\nconfig:\n  htmlLabels: false\n  theme: ${theme}\n${overrides}---\nerDiagram\n  ORDER ||--o{ LINE : contains`;
+  const light = async (source: string, name: (surfaceName: string) => boolean) =>
+    (await paintOf(source, name)).filter(([theme]) => theme === "light");
+  const edge = (name: string) => name.startsWith("edge");
+
+  // A colour theme's opaque erEdgeLabelBackground ignores an override, so no line shows through.
+  const translucent = "  themeVariables:\n    erEdgeLabelBackground: '#1e3a8acc'\n";
+
+  assert.deepEqual(await light(svg("redux-color", translucent), edge), [["light", "#28253d", "#ffffff"]]);
+  assert.deepEqual(await light(svg("redux-dark-color"), edge), [["light", "#cccccc", "#16141f"]]);
+
+  // Any other theme fills it with edgeLabelBackground at its own alpha, over the line.
+  assert.deepEqual(await light(svg("default", "  themeVariables:\n    edgeLabelBackground: '#7c2d12cc'\n"), edge), [
+    ["light", "#333333", "#965741"],
+    ["light", "#333333", "#6d2e19"],
+  ]);
+
+  // The root rule fills SVG entity text with textColor, not the HTML label's nodeTextColor.
+  assert.deepEqual(await light(svg("redux-dark-color"), (name) => name.includes("ORDER") && !edge(name)), [
+    ["light", "#cccccc", "#0d0d16"],
+  ]);
+});
+
 test("class multiplicities are measured on the backdrop beside each end", async () => {
   const surfaces = await paintOf('classDiagram\n  Order "1" --> "many" Line : contains', (name) =>
     name.includes("multiplicity"),
