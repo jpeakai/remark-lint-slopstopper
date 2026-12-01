@@ -41,6 +41,7 @@ flowchart LR
     PSL["Palette Slot"]:::info
     RFL["Render Failure"]:::info
     LBD["Label Backdrop"]:::info
+    LCP["Label Colour Precedence"]:::rule
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
     RDX["Redux Theme"]:::info
@@ -73,6 +74,7 @@ flowchart LR
     ASC -- bounds --> SFA
     RFL -- is reported as --> DIG
     LBD -- feeds --> SFA
+    VPR -- decides --> LCP
     PTX -- sits on --> VRG
     VRG -- backs --> SFA
     APP -- may name --> RDX
@@ -174,6 +176,12 @@ It is derived in [`interpunct-runs.ts`](../src/document/interpunct-runs.ts).
 The colour a node shape paints under its label: each layer of its fill, with the shadow it casts, over what lies behind the node.
 A double circle fills two layers there; braces and BPMN captions leave the label on the backdrop behind the node.
 [`node-shapes.ts`](../src/mermaid/contrast/node-shapes.ts) lists the shapes that differ from one layer.
+
+## Label Colour Precedence
+
+Which text colour a reader sees on a Mermaid label when an authored `color`, the theme and the host's stylesheet all set one.
+On `mkdocs-material` the host's label colour replaces an authored colour on every HTML label, while an SVG label keeps it.
+[`label-colour.ts`](../src/mermaid/contrast/label-colour.ts) decides which labels are HTML and which colour reaches them.
 
 ## List Promotion
 

@@ -1,7 +1,8 @@
 import { getter, list } from "../../compat/shapes.ts";
 import type { UsecaseLayoutCluster, UsecaseLayoutEdge, UsecaseLayoutNode } from "../../compat/types.ts";
-import { propertiesOf } from "../../styling/properties.ts";
+import { inlinedPropertiesOf } from "../../styling/properties.ts";
 import { compositeOver } from "../colors.ts";
+import { authoredLabelColour, drawsHtml } from "../label-colour.ts";
 import { type Shadow, shaded, shadowOf, slotFill } from "../look.ts";
 import type { Connectors } from "../rendered.ts";
 import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "../theme.ts";
@@ -12,8 +13,8 @@ import type { AddSurface, SurfaceContext, TextSurface, ThemeVariables } from "..
 // boundary its palette slot. Its rotate scheme's body rule precedes the role
 // rule of equal specificity, so use case bodies keep their role colour, and
 // it only tints actor glyphs. Material's .nodeLabel and .edgeLabel rules
-// repaint the text, and its node fill reaches notes and JSON tables; Mermaid's
-// role rules outrank its fill on use case bodies and boundaries.
+// repaint HTML label text, and its node fill reaches notes and JSON tables;
+// Mermaid's role rules outrank its fill on use case bodies and boundaries.
 
 type Node = UsecaseLayoutNode | UsecaseLayoutCluster;
 
@@ -27,7 +28,7 @@ const SUPPORTED = new Set(["fill", "color", "stroke", "stroke-width", "stroke-da
 
 function own(node: Node | UsecaseLayoutEdge): Record<string, string> {
   const styles = [...(node.cssCompiledStyles ?? []), ...((node as { cssStyles?: string[] }).cssStyles ?? [])];
-  const result = propertiesOf([...styles, ...((node as { style?: string[] }).style ?? [])]);
+  const result = inlinedPropertiesOf([...styles, ...((node as { style?: string[] }).style ?? [])], true);
   const unsupported = Object.keys(result).filter((key) => !SUPPORTED.has(key));
 
   if (unsupported.length) {
@@ -144,11 +145,13 @@ function surfacesFor(shape: string): NodeSurfaces {
 function nodeSurfaces(node: Node, scene: Scene, add: AddSurface): void {
   const { vars: v, host } = scene.ctx;
 
-  // Material's .nodeLabel rule sets the colour on the label itself, which
-  // outranks an authored colour the label would inherit.
-  const text = host?.text ?? own(node).color;
+  // Material's .nodeLabel rule repaints an HTML label over its authored
+  // colour; an SVG label keeps it.
+  const boundary = node.shape === "usecaseSystemBoundary";
+  const html = drawsHtml(scene.ctx.config, boundary ? "container" : "node");
+  const text = authoredLabelColour(own(node).color, html, host) ?? host?.text;
 
-  if (node.shape === "usecaseSystemBoundary") {
+  if (boundary) {
     add(label(node), text ?? v.titleColor ?? v.primaryTextColor, boundaryBackdrop(node.id, scene));
 
     return;
@@ -172,7 +175,11 @@ function edgeSurfaces(edge: UsecaseLayoutEdge, scene: Scene, add: AddSurface): v
   }
 
   if (host) {
-    add(`edge ${edge.label}`, own(edge).color ?? host.edge, host.canvas);
+    add(
+      `edge ${edge.label}`,
+      authoredLabelColour(own(edge).color, drawsHtml(ctx.config, "edge"), host) ?? host.edge,
+      host.canvas,
+    );
 
     return;
   }

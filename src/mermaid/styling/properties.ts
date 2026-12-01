@@ -1,9 +1,28 @@
-// Follow Mermaid's declaration ordering and unsetting semantics. A comma inside
-// parentheses, as in rgba(...), belongs to its value.
+// A comma inside parentheses, as in rgba(...), belongs to its value.
+const declarationsOf = (styles: string[]): string[] => styles.flatMap((style) => style.split(/,(?![^(]*\))/));
+
+const IMPORTANT = /\s*!important\s*$/i;
+
+// The declarations Mermaid inlines on an element. A renderer that appends its
+// own !important to each makes one already marked !important invalid CSS,
+// which the browser drops; one that inlines it as written keeps its value.
+export function inlinedPropertiesOf(styles: string[], appendsImportant: boolean): Record<string, string> {
+  const kept = declarationsOf(styles).flatMap((raw) => {
+    if (!IMPORTANT.test(raw)) {
+      return [raw];
+    }
+
+    return appendsImportant ? [] : [raw.replace(IMPORTANT, "")];
+  });
+
+  return propertiesOf(kept);
+}
+
+// Follow Mermaid's declaration ordering and unsetting semantics.
 export function propertiesOf(styles: string[]): Record<string, string> {
   const properties: Record<string, string> = {};
 
-  for (const raw of styles.flatMap((style) => style.split(/,(?![^(]*\))/))) {
+  for (const raw of declarationsOf(styles)) {
     if (!raw.includes(":")) {
       continue;
     }

@@ -16,6 +16,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 
 ## Relates to
 
+- See also [SLOP-0053](0053-material-label-colour-replaces-authored-html-label-colour.md) (agentflow and requirement styles are modelled there instead of reported)
 - See also [SLOP-0048](0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) (the out-of-scope cases are reported with their own reason, never passed)
 - Depends on [SLOP-0026](0026-theme-colours-come-from-mermaids-theme-engine.md) (what the theme engine cannot resolve is reported, not assumed)
 - See also [SLOP-0027](0027-the-page-canvas-is-a-rule-option-that-defaults-to-github.md) (a canvas that cannot be read is a usage error, as unmodelled styling is a finding)

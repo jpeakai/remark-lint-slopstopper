@@ -16,6 +16,9 @@ enforced_in:
   - examples/scripts/browser/viewer.test.ts, which checks every in-scope family, the new usecase and agentflow families, the neo look, the colour themes and the redux timeline against Chromium's paint on both viewer profiles in both modes
 
 relates_to:
+  - relation: see_also
+    target: SLOP-0053
+    note: the in-scope families' labels follow Material's label colour precedence there
   - relation: supersedes
     target: SLOP-0044
     note: the engine now also resolves each family's own theme and look, and the renderer branches on theme names are modelled instead of reported
