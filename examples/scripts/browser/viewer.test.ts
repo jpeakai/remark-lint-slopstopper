@@ -615,7 +615,7 @@ function besideFixtures(magnified: Set<string>): Record<string, string> {
     "usecase overflow under a JSON table's shadow": themed(long("neo", `${json}\nstyle Order fill:#dbeafe`), "redux"),
   };
 
-  for (const name of Object.keys(fixtures).filter((name) => /JSON/.test(name))) {
+  for (const name of Object.keys(fixtures).filter((name) => /JSON|actor (classic|neo)|business|hollow/.test(name))) {
     magnified.add(name);
   }
 

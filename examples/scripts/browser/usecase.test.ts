@@ -132,7 +132,9 @@ function render(source: string): Promise<void> {
 
 // Each use case's SVG glyphs as their ink, in the group's own coordinates:
 // the font's bounds about where the browser starts each printed character on
-// its baseline, in the font of the element holding it.
+// its baseline, in the font of the element holding it. Some platforms round a
+// canvas's ink bounds out to whole pixels, so each is measured at ten times
+// its size.
 function inkGlyphs(): Promise<Record<string, Box[]>> {
   return page.evaluate(() => {
     const pen = document.createElement("canvas").getContext("2d") as CanvasRenderingContext2D;
@@ -145,7 +147,7 @@ function inkGlyphs(): Promise<Record<string, Box[]>> {
 
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const style = getComputedStyle(node.parentElement as Element);
-        const font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const font = `${style.fontStyle} ${style.fontWeight} ${Number.parseFloat(style.fontSize) * 10}px ${style.fontFamily}`;
 
         characters.push(...[...(node.textContent ?? "")].map((character) => ({ character, font })));
       }
@@ -159,8 +161,8 @@ function inkGlyphs(): Promise<Record<string, Box[]>> {
 
         const start = text.getStartPositionOfChar(i);
         const ink = pen.measureText(character);
-        const a = new DOMPoint(start.x - ink.actualBoundingBoxLeft, start.y - ink.actualBoundingBoxAscent);
-        const b = new DOMPoint(start.x + ink.actualBoundingBoxRight, start.y + ink.actualBoundingBoxDescent);
+        const a = new DOMPoint(start.x - ink.actualBoundingBoxLeft / 10, start.y - ink.actualBoundingBoxAscent / 10);
+        const b = new DOMPoint(start.x + ink.actualBoundingBoxRight / 10, start.y + ink.actualBoundingBoxDescent / 10);
         const [p, q] = [a.matrixTransform(m), b.matrixTransform(m)];
 
         return character.trim() ? [{ left: p.x, right: q.x, top: p.y, bottom: q.y }] : [];
