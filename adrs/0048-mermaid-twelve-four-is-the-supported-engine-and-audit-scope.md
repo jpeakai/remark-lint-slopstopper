@@ -25,6 +25,7 @@ generated: { by: human:maintainer, at: 2026-12-02T00:00:00Z }
 - Extended by [SLOP-0049](0049-every-sankey-case-is-modelled-point-by-point.md) (every Sankey case left to issue #53 is modelled, and a circular flow is a Render Failure)
 - Extended by [SLOP-0052](0052-flowchart-labels-sit-on-the-backdrop-their-shape-paints.md) (each flowchart shape's paint under its label is modelled there)
 - Extended by [SLOP-0050](0050-venn-text-is-measured-on-every-region-it-may-reach.md) (Venn style statements and positioned text, issue #54, are modelled)
+- Extended by [SLOP-0051](0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) (the handDrawn look is audited, each scribble measured as the flat colour of its pen)
 
 ## Decision
 

@@ -44,6 +44,7 @@ flowchart LR
     LCP["Label Colour Precedence"]:::rule
     PTX["Positioned Text"]:::info
     VRG["Venn Region"]:::info
+    PEN["Pen"]:::info
     RDX["Redux Theme"]:::info
 
     MNT -- states --> REQ
@@ -71,6 +72,7 @@ flowchart LR
     VPR -- resolves --> APP
     APP -- shapes --> SFA
     APP -- assigns --> PSL
+    APP -- hatches with --> PEN
     ASC -- bounds --> SFA
     RFL -- is reported as --> DIG
     LBD -- feeds --> SFA
@@ -198,6 +200,11 @@ Only the Maintainer states a Requirement.
 
 The position in a colour theme's palette that Mermaid gives one container, class, entity, requirement, participant or agentflow node kind.
 Under `redux-color` each slot has its own light fill, which outranks a viewer's node fill.
+
+## Pen
+
+The colour rough.js strokes a shape's hatching with under the `handDrawn` look, after the stylesheet rules that reach a rough.js path.
+The Surface Analysis measures text over a hatched shape against its Pen as a flat colour, never against the gaps between its lines; [SLOP-0051](../adrs/0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) records the model.
 
 ## Portable Translation
 

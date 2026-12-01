@@ -1,4 +1,4 @@
-import { darken, isDark, lighten } from "khroma";
+import { darken, isDark, lighten, transparentize } from "khroma";
 import type { MermaidConfig } from "mermaid";
 import { siteConfig } from "../../compat/api.ts";
 import { getter, listGetter } from "../../compat/shapes.ts";
@@ -6,6 +6,7 @@ import type { VennDB } from "../../compat/types.ts";
 import { getMermaidCore } from "../../parsing/engine.ts";
 import type { StyleDirective } from "../../styling/types.ts";
 import { alphaOf, compositeOver, withOpacity } from "../colors.ts";
+import { isHandDrawn } from "../look.ts";
 import type { AddSurface, SurfaceContext } from "../theme.ts";
 import {
   across,
@@ -26,7 +27,10 @@ import {
 // in their area's group, so a region label sits under every group drawn after
 // its own. Positioned text draws over every group. Each text is measured on
 // every region its glyphs may reach; when venn.js may start from a random
-// layout, on every region it could reach.
+// layout, on every region it could reach. Under the handDrawn look a circle is
+// hatched in a pen Khroma makes 0.7 more transparent, whatever its
+// fill-opacity, inside an opaque outline, and a styled intersection is
+// cross-hatched in a pen 0.3 more transparent (SLOP-0051).
 
 // An outline narrower than this is a line under the text, not a backdrop.
 export const OUTLINE_BACKDROP = 4;
@@ -139,9 +143,10 @@ function circleLayers(area: VennArea, group: number, base: string, paint: Paint)
   const circle = paint.scene.circles.get(set) as Circle;
   const style = paint.styles.get(set) ?? {};
 
+  const pens = isHandDrawn(paint.ctx.appearance);
   const opacity = style["fill-opacity"] === undefined ? FILL_OPACITY : number(style["fill-opacity"], "fill-opacity");
   const fill: Layer = {
-    colour: withOpacity(base, Math.min(1, Math.max(0, opacity))),
+    colour: pens ? transparentize(base, 0.7) : withOpacity(base, Math.min(1, Math.max(0, opacity))),
     order: 2 * group,
     what: set,
     covers: inside(circle),
@@ -156,7 +161,7 @@ function circleLayers(area: VennArea, group: number, base: string, paint: Paint)
   return [
     fill,
     {
-      colour: withOpacity(colour(style.stroke || base, "stroke"), OUTLINE_OPACITY),
+      colour: withOpacity(colour(style.stroke || base, "stroke"), pens ? 1 : OUTLINE_OPACITY),
       order: 2 * group + 0.5,
       what: `the outline of ${set}`,
       covers: ring(circle.x, circle.y, circle.radius, width),
@@ -175,7 +180,7 @@ function intersectionLayers(area: VennArea, group: number, paint: Paint): Layer[
 
   return [
     {
-      colour: colour(fill, "fill"),
+      colour: isHandDrawn(paint.ctx.appearance) ? transparentize(colour(fill, "fill"), 0.3) : colour(fill, "fill"),
       order: 2 * group,
       what: keyOf(area.sets),
       covers: (x, y) => covers.every((test) => test(x, y)),
