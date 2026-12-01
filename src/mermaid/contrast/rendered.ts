@@ -189,8 +189,13 @@ function lanePen(node: RenderNode, ctx: PaintContext, own: Record<string, string
   return own.fill ?? slotFill(ctx.appearance, ctx.vars, node.colorIndex) ?? ctx.vars.clusterBkg;
 }
 
-// HTML labels inherit `color`; SVG text ignores it.
-const htmlLabels = (ctx: PaintContext): boolean => drawsHtml(ctx.config, "edge");
+// A swimlane draws each edge label as a Label Node, Mermaid 12.4.0's
+// labelRect shape, placed in a lane on the edge's route.
+const labelNodes = (ctx: PaintContext): boolean => ctx.type === "swimlane";
+
+// HTML labels inherit `color`; SVG text ignores it. A swimlane's Label Node
+// reads the node setting.
+const htmlLabels = (ctx: PaintContext): boolean => drawsHtml(ctx.config, labelNodes(ctx) ? "node" : "edge");
 
 function labelRole(node: RenderNode, ctx: PaintContext): LabelRole {
   if (!isContainer(node)) {
@@ -417,7 +422,8 @@ function stateStrip(
 }
 
 function nodeSurfaces(node: RenderNode, ctx: PaintContext, background: (id?: string) => string): TextSurface[] {
-  if (node.shape === "noteGroup" || (ctx.kind === "flowchart" && !drawsLabel(node.shape))) {
+  // The Default Lane has no title.
+  if (node.shape === "noteGroup" || node.id === DEFAULT_LANE || (ctx.kind === "flowchart" && !drawsLabel(node.shape))) {
     return [];
   }
 
@@ -553,6 +559,12 @@ function edgeBackground(ctx: PaintContext, backdrop: string): string {
     return htmlLabelBackground(ctx, backdrop);
   }
 
+  // A swimlane's Label Node sizes no box behind SVG text, so the text sits
+  // straight on its lane.
+  if (labelNodes(ctx)) {
+    return backdrop;
+  }
+
   // An SVG ER label's box keeps its fill's own alpha; the other families draw
   // it at half opacity.
   if (ctx.kind === "erDiagram") {
@@ -568,7 +580,7 @@ function edgeBackground(ctx: PaintContext, backdrop: string): string {
 // its text:not([class]):last-child rule fills an SVG label's text.
 function hostEdgeText(edge: Edge, ctx: PaintContext, host: HostColours): string {
   const html = htmlLabels(ctx);
-  const authored = authoredLabelColour(inlinedPropertiesOf(edgeStyles(edge), true).color, html, host);
+  const authored = authoredLabelColour(edgeLabelColour(edge, ctx), html, host);
 
   return authored ?? (ctx.type === "swimlane" || !html ? host.text : host.edge);
 }
@@ -586,9 +598,19 @@ function edgeText(edge: Edge, ctx: PaintContext): string {
     return ctx.vars.transitionLabelColor ?? ctx.vars.tertiaryTextColor;
   }
 
-  const own = inlinedPropertiesOf([...(edge.cssCompiledStyles ?? []), ...(edge.style ?? [])], true);
+  return edgeLabelColour(edge, ctx) ?? ctx.vars.textColor;
+}
 
-  return own.color ?? ctx.vars.textColor;
+// The colour an edge's styles give its label. A swimlane's Label Node takes
+// only the first of its edge's label styles, inlined as written.
+function edgeLabelColour(edge: Edge, ctx: PaintContext): string | undefined {
+  if (!labelNodes(ctx)) {
+    return inlinedPropertiesOf(edgeStyles(edge), true).color;
+  }
+
+  const [first] = (edge as { labelStyle?: string[] }).labelStyle ?? [];
+
+  return inlinedPropertiesOf(first ? [first] : [], false).color;
 }
 
 // A class relation's multiplicities sit beside its ends with no box of their
@@ -631,7 +653,9 @@ function edgeSurfaces(scene: Scene): TextSurface[] {
   return out;
 }
 
-function labelSurfaces(edge: Edge, index: number, { ctx, nodes, background }: Scene, line: number): TextSurface[] {
+function labelSurfaces(edge: Edge, index: number, scene: Scene, line: number): TextSurface[] {
+  const { ctx } = scene;
+
   if (!edge.label) {
     return [];
   }
@@ -641,7 +665,7 @@ function labelSurfaces(edge: Edge, index: number, { ctx, nodes, background }: Sc
   const { stroke, dim, whole } = strokeOf(edge, ctx);
   const through = (backdrop: string) => compositeOver(paint(stroke, dim * whole), backdrop);
   const boxes = new Set(
-    lineBackdrops(nodes, background, edge).flatMap((backdrop) => [
+    lineBackdrops(scene, edge).flatMap((backdrop) => [
       edgeBackground(ctx, backdrop),
       edgeBackground(ctx, through(backdrop)),
     ]),
@@ -698,7 +722,8 @@ function ancestors(nodes: Map<string, RenderNode>, id: string): string[] {
 
 // An edge crosses every container between each end and their closest shared
 // container, so each of those backdrops is a candidate behind the line.
-function lineBackdrops(nodes: Map<string, RenderNode>, background: (id?: string) => string, edge: Edge): string[] {
+function lineBackdrops(scene: Scene, edge: Edge): string[] {
+  const { ctx, nodes, background } = scene;
   const from = ancestors(nodes, edge.start ?? "");
   const to = ancestors(nodes, edge.end ?? "");
   const shared = from.find((id) => to.includes(id));
@@ -706,8 +731,50 @@ function lineBackdrops(nodes: Map<string, RenderNode>, background: (id?: string)
     ...from.slice(0, shared ? from.indexOf(shared) : from.length),
     ...to.slice(0, shared ? to.indexOf(shared) : to.length),
   ];
+  const enclosing =
+    shared || !labelNodes(ctx)
+      ? [background(shared)]
+      : laneRoute(scene, [[edge.start, ...from].at(-1), [edge.end, ...to].at(-1)]);
 
-  return [...new Set([...crossed.map((id) => background(id)), background(shared)])];
+  return [...new Set([...crossed.map((id) => background(id)), ...enclosing])];
+}
+
+// A swimlane stacks its lanes edge to edge across the whole diagram, so an
+// edge between two lanes runs through every lane between them. Mermaid orders
+// the lanes as declared, the reverse of its layout data, unless automatic
+// lane ordering lets any lane fall between.
+function laneRoute({ ctx, background }: Scene, ends: (string | undefined)[]): string[] {
+  const lanes = ctx.data.nodes
+    .filter((node) => node.isGroup && !node.parentId)
+    .map((node) => node.id)
+    .reverse();
+  const automatic = (ctx.config as { swimlane?: { automaticLaneOrdering?: boolean } }).swimlane?.automaticLaneOrdering;
+  const [first = 0, last = 0] = ends.map((id) => lanes.indexOf(id ?? "")).sort((a, b) => a - b);
+
+  if (first < 0) {
+    throw new Error("a swimlane edge joins a node outside every lane");
+  }
+
+  return (automatic ? lanes : lanes.slice(first, last + 1)).map((id) => background(id));
+}
+
+// Mermaid 12.4.0's swimlane layout gathers the nodes outside every lane into
+// a Default Lane, declared after the others, which takes the next palette
+// slot and so is drawn first.
+const DEFAULT_LANE = "__swimlane_default__";
+
+export function withDefaultLane(data: LayoutData): LayoutData {
+  const loose = new Set(data.nodes.filter((node) => !(node.isGroup || node.parentId)));
+
+  if (!loose.size) {
+    return data;
+  }
+
+  const slot = Math.max(-1, ...data.nodes.map((node) => (node as RenderNode).colorIndex ?? -1)) + 1;
+  const lane = { id: DEFAULT_LANE, label: "", isGroup: true, shape: "rect", padding: 20, colorIndex: slot } as Node;
+  const nodes = data.nodes.map((node) => (loose.has(node) ? { ...node, parentId: DEFAULT_LANE } : node));
+
+  return { ...data, nodes: nodes.some((node) => node.id === DEFAULT_LANE) ? nodes : [...nodes, lane] };
 }
 
 // Material's class marker rules name a .class marker that Mermaid does not
@@ -756,7 +823,9 @@ interface Scene {
   background: (id?: string) => string;
 }
 
-function edgeConnectors(edge: Edge, index: number, { ctx, nodes, background }: Scene): TextSurface[] {
+function edgeConnectors(edge: Edge, index: number, scene: Scene): TextSurface[] {
+  const { ctx, nodes, background } = scene;
+
   const { stroke, head, dim, whole } = strokeOf(edge, ctx);
 
   if (edge.thickness === "invisible" || HIDDEN.has(stroke.trim().toLowerCase())) {
@@ -774,7 +843,7 @@ function edgeConnectors(edge: Edge, index: number, { ctx, nodes, background }: S
   );
   const line = directive?.line ?? 1;
   const name = edgeName(nodes, edge);
-  const surfaces = lineBackdrops(nodes, background, edge).map((bg) => ({
+  const surfaces = lineBackdrops(scene, edge).map((bg) => ({
     name: `${name} line`,
     foreground: paint(stroke, dim * whole),
     background: bg,

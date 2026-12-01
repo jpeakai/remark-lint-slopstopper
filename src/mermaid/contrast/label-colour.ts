@@ -7,8 +7,9 @@ export type LabelRole = "node" | "container" | "lane" | "edge";
 // Mermaid 12.4.0 draws a label as HTML or as SVG text from a setting chosen
 // by its role. A node reads the root htmlLabels alone. A container and an
 // edge label read it through getEffectiveHtmlLabels, which falls back to the
-// deprecated flowchart.htmlLabels. A swimlane lane title reads only
-// flowchart.htmlLabels.
+// deprecated flowchart.htmlLabels, except a swimlane edge label, which
+// Mermaid draws as a Label Node and so reads the node setting. A swimlane
+// lane title reads only flowchart.htmlLabels.
 export function drawsHtml(config: MermaidConfig, role: LabelRole): boolean {
   if (role === "node") {
     return config.htmlLabels ?? true;
