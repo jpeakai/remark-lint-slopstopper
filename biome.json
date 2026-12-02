@@ -7,7 +7,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!.claude", "!!adrs"]
+    "includes": ["**", "!!.claude"]
   },
   "formatter": {
     "indentStyle": "space",

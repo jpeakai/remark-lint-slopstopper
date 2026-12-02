@@ -30,16 +30,7 @@ const assertions = [
 
 export default [
   {
-    ignores: [
-      "node_modules/**",
-      "dist/**",
-      "tmp/**",
-      "adrs/**",
-      "docs-site/**",
-      ".claude/**",
-      ".codex/**",
-      ".agents/**",
-    ],
+    ignores: ["node_modules/**", "dist/**", "tmp/**", "docs-site/**", ".claude/**", ".codex/**", ".agents/**"],
   },
   {
     files: ["index.ts", "src/**/*.ts", "examples/scripts/**/*.ts"],

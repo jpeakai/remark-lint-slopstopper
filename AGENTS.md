@@ -9,16 +9,17 @@ It is the declared dialect and it outranks any general convention.
 
 ```sh
 bun run check  # typecheck, lint, dead-code scan and tests
-make fix       # regenerate the ADR bundle
-make ci        # regenerate, then assert the tree is clean
+make adr-audit # audit the decision records with the adr skill
+make ci        # audit, then assert the tree is clean
 ```
 
 ## Decisions
 
-Accepted decisions live in [`adrs/`](adrs/), starting at [`adrs/index.md`](adrs/index.md).
+Accepted decisions live in [`docs/adrs/`](docs/adrs/), one markdown file per decision, starting at [`docs/adrs/README.md`](docs/adrs/README.md).
 Check existing decisions before raising an open question, and self-answer from a record where one applies.
-Record a new binding decision as a new `adrs/NNNN-slug.yml` in the same change that makes it, then run `make fix`.
-An accepted record is never rewritten; a later decision supersedes it through a typed relation.
+Record a new binding decision as a new `docs/adrs/NNNN-slug.md` from [`docs/adrs/TEMPLATE.md`](docs/adrs/TEMPLATE.md) in the same change that makes it.
+List it in the index, record each relation on both records, then run `make adr-audit`.
+An accepted record is never rewritten; a later decision supersedes it, and both records say so.
 
 ## Language
 
@@ -28,13 +29,8 @@ When a new domain term enters the code or the conversation, add it to the glossa
 
 ## Never
 
-- Never edit a generated file.
-  Everything in `adrs/` is generated except these sources:
-
-  - the `.yml` records
-  - `record.schema.json`
-  - `okf_render.py`
-  - `templates/`
+- Never rewrite the argument of an accepted decision record.
+  Only its Status and Relates to rows may change, when a later record supersedes or relates to it.
 
 ## More
 

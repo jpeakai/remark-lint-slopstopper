@@ -9,6 +9,6 @@ Shared document models keep source mapping and language work outside individual 
 | Canonical parsing, Surface Analysis, contrast and complexity | [Mermaid analysis](../src/mermaid/README.md) |
 | Domain terms used across these pages | [Glossary](../docs/GLOSSARY.md) |
 | Verified overview and detail recommendations | [Split planning](../src/mermaid/splitting/README.md) |
-| Accepted design constraints | [Decision Records](../adrs/index.md) |
+| Accepted design constraints | [Decision Records](../docs/adrs/README.md) |
 
 To extend the package, follow [Contributing](../docs/CONTRIBUTING.md).

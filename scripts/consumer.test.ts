@@ -21,7 +21,6 @@ const FORBIDDEN = [
   /^docs-site\//,
   /^docs\//,
   /^config\//,
-  /^adrs\//,
   /^scripts\//,
   /^\.github\//,
   /^node_modules\//,

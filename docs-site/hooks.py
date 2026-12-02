@@ -1,6 +1,6 @@
 """Expose canonical repository documents without maintaining a second copy.
 
-Files under docs/ and the decision records under adrs/ never become site pages;
+Files under docs/, including the decision records in docs/adrs/, never become site pages;
 links to them, and to any other unpublished repository file, open on GitHub.
 A repository link to a site page (docs-site/docs/X, or a diagram comparison
 folder under examples/diagrams/) becomes a local link on the site."""

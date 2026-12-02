@@ -1,4 +1,7 @@
-.PHONY: fix ci site site-serve site-assets
+.PHONY: adr-audit ci site site-serve site-assets
+
+# A recipe that fails leaves no half-written target behind, such as a partial download.
+.DELETE_ON_ERROR:
 
 # Keep tool caches inside the checkout, including when run from a fresh shell.
 export UV_CACHE_DIR := $(CURDIR)/node_modules/.cache/uv
@@ -7,19 +10,27 @@ export TMPDIR := $(CURDIR)/node_modules/.cache/tmp
 export BUN_INSTALL_CACHE_DIR := $(CURDIR)/node_modules/.cache/bun
 export npm_config_cache := $(CURDIR)/node_modules/.cache/npm
 
-RENDER := uv run --locked --only-group adr python adrs/okf_render.py
+# The adr skill's audit, fetched from the skill's repository at a pinned commit.
+ADR_SKILL_REF := 5ea8e62452a3232365f65f541dcc2495a0706b78
+ADR_SKILL_URL := https://raw.githubusercontent.com/jpeakai/skills/$(ADR_SKILL_REF)/skills/adr/scripts
+ADR_SKILL_DIR := node_modules/.cache/adr-skill/$(ADR_SKILL_REF)
+AUDIT := uv run --locked --only-group adr python $(ADR_SKILL_DIR)/adr_audit.py
 MKDOCS := uv run --locked --only-group docs mkdocs
 
-# Regenerate everything that is generated. Safe to run at any time.
-fix: | tooling-dirs
-	$(RENDER) adrs --schema adrs/record.schema.json
+$(ADR_SKILL_DIR)/%.py: | tooling-dirs
+	mkdir -p $(ADR_SKILL_DIR)
+	curl --fail --silent --show-error --location --output $@ $(ADR_SKILL_URL)/$*.py
 
-# Assert the tree is clean after a regenerate: a generated file that differs
-# means someone hand-edited it, or the source changed without regenerating.
-ci: fix
+# Audit the decision records: ids, structure, relations, supersession marked both
+# ways, edits to accepted records and the agent-file wiring. Fails on a red finding.
+adr-audit: $(ADR_SKILL_DIR)/adr_audit.py $(ADR_SKILL_DIR)/okf_render.py
+	$(AUDIT) .
+
+# Audit the decision records, then assert nothing is left uncommitted.
+ci: adr-audit
 	@test -z "$$(git status --porcelain)" || { \
 		git status --short; \
-		echo "ERROR: regenerate left the tree dirty - commit the generated files"; \
+		echo "ERROR: the tree is dirty - commit the changes"; \
 		exit 1; }
 
 .PHONY: tooling-dirs
