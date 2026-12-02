@@ -121,7 +121,7 @@ Mermaid 12 resolves it from the diagram's front matter, then the viewer's initia
 ## Audit Scope
 
 The diagram families and styling cases the contrast policies measure.
-Each case outside it, such as a mindmap or custom `themeCSS`, is always reported as unauditable with an out-of-scope reason; [SLOP-0048](../adrs/0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) records the list.
+Each case outside it, such as a mindmap or custom `themeCSS`, is always reported as unauditable with an out-of-scope reason; [SLOP-0048](adrs/0048-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) records the list.
 
 ## Complexity Preset
 
@@ -153,7 +153,7 @@ Each has a full identifier such as `prose/sentence-one-per-line` and one Rule De
 
 ## Decision Record
 
-One accepted decision in [`adrs/`](../adrs), authored as one markdown file named by its `SLOP-NNNN` id.
+One accepted decision in [`docs/adrs/`](adrs), authored as one markdown file named by its `SLOP-NNNN` id.
 It is never rewritten, and a later Decision Record supersedes it, with the relation recorded on both records.
 
 ## Default Lane
@@ -254,7 +254,7 @@ Under `redux-color` each slot has its own light fill, which outranks a viewer's 
 ## Pen
 
 The colour rough.js strokes a shape's hatching with under the `handDrawn` look, after the stylesheet rules that reach a rough.js path.
-The Surface Analysis measures text over a hatched shape against its Pen as a flat colour, never against the gaps between its lines; [SLOP-0051](../adrs/0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) records the model.
+The Surface Analysis measures text over a hatched shape against its Pen as a flat colour, never against the gaps between its lines; [SLOP-0051](adrs/0051-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) records the model.
 
 ## Portable Translation
 

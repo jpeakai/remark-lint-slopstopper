@@ -15,9 +15,9 @@ make ci        # audit, then assert the tree is clean
 
 ## Decisions
 
-Accepted decisions live in [`adrs/`](adrs/), one markdown file per decision, starting at [`adrs/README.md`](adrs/README.md).
+Accepted decisions live in [`docs/adrs/`](docs/adrs/), one markdown file per decision, starting at [`docs/adrs/README.md`](docs/adrs/README.md).
 Check existing decisions before raising an open question, and self-answer from a record where one applies.
-Record a new binding decision as a new `adrs/NNNN-slug.md` from [`adrs/TEMPLATE.md`](adrs/TEMPLATE.md) in the same change that makes it.
+Record a new binding decision as a new `docs/adrs/NNNN-slug.md` from [`docs/adrs/TEMPLATE.md`](docs/adrs/TEMPLATE.md) in the same change that makes it.
 List it in the index, record each relation on both records, then run `make adr-audit`.
 An accepted record is never rewritten; a later decision supersedes it, and both records say so.
 

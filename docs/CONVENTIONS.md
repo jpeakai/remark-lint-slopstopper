@@ -10,7 +10,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 - **Docs taxonomy:** `RULES.md` is the only root reference doc, and contributor and agent references live under `docs/`.
   Each subsystem under `src/` keeps a `README.md` architecture note, and topic files under `docs/` stay flat and kebab-case *(defaulted)*
 - **Glossary:** `docs/GLOSSARY.md`, one H2 per Title Case term in alphabetical order under one relationship diagram, new terms added in the same change
-- **ADR layout:** file-per-decision, with each record authored as `adrs/NNNN-slug.md` from `adrs/TEMPLATE.md` and listed in `adrs/README.md`
+- **ADR layout:** file-per-decision, with each record authored as `docs/adrs/NNNN-slug.md` from `docs/adrs/TEMPLATE.md` and listed in `docs/adrs/README.md`; the retired okf-yaml bundle stays in git history under `adrs/`
 - **Record ids:** prefixed `SLOP-`, written in each record's title as `SLOP-NNNN`
 - **Relations:** one Relates to row per record, with every relation recorded on both records
 - **Generated paths:** none
@@ -39,9 +39,9 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | `examples/scripts/` | Diagram repair runner and local skill selection | Contributors | The repair workflow changes |
 | `scripts/` | Package verification that runs against the packed archive | Contributors | Release verification changes |
 | `src/mermaid/fixtures/` | Aggregate regression inputs for whole-document analysis | Contributors | A tested contract changes |
-| `adrs/NNNN-slug.md` | Immutable accepted decisions, one per file | Both | A binding decision is made, or a later one relates to it |
-| `adrs/README.md` | Index of every record with its decision and status | Both | A record is added or its status changes |
-| `adrs/TEMPLATE.md` | The shape of a new record | Contributors | The record shape changes |
+| `docs/adrs/NNNN-slug.md` | Immutable accepted decisions, one per file | Both | A binding decision is made, or a later one relates to it |
+| `docs/adrs/README.md` | Index of every record with its decision and status | Both | A record is added or its status changes |
+| `docs/adrs/TEMPLATE.md` | The shape of a new record | Contributors | The record shape changes |
 | `docs/CONVENTIONS.md` | This dialect declaration | Both | A documentation convention changes |
 | `docs/documentation-site.md` | How to build, preview and edit the documentation site | Contributors | The documentation workflow changes |
 | `docs/cli.md` | Standalone CLI flags, inputs, output and exit codes | Consumers | The CLI contract changes |
@@ -67,7 +67,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 
 ## Pointers
 
-- ADR directory: `adrs/`
+- ADR directory: `docs/adrs/`
 - Docs site source: `docs-site/docs/`, with `README.md`, `RULES.md` and the subsystem READMEs included at build time by `docs-site/hooks.py`; `docs/` is never published
 - Project vocabulary for the prose policies: `CONCEPTS.md` in the working directory, per `CONTRIBUTING.md`
 

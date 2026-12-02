@@ -168,8 +168,8 @@ Update the [package architecture](ARCHITECTURE.md) for shared contract changes, 
 
 ## Record a decision
 
-Write each binding decision as a new `adrs/NNNN-slug.md` from [the record template](../adrs/TEMPLATE.md), with the next free number, in the same change that makes it.
-Add it to [the index](../adrs/README.md), and add each relation to the Relates to row of both records.
+Write each binding decision as a new `docs/adrs/NNNN-slug.md` from [the record template](adrs/TEMPLATE.md), with the next free number, in the same change that makes it.
+Add it to [the index](adrs/README.md), and add each relation to the Relates to row of both records.
 A change of mind is a new record that supersedes the old one; only the old record's Status and Relates to rows change.
 Run `make adr-audit`, which fetches the adr skill's audit at a pinned commit and fails on any red finding.
 
