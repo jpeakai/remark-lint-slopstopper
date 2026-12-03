@@ -30,7 +30,7 @@ import {
 // layout, on every region it could reach. Under the handDrawn look a circle is
 // hatched in a pen Khroma makes 0.7 more transparent, whatever its
 // fill-opacity, inside an opaque outline, and a styled intersection is
-// cross-hatched in a pen 0.3 more transparent (SLOP-0051).
+// cross-hatched in a pen 0.3 more transparent (SLOP-0047).
 
 // An outline narrower than this is a line under the text, not a backdrop.
 export const OUTLINE_BACKDROP = 4;

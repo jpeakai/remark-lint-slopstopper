@@ -5,7 +5,7 @@
 | **Status** | Accepted, YYYY-MM-DD |
 | **Summary** | <one sentence a reader can act on without opening the record> |
 | **Tags** | <comma-separated topics> |
-| **Relates to** | <Extends / Depends on / Tests / See also / Supersedes [SLOP-NNNN](NNNN-slug.md) (a one-clause note), joined by `<br>`, with Supersedes last, or `-`> |
+| **Relates to** | <Extends / Depends on / Tests / See also / Supersedes [SLOP-NNNN](../AREA/NNNN-slug.md) (a one-clause note), joined by `<br>`, with Supersedes last, or `-`> |
 | **Enforced in** | <the surfaces that carry the decision, joined by `<br>`> |
 
 ## Decision

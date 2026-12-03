@@ -8,7 +8,7 @@ import { GITHUB_CANVAS } from "./theme.ts";
 import type { Viewer } from "./viewer.ts";
 
 // The handDrawn look, measured as the flat colour of each scribble's pen
-// (SLOP-0051). examples/scripts/browser/viewer.test.ts checks every family
+// (SLOP-0047). examples/scripts/browser/viewer.test.ts checks every family
 // against Chromium's paint on both viewers; these pin the rules it found.
 
 const GITHUB: Viewer = { name: "github", canvas: GITHUB_CANVAS };

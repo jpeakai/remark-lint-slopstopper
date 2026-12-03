@@ -148,7 +148,7 @@ test("railroad terminal colors use normalized official IR", async () => {
   assert(found.some((d) => d.message.startsWith("x:") && d.message.includes("1.00:1")));
 });
 
-// The audit scope recorded in SLOP-0048: these families are reported on
+// The audit scope recorded in SLOP-0044: these families are reported on
 // every viewer, never audited.
 test("out-of-scope families are reported, never audited", async () => {
   for (const [family, source] of [

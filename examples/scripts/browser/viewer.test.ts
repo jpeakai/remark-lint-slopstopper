@@ -280,7 +280,7 @@ const TRANSLUCENT: Record<string, string> = {
     'venn-beta\nset Mobile: 70\nset Web: 65\nunion Mobile,Web: 25\ntext Mobile "app only"\ntext Mobile,Web "both"\nstyle Mobile fill:#1e3a8a, fill-opacity:0.8, color:#ffffff\nstyle Mobile,Web fill:#7c2d12cc, color:#ffffff\nstyle both color:#fef3c7',
 };
 
-// Flowchart shapes under fills at 80% opacity, in both looks (SLOP-0052).
+// Flowchart shapes under fills at 80% opacity, in both looks (SLOP-0048).
 // Shapes drawn in several paths whose label sits on one layer share a fill;
 // the double circle, which fills two, has its own. Captions off the fill and
 // shapes that draw no label sit in a translucent container under a fill of
@@ -765,7 +765,7 @@ function edgeLabelFixtures(): Record<string, string> {
 
 const kindOf = (name: string) => name.split(" ")[0] ?? name;
 
-// Out of scope (SLOP-0048): the analysis reports these families as
+// Out of scope (SLOP-0044): the analysis reports these families as
 // unauditable on every viewer, so they are not compared with the browser.
 // Material leaves wardley and cynefin unstyled, which its own test still checks.
 const outOfScope = (kind: string) => ({
@@ -796,7 +796,7 @@ function inLook(source: string, look: string): string {
 }
 
 // Every in-scope family fixture, and every translucent one that sets no look
-// of its own, drawn in the handDrawn look (SLOP-0051), named after its
+// of its own, drawn in the handDrawn look (SLOP-0047), named after its
 // fixture. A translucent entity shows the solid copy of itself that a
 // handDrawn entity is drawn over. Text over three stacked translucent pens,
 // as the Venn fixture's positioned text over its styled intersection is,
@@ -1404,7 +1404,7 @@ function pairsOf(
 // lines stroked in the pen's colour, emitted before the shape's outline in the
 // same group. Rough.js paths carry no class, which tells them from Mermaid's
 // own, and draw every line as a curve. The model measures text over the flat
-// colour of each pen (SLOP-0051), composited over what lies behind its shape.
+// colour of each pen (SLOP-0047), composited over what lies behind its shape.
 //
 // The pen shots hide everything but the pens. The lines shot strokes each pen
 // in an opaque mark colour of its own, so a pixel showing a pen's mark is

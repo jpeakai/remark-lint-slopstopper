@@ -216,7 +216,7 @@ type SurfaceRun = {
 };
 
 // Families this project does not audit; they are reported, never passed.
-// The audit scope and each family's reason are recorded in SLOP-0048.
+// The audit scope and each family's reason are recorded in SLOP-0044.
 const OUT_OF_SCOPE: ReadonlySet<string> = new Set([
   "gitGraph",
   "wardley",
@@ -234,7 +234,7 @@ function rejectOutOfScope(kind: string): void {
 
 // An authored theme must be one the engine defines, and so must every mode's
 // resolved theme. Every look is modelled: the handDrawn look's scribbles are
-// measured as the flat colour of their pen (SLOP-0051).
+// measured as the flat colour of their pen (SLOP-0047).
 function rejectUnmodelledAppearance(
   mermaid: MermaidCore,
   config: MermaidConfig,

@@ -165,7 +165,7 @@ export function cast(fill: string, backdrop: string, shadow: Shadow | undefined)
 
 // The handDrawn look fills a shape with rough.js hatching: lines stroked in a
 // pen, with gaps between them that show what lies behind. Text is measured
-// over the flat colour of that pen (SLOP-0051), the colour the hatch strokes
+// over the flat colour of that pen (SLOP-0047), the colour the hatch strokes
 // are painted. Rough.js draws plain paths where a classic shape may draw a
 // rect, and a handDrawn node is a rough-node rather than a node, so the
 // stylesheet rules that select .node or a rect, Material's among them, never

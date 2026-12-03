@@ -84,7 +84,7 @@ export interface WorkGraph {
   stubs: Set<string>;
 
   // The size the complexity rules measured the diagram at, rows aside, which
-  // the plan's flagged text reports (SLOP-0035).
+  // the plan's flagged text reports (SLOP-0033).
   measured: Measured;
 }
 
