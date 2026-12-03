@@ -3,3 +3,7 @@ coverage = true
 coverageThreshold = { lines = 0.9, functions = 0.9 }
 coverageSkipTestFiles = true
 coveragePathIgnorePatterns = ["tmp/**"]
+
+[install]
+# Hoist workspace packages into the root node_modules, as CI reads them there.
+linker = "hoisted"

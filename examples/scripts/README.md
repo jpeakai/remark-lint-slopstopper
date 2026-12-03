@@ -1,5 +1,9 @@
 # Run diagram repairs and verify renders
 
+This folder is a workspace subproject with its own `package.json`, type check and lint config.
+Its commands run from the repo root through the root scripts below, and `bun run check` at the root runs its `check`.
+To check the harness alone, run `bun run --cwd examples/scripts check` from the root.
+
 The runner resets the selected `diagram-fixed.md` files, then starts one Codex process with the [repair prompt](../fix-prompt.md).
 It requires Node 24 or newer, Bun and the Codex CLI.
 

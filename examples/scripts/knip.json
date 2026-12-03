@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["*-examples.ts", "*.test.ts", "browser/*.test.ts"],
+  "project": ["**/*.ts"],
+  "ignoreBinaries": ["codex"],
+  "ignoreExportsUsedInFile": true
+}

@@ -21,6 +21,9 @@
   "homepage": "https://jpeakai.github.io/remark-lint-slopstopper/",
   "bugs": "https://github.com/jpeakai/remark-lint-slopstopper/issues",
   "packageManager": "bun@1.3.12",
+  "workspaces": [
+    "examples/scripts"
+  ],
   "publishConfig": {
     "access": "public"
   },
@@ -61,26 +64,26 @@
     "node": ">=24"
   },
   "scripts": {
-    "fix:examples": "bun run examples/scripts/prompt-to-fix.ts",
-    "render:examples": "node examples/scripts/render-examples.ts",
-    "accept:examples": "node examples/scripts/accept-examples.ts",
-    "validate:examples": "node examples/scripts/validate-examples.ts",
+    "fix:examples": "bun run --cwd examples/scripts fix",
+    "render:examples": "bun run --cwd examples/scripts render",
+    "accept:examples": "bun run --cwd examples/scripts accept",
+    "validate:examples": "bun run --cwd examples/scripts validate",
     "build": "bun build src/cli/main.ts --outfile dist/cli.js --target=node --packages=external && bun build index.ts src/remark/plugin.ts src/document/context.ts src/document/language-view.ts --root . --outdir dist --splitting --target=node --format=esm --packages=external && tsc --project config/tsconfig.build.json",
     "prepublishOnly": "bun run check && bun run test:consumer",
     "prepack": "bun run build",
     "test": "bun test ./src",
     "test:node": "node --test \"src/**/*.test.ts\"",
-    "test:examples": "node --test examples/scripts/*.test.ts",
+    "test:examples": "bun run --cwd examples/scripts test",
     "test:site": "node --test docs-site/browser.test.mjs",
-    "test:render": "node --test examples/scripts/browser/*.test.ts",
+    "test:render": "bun run --cwd examples/scripts test:render",
     "test:consumer": "node --test scripts/consumer.test.ts",
     "typecheck": "tsc --project config/tsconfig.json",
     "format": "biome check --write --unsafe --only=style/useBlockStatements index.ts src && bun run format:spacing && biome format --write .",
-    "format:spacing": "eslint --fix index.ts src examples/scripts --max-warnings 0",
+    "format:spacing": "eslint --fix index.ts src --max-warnings 0",
     "lint": "biome check --error-on-warnings . && bun run lint:spacing",
-    "lint:spacing": "eslint index.ts src examples/scripts --max-warnings 0",
+    "lint:spacing": "eslint index.ts src --max-warnings 0",
     "lint:dead-code": "knip --config config/knip.json && knip --config config/knip.json --production --strict",
-    "check": "bun run typecheck && bun run build && bun run lint && bun run lint:dead-code && bun run test && bun run test:examples && bun run validate:examples"
+    "check": "bun run typecheck && bun run build && bun run lint && bun run lint:dead-code && bun run test && bun run --cwd examples/scripts check"
   },
   "dependencies": {
     "@mermaid-js/parser": "2.0.1",
