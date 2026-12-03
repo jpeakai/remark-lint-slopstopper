@@ -2,25 +2,40 @@
 
 Family detector: `er`.
 
-## Relationships
+The checkout ledger stores sixteen entities in five groups.
+Each group keeps its color in every view:
+
+- **Customer**, in blue, holds customers and their addresses.
+- **Cart and stock**, in amber, holds the products a buyer puts in a cart and the stock reserved for them.
+- **Order**, in cyan, holds orders, order lines and audit events.
+- **Payment**, in pink, holds payments, payment attempts and refunds.
+- **Fulfilment and returns**, in orange, holds shipments, shipment items and returns.
+
+The overview names every entity and every relationship with its cardinality.
+Each detail view below then lists one group's entities with all their attribute rows.
+An entity from another group appears there as a Name Stub, drawn with its name only.
+
+## Overview of every entity and relationship
 
 ```mermaid
 ---
 config:
   theme: base
-  look: classic
-  htmlLabels: false
   themeVariables:
-    mainBkg: "#f1ecfa"
-    textColor: "#1c1a20"
-    nodeTextColor: "#1c1a20"
-    rowOdd: "#faf8f9"
-    rowEven: "#f1ecfa"
-    edgeLabelBackground: "#faf8f9"
-    lineColor: "#727272"
+    background: '#ffffff'
+    primaryColor: '#ffffff'
+    mainBkg: '#ffffff'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    tertiaryColor: '#ffffff'
+    edgeLabelBackground: '#ffffff'
+    rowOdd: '#ffffff'
+    rowEven: '#f4f4f4'
 ---
 erDiagram
-  direction LR
   CUSTOMER ||--o{ ADDRESS : has
   CUSTOMER ||--o{ CART : opens
   CART ||--|{ CART_LINE : contains
@@ -41,47 +56,45 @@ erDiagram
   ORDER_LINE ||--o{ RETURN : returned
   RETURN ||--o| REFUND : settles
   ORDER ||--o{ AUDIT_EVENT : audits
-  classDef basket fill:#f1ecfa,stroke:#7d68a4,stroke-width:2px,color:#1c1a20
-  class CUSTOMER,ADDRESS,CART,CART_LINE basket
-  classDef stock fill:#f7ede2,stroke:#946c2d,stroke-width:2px,color:#1c1a20
-  class PRODUCT,INVENTORY,RESERVATION stock
-  classDef orders fill:#e0f2f6,stroke:#148396,stroke-width:2px,color:#1c1a20
-  class ORDER,ORDER_LINE,AUDIT_EVENT orders
-  classDef payments fill:#f9eaf2,stroke:#9e5c7c,stroke-width:2px,color:#1c1a20
-  class PAYMENT,PAYMENT_ATTEMPT,REFUND payments
-  classDef fulfilment fill:#eef1e5,stroke:#647f42,stroke-width:2px,color:#1c1a20
+  classDef customer fill:#f4f6ff,stroke:#5d6183,stroke-width:2px,color:#1a1818
+  classDef cart fill:#fff5d6,stroke:#7b6100,stroke-width:2px,color:#1a1818
+  classDef order fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
+  classDef payment fill:#fff1ff,stroke:#874c7e,stroke-width:2px,color:#1a1818
+  classDef fulfilment fill:#fff4ed,stroke:#825a3c,stroke-width:2px,color:#1a1818
+  class CUSTOMER,ADDRESS customer
+  class CART,CART_LINE,PRODUCT,INVENTORY,RESERVATION cart
+  class ORDER,ORDER_LINE,AUDIT_EVENT order
+  class PAYMENT,PAYMENT_ATTEMPT,REFUND payment
   class SHIPMENT,SHIPMENT_ITEM,RETURN fulfilment
 ```
 
-## Customers, carts and stock
+## Customer detail
+
+A customer has addresses, and both feed the order group.
 
 ```mermaid
 ---
 config:
   theme: base
-  look: classic
-  htmlLabels: false
   themeVariables:
-    mainBkg: "#f1ecfa"
-    textColor: "#1c1a20"
-    nodeTextColor: "#1c1a20"
-    rowOdd: "#faf8f9"
-    rowEven: "#f1ecfa"
-    edgeLabelBackground: "#faf8f9"
-    lineColor: "#727272"
+    background: '#ffffff'
+    primaryColor: '#ffffff'
+    mainBkg: '#ffffff'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    tertiaryColor: '#ffffff'
+    edgeLabelBackground: '#ffffff'
+    rowOdd: '#ffffff'
+    rowEven: '#f4f6ff'
 ---
 erDiagram
-  direction LR
   CUSTOMER ||--o{ ADDRESS : has
   CUSTOMER ||--o{ CART : opens
-  CART ||--|{ CART_LINE : contains
-  PRODUCT ||--o{ CART_LINE : selected
-  PRODUCT ||--o{ INVENTORY : stocked
-  CART_LINE ||--o{ RESERVATION : holds
-  INVENTORY ||--o{ RESERVATION : allocates
   CUSTOMER ||--o{ ORDER : places
   ADDRESS ||--o{ ORDER : ships_to
-  PRODUCT ||--o{ ORDER_LINE : identifies
   CUSTOMER {
     string customer_id PK
     string email UK
@@ -106,6 +119,44 @@ erDiagram
     boolean default_shipping
     datetime verified_at
   }
+  classDef customer fill:#f4f6ff,stroke:#5d6183,stroke-width:2px,color:#1a1818
+  classDef cart fill:#fff5d6,stroke:#7b6100,stroke-width:2px,color:#1a1818
+  classDef order fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
+  class CUSTOMER,ADDRESS customer
+  class CART cart
+  class ORDER order
+```
+
+## Cart and stock detail
+
+A cart holds lines for products, and each line reserves stock from an inventory record.
+
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    background: '#ffffff'
+    primaryColor: '#ffffff'
+    mainBkg: '#ffffff'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    tertiaryColor: '#ffffff'
+    edgeLabelBackground: '#ffffff'
+    rowOdd: '#ffffff'
+    rowEven: '#fff5d6'
+---
+erDiagram
+  CUSTOMER ||--o{ CART : opens
+  CART ||--|{ CART_LINE : contains
+  PRODUCT ||--o{ CART_LINE : selected
+  PRODUCT ||--o{ INVENTORY : stocked
+  CART_LINE ||--o{ RESERVATION : holds
+  INVENTORY ||--o{ RESERVATION : allocates
+  PRODUCT ||--o{ ORDER_LINE : identifies
   CART {
     string cart_id PK
     string customer_id FK
@@ -166,44 +217,45 @@ erDiagram
     datetime released_at
     string status
   }
-  classDef basket fill:#f1ecfa,stroke:#7d68a4,stroke-width:2px,color:#1c1a20
-  class CUSTOMER,ADDRESS,CART,CART_LINE basket
-  classDef stock fill:#f7ede2,stroke:#946c2d,stroke-width:2px,color:#1c1a20
-  class PRODUCT,INVENTORY,RESERVATION stock
-  classDef orders fill:#e0f2f6,stroke:#148396,stroke-width:2px,color:#1c1a20
-  class ORDER,ORDER_LINE orders
+  classDef customer fill:#f4f6ff,stroke:#5d6183,stroke-width:2px,color:#1a1818
+  classDef cart fill:#fff5d6,stroke:#7b6100,stroke-width:2px,color:#1a1818
+  classDef order fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
+  class CUSTOMER customer
+  class CART,CART_LINE,PRODUCT,INVENTORY,RESERVATION cart
+  class ORDER_LINE order
 ```
 
-## Orders and payments
+## Order detail
+
+An order contains its lines and audit events, and links out to every other group.
 
 ```mermaid
 ---
 config:
   theme: base
-  look: classic
-  htmlLabels: false
   themeVariables:
-    mainBkg: "#f1ecfa"
-    textColor: "#1c1a20"
-    nodeTextColor: "#1c1a20"
-    rowOdd: "#faf8f9"
-    rowEven: "#f1ecfa"
-    edgeLabelBackground: "#faf8f9"
-    lineColor: "#727272"
+    background: '#ffffff'
+    primaryColor: '#ffffff'
+    mainBkg: '#ffffff'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    tertiaryColor: '#ffffff'
+    edgeLabelBackground: '#ffffff'
+    rowOdd: '#ffffff'
+    rowEven: '#e8f9ff'
 ---
 erDiagram
-  direction LR
   CUSTOMER ||--o{ ORDER : places
   ADDRESS ||--o{ ORDER : ships_to
   ORDER ||--|{ ORDER_LINE : contains
   PRODUCT ||--o{ ORDER_LINE : identifies
   ORDER ||--o{ PAYMENT : records
-  PAYMENT ||--|{ PAYMENT_ATTEMPT : attempts
-  PAYMENT ||--o{ REFUND : refunds
   ORDER ||--o{ SHIPMENT : dispatches
   ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
   ORDER_LINE ||--o{ RETURN : returned
-  RETURN ||--o| REFUND : settles
   ORDER ||--o{ AUDIT_EVENT : audits
   ORDER {
     string order_id PK
@@ -229,6 +281,57 @@ erDiagram
     datetime promised_at
     datetime fulfilled_at
   }
+  AUDIT_EVENT {
+    string audit_event_id PK
+    string order_id FK
+    string actor_id
+    string action
+    string correlation_id
+    string source_system
+    string previous_status
+    string next_status
+    datetime occurred_at
+    datetime recorded_at
+  }
+  classDef customer fill:#f4f6ff,stroke:#5d6183,stroke-width:2px,color:#1a1818
+  classDef cart fill:#fff5d6,stroke:#7b6100,stroke-width:2px,color:#1a1818
+  classDef order fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
+  classDef payment fill:#fff1ff,stroke:#874c7e,stroke-width:2px,color:#1a1818
+  classDef fulfilment fill:#fff4ed,stroke:#825a3c,stroke-width:2px,color:#1a1818
+  class CUSTOMER,ADDRESS customer
+  class PRODUCT cart
+  class ORDER,ORDER_LINE,AUDIT_EVENT order
+  class PAYMENT payment
+  class SHIPMENT,SHIPMENT_ITEM,RETURN fulfilment
+```
+
+## Payment detail
+
+A payment records its provider attempts and any refunds, which a return can settle.
+
+```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    background: '#ffffff'
+    primaryColor: '#ffffff'
+    mainBkg: '#ffffff'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    tertiaryColor: '#ffffff'
+    edgeLabelBackground: '#ffffff'
+    rowOdd: '#ffffff'
+    rowEven: '#fff1ff'
+---
+erDiagram
+  ORDER ||--o{ PAYMENT : records
+  PAYMENT ||--|{ PAYMENT_ATTEMPT : attempts
+  PAYMENT ||--o{ REFUND : refunds
+  RETURN ||--o| REFUND : settles
   PAYMENT {
     string payment_id PK
     string order_id FK
@@ -265,43 +368,42 @@ erDiagram
     datetime requested_at
     datetime completed_at
   }
-  classDef basket fill:#f1ecfa,stroke:#7d68a4,stroke-width:2px,color:#1c1a20
-  class CUSTOMER,ADDRESS basket
-  classDef stock fill:#f7ede2,stroke:#946c2d,stroke-width:2px,color:#1c1a20
-  class PRODUCT stock
-  classDef orders fill:#e0f2f6,stroke:#148396,stroke-width:2px,color:#1c1a20
-  class ORDER,ORDER_LINE,AUDIT_EVENT orders
-  classDef payments fill:#f9eaf2,stroke:#9e5c7c,stroke-width:2px,color:#1c1a20
-  class PAYMENT,PAYMENT_ATTEMPT,REFUND payments
-  classDef fulfilment fill:#eef1e5,stroke:#647f42,stroke-width:2px,color:#1c1a20
-  class SHIPMENT,SHIPMENT_ITEM,RETURN fulfilment
+  classDef order fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
+  classDef payment fill:#fff1ff,stroke:#874c7e,stroke-width:2px,color:#1a1818
+  classDef fulfilment fill:#fff4ed,stroke:#825a3c,stroke-width:2px,color:#1a1818
+  class ORDER order
+  class PAYMENT,PAYMENT_ATTEMPT,REFUND payment
+  class RETURN fulfilment
 ```
 
-## Fulfilment, returns and audit
+## Fulfilment and returns detail
+
+A shipment carries items for order lines, and a returned order line can settle a refund.
 
 ```mermaid
 ---
 config:
   theme: base
-  look: classic
-  htmlLabels: false
   themeVariables:
-    mainBkg: "#f1ecfa"
-    textColor: "#1c1a20"
-    nodeTextColor: "#1c1a20"
-    rowOdd: "#faf8f9"
-    rowEven: "#f1ecfa"
-    edgeLabelBackground: "#faf8f9"
-    lineColor: "#727272"
+    background: '#ffffff'
+    primaryColor: '#ffffff'
+    mainBkg: '#ffffff'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    tertiaryColor: '#ffffff'
+    edgeLabelBackground: '#ffffff'
+    rowOdd: '#ffffff'
+    rowEven: '#fff4ed'
 ---
 erDiagram
-  direction LR
   ORDER ||--o{ SHIPMENT : dispatches
   SHIPMENT ||--|{ SHIPMENT_ITEM : contains
   ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
   ORDER_LINE ||--o{ RETURN : returned
   RETURN ||--o| REFUND : settles
-  ORDER ||--o{ AUDIT_EVENT : audits
   SHIPMENT {
     string shipment_id PK
     string order_id FK
@@ -338,22 +440,10 @@ erDiagram
     datetime received_at
     datetime inspected_at
   }
-  AUDIT_EVENT {
-    string audit_event_id PK
-    string order_id FK
-    string actor_id
-    string action
-    string correlation_id
-    string source_system
-    string previous_status
-    string next_status
-    datetime occurred_at
-    datetime recorded_at
-  }
-  classDef orders fill:#e0f2f6,stroke:#148396,stroke-width:2px,color:#1c1a20
-  class ORDER,ORDER_LINE,AUDIT_EVENT orders
-  classDef payments fill:#f9eaf2,stroke:#9e5c7c,stroke-width:2px,color:#1c1a20
-  class REFUND payments
-  classDef fulfilment fill:#eef1e5,stroke:#647f42,stroke-width:2px,color:#1c1a20
+  classDef order fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
+  classDef payment fill:#fff1ff,stroke:#874c7e,stroke-width:2px,color:#1a1818
+  classDef fulfilment fill:#fff4ed,stroke:#825a3c,stroke-width:2px,color:#1a1818
+  class ORDER,ORDER_LINE order
   class SHIPMENT,SHIPMENT_ITEM,RETURN fulfilment
+  class REFUND payment
 ```
