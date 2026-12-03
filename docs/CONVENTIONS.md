@@ -14,7 +14,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 - **Record ids:** prefixed `SLOP-`, written in each record's title as `SLOP-NNNN`
 - **Relations:** one Relates to row per record, with every relation recorded on both records
 - **Generated paths:** none
-- **Decision gate:** `make adr-audit` runs the adr skill's audit, and `make ci` runs it then asserts the tree is clean
+- **Decision gate:** none in the repo; `make ci` only asserts the tree is clean
 - **Agent files:** `AGENTS.md` at root is canonical, and `CLAUDE.md` beside it holds only `@AGENTS.md`; no nested agent files
 - **Ticketing:** GitHub Issues, per `docs/TICKETING.md`
 - **Changelog:** `CHANGELOG.md` at root, Keep a Changelog with SemVer, and its section for a version is that release's notes

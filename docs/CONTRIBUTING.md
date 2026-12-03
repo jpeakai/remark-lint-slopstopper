@@ -171,7 +171,6 @@ Update the [package architecture](ARCHITECTURE.md) for shared contract changes, 
 Write each binding decision as a new `docs/adrs/AREA/NNNN-slug.md` from [the record template](adrs/TEMPLATE.md), under the area it governs (`dev`, `prose`, `mermaid` or `api`) with the next free number, in the same change that makes it.
 Add it to [the index](adrs/README.md), and add each relation to the Relates to row of both records.
 A change of mind is a new record that supersedes the old one; only the old record's Status and Relates to rows change, and it moves to `docs/adrs/superseded/`.
-Run `make adr-audit`, which fetches the adr skill's audit at a pinned commit and fails on any red finding.
 
 ## Release a version
 

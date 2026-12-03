@@ -47,4 +47,3 @@ a script, gate or derived view comes to read the records as data, in which case 
 ### Cons
 
 - The rebase renumbered every record, so an id quoted before 2026-12-03 may name a different decision; git history maps the old ids to the new.
-- The adr skill's audit reads records only directly inside docs/adrs/, so it does not check the area directories.

@@ -60,7 +60,7 @@ A manual deploy runs every browser check before it deploys.
 | Landing page, guides, examples and API summaries | `docs-site/docs/` |
 | Rule details | `RULES.md` |
 | Mermaid subsystem contracts | The relevant `src/**/README.md` |
-| Accepted decisions | A new `docs/adrs/AREA/NNNN-slug.md` from `docs/adrs/TEMPLATE.md`, then `make adr-audit` |
+| Accepted decisions | A new `docs/adrs/AREA/NNNN-slug.md` from `docs/adrs/TEMPLATE.md` |
 | Navigation and Markdown extensions | `docs-site/mkdocs.yml` |
 | Theme colours and layout | `docs-site/docs/assets/site.css` |
 | Logo, favicon and wordmark | `docs-site/docs/assets/logo.svg`, plus `logo-wordmark.svg` for dark and `logo-wordmark-light.svg` for light backgrounds |

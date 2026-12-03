@@ -9,8 +9,7 @@ It is the declared dialect and it outranks any general convention.
 
 ```sh
 bun run check  # typecheck, lint, dead-code scan and tests
-make adr-audit # audit the decision records with the adr skill
-make ci        # audit, then assert the tree is clean
+make ci        # assert the tree is clean
 ```
 
 ## Decisions
@@ -18,7 +17,7 @@ make ci        # audit, then assert the tree is clean
 Accepted decisions live in [`docs/adrs/`](docs/adrs/), one markdown file per decision, starting at [`docs/adrs/README.md`](docs/adrs/README.md).
 Check existing decisions before raising an open question, and self-answer from a record where one applies.
 Record a new binding decision as a new `docs/adrs/AREA/NNNN-slug.md` from [`docs/adrs/TEMPLATE.md`](docs/adrs/TEMPLATE.md) in the same change that makes it.
-List it in the index, record each relation on both records, then run `make adr-audit`.
+List it in the index, record each relation on both records.
 An accepted record is never rewritten; a later decision supersedes it, both records say so, and the superseded record moves to `docs/adrs/superseded/`.
 
 ## Language
