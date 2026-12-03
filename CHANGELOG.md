@@ -7,6 +7,8 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-03
+
 ### Breaking
 
 - The Mermaid contrast and complexity policies target Mermaid 12.4.0 and no longer support Mermaid 11.
