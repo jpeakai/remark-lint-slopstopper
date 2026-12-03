@@ -137,8 +137,8 @@ export const labelChoices = (
   const whole = [naming.family, naming.lane].flatMap((b) => (b ? [{ base: b, n: g.members.length }] : []));
 
   // A run a range or a whole family or lane names reads as that run, so a
-  // group of three takes a list label only when none applies (SLOP-0035).
-  // A group of leaves takes its list first, since it names every member (SLOP-0035).
+  // group of three takes a list label only when none applies (SLOP-0033).
+  // A group of leaves takes its list first, since it names every member (SLOP-0033).
   const run = g.members.length > 2 && (range !== null || whole.length > 0) && naming.fanList !== true;
 
   return [
@@ -158,8 +158,8 @@ export const labelChoices = (
 // its members in the order given, the other's label in place of the count
 // (text.ts pairLabel). None for any other group or a markdown member.
 // A group of three takes the list label the same way, the other two in
-// natural order (text.ts listedOthers, SLOP-0035), and a group of leaves
-// within FAN_LISTED however many it holds (SLOP-0035).
+// natural order (text.ts listedOthers, SLOP-0033), and a group of leaves
+// within FAN_LISTED however many it holds (SLOP-0033).
 const pairChoices = (work: WorkGraph, g: Group, order: readonly string[], limits = LISTED): LabelParts[] => {
   const [named] = order;
   const nodes = g.members.map((m) => work.nodes.get(m));
@@ -183,7 +183,7 @@ const pairChoices = (work: WorkGraph, g: Group, order: readonly string[], limits
 // reaches, else its one member no edge reaches; and the member every edge to
 // outside the group leaves, else its one member no edge leaves. Null for
 // fewer than three members, a group folding a region, or when either is not
-// one member, or both are one (SLOP-0035).
+// one member, or both are one (SLOP-0033).
 export const spanOf = (
   work: WorkGraph,
   g: Pick<Group, "members" | "regions">,

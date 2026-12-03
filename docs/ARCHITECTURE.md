@@ -157,7 +157,7 @@ Both contrast policies share one Surface Analysis per fence, built by [`analyzeS
 It renders nothing; it resolves what Mermaid would paint in each viewer mode from official parser models.
 The Viewer Profile in [`viewer.ts`](../src/mermaid/contrast/viewer.ts) chooses each mode's theme and canvas, and for Material for MkDocs the host colours.
 [`theme.ts`](../src/mermaid/contrast/theme.ts) accepts any theme the pinned engine defines, per SLOP-0044.
-[`label-colour.ts`](../src/mermaid/contrast/label-colour.ts) applies the Label Colour Precedence, per SLOP-0053.
+[`label-colour.ts`](../src/mermaid/contrast/label-colour.ts) applies the Label Colour Precedence, per SLOP-0049.
 Theme resolution restores Mermaid's configuration whether it succeeds or fails.
 
 A Split Plan is a verified recommendation, not an edit.

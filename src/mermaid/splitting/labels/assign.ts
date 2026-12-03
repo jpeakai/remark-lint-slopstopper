@@ -36,9 +36,9 @@ const optionsOf = (choices: LabelParts[], id: string, shared: boolean): Array<La
 
 // Groups of two or three members folded alike, by tier and reason, take pair
 // or list labels only when every one of them can, so groups folded alike read
-// alike (SLOP-0033, SLOP-0035): the choice is dropped from all of them, and from
+// alike (SLOP-0031, SLOP-0033): the choice is dropped from all of them, and from
 // a larger group of leaves folded alike that could list its members
-// (SLOP-0035), otherwise.
+// (SLOP-0033), otherwise.
 const alikePairs = (part: Partition, choices: LabelParts[][]): LabelParts[][] => {
   const kind = (g: Group): string => `${g.tier}\u0000${g.reason}`;
   const blocked = new Set(
@@ -55,7 +55,7 @@ const alikePairs = (part: Partition, choices: LabelParts[][]): LabelParts[][] =>
 };
 
 // The label a group of leaves hanging from one overview node may take from
-// the label that node shows, once every other group is named (SLOP-0033).
+// the label that node shows, once every other group is named (SLOP-0031).
 const fanChoices = (
   work: WorkGraph,
   part: Partition,

@@ -179,12 +179,12 @@ export interface SplitGroup {
   hidden: number;
 
   // For a pair label, the other member's label it shows in place of " (+N)",
-  // as "ROOM (+BUILDING)", N then 0 (SLOP-0033).
+  // as "ROOM (+BUILDING)", N then 0 (SLOP-0031).
   paired?: string;
 
   // Whether the label is a span label, naming the member a flowchart group's
   // flow enters at and the one it leaves from, as "git push to main → tsc
-  // --noEmit (+4)" (SLOP-0035).
+  // --noEmit (+4)" (SLOP-0033).
   spanned?: true;
 
   // Whether the label is a markdown string, as the label it is taken from.
@@ -267,7 +267,7 @@ export interface SplitPlan {
   tier: Tier;
 
   // Why the plan was offered: the size the diagram was measured at, the
-  // split target, and which measure is over (SLOP-0035).
+  // split target, and which measure is over (SLOP-0033).
   flagged: string;
   groups: SplitGroup[];
   overview: DiagramGraph;

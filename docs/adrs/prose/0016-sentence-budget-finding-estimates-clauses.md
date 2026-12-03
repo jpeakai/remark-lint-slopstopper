@@ -1,0 +1,43 @@
+# SLOP-0016: A sentence budget finding estimates clauses to guide a split
+
+| Field | Value |
+|---|---|
+| **Status** | Accepted, 2026-10-25 |
+| **Summary** | The clause count is the larger of marker words and Compromise verbs, and the message names a target sentence count |
+| **Tags** | rules, messages, language |
+| **Relates to** | Extends [SLOP-0015](0015-budget-findings-are-never-autofixed.md) (the rule stays report-only, and its message carries the guidance a rewrite needs)<br>Depends on [SLOP-0003](0003-lazy-language-view-on-nodes.md) (the rule reads each sentence and its clause count from the language view) |
+| **Enforced in** | src/document/language-view.ts, whose sentence model counts clauses as the larger of marker matches plus one and doc.verbs()<br>src/prose/rules/sentence-word-budget-exceeded.ts, whose message reports potential clauses and a target sentence count<br>src/prose/analyze.test.ts, which pins the clause and verb signals in the message |
+
+## Decision
+
+### The lens
+
+#### Given
+
+a sentence exceeds the word budget and a human or an agent must rewrite it
+
+#### We prefer
+
+reporting potential clauses and a target sentence count, over reporting the word count alone.
+Potential clauses are the larger of the marker count and the verbs Compromise finds
+
+#### Because
+
+a clause count names where the sentence can split, which steers a rewrite towards splitting rather than compressing into fragments
+
+#### Unless
+
+a deterministic dependency parser that runs in JavaScript replaces both signals, which would supersede the counting method only
+
+## Consequences
+
+### Pros
+
+- Rewrites keep their connective words and read as prose.
+- A series of verbs asks for a split per verb even with no marker word.
+- The message stays deterministic, with no model call.
+
+### Cons
+
+- Compromise misses some verbs, so a clause joined with no marker can go uncounted.
+- A comma before and in a list reads as a clause boundary, so lists overcount.

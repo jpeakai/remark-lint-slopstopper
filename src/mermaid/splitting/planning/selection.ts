@@ -83,7 +83,7 @@ export interface Scored {
   parallel: number;
 
   // The members of the largest group the fold leaves, so at an equal saving
-  // the fold keeping groups even goes first (SLOP-0038).
+  // the fold keeping groups even goes first (SLOP-0036).
   largest: number;
 }
 
@@ -146,7 +146,7 @@ const parallelOf = (qedges: readonly QEdge[]): number => {
 // beside another that the original draws between other ends, adding no new
 // reachable pair where the step or the candidate asks, and where the step
 // holds folds to the overview before it, taking away an overview edge per
-// node hidden and adding no new reachable pair (SLOP-0035).
+// node hidden and adding no new reachable pair (SLOP-0033).
 const admits = (ctx: CandidateContext, cand: Candidate, step: Step, drawn: Drawn): boolean => {
   const { work } = ctx;
   const { part } = drawn;
@@ -271,14 +271,14 @@ export interface Step {
 
   // The overview before the step, when a fold must take away at least one
   // overview edge for each node it hides, and add no new reachable pair
-  // (SLOP-0035).
+  // (SLOP-0033).
   before?: { edges: number; loss: number };
 
   // Whether a fold may add no new reachable pair.
   lossless?: boolean;
 
   // Whether twin chains fold whole, and whether their detail may be split
-  // again (SLOP-0033).
+  // again (SLOP-0031).
   lanes?: LaneSearch;
 }
 

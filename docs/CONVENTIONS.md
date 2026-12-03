@@ -10,11 +10,11 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 - **Docs taxonomy:** `RULES.md` is the only root reference doc, and contributor and agent references live under `docs/`.
   Each subsystem under `src/` keeps a `README.md` architecture note, and topic files under `docs/` stay flat and kebab-case *(defaulted)*
 - **Glossary:** `docs/GLOSSARY.md`, one H2 per Title Case term in alphabetical order under one relationship diagram, new terms added in the same change
-- **ADR layout:** file-per-decision, with each record authored as `docs/adrs/NNNN-slug.md` from `docs/adrs/TEMPLATE.md` and listed in `docs/adrs/README.md`; the retired okf-yaml bundle stays in git history under `adrs/`
+- **ADR layout:** file-per-decision, with each record authored as `docs/adrs/AREA/NNNN-slug.md`, AREA being `dev`, `prose`, `mermaid` or `api`, from `docs/adrs/TEMPLATE.md` and listed in `docs/adrs/README.md`; the retired okf-yaml bundle stays in git history under `adrs/`
 - **Record ids:** prefixed `SLOP-`, written in each record's title as `SLOP-NNNN`
 - **Relations:** one Relates to row per record, with every relation recorded on both records
 - **Generated paths:** none
-- **Decision gate:** `make adr-audit` runs the adr skill's audit, and `make ci` runs it then asserts the tree is clean
+- **Decision gate:** none in the repo; `make ci` only asserts the tree is clean
 - **Agent files:** `AGENTS.md` at root is canonical, and `CLAUDE.md` beside it holds only `@AGENTS.md`; no nested agent files
 - **Ticketing:** GitHub Issues, per `docs/TICKETING.md`
 - **Changelog:** `CHANGELOG.md` at root, Keep a Changelog with SemVer, and its section for a version is that release's notes
@@ -39,7 +39,8 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | `examples/scripts/` | Diagram repair runner and local skill selection | Contributors | The repair workflow changes |
 | `scripts/` | Package verification that runs against the packed archive | Contributors | Release verification changes |
 | `src/mermaid/fixtures/` | Aggregate regression inputs for whole-document analysis | Contributors | A tested contract changes |
-| `docs/adrs/NNNN-slug.md` | Immutable accepted decisions, one per file | Both | A binding decision is made, or a later one relates to it |
+| `docs/adrs/AREA/NNNN-slug.md` | Immutable accepted decisions, one per file | Both | A binding decision is made, or a later one relates to it |
+| `docs/adrs/superseded/NNNN-slug.md` | Records a later decision superseded, kept for their reasoning | Both | A record is superseded |
 | `docs/adrs/README.md` | Index of every record with its decision and status | Both | A record is added or its status changes |
 | `docs/adrs/TEMPLATE.md` | The shape of a new record | Contributors | The record shape changes |
 | `docs/CONVENTIONS.md` | This dialect declaration | Both | A documentation convention changes |
@@ -63,7 +64,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
   - `LICENSE`
 - A subsystem's architecture note is the `README.md` of its directory.
 - Topic files inside `docs/` are lowercase kebab-case.
-- Records are `NNNN-slug.md`, and a number is never reused.
+- Records are `AREA/NNNN-slug.md`, numbered in one sequence across the areas, and a number is never reused.
 
 ## Pointers
 
