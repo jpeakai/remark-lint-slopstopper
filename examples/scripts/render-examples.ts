@@ -19,7 +19,9 @@ Options:
   --out DIR    A new output directory inside tmp/ (default: tmp/renders/<time>)
   -h, --help   Show this help and exit
 
-The browser is Playwright's Chromium, or the executable in CHROME_PATH.`;
+The browser is Playwright's Chromium, or the executable in CHROME_PATH.
+CHROME_ARGS adds space-separated Chromium flags, such as --single-process
+inside a macOS sandbox that denies Mach service registration.`;
 
 async function main(): Promise<void> {
   const { values, positionals } = parseArgs({

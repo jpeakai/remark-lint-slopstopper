@@ -147,10 +147,38 @@ Checks cover these facts:
 - protected regions
 - boundary stubs
 - rows
+- Row Diagram relationships and Name Stubs
 - marker transitions
 - emitted-source round trips
 
 Nested detail builds carry their own evidence and are checked with the outer result.
+
+## Row diagrams
+
+Where do ER attributes and class members go when the overview drops them?
+
+Rows of kept nodes move to Row Diagrams, built by `rowDetailsOf` in [`presentation/detail.ts`](presentation/detail.ts).
+Each Row Diagram holds one relationship neighbourhood and stays within the split target:
+
+- **Seeds are the most related entities.**
+  The unplaced entity with the highest degree starts a diagram, ties in natural order.
+- **Growth follows relationships only.**
+  The next member is the unplaced entity with the most relationships to the members, then the one leaving the fewest nodes drawn.
+- **Every relationship of a member is kept.**
+  Cardinality and label are unchanged, including relationships to entities outside the diagram.
+- **Outside ends are Name Stubs.**
+  An entity outside the diagram is declared by name with no rows, so the reader sees where the diagram links off.
+- **Isolated entities pack together.**
+  Entities with no relationship share a diagram only with each other.
+
+- **Every row is drawn.**
+  A split plan never drops detail. Row Diagrams draw the rows of every node that no detail draws with its rows, including the members of a detail too dense to carry them.
+- **One entity too large alone stands over the target.**
+  Its rows and relationships get a Row Diagram of their own, marked `overTarget`; an entity's rows never split across diagrams.
+
+The verifier rejects any row drawn in no diagram, and checks that an over-target Row Diagram holds one entity and is really over the target.
+A lollipop interface is no entity, so a Row Diagram draws no edge to it.
+The verifier rederives each diagram's relationships and stubs from the original graph, and checks every relationship of a member is drawn in at least one Row Diagram.
 `loss` explicitly records additional reachable pairs, dropped rows, merged markers, reversed overview edges and per-tier reachability changes.
 Overview folding can imply new paths, but details must retain the original facts required by the contract.
 

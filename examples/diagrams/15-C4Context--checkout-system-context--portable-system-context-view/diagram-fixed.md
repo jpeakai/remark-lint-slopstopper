@@ -2,31 +2,31 @@
 
 Family detector: `c4`.
 
-This flowchart preserves the C4 context while avoiding fixed black arrowheads on dark canvases.
-
 ```mermaid
 ---
 config:
-  layout: dagre
-  look: classic
-  theme: base
-  themeVariables:
-    lineColor: '#767676'
-    edgeLabelBackground: '#ffffff'
-    primaryTextColor: '#0a0a0a'
+  c4:
+    person_bg_color: '#c3affd'
+    person_border_color: '#7d68a4'
+    system_bg_color: '#e9b26a'
+    system_border_color: '#946c2d'
+    external_system_bg_color: '#58d1e5'
+    external_system_border_color: '#148396'
+  themeCSS: 'text { paint-order: stroke; stroke: #ffffff; stroke-width: 3px; stroke-linejoin: round; }'
 ---
-flowchart LR
-  buyer@{ shape: rounded, label: "Buyer<br/>Person<br/>Places and tracks orders" }
-  checkout["Checkout<br/>System<br/>Creates confirmed orders"]
-  bank["Card processor<br/>External system<br/>Authorizes payments"]
-  carrier["Carrier<br/>External system<br/>Ships confirmed orders"]
-  buyer -->|Places orders| checkout
-  checkout -->|Authorizes total| bank
-  checkout -->|Books shipment| carrier
-  classDef person fill:#efb8ff,color:#0a0a0a,stroke:#767676,stroke-width:2px
-  classDef system fill:#46ecd5,color:#0a0a0a,stroke:#767676,stroke-width:2px
-  classDef external fill:#96d9ff,color:#0a0a0a,stroke:#767676,stroke-width:2px
-  class buyer person
-  class checkout system
-  class bank,carrier external
+C4Context
+  Person(buyer, "Buyer", "Places and tracks orders")
+  System(checkout, "Checkout", "Creates confirmed orders")
+  System_Ext(bank, "Card processor", "Authorizes payments")
+  System_Ext(carrier, "Carrier", "Ships confirmed orders")
+  Rel(buyer, checkout, "Places orders")
+  Rel(checkout, bank, "Authorizes total")
+  Rel(checkout, carrier, "Books shipment")
+  UpdateElementStyle(buyer, $fontColor="#1c1a20")
+  UpdateElementStyle(checkout, $fontColor="#1c1a20")
+  UpdateElementStyle(bank, $fontColor="#1c1a20")
+  UpdateElementStyle(carrier, $fontColor="#1c1a20")
+  UpdateRelStyle(buyer, checkout, $textColor="#1c1a20", $lineColor="#898788")
+  UpdateRelStyle(checkout, bank, $textColor="#1c1a20", $lineColor="#898788")
+  UpdateRelStyle(checkout, carrier, $textColor="#1c1a20", $lineColor="#898788")
 ```

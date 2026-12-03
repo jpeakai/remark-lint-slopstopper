@@ -115,7 +115,7 @@ export const assemble = (folded: Folded, config: ThresholdConfig, split: SplitDe
     }
   }
 
-  const rowDetails = rowDetailsOf(work, part, config);
+  const rowDetails = rowDetailsOf(work, details, config);
   const shape = overviewShape(work, part, quotientEdges(work, part));
   const ladder = ladderOf(work, folded.snapshots, config);
   const stubs = new Set(overview.nodes.filter((n) => work.stubs.has(n.id)).map((n) => n.id));

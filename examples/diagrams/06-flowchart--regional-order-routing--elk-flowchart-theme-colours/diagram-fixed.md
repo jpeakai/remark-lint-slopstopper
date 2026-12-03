@@ -5,14 +5,15 @@ Family detector: `flowchart-elk`.
 ```mermaid
 ---
 config:
-  layout: elk
-  look: classic
   theme: base
+  look: classic
+  htmlLabels: false
   themeVariables:
-    primaryTextColor: '#0a0a0a'
-    textColor: '#0a0a0a'
-    lineColor: '#737373'
-    edgeLabelBackground: '#ffffff'
+    primaryColor: '#c3affd'
+    mainBkg: '#c3affd'
+    primaryTextColor: '#1c1a20'
+    primaryBorderColor: '#7d68a4'
+    lineColor: '#898788'
 ---
 flowchart-elk LR
   Web[Web checkout] --> Router[Regional router]
@@ -21,11 +22,11 @@ flowchart-elk LR
   Router --> America[America order API]
   Europe --> Ledger[Global order ledger]
   America --> Ledger
-  classDef client fill:#96d9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef routing fill:#cbc9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef data fill:#46ecd5,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  class Web,Mobile client
-  class Router,Europe,America routing
-  class Ledger data
-  linkStyle default stroke:#737373,stroke-width:2px
+
+  classDef router fill:#e9b26a,stroke:#946c2d,color:#1c1a20
+  classDef regionalApi fill:#58d1e5,stroke:#148396,color:#1c1a20
+  classDef ledger fill:#f2a0cb,stroke:#9e5c7c,color:#1c1a20
+  class Router router
+  class Europe,America regionalApi
+  class Ledger ledger
 ```

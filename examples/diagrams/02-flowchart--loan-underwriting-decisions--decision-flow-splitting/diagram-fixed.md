@@ -1,290 +1,243 @@
 # Loan underwriting decisions
 
-The overview links to complete decision details below.
-Dashed nodes identify boundaries with another view.
+The original scores 65 from 41 nodes and 48 edges.
+Dashed borders mark decisions or actions shown in full in another phase.
 
 ## Overview
 
 ```mermaid
 ---
 config:
-  layout: dagre
-  look: classic
   theme: base
+  htmlLabels: true
   themeVariables:
-    textColor: '#0a0a0a'
-    primaryTextColor: '#0a0a0a'
-    edgeLabelBackground: '#ffffff'
-    lineColor: '#737373'
+    primaryTextColor: "#1c1a20"
+    textColor: "#1c1a20"
+    edgeLabelBackground: "#faf8f9"
+    lineColor: "#898788"
 ---
-flowchart TB
-  start(["Application received"])
-  g5[["Identity verified? (+3)"]]
-  g3[["Sanctions list hit? (+3)"]]
+flowchart LR
+  stage_screening["Identity and sanctions"]
+  stage_credit["Credit and collateral"]
+  stage_verification["Affordability and fraud"]
+  stage_offer["Pricing and offer"]
+  stage_screening --> stage_credit
+  stage_credit --> stage_verification
+  stage_verification --> stage_offer
+  style stage_screening fill:#c3affd,stroke:#7d68a4,color:#1c1a20,stroke-width:2px
+  style stage_credit fill:#e9b26a,stroke:#946c2d,color:#1c1a20,stroke-width:2px
+  style stage_verification fill:#58d1e5,stroke:#148396,color:#1c1a20,stroke-width:2px
+  style stage_offer fill:#f2a0cb,stroke:#9e5c7c,color:#1c1a20,stroke-width:2px
+```
+
+<details markdown="1">
+<summary>Identity and sanctions</summary>
+
+```mermaid
+---
+config:
+  theme: base
+  htmlLabels: true
+  themeVariables:
+    primaryTextColor: "#1c1a20"
+    textColor: "#1c1a20"
+    edgeLabelBackground: "#faf8f9"
+    lineColor: "#898788"
+---
+flowchart TD
+  subgraph phase_screening["Identity and sanctions"]
+    start(["Application received"])
+    kyc{"Identity verified?"}
+    kycdoc["Request ID documents"]
+    kycwait{"Documents within 14 days?"}
+    declinekyc(["Decline: identity"])
+    sanctions{"Sanctions list hit?"}
+    compliance["Refer to compliance"]
+    compok{"Compliance clears?"}
+    declinesan(["Decline: sanctions"])
+  end
   bureau["Pull credit bureau file"]
-  g2[["Thin file? (+10)"]]
-  income["Verify income"]
-  g1[["Debt-to-income under 40%? (+5)"]]
-  g4[["Fraud model flags? → Risk-based pricing (+3)"]]
-  large{"Amount above 50k?"}
-  offer["Issue offer"]
-  senior["Senior underwriter sign-off"]
-  esign{"E-signed within 30 days?"}
-  signed{"Signed off?"}
-  disburse(["Disburse funds"])
-  expired(["Offer expired"])
-  declinesenior(["Decline: underwriter"])
-  start --> g5
-  g5 -->|"Yes"| g3
-  g3 --> bureau
-  bureau --> g2
-  g2 -->|"Yes"| income
-  income --> g1
-  g1 -->|"Yes"| g4
-  g4 --> large
-  large -->|"No"| offer
-  large -->|"Yes"| senior
-  offer --> esign
-  senior --> signed
-  esign -->|"Yes"| disburse
-  esign -->|"No"| expired
-  signed -->|"Yes"| offer
-  signed -->|"No"| declinesenior
-  classDef decision fill:#eacf5a,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef process fill:#cbc9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef outcome fill:#8ce89c,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef rejection fill:#ffbac2,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef boundary fill:#96d9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  linkStyle default stroke:#737373,stroke-width:2px
-  class start,disburse outcome
-  class g5,g3,bureau,g2,income,g1,g4,offer,senior process
-  class large,esign,signed decision
-  class expired,declinesenior rejection
-```
-
-## Affordability (g1)
-
-```mermaid
----
-config:
-  layout: dagre
-  look: classic
-  theme: base
-  themeVariables:
-    textColor: '#0a0a0a'
-    primaryTextColor: '#0a0a0a'
-    edgeLabelBackground: '#ffffff'
-    lineColor: '#737373'
----
-flowchart TB
-  s2(["Verify income"])
-  dti{"Debt-to-income under 40%?"}
-  reduce{"Lower amount fits DTI?"}
-  s1(["Fraud model flags?"])
-  counter["Counter-offer lower amount"]
-  declinedti(["Decline: affordability"])
-  accept{"Applicant accepts?"}
-  withdrawn(["Withdrawn"])
-  s2 --> dti
-  dti -->|"No"| reduce
-  dti -->|"Yes"| s1
-  reduce -->|"Yes"| counter
-  reduce -->|"No"| declinedti
-  counter --> accept
-  accept -->|"Yes"| s1
-  accept -->|"No"| withdrawn
-  classDef stub stroke-dasharray:4
-  class s1,s2 stub
-  classDef decision fill:#eacf5a,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef process fill:#cbc9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef outcome fill:#8ce89c,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef rejection fill:#ffbac2,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef boundary fill:#96d9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  linkStyle default stroke:#737373,stroke-width:2px
-  class s2,s1 boundary
-  class dti,reduce,accept decision
-  class counter process
-  class declinedti,withdrawn rejection
-```
-
-## Credit history and collateral (g2)
-
-```mermaid
----
-config:
-  layout: dagre
-  look: classic
-  theme: base
-  themeVariables:
-    textColor: '#0a0a0a'
-    primaryTextColor: '#0a0a0a'
-    edgeLabelBackground: '#ffffff'
-    lineColor: '#737373'
----
-flowchart TB
-  s1(["Pull credit bureau file"])
-  thin{"Thin file?"}
-  alt["Score with open banking data"]
-  score{"Bureau score above 680?"}
-  altscore{"Alt score above 620?"}
-  s2(["Verify income"])
-  score2{"Score above 600?"}
-  declinethin(["Decline: insufficient history"])
-  declinescore(["Decline: credit score"])
-  secured{"Offer secured product?"}
-  collat["Collateral valuation"]
-  ltv{"LTV under 80%?"}
-  declineltv(["Decline: collateral"])
-  s1 --> thin
-  thin -->|"Yes"| alt
-  thin -->|"No"| score
-  alt --> altscore
-  score -->|"Yes"| s2
-  score -->|"No"| score2
-  altscore -->|"Yes"| s2
-  altscore -->|"No"| declinethin
-  score2 -->|"No"| declinescore
-  score2 -->|"Yes"| secured
-  secured -->|"No"| declinescore
-  secured -->|"Yes"| collat
-  collat --> ltv
-  ltv -->|"Yes"| s2
-  ltv -->|"No"| declineltv
-  classDef stub stroke-dasharray:4
-  class s1,s2 stub
-  classDef decision fill:#eacf5a,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef process fill:#cbc9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef outcome fill:#8ce89c,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef rejection fill:#ffbac2,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef boundary fill:#96d9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  linkStyle default stroke:#737373,stroke-width:2px
-  class s1,s2 boundary
-  class thin,score,altscore,score2,secured,ltv decision
-  class alt,collat process
-  class declinethin,declinescore,declineltv rejection
-```
-
-## Sanctions (g3)
-
-```mermaid
----
-config:
-  layout: dagre
-  look: classic
-  theme: base
-  themeVariables:
-    textColor: '#0a0a0a'
-    primaryTextColor: '#0a0a0a'
-    edgeLabelBackground: '#ffffff'
-    lineColor: '#737373'
----
-flowchart TB
-  s1(["Identity verified? (+3)"])
-  sanctions{"Sanctions list hit?"}
-  compliance["Refer to compliance"]
-  s2(["Pull credit bureau file"])
-  compok{"Compliance clears?"}
-  declinesan(["Decline: sanctions"])
-  s1 -->|"Yes"| sanctions
-  sanctions -->|"Yes"| compliance
-  sanctions -->|"No"| s2
-  compliance --> compok
-  compok -->|"Yes"| s2
-  compok -->|"No"| declinesan
-  classDef stub stroke-dasharray:4
-  class s1,s2 stub
-  classDef decision fill:#eacf5a,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef process fill:#cbc9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef outcome fill:#8ce89c,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef rejection fill:#ffbac2,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef boundary fill:#96d9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  linkStyle default stroke:#737373,stroke-width:2px
-  class s1,s2 boundary
-  class sanctions,compok decision
-  class compliance process
-  class declinesan rejection
-```
-
-## Fraud and pricing (g4)
-
-```mermaid
----
-config:
-  layout: dagre
-  look: classic
-  theme: base
-  themeVariables:
-    textColor: '#0a0a0a'
-    primaryTextColor: '#0a0a0a'
-    edgeLabelBackground: '#ffffff'
-    lineColor: '#737373'
----
-flowchart TB
-  s1(["Debt-to-income under 40%? (+5)"])
-  fraud{"Fraud model flags?"}
-  manual["Manual fraud review"]
-  pricing["Risk-based pricing"]
-  fraudok{"Reviewer clears?"}
-  s2(["Amount above 50k?"])
-  declinefraud(["Decline: fraud"])
-  s1 -->|"Yes"| fraud
-  fraud -->|"Yes"| manual
-  fraud -->|"No"| pricing
-  manual --> fraudok
-  pricing --> s2
-  fraudok -->|"Yes"| pricing
-  fraudok -->|"No"| declinefraud
-  classDef stub stroke-dasharray:4
-  class s1,s2 stub
-  classDef decision fill:#eacf5a,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef process fill:#cbc9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef outcome fill:#8ce89c,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef rejection fill:#ffbac2,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef boundary fill:#96d9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  linkStyle default stroke:#737373,stroke-width:2px
-  class s1,s2 boundary
-  class fraud,fraudok decision
-  class manual,pricing process
-  class declinefraud rejection
-```
-
-## Identity (g5)
-
-```mermaid
----
-config:
-  layout: dagre
-  look: classic
-  theme: base
-  themeVariables:
-    textColor: '#0a0a0a'
-    primaryTextColor: '#0a0a0a'
-    edgeLabelBackground: '#ffffff'
-    lineColor: '#737373'
----
-flowchart TB
-  s2(["Application received"])
-  kyc{"Identity verified?"}
-  kycdoc["Request ID documents"]
-  s1(["Sanctions list hit?"])
-  kycwait{"Documents within 14 days?"}
-  declinekyc(["Decline: identity"])
-  s2 --> kyc
-  kyc -->|"No"| kycdoc
-  kyc -->|"Yes"| s1
+  start --> kyc
+  kyc -->|No| kycdoc
   kycdoc --> kycwait
-  kycwait -->|"Yes"| kyc
-  kycwait -->|"No"| declinekyc
-  classDef stub stroke-dasharray:4
-  class s1,s2 stub
-  classDef decision fill:#eacf5a,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef process fill:#cbc9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef outcome fill:#8ce89c,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef rejection fill:#ffbac2,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  classDef boundary fill:#96d9ff,stroke:#737373,color:#0a0a0a,stroke-width:2px
-  linkStyle default stroke:#737373,stroke-width:2px
-  class s2,s1 boundary
-  class kyc,kycwait decision
-  class kycdoc process
-  class declinekyc rejection
+  kycwait -->|No| declinekyc
+  kycwait -->|Yes| kyc
+  kyc -->|Yes| sanctions
+  sanctions -->|Yes| compliance
+  compliance --> compok
+  compok -->|No| declinesan
+  compok -->|Yes| bureau
+  sanctions -->|No| bureau
+  style phase_screening fill:#f1ecfa,stroke:#7d68a4,color:#1c1a20,stroke-width:2px
+  classDef screening fill:#c3affd,stroke:#7d68a4,color:#1c1a20,stroke-width:2px
+  class start,kyc,kycdoc,kycwait,declinekyc,sanctions,compliance,compok,declinesan screening
+  style bureau fill:#f7ede2,stroke:#946c2d,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
 ```
+
+</details>
+
+<details markdown="1">
+<summary>Credit and collateral</summary>
+
+```mermaid
+---
+config:
+  theme: base
+  htmlLabels: true
+  themeVariables:
+    primaryTextColor: "#1c1a20"
+    textColor: "#1c1a20"
+    edgeLabelBackground: "#faf8f9"
+    lineColor: "#898788"
+---
+flowchart TD
+  subgraph phase_credit["Credit and collateral"]
+    bureau["Pull credit bureau file"]
+    thin{"Thin file?"}
+    alt["Score with open banking data"]
+    altscore{"Alt score above 620?"}
+    declinethin(["Decline: insufficient history"])
+    score{"Bureau score above 680?"}
+    score2{"Score above 600?"}
+    declinescore(["Decline: credit score"])
+    secured{"Offer secured product?"}
+    collat["Collateral valuation"]
+    ltv{"LTV under 80%?"}
+    declineltv(["Decline: collateral"])
+  end
+  compok["Compliance clears?"]
+  sanctions["Sanctions list hit?"]
+  income["Verify income"]
+  compok -->|Yes| bureau
+  sanctions -->|No| bureau
+  bureau --> thin
+  thin -->|Yes| alt
+  alt --> altscore
+  altscore -->|No| declinethin
+  altscore -->|Yes| income
+  thin -->|No| score
+  score -->|No| score2
+  score2 -->|No| declinescore
+  score2 -->|Yes| secured
+  secured -->|Yes| collat
+  collat --> ltv
+  ltv -->|No| declineltv
+  ltv -->|Yes| income
+  secured -->|No| declinescore
+  score -->|Yes| income
+  style phase_credit fill:#f7ede2,stroke:#946c2d,color:#1c1a20,stroke-width:2px
+  classDef credit fill:#e9b26a,stroke:#946c2d,color:#1c1a20,stroke-width:2px
+  class bureau,thin,alt,altscore,declinethin,score,score2,declinescore,secured,collat,ltv,declineltv credit
+  style compok fill:#f1ecfa,stroke:#7d68a4,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+  style sanctions fill:#f1ecfa,stroke:#7d68a4,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+  style income fill:#e0f2f6,stroke:#148396,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+```
+
+</details>
+
+<details markdown="1">
+<summary>Affordability and fraud</summary>
+
+```mermaid
+---
+config:
+  theme: base
+  htmlLabels: true
+  themeVariables:
+    primaryTextColor: "#1c1a20"
+    textColor: "#1c1a20"
+    edgeLabelBackground: "#faf8f9"
+    lineColor: "#898788"
+---
+flowchart TD
+  subgraph phase_verification["Affordability and fraud"]
+    income["Verify income"]
+    dti{"Debt-to-income under 40%?"}
+    reduce{"Lower amount fits DTI?"}
+    declinedti(["Decline: affordability"])
+    counter["Counter-offer lower amount"]
+    accept{"Applicant accepts?"}
+    withdrawn(["Withdrawn"])
+    fraud{"Fraud model flags?"}
+    manual["Manual fraud review"]
+    fraudok{"Reviewer clears?"}
+    declinefraud(["Decline: fraud"])
+  end
+  altscore["Alt score above 620?"]
+  ltv["LTV under 80%?"]
+  score["Bureau score above 680?"]
+  pricing["Risk-based pricing"]
+  altscore -->|Yes| income
+  ltv -->|Yes| income
+  score -->|Yes| income
+  income --> dti
+  dti -->|No| reduce
+  reduce -->|No| declinedti
+  reduce -->|Yes| counter
+  counter --> accept
+  accept -->|No| withdrawn
+  accept -->|Yes| fraud
+  dti -->|Yes| fraud
+  fraud -->|Yes| manual
+  manual --> fraudok
+  fraudok -->|No| declinefraud
+  fraudok -->|Yes| pricing
+  fraud -->|No| pricing
+  style phase_verification fill:#e0f2f6,stroke:#148396,color:#1c1a20,stroke-width:2px
+  classDef verification fill:#58d1e5,stroke:#148396,color:#1c1a20,stroke-width:2px
+  class income,dti,reduce,declinedti,counter,accept,withdrawn,fraud,manual,fraudok,declinefraud verification
+  style altscore fill:#f7ede2,stroke:#946c2d,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+  style ltv fill:#f7ede2,stroke:#946c2d,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+  style score fill:#f7ede2,stroke:#946c2d,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+  style pricing fill:#f9eaf2,stroke:#9e5c7c,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+```
+
+</details>
+
+<details markdown="1">
+<summary>Pricing and offer</summary>
+
+```mermaid
+---
+config:
+  theme: base
+  htmlLabels: true
+  themeVariables:
+    primaryTextColor: "#1c1a20"
+    textColor: "#1c1a20"
+    edgeLabelBackground: "#faf8f9"
+    lineColor: "#898788"
+---
+flowchart TD
+  subgraph phase_offer["Pricing and offer"]
+    pricing["Risk-based pricing"]
+    large{"Amount above 50k?"}
+    senior["Senior underwriter sign-off"]
+    signed{"Signed off?"}
+    declinesenior(["Decline: underwriter"])
+    offer["Issue offer"]
+    esign{"E-signed within 30 days?"}
+    expired(["Offer expired"])
+    disburse(["Disburse funds"])
+  end
+  fraudok["Reviewer clears?"]
+  fraud["Fraud model flags?"]
+  fraudok -->|Yes| pricing
+  fraud -->|No| pricing
+  pricing --> large
+  large -->|Yes| senior
+  senior --> signed
+  signed -->|No| declinesenior
+  signed -->|Yes| offer
+  large -->|No| offer
+  offer --> esign
+  esign -->|No| expired
+  esign -->|Yes| disburse
+  style phase_offer fill:#f9eaf2,stroke:#9e5c7c,color:#1c1a20,stroke-width:2px
+  classDef offer fill:#f2a0cb,stroke:#9e5c7c,color:#1c1a20,stroke-width:2px
+  class pricing,large,senior,signed,declinesenior,offer,esign,expired,disburse offer
+  style fraudok fill:#e0f2f6,stroke:#148396,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+  style fraud fill:#e0f2f6,stroke:#148396,color:#1c1a20,stroke-width:2px,stroke-dasharray:5 3
+```
+
+</details>

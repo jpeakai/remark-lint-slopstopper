@@ -4,18 +4,7 @@ Family detector: `quadrantChart`.
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    quadrant1Fill: '#cbc9ff'
-    quadrant1TextFill: '#0a0a0a'
-    quadrant2Fill: '#46ecd5'
-    quadrant2TextFill: '#0a0a0a'
-    quadrant3Fill: '#f5f5f5'
-    quadrant3TextFill: '#0a0a0a'
-    quadrant4Fill: '#eacf5a'
-    quadrant4TextFill: '#0a0a0a'
-    quadrantPointTextFill: '#0a0a0a'
-    quadrantPointFill: '#737373'
+config: {"themeVariables":{"quadrant1Fill":"#c3affd","quadrant2Fill":"#e9b26a","quadrant3Fill":"#58d1e5","quadrant4Fill":"#f2a0cb","quadrant1TextFill":"#1c1a20","quadrant2TextFill":"#1c1a20","quadrant3TextFill":"#1c1a20","quadrant4TextFill":"#1c1a20","quadrantPointTextFill":"#1c1a20","quadrantPointFill":"#1c1a20"}}
 ---
 quadrantChart
   x-axis Low effort --> High effort

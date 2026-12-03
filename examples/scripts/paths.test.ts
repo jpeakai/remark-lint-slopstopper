@@ -113,16 +113,16 @@ test("a repair rejects linked examples and foreign run directories before any re
   await symlink(outside, diagramDir(root, "02-linked"));
 
   await assert.rejects(
-    repairExamples(root, { example: "02-linked", browser: missingBrowser, skills: [], codexArgs: [] }),
+    repairExamples(root, { examples: ["02-linked"], browser: missingBrowser, skills: [], agentArgs: [] }),
     /filesystem link/,
   );
   await assert.rejects(
     repairExamples(root, {
-      example: "01-real",
+      examples: ["01-real"],
       browser: missingBrowser,
-      codexHome: join(outside, "home"),
+      runDir: join(outside, "home"),
       skills: [],
-      codexArgs: [],
+      agentArgs: [],
     }),
     /must be inside the project's tmp\//,
   );

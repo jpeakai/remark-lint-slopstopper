@@ -1,46 +1,36 @@
 # Purchase delivery return and refund lifecycle
 
-The phases retain the complete interaction order.
-Participant colours identify responsibilities across views.
+Family detector: `sequence`.
 
-## Basket validation
+## Basket validation and inventory reservation
 
 ```mermaid
 ---
 config:
-  theme: base
-  look: classic
   sequence:
     wrap: true
+    mirrorActors: false
   themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
+    actorBkg: '#faf8f9'
+    actorBorder: '#898788'
+    actorTextColor: '#1c1a20'
+    noteBkgColor: '#e9b26a'
+    noteBorderColor: '#946c2d'
+    noteTextColor: '#1c1a20'
 ---
 sequenceDiagram
-  box rgb(237,249,255) Buyer interface
+  box rgba(195,175,253,0.16) Shopping
     participant Buyer
     participant Storefront
   end
-  box rgb(247,246,255) Order coordination
+  box rgba(233,178,106,0.16) Order processing
     participant Orders
-  end
-  box rgb(229,252,247) Stock management
     participant Inventory
   end
-  rect rgb(255,255,255)
+  box rgba(88,209,229,0.16) Fulfilment
+    participant Warehouse
+  end
+  participant Ledger
   Note over Buyer,Orders: Basket validation
   Buyer->>Storefront: Open basket
   Storefront-->>Buyer: Basket items and totals
@@ -56,54 +46,6 @@ sequenceDiagram
   Orders-->>Storefront: Promotion eligibility
   Buyer->>Storefront: Accept quoted basket
   Storefront-->>Buyer: Basket acceptance recorded
-
-  end
-```
-
-## Inventory reservation
-
-```mermaid
----
-config:
-  theme: base
-  look: classic
-  sequence:
-    wrap: true
-  themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
----
-sequenceDiagram
-  box rgb(237,249,255) Buyer interface
-    participant Buyer
-    participant Storefront
-  end
-  box rgb(247,246,255) Order coordination
-    participant Orders
-  end
-  box rgb(229,252,247) Stock management
-    participant Inventory
-  end
-  box rgb(252,247,229) Physical fulfilment
-    participant Warehouse
-  end
-  box rgb(255,245,250) Audit records
-    participant Ledger
-  end
-  rect rgb(255,255,255)
   Note over Buyer,Orders: Inventory reservation
   Storefront->>Orders: Submit checkout intent
   Orders-->>Storefront: Checkout identifier
@@ -119,54 +61,38 @@ sequenceDiagram
   Storefront-->>Orders: Reserved basket acknowledged
   Storefront->>Buyer: Present reserved total
   Buyer-->>Storefront: Payment choice
-
-  end
 ```
 
-## Payment authorization
+## Payment authorization and warehouse fulfilment
 
 ```mermaid
 ---
 config:
-  theme: base
-  look: classic
   sequence:
     wrap: true
+    mirrorActors: false
   themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
+    actorBkg: '#faf8f9'
+    actorBorder: '#898788'
+    actorTextColor: '#1c1a20'
+    noteBkgColor: '#e9b26a'
+    noteBorderColor: '#946c2d'
+    noteTextColor: '#1c1a20'
 ---
 sequenceDiagram
-  box rgb(237,249,255) Buyer interface
+  box rgba(195,175,253,0.16) Shopping
     participant Buyer
     participant Storefront
   end
-  box rgb(247,246,255) Order coordination
+  box rgba(233,178,106,0.16) Order processing
     participant Orders
-  end
-  box rgb(229,252,247) Stock management
     participant Inventory
-  end
-  box rgb(252,247,229) Payment processing
     participant Payments
   end
-  box rgb(255,245,250) Audit records
-    participant Ledger
+  box rgba(88,209,229,0.16) Fulfilment
+    participant Warehouse
   end
-  rect rgb(255,255,255)
+  participant Ledger
   Note over Buyer,Orders: Payment authorization
   Storefront->>Payments: Tokenize selected payment
   Payments-->>Storefront: Payment token
@@ -182,53 +108,6 @@ sequenceDiagram
   Ledger-->>Orders: Confirmation audit receipt
   Storefront->>Buyer: Display confirmed order
   Buyer-->>Storefront: Confirmation acknowledged
-
-  end
-```
-
-## Warehouse fulfilment
-
-```mermaid
----
-config:
-  theme: base
-  look: classic
-  sequence:
-    wrap: true
-  themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
----
-sequenceDiagram
-  box rgb(237,249,255) Buyer interface
-    participant Buyer
-  end
-  box rgb(247,246,255) Order coordination
-    participant Orders
-  end
-  box rgb(229,252,247) Stock management
-    participant Inventory
-  end
-  box rgb(252,247,229) Physical fulfilment
-    participant Warehouse
-  end
-  box rgb(255,245,250) Audit records
-    participant Ledger
-  end
-  rect rgb(255,255,255)
   Note over Buyer,Orders: Warehouse fulfilment
   Orders->>Warehouse: Release picking request
   Warehouse-->>Orders: Picking batch identifier
@@ -244,54 +123,38 @@ sequenceDiagram
   Ledger-->>Warehouse: Packing audit receipt
   Warehouse->>Orders: Report packed parcels
   Orders-->>Warehouse: Shipment request
-
-  end
 ```
 
-## Carrier dispatch
+## Carrier dispatch and delivery confirmation
 
 ```mermaid
 ---
 config:
-  theme: base
-  look: classic
   sequence:
     wrap: true
+    mirrorActors: false
   themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
+    actorBkg: '#faf8f9'
+    actorBorder: '#898788'
+    actorTextColor: '#1c1a20'
+    noteBkgColor: '#e9b26a'
+    noteBorderColor: '#946c2d'
+    noteTextColor: '#1c1a20'
 ---
 sequenceDiagram
-  box rgb(237,249,255) Buyer interface
+  box rgba(195,175,253,0.16) Shopping
     participant Buyer
+    participant Storefront
   end
-  box rgb(247,246,255) Order coordination
+  box rgba(233,178,106,0.16) Order processing
     participant Orders
-  end
-  box rgb(252,247,229) Payment processing
     participant Payments
   end
-  box rgb(252,247,229) Physical fulfilment
+  box rgba(88,209,229,0.16) Fulfilment
     participant Warehouse
     participant Carrier
   end
-  box rgb(255,245,250) Audit records
-    participant Ledger
-  end
-  rect rgb(255,255,255)
+  participant Ledger
   Note over Buyer,Orders: Carrier dispatch
   Orders->>Carrier: Quote selected service
   Carrier-->>Orders: Carrier quote
@@ -307,51 +170,6 @@ sequenceDiagram
   Payments-->>Orders: Capture reference
   Orders->>Ledger: Record dispatch and capture
   Ledger-->>Orders: Dispatch audit receipt
-
-  end
-```
-
-## Delivery confirmation
-
-```mermaid
----
-config:
-  theme: base
-  look: classic
-  sequence:
-    wrap: true
-  themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
----
-sequenceDiagram
-  box rgb(237,249,255) Buyer interface
-    participant Buyer
-    participant Storefront
-  end
-  box rgb(247,246,255) Order coordination
-    participant Orders
-  end
-  box rgb(252,247,229) Physical fulfilment
-    participant Carrier
-  end
-  box rgb(255,245,250) Audit records
-    participant Ledger
-  end
-  rect rgb(255,255,255)
   Note over Buyer,Orders: Delivery confirmation
   Orders->>Carrier: Read tracking progress
   Carrier-->>Orders: In-transit scan
@@ -367,54 +185,40 @@ sequenceDiagram
   Ledger-->>Orders: Delivery audit receipt
   Storefront->>Buyer: Present delivery confirmation
   Buyer-->>Storefront: Delivery confirmation acknowledged
-
-  end
 ```
 
-## Return inspection
+## Return inspection and refund reconciliation
 
 ```mermaid
 ---
 config:
-  theme: base
-  look: classic
   sequence:
     wrap: true
+    mirrorActors: false
   themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
+    actorBkg: '#faf8f9'
+    actorBorder: '#898788'
+    actorTextColor: '#1c1a20'
+    noteBkgColor: '#e9b26a'
+    noteBorderColor: '#946c2d'
+    noteTextColor: '#1c1a20'
 ---
 sequenceDiagram
-  box rgb(237,249,255) Buyer interface
+  box rgba(195,175,253,0.16) Shopping
     participant Buyer
+    participant Storefront
   end
-  box rgb(247,246,255) Order coordination
+  box rgba(233,178,106,0.16) Order processing
     participant Orders
-  end
-  box rgb(229,252,247) Stock management
     participant Inventory
+    participant Payments
   end
-  box rgb(252,247,229) Physical fulfilment
+  box rgba(88,209,229,0.16) Fulfilment
     participant Warehouse
     participant Carrier
   end
-  box rgb(255,245,235) Return support
-    participant Support
-  end
-  rect rgb(255,255,255)
+  participant Ledger
+  participant Support
   Note over Buyer,Orders: Return inspection
   Buyer->>Support: Request damaged-item return
   Support-->>Buyer: Return case identifier
@@ -430,54 +234,6 @@ sequenceDiagram
   Inventory-->>Warehouse: Restock movement receipt
   Support->>Buyer: Confirm accepted return
   Buyer-->>Support: Return acceptance acknowledged
-
-  end
-```
-
-## Refund reconciliation
-
-```mermaid
----
-config:
-  theme: base
-  look: classic
-  sequence:
-    wrap: true
-  themeVariables:
-    actorTextColor: '#0a0a0a'
-    actorBkg: '#ffffff'
-    actorBorder: '#737373'
-    actorLineColor: '#737373'
-    signalColor: '#737373'
-    signalTextColor: '#0a0a0a'
-    labelBoxBkgColor: '#ffffff'
-    labelBoxBorderColor: '#737373'
-    labelTextColor: '#0a0a0a'
-    loopTextColor: '#0a0a0a'
-    noteTextColor: '#0a0a0a'
-    noteBkgColor: '#eacf5a'
-    noteBorderColor: '#737373'
-    textColor: '#0a0a0a'
-    background: '#ffffff'
----
-sequenceDiagram
-  box rgb(237,249,255) Buyer interface
-    participant Buyer
-    participant Storefront
-  end
-  box rgb(247,246,255) Order coordination
-    participant Orders
-  end
-  box rgb(252,247,229) Payment processing
-    participant Payments
-  end
-  box rgb(255,245,250) Audit records
-    participant Ledger
-  end
-  box rgb(255,245,235) Return support
-    participant Support
-  end
-  rect rgb(255,255,255)
   Note over Buyer,Orders: Refund reconciliation
   Support->>Orders: Approve inspected refund
   Orders-->>Support: Refund request identifier
@@ -493,5 +249,4 @@ sequenceDiagram
   Buyer-->>Storefront: Refund confirmation acknowledged
   Support->>Orders: Close return case
   Orders-->>Support: Closed return status
-  end
 ```

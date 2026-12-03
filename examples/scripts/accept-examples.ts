@@ -7,7 +7,6 @@ import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
 import { MERMAID_RULES } from "../../src/rules/index.ts";
 import { type AcceptanceRecord, acceptExample } from "./acceptance.ts";
 import { loadBudgets } from "./budgets.ts";
-import { loadTranslations } from "./families.ts";
 import { diagramDir, ownedOutput } from "./paths.ts";
 import { exampleNames, renderExamples, resolveBrowser } from "./render.ts";
 import { byProfile, type ViewerOptions, viewerProfiles } from "./viewers.ts";
@@ -110,7 +109,6 @@ async function main(): Promise<void> {
   });
   const context = {
     budgets: loadBudgets(await readFile(join(ROOT, "examples", "finding-budgets.yml"), "utf8")),
-    translations: loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8")),
     renders,
     site: values.site,
     viewers: await viewerProfiles(ROOT),

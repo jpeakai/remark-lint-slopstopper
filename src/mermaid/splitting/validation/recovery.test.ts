@@ -175,3 +175,65 @@ test("a node's rows come back once, as its own", async () => {
   assert.ok(violations.includes("5: the rows of A are not its own"));
   assert.ok(violations.includes("5: the rows of A are drawn 2 times"));
 });
+
+// Three entities whose 40 rows score 10 each, so at the low-density target
+// of 20 each needs a row diagram of its own.
+const rowsOf = (id: string): string =>
+  `${id} {\n${Array.from({ length: 40 }, (_, i) => `  string ${id.toLowerCase()}_${i}`).join("\n")}\n}`;
+const ledger = `erDiagram\nA ||--o{ B : holds\nB ||--|{ C : lists\n${["A", "B", "C"].map(rowsOf).join("\n")}`;
+
+const rowOf = (build: Build, member: string) => {
+  const row = build.plan.rowDetails.find((r) => r.members.includes(member));
+
+  assert.ok(row);
+
+  return row;
+};
+
+test("a row diagram must draw every relationship its members take part in", async () => {
+  const build = await buildOf(ledger);
+  const row = rowOf(build, "B");
+
+  assert.deepEqual([row.members, row.stubs], [["B"], ["A", "C"]]);
+  row.graph.edges = row.graph.edges.filter((e) => e.target !== "C");
+
+  assert.ok(
+    checkRecoverable(build).includes("5: row diagram 1 does not draw exactly the relationships of its members"),
+  );
+});
+
+test("a relationship drawn in no row diagram is reported", async () => {
+  const build = await buildOf(ledger);
+
+  for (const row of build.plan.rowDetails) {
+    row.graph.edges = row.graph.edges.filter((e) => e.target !== "C");
+  }
+
+  assert.ok(checkRecoverable(build).includes("5: the relationship B to C is drawn in no row diagram"));
+});
+
+test("a row diagram's name stubs carry no rows and stand for the entities its members relate to", async () => {
+  const build = await buildOf(ledger);
+  const row = rowOf(build, "B");
+  const node = row.graph.nodes.find((n) => n.id === "A");
+
+  assert.ok(node);
+  node.rows = ["string invented"];
+
+  assert.ok(checkRecoverable(build).includes("5: row diagram 1 is not a diagram of its original kept nodes"));
+
+  row.graph.nodes = row.graph.nodes.filter((n) => n.id !== "A");
+  row.stubs = ["C"];
+
+  assert.deepEqual(checkRecoverable(build), [
+    "5: row diagram 1 does not stub exactly the entities its members relate to",
+  ]);
+});
+
+test("rows drawn in no diagram are reported, because a split plan never drops detail", async () => {
+  const build = await buildOf(ledger);
+
+  build.plan.rowDetails = build.plan.rowDetails.filter((r) => !r.members.includes("B"));
+
+  assert.ok(checkRecoverable(build).includes("5: 40 rows are drawn in no diagram; a split plan never drops detail"));
+});

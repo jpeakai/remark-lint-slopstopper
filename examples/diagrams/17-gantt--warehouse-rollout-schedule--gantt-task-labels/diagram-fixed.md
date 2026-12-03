@@ -4,18 +4,10 @@ Family detector: `gantt`.
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    taskTextColor: '#0a0a0a'
-    taskTextDarkColor: '#0a0a0a'
-    taskTextLightColor: '#0a0a0a'
-    taskBkgColor: '#cbc9ff'
-    taskBorderColor: '#737373'
+config: {"themeVariables":{"taskTextColor":"#1c1a20","taskBkgColor":"#c3affd","taskBorderColor":"#7d68a4","sectionBkgColor":"#c3affd","altSectionBkgColor":"#e9b26a"}}
 ---
 gantt
   dateFormat YYYY-MM-DD
-  axisFormat %d %b
-  tickInterval 2day
   section Preparation
   Inventory audit :audit, 2026-11-02, 3d
   Staff training :train, after audit, 2d

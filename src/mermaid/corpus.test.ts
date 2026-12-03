@@ -129,7 +129,7 @@ const OUT_OF_SCOPE = ["mindmap", "gitGraph", "block", "eventmodeling", "wardley"
 // inside its dark clusters and families whose connectors are not modelled.
 test("complete revised corpus passes every policy except connector contrast", async () => {
   assert.equal(before.length, 45);
-  assert.equal(after.length, 63);
+  assert.equal(after.length, 64);
 
   const processor = unified()
     .use(remarkParse)

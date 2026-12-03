@@ -5,16 +5,17 @@ Family detector: `requirement`.
 ```mermaid
 ---
 config:
-  layout: dagre
-  look: classic
   theme: base
+  look: classic
+  htmlLabels: false
   themeVariables:
-    requirementTextColor: '#0a0a0a'
-    requirementBackground: '#cbc9ff'
-    requirementBorderColor: '#675b99'
-    relationColor: '#737373'
-    relationLabelColor: '#0a0a0a'
-    relationLabelBackground: '#ffffff'
+    requirementTextColor: '#1c1a20'
+    nodeTextColor: '#1c1a20'
+    requirementBackground: '#c3affd'
+    requirementBorderColor: '#7d68a4'
+    relationColor: '#898788'
+    edgeLabelBackground: '#faf8f9'
+    relationLabelColor: '#1c1a20'
 ---
 requirementDiagram
   requirement reservation_expiry {
@@ -39,4 +40,8 @@ requirementDiagram
   }
   checkout_service - satisfies -> refund_audit
   expiry_worker - satisfies -> reservation_expiry
+  style reservation_expiry fill:#c3affd,stroke:#7d68a4,color:#1c1a20
+  style refund_audit fill:#c3affd,stroke:#7d68a4,color:#1c1a20
+  style checkout_service fill:#e9b26a,stroke:#946c2d,color:#1c1a20
+  style expiry_worker fill:#e9b26a,stroke:#946c2d,color:#1c1a20
 ```

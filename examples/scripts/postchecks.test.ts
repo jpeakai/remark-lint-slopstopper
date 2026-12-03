@@ -5,8 +5,15 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { diagramDir } from "./paths.ts";
-import { repairReport, runPostChecks, snapshotUnselected, writeReport } from "./postchecks.ts";
-import { renderProblems, runAgent } from "./repair.ts";
+import {
+  freshProblems,
+  repairReport,
+  runPostChecks,
+  snapshotPrior,
+  snapshotUnselected,
+  writeReport,
+} from "./postchecks.ts";
+import { renderProblems, restoreSelected, runAgent, snapshotSelected } from "./repair.ts";
 import { strictLint } from "./strict.ts";
 
 // Real files and real processes: scratch copies of two examples, an Agent
@@ -27,7 +34,7 @@ async function scratchRoot(t: Context): Promise<string> {
 
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, "tmp"), { recursive: true });
-  await cp(join(REAL, "examples", "translations.yml"), join(root, "examples", "translations.yml"));
+  await mkdir(join(root, "examples"), { recursive: true });
   await writeFile(join(root, "examples", "viewer-profiles.yml"), "{}\n");
 
   for (const name of [FLOW, SEQUENCE]) {
@@ -83,6 +90,7 @@ test("every post-check runs and reports when several fail at once", async (t) =>
     names: [FLOW],
     agent: { code: 0, signal: null, cancelled: null },
     before,
+    prior: new Map(),
     renders: noBrowser(root),
   });
 
@@ -90,6 +98,7 @@ test("every post-check runs and reports when several fail at once", async (t) =>
     report.checks.map((check) => [check.name, check.passed]),
     [
       ["family", false],
+      ["fresh", true],
       ["lint", false],
       ["renders", false],
       ["scope", false],
@@ -127,7 +136,7 @@ test("the report keeps a nonzero Agent exit and refuses to overwrite or leave tm
   await writeFile(child, "process.stdin.resume(); process.stdin.on('end', () => process.exit(3));\n");
 
   const agent = await runAgent(process.execPath, [child], { cwd: root, env: process.env, input: "prompt" });
-  const report = await repairReport({ root, names: [FLOW], agent, before, renders: noBrowser(root) });
+  const report = await repairReport({ root, names: [FLOW], agent, before, prior: new Map(), renders: noBrowser(root) });
   const path = join(root, "tmp", "report.json");
 
   await writeReport(root, path, report);
@@ -140,6 +149,7 @@ test("the report keeps a nonzero Agent exit and refuses to overwrite or leave tm
     saved.checks.map((check: { name: string; passed: boolean }) => [check.name, check.passed]),
     [
       ["family", true],
+      ["fresh", true],
       ["lint", true],
       ["renders", false],
       ["scope", true],
@@ -166,7 +176,7 @@ try {
   const before = await snapshotUnselected(root, names);
   const agent = await runAgent(process.execPath, [join(root, "tmp", "agent.mjs")], { cwd: root, env: process.env, input: "" });
   settleAgent(agent);
-  const report = await repairReport({ root, names, agent, before,
+  const report = await repairReport({ root, names, agent, before, prior: new Map(),
     renders: () => renderProblems(root, names, { executablePath: join(root, "no-browser"), out: join(root, "tmp", "r") }) });
   const failure = reportFailure(report);
   if (failure) throw new Error(failure);
@@ -182,4 +192,33 @@ try {
   });
 
   assert.equal(code, 4);
+});
+
+test("a repair that restores an earlier repair fails the fresh check, a new repair passes", async (t) => {
+  const root = await scratchRoot(t);
+  const earlier = await readFile(fixed(root, FLOW), "utf8");
+  const prior = await snapshotPrior(root, [FLOW]);
+
+  await cp(join(diagramDir(root, FLOW), "diagram.md"), fixed(root, FLOW));
+  await writeFile(fixed(root, FLOW), earlier);
+  assert.deepEqual(await freshProblems(root, prior), [
+    `${FLOW}: diagram-fixed.md is an earlier repair restored, not a new repair`,
+  ]);
+
+  await appendFile(fixed(root, FLOW), "\nRepaired again.\n");
+  assert.deepEqual(await freshProblems(root, prior), []);
+});
+
+test("an unfinished run restores each earlier repair and keeps its attempt as evidence", async (t) => {
+  const root = await scratchRoot(t);
+  const run = join(root, "tmp", "run");
+  const earlier = await readFile(fixed(root, FLOW), "utf8");
+  const kept = await snapshotSelected(root, [FLOW]);
+
+  await cp(join(diagramDir(root, FLOW), "diagram.md"), fixed(root, FLOW));
+  await appendFile(fixed(root, FLOW), "\nHalf done.\n");
+  await restoreSelected(root, run, kept);
+
+  assert.equal(await readFile(fixed(root, FLOW), "utf8"), earlier);
+  assert.match(await readFile(join(run, "attempt", FLOW, "diagram-fixed.md"), "utf8"), /Half done\./);
 });

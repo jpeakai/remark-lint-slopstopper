@@ -6,13 +6,10 @@ Family detector: `journey`.
 ---
 config:
   journey:
-    textPlacement: tspan
-    sectionFills: ['#675b99', '#00776e']
-    sectionColours: ['#ffffff', '#ffffff']
-    actorColours: ['#96d9ff', '#eacf5a', '#8ce89c']
+    textPlacement: fo
   themeVariables:
-    fillType0: '#675b99'
-    fillType1: '#00776e'
+    fillType0: '#c3affd29'
+    fillType1: '#e9b26a29'
 ---
 journey
   section Request

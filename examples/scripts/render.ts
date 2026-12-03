@@ -315,12 +315,17 @@ export async function resolveBrowser(explicit?: string): Promise<string> {
   return installed;
 }
 
+// Extra Chromium flags from CHROME_ARGS, space separated. A macOS sandbox that
+// denies Mach service registration needs --single-process to launch at all.
+export const browserArgs = (value = process.env.CHROME_ARGS): string[] =>
+  (value ?? "").split(" ").filter((flag) => flag !== "");
+
 const PREFLIGHT = "flowchart LR\n  Ready --> Render";
 
 // Launch the browser and render one diagram through the site renderer, so a
 // repair only starts once visual verification is known to work.
 export async function verifyRenderer(executablePath: string): Promise<Dimensions> {
-  const browser = await chromium.launch({ executablePath });
+  const browser = await chromium.launch({ executablePath, args: browserArgs() });
 
   try {
     const page = await newStage(browser, join(MERMAID_SITE, "dist", "mermaid.min.js"));
@@ -343,7 +348,7 @@ export async function renderExamples(root: string, options: RenderOptions): Prom
   const { version: mermaid } = JSON.parse(await readFile(join(MERMAID_SITE, "package.json"), "utf8")) as {
     version: string;
   };
-  const browser = await chromium.launch(options.executablePath ? { executablePath: options.executablePath } : {});
+  const browser = await chromium.launch({ executablePath: options.executablePath, args: browserArgs() });
   const manifest: Manifest = {
     set: options.set,
     matrix: options.matrix ?? "full",

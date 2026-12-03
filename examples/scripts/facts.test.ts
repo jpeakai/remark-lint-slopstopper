@@ -6,11 +6,9 @@ import { fileURLToPath } from "node:url";
 import { createDocument } from "../../src/document/context.ts";
 import { fences } from "../../src/mermaid/markdown.ts";
 import { factProblems, numbersOf } from "./facts.ts";
-import { loadTranslations } from "./families.ts";
 import { diagramDir, diagramNames } from "./paths.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const translations = loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8"));
 const names = await diagramNames(ROOT);
 
 async function diagrams(prefix: string) {
@@ -31,10 +29,10 @@ async function tampered(prefix: string, change: (source: string) => string) {
   return factProblems(original, edited);
 }
 
-test("every same-family comparison keeps its original's facts", async () => {
+test("every comparison keeps its original's facts", async () => {
   const problems: string[] = [];
 
-  for (const name of names.filter((item) => !translations[item])) {
+  for (const name of names) {
     const { original, comparisons } = await diagrams(name);
 
     problems.push(...(await factProblems(original, comparisons)).map((problem) => `${name}: ${problem}`));

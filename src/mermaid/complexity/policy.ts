@@ -51,7 +51,7 @@ function recommendation(outcome: SplitOutcome, config: ThresholdConfig): string 
   const plan = outcome.plan;
 
   if (plan) {
-    return `Split-plan recommendation (${plan.tier}, contract verified): ${plan.flagged}. ${planTradeoffs(plan)} Preserve every original node and relationship across this overview and its details. Overview:\n${plan.overviewSource}\n${planDetails(plan).join("\n")}\n${plan.rowDetails.map((row) => `Rows ${row.members.join(", ")}:\n${row.source}`).join("\n")}`;
+    return `Split-plan recommendation (${plan.tier}, contract verified): ${plan.flagged}. ${planTradeoffs(plan)} Preserve every original node and relationship across this overview and its details. Overview:\n${plan.overviewSource}\n${planDetails(plan).join("\n")}\n${plan.rowDetails.map((row) => `Rows ${row.members.join(", ")}${row.overTarget ? ` (over the target at ${row.nodes} nodes and ${row.score}: one entity's rows never split)` : ""}:\n${row.source}`).join("\n")}`;
   }
 
   const violations = outcome.violations.length ? ` Contract violations: ${outcome.violations.join("; ")}.` : "";

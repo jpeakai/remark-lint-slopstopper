@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { acceptExample } from "../acceptance.ts";
 import { loadBudgets } from "../budgets.ts";
-import { loadTranslations } from "../families.ts";
 import { DIAGRAMS, diagramDir, diagramNames } from "../paths.ts";
 import { repairReport, snapshotUnselected } from "../postchecks.ts";
 import { type Manifest, pngDimensions, renderExamples, resolveBrowser, verifyRenderer } from "../render.ts";
@@ -123,8 +122,9 @@ test("a repair passes the browser preflight before failing on its own login", as
     repairExamples(root, {
       ...(executablePath ? { browser: executablePath } : {}),
       authFile: join(root, "missing-auth.json"),
+      examples: [],
       skills: [],
-      codexArgs: [],
+      agentArgs: [],
     }),
     /ENOENT.*missing-auth\.json/,
   );
@@ -194,7 +194,6 @@ test("each comparison is accepted on its own evidence, and a broken download rej
         )
         .join("\n")}\n`,
     ),
-    translations: loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8")),
     renders: await renderExamples(root, { set: "comparison", out: join(root, "tmp", "renders"), ...browserOption }),
     site,
     viewers: {},
@@ -224,7 +223,7 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
   const agent = join(root, "tmp", "agent.mjs");
 
   await cp(diagramDir(ROOT, name), diagramDir(root, name), { recursive: true });
-  await cp(join(ROOT, "examples", "translations.yml"), join(root, "examples", "translations.yml"));
+  await mkdir(join(root, "examples"), { recursive: true });
   await writeFile(join(root, "examples", "viewer-profiles.yml"), "{}\n");
   await mkdir(join(root, "tmp"), { recursive: true });
   await writeFile(
@@ -240,6 +239,7 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
     names: [name],
     agent: outcome,
     before,
+    prior: new Map(),
     renders: () =>
       renderProblems(root, [name], { executablePath: browser, out: join(root, "tmp", "renders"), matrix: "matched" }),
   });

@@ -1,5 +1,5 @@
 import type { ThresholdConfig } from "../../complexity/metrics.ts";
-import type { DiagramGraph } from "../../parsing/graph.ts";
+import type { DiagramGraph, GraphEdge } from "../../parsing/graph.ts";
 import { buildWorkGraph, type WNode, type WorkGraph } from "../graph/model.ts";
 import { byNatural, sorted } from "../graph/order.ts";
 import { type LabelContext, labelStubs, type StubText } from "../labels/context.ts";
@@ -9,7 +9,6 @@ import {
   type Group,
   keyOf,
   over,
-  type Partition,
   type RowDetail,
   type SplitDetail,
   type SplitDetailFn,
@@ -123,44 +122,120 @@ export const buildDetail = (a: Assembly, g: SplitGroup): DetailBuilt | string =>
 export const rowCount = (work: WorkGraph, ids: readonly string[]): number =>
   ids.reduce((sum, id) => sum + (work.nodes.get(id)?.rows?.length ?? 0), 0);
 
-// Pack kept nodes' rows in natural ID order. Rows that cannot fit even alone
-// remain declared as dropped rather than producing an oversized diagram.
-export const rowDetailsOf = (work: WorkGraph, part: Partition, config: ThresholdConfig): RowDetail[] => {
-  const kept = work.ids.filter((id) => !part.groupOf.has(id) && work.nodes.get(id)?.rows?.length).sort(byNatural);
-  const fits = (ids: string[]): boolean =>
-    meets(
-      ids.length,
-      scoreOf({ nodes: ids.length, edges: 0, subgraphs: 0, depth: 0 }, rowCount(work, ids), config),
-      config,
-    );
-  const chunks: string[][] = [];
+// A Row Diagram draws its members with their rows and every relationship
+// they take part in: each edge between two entities with an end among them,
+// so a lollipop interface, which is no entity, draws none. An end outside the
+// members is drawn as a Name Stub, the entity by its name alone, so the reader
+// sees where the diagram links off.
+interface RowShape {
+  members: string[];
+  stubs: string[];
+  edges: GraphEdge[];
+  nodes: number;
+  score: number;
+}
 
-  for (const id of kept) {
-    const last = chunks.at(-1);
+const relationsOf = (work: WorkGraph, members: ReadonlySet<string>): GraphEdge[] =>
+  work.edges.filter(
+    (e) => work.nodes.has(e.source) && work.nodes.has(e.target) && (members.has(e.source) || members.has(e.target)),
+  );
 
-    if (last && fits([...last, id])) {
-      last.push(id);
-    } else if (fits([id])) {
-      chunks.push([id]);
+const rowShape = (work: WorkGraph, config: ThresholdConfig, members: string[]): RowShape => {
+  const own = new Set(members);
+  const edges = relationsOf(work, own);
+  const stubs = [...new Set(edges.flatMap((e) => [e.source, e.target]).filter((id) => !own.has(id)))].sort(byNatural);
+  const nodes = members.length + stubs.length;
+  const shape = { nodes, edges: edges.length, subgraphs: 0, depth: 0 };
+
+  return { members, stubs, edges, nodes, score: scoreOf(shape, rowCount(work, members), config) };
+};
+
+const fits = (work: WorkGraph, config: ThresholdConfig, members: string[]): boolean => {
+  const s = rowShape(work, config, members);
+
+  return meets(s.nodes, s.score, config);
+};
+
+// How many relationships join an entity to the members.
+const tiesOf = (work: WorkGraph, id: string, members: ReadonlySet<string>): number =>
+  work.edges.filter((e) => (e.source === id && members.has(e.target)) || (e.target === id && members.has(e.source)))
+    .length;
+
+const isolated = (work: WorkGraph, ids: string[]): boolean => relationsOf(work, new Set(ids)).length === 0;
+
+// The next entity a Row Diagram takes: the unplaced one with the most
+// relationships to its members that still fits, then the one leaving the
+// fewest nodes drawn, then in natural order, so a diagram grows along
+// relationships only and closes a neighbourhood before opening another.
+// Entities with no relationship at all share a diagram with each other alone.
+const nextMember = (work: WorkGraph, config: ThresholdConfig, members: string[], left: string[]): string | null => {
+  const own = new Set(members);
+  const loose = isolated(work, members);
+  const [best] = left
+    .map((id) => ({ id, ties: tiesOf(work, id, own), shape: rowShape(work, config, [...members, id]) }))
+    .filter((c) => (c.ties > 0 || (loose && isolated(work, [c.id]))) && meets(c.shape.nodes, c.shape.score, config))
+    .sort((a, b) => b.ties - a.ties || a.shape.nodes - b.shape.nodes || byNatural(a.id, b.id));
+
+  return best?.id ?? null;
+};
+
+// The most related unplaced entity, ties in natural order, seeds each diagram.
+const bySeed =
+  (work: WorkGraph) =>
+  (a: string, b: string): number =>
+    (work.degree.get(b) ?? 0) - (work.degree.get(a) ?? 0) || byNatural(a, b);
+
+// Group kept nodes' rows by relationship neighbourhood. A split plan never
+// drops detail: a node whose rows and relationships cannot fit even alone
+// gets a Row Diagram of its own, marked over the target.
+const rowGroupsOf = (work: WorkGraph, kept: string[], config: ThresholdConfig): RowShape[] => {
+  let left = [...kept].sort(bySeed(work));
+  const out: RowShape[] = [];
+
+  for (let seed = left.shift(); seed !== undefined; seed = left.shift()) {
+    if (!fits(work, config, [seed])) {
+      out.push(rowShape(work, config, [seed]));
+      continue;
     }
+
+    const members = [seed];
+
+    for (let next = nextMember(work, config, members, left); next !== null; ) {
+      const taken = next;
+
+      members.push(taken);
+      left = left.filter((id) => id !== taken);
+      next = nextMember(work, config, members, left);
+    }
+
+    out.push(rowShape(work, config, members.sort(byNatural)));
   }
 
-  return chunks.map((members) => {
+  return out;
+};
+
+// Every node with rows that no detail draws with its rows: ungrouped nodes,
+// and the members of a detail too dense to carry its rows.
+export const rowDetailsOf = (
+  work: WorkGraph,
+  details: readonly SplitDetail[],
+  config: ThresholdConfig,
+): RowDetail[] => {
+  const covered = new Set(details.filter((d) => d.rows).flatMap((d) => d.graph.nodes.map((n) => n.id)));
+  const kept = work.ids.filter((id) => !covered.has(id) && work.nodes.get(id)?.rows?.length);
+
+  return rowGroupsOf(work, kept, config).map(({ members, stubs, edges, nodes, score }) => {
     const graph: DiagramGraph = {
       diagram_type: work.type,
-      nodes: members.map((id) => graphNode(work.nodes.get(id) as WNode, null, true)),
-      edges: [],
+      nodes: [
+        ...members.map((id) => graphNode(work.nodes.get(id) as WNode, null, true)),
+        ...stubs.map((id) => graphNode(work.nodes.get(id) as WNode, null, false)),
+      ],
+      edges,
       subgraphs: [],
     };
-    const shape = { nodes: members.length, edges: 0, subgraphs: 0, depth: 0 };
-    const source = emitSource(work, { graph, stubs: new Set() });
+    const source = emitSource(work, { graph, stubs: new Set(stubs) });
 
-    return {
-      members,
-      graph,
-      source,
-      nodes: members.length,
-      score: scoreOf(shape, rowCount(work, members), config),
-    };
+    return { members, stubs, graph, source, nodes, score, overTarget: !meets(nodes, score, config) };
   });
 };

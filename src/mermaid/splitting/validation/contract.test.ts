@@ -51,6 +51,8 @@ test("row diagrams cannot invent nodes even with a matching source and score", a
 
   build.plan.rowDetails.push({
     members: ["phantom"],
+    stubs: [],
+    overTarget: false,
     graph,
     source: emitSource(build.work, { graph, stubs: new Set() }),
     nodes: 1,
