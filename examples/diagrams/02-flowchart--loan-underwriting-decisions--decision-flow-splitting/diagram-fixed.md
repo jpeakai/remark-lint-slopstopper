@@ -1,9 +1,10 @@
 # Loan underwriting decisions
 
-The original single flowchart scores VCS 65 from 41 nodes and 48 edges.
-This repair splits it into one overview and five stage details.
-Each stage keeps one hue in every view.
-Each detail draws the nodes of neighbouring stages as plain-named boundary stubs in that stage's hue.
+Expected VCS: 65 from 41 nodes and 48 edges.
+
+The flow is split into five stages.
+The overview comes first, then one detail per stage.
+Dashed nodes are stubs: they name a step that lives in another stage's detail.
 
 ## Overview of the underwriting stages
 
@@ -16,31 +17,32 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
 ---
 flowchart TD
-  screening[["Identity and sanctions screening"]]
-  credit[["Credit assessment"]]
-  affordability[["Affordability"]]
-  approval[["Fraud, pricing and approval"]]
-  offer[["Offer and disbursement"]]
-  screening -->|"No sanctions hit, or compliance clears"| credit
-  credit -->|"Score, alt score or collateral qualifies"| affordability
-  affordability -->|"DTI fits, or counter-offer accepted"| approval
-  approval -->|"Under 50k, or signed off"| offer
+  screening["Identity and sanctions screening"]
+  credit["Credit assessment"]
+  afford["Affordability"]
+  fraudpricing["Fraud review and pricing"]
+  approval["Approval and offer"]
+  screening -->|"Cleared"| credit
+  credit -->|"Score accepted"| afford
+  afford -->|"Affordable"| fraudpricing
+  fraudpricing -->|"Priced"| approval
   classDef screening fill:#ffc00029,stroke:#ffc000,stroke-width:2px
   classDef credit fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef affordability fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  classDef approval fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  classDef offer fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
+  classDef afford fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
+  classDef fraudpricing fill:#92e56f29,stroke:#92e56f,stroke-width:2px
+  classDef approval fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
   class screening screening
   class credit credit
-  class affordability affordability
+  class afford afford
+  class fraudpricing fraudpricing
   class approval approval
-  class offer offer
 ```
 
-## Identity and sanctions screening detail
+## Identity and sanctions screening
 
 ```mermaid
 ---
@@ -51,10 +53,11 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
 ---
 flowchart TD
-  subgraph screeningStage["Identity and sanctions screening"]
+  subgraph screening["Identity and sanctions screening"]
     start(["Application received"]) --> kyc{"Identity verified?"}
     kyc -->|No| kycdoc["Request ID documents"] --> kycwait{"Documents within 14 days?"}
     kycwait -->|No| declinekyc(["Decline: identity"])
@@ -63,16 +66,15 @@ flowchart TD
     sanctions -->|Yes| compliance["Refer to compliance"] --> compok{"Compliance clears?"}
     compok -->|No| declinesan(["Decline: sanctions"])
   end
-  bureau["Pull credit bureau file"]
-  compok -->|Yes| bureau
+  compok -->|Yes| bureau["Pull credit bureau file"]
   sanctions -->|No| bureau
   classDef screening fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  classDef credit fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  class screeningStage screening
-  class bureau credit
+  classDef creditStub fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
+  class screening screening
+  class bureau creditStub
 ```
 
-## Credit assessment detail
+## Credit assessment
 
 ```mermaid
 ---
@@ -83,14 +85,14 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
 ---
 flowchart TD
-  sanctions["Sanctions list hit?"]
-  compok["Compliance clears?"]
-  subgraph creditStage["Credit assessment"]
-    bureau["Pull credit bureau file"]
-    bureau --> thin{"Thin file?"}
+  compok{"Compliance clears?"} -->|Yes| bureau
+  sanctions{"Sanctions list hit?"} -->|No| bureau
+  subgraph credit["Credit assessment"]
+    bureau["Pull credit bureau file"] --> thin{"Thin file?"}
     thin -->|Yes| alt["Score with open banking data"] --> altscore{"Alt score above 620?"}
     altscore -->|No| declinethin(["Decline: insufficient history"])
     thin -->|No| score{"Bureau score above 680?"}
@@ -101,21 +103,18 @@ flowchart TD
     ltv -->|No| declineltv(["Decline: collateral"])
     secured -->|No| declinescore
   end
-  income["Verify income"]
-  compok -->|Yes| bureau
-  sanctions -->|No| bureau
-  altscore -->|Yes| income
+  altscore -->|Yes| income["Verify income"]
   ltv -->|Yes| income
   score -->|Yes| income
-  classDef screening fill:#ffc00029,stroke:#ffc000,stroke-width:2px
   classDef credit fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef affordability fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  class sanctions,compok screening
-  class creditStage credit
-  class income affordability
+  classDef screeningStub fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
+  classDef affordStub fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+  class credit credit
+  class compok,sanctions screeningStub
+  class income affordStub
 ```
 
-## Affordability detail
+## Affordability
 
 ```mermaid
 ---
@@ -126,35 +125,31 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
 ---
 flowchart TD
-  altscore["Alt score above 620?"]
-  ltv["LTV under 80%?"]
-  score["Bureau score above 680?"]
-  subgraph affordabilityStage["Affordability"]
-    income["Verify income"]
-    income --> dti{"Debt-to-income under 40%?"}
+  altscore{"Alt score above 620?"} -->|Yes| income
+  ltv{"LTV under 80%?"} -->|Yes| income
+  score{"Bureau score above 680?"} -->|Yes| income
+  subgraph afford["Affordability"]
+    income["Verify income"] --> dti{"Debt-to-income under 40%?"}
     dti -->|No| reduce{"Lower amount fits DTI?"}
     reduce -->|No| declinedti(["Decline: affordability"])
     reduce -->|Yes| counter["Counter-offer lower amount"] --> accept{"Applicant accepts?"}
     accept -->|No| withdrawn(["Withdrawn"])
   end
-  fraud["Fraud model flags?"]
-  altscore -->|Yes| income
-  ltv -->|Yes| income
-  score -->|Yes| income
-  accept -->|Yes| fraud
+  accept -->|Yes| fraud{"Fraud model flags?"}
   dti -->|Yes| fraud
-  classDef credit fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef affordability fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  classDef approval fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  class altscore,ltv,score credit
-  class affordabilityStage affordability
-  class fraud approval
+  classDef afford fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
+  classDef creditStub fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
+  classDef fraudpricingStub fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  class afford afford
+  class altscore,ltv,score creditStub
+  class fraud fraudpricingStub
 ```
 
-## Fraud, pricing and approval detail
+## Fraud review and pricing
 
 ```mermaid
 ---
@@ -165,35 +160,28 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
 ---
 flowchart TD
-  accept["Applicant accepts?"]
-  dti["Debt-to-income under 40%?"]
-  subgraph approvalStage["Fraud, pricing and approval"]
-    fraud{"Fraud model flags?"}
-    fraud -->|Yes| manual["Manual fraud review"] --> fraudok{"Reviewer clears?"}
+  accept{"Applicant accepts?"} -->|Yes| fraud
+  dti{"Debt-to-income under 40%?"} -->|Yes| fraud
+  subgraph fraudpricing["Fraud review and pricing"]
+    fraud{"Fraud model flags?"} -->|Yes| manual["Manual fraud review"] --> fraudok{"Reviewer clears?"}
     fraudok -->|No| declinefraud(["Decline: fraud"])
     fraudok -->|Yes| pricing
     fraud -->|No| pricing["Risk-based pricing"]
-    pricing --> large{"Amount above 50k?"}
-    large -->|Yes| senior["Senior underwriter sign-off"] --> signed{"Signed off?"}
-    signed -->|No| declinesenior(["Decline: underwriter"])
   end
-  offer["Issue offer"]
-  accept -->|Yes| fraud
-  dti -->|Yes| fraud
-  signed -->|Yes| offer
-  large -->|No| offer
-  classDef affordability fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  classDef approval fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  classDef offer fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  class accept,dti affordability
-  class approvalStage approval
-  class offer offer
+  pricing --> large{"Amount above 50k?"}
+  classDef fraudpricing fill:#92e56f29,stroke:#92e56f,stroke-width:2px
+  classDef affordStub fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+  classDef approvalStub fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
+  class fraudpricing fraudpricing
+  class accept,dti affordStub
+  class large approvalStub
 ```
 
-## Offer and disbursement detail
+## Approval and offer
 
 ```mermaid
 ---
@@ -204,21 +192,22 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
 ---
 flowchart TD
-  signed["Signed off?"]
-  large["Amount above 50k?"]
-  subgraph offerStage["Offer and disbursement"]
-    offer["Issue offer"]
+  pricing["Risk-based pricing"] --> large
+  subgraph approval["Approval and offer"]
+    large{"Amount above 50k?"} -->|Yes| senior["Senior underwriter sign-off"] --> signed{"Signed off?"}
+    signed -->|No| declinesenior(["Decline: underwriter"])
+    signed -->|Yes| offer
+    large -->|No| offer["Issue offer"]
     offer --> esign{"E-signed within 30 days?"}
     esign -->|No| expired(["Offer expired"])
     esign -->|Yes| disburse(["Disburse funds"])
   end
-  signed -->|Yes| offer
-  large -->|No| offer
-  classDef approval fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  classDef offer fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  class signed,large approval
-  class offerStage offer
+  classDef approval fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
+  classDef fraudpricingStub fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  class approval approval
+  class pricing fraudpricingStub
 ```

@@ -2,20 +2,20 @@
 
 Family detector: `er`.
 
-The checkout ledger has 16 entities with 10 attribute rows each, too dense for one diagram.
-The overview shows every entity and relationship, colored by group.
-Each group then has a detail view with every attribute row.
-Entities outside the group appear there as name-only stubs in their own group's color.
+The ledger has sixteen entities in five groups.
+The overview shows every entity and every relationship without attribute rows.
+Each detail view then lists the full rows for one group.
+A dashed outline marks a stub: an entity from another group, shown by name only.
 
-## Overview of entity relationships
+| Group | Entities |
+|---|---|
+| Customer and cart | CUSTOMER, ADDRESS, CART, CART_LINE |
+| Catalogue and stock | PRODUCT, INVENTORY, RESERVATION |
+| Orders | ORDER, ORDER_LINE, AUDIT_EVENT |
+| Payments | PAYMENT, PAYMENT_ATTEMPT, REFUND |
+| Fulfilment and returns | SHIPMENT, SHIPMENT_ITEM, RETURN |
 
-The colors mark five groups, each with its own detail view below.
-
-- Customer identity in amber.
-- Cart and stock in cyan.
-- Orders in pink.
-- Payments and refunds in green.
-- Shipments and returns in periwinkle.
+## Overview of all entities and relationships
 
 ```mermaid
 ---
@@ -26,10 +26,7 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-  htmlLabels: false
-  er:
-    minEntityWidth: 200
+  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
 ---
 erDiagram
   CUSTOMER ||--o{ ADDRESS : has
@@ -54,25 +51,23 @@ erDiagram
   ORDER ||--o{ AUDIT_EVENT : audits
   style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px
   style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style CART fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style CART_LINE fill:#70dcff29,stroke:#70dcff,stroke-width:2px
+  style CART fill:#ffc00029,stroke:#ffc000,stroke-width:2px
+  style CART_LINE fill:#ffc00029,stroke:#ffc000,stroke-width:2px
   style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   style INVENTORY fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   style RESERVATION fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
   style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
+  style AUDIT_EVENT fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
   style PAYMENT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
   style PAYMENT_ATTEMPT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
   style REFUND fill:#92e56f29,stroke:#92e56f,stroke-width:2px
   style SHIPMENT fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
   style SHIPMENT_ITEM fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
   style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style AUDIT_EVENT fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
 ```
 
-## Customer identity detail
-
-Rows for `CUSTOMER` and `ADDRESS`, with stubs for `CART` and `ORDER`.
+## Customer and cart detail
 
 ```mermaid
 ---
@@ -83,14 +78,14 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-  htmlLabels: false
-  er:
-    minEntityWidth: 200
+  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
 ---
 erDiagram
   CUSTOMER ||--o{ ADDRESS : has
   CUSTOMER ||--o{ CART : opens
+  CART ||--|{ CART_LINE : contains
+  PRODUCT ||--o{ CART_LINE : selected
+  CART_LINE ||--o{ RESERVATION : holds
   CUSTOMER ||--o{ ORDER : places
   ADDRESS ||--o{ ORDER : ships_to
   CUSTOMER {
@@ -117,39 +112,6 @@ erDiagram
     boolean default_shipping
     datetime verified_at
   }
-  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style CART fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-```
-
-## Cart and stock detail
-
-This view carries the rows for the cart, its lines, the product catalog, inventory and reservations.
-`CUSTOMER` and `ORDER_LINE` appear as stubs.
-
-```mermaid
----
-config:
-  themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-  htmlLabels: false
-  er:
-    minEntityWidth: 200
----
-erDiagram
-  CUSTOMER ||--o{ CART : opens
-  CART ||--|{ CART_LINE : contains
-  PRODUCT ||--o{ CART_LINE : selected
-  PRODUCT ||--o{ INVENTORY : stocked
-  CART_LINE ||--o{ RESERVATION : holds
-  INVENTORY ||--o{ RESERVATION : allocates
-  PRODUCT ||--o{ ORDER_LINE : identifies
   CART {
     string cart_id PK
     string customer_id FK
@@ -174,6 +136,34 @@ erDiagram
     datetime added_at
     datetime updated_at
   }
+  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px
+  style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px
+  style CART fill:#ffc00029,stroke:#ffc000,stroke-width:2px
+  style CART_LINE fill:#ffc00029,stroke:#ffc000,stroke-width:2px
+  style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
+  style RESERVATION fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
+  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+```
+
+## Catalogue and stock detail
+
+```mermaid
+---
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+---
+erDiagram
+  PRODUCT ||--o{ INVENTORY : stocked
+  INVENTORY ||--o{ RESERVATION : allocates
+  PRODUCT ||--o{ CART_LINE : selected
+  CART_LINE ||--o{ RESERVATION : holds
+  PRODUCT ||--o{ ORDER_LINE : identifies
   PRODUCT {
     string sku PK
     string product_name
@@ -210,19 +200,14 @@ erDiagram
     datetime released_at
     string status
   }
-  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style CART fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style CART_LINE fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   style INVENTORY fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   style RESERVATION fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
+  style CART_LINE fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
+  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
 ```
 
 ## Orders detail
-
-This view carries the rows for orders, order lines and audit events.
-Every other group touches an order, so seven entities appear as stubs.
 
 ```mermaid
 ---
@@ -233,21 +218,18 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-  htmlLabels: false
-  er:
-    minEntityWidth: 200
+  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
 ---
 erDiagram
+  ORDER ||--|{ ORDER_LINE : contains
+  ORDER ||--o{ AUDIT_EVENT : audits
   CUSTOMER ||--o{ ORDER : places
   ADDRESS ||--o{ ORDER : ships_to
-  ORDER ||--|{ ORDER_LINE : contains
   PRODUCT ||--o{ ORDER_LINE : identifies
   ORDER ||--o{ PAYMENT : records
   ORDER ||--o{ SHIPMENT : dispatches
   ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
   ORDER_LINE ||--o{ RETURN : returned
-  ORDER ||--o{ AUDIT_EVENT : audits
   ORDER {
     string order_id PK
     string customer_id FK
@@ -284,22 +266,19 @@ erDiagram
     datetime occurred_at
     datetime recorded_at
   }
-  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
   style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style PAYMENT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style SHIPMENT fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style SHIPMENT_ITEM fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
   style AUDIT_EVENT fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
+  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
+  style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
+  style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
+  style PAYMENT fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  style SHIPMENT fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
+  style SHIPMENT_ITEM fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
+  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
 ```
 
-## Payments and refunds detail
-
-This view carries the rows for payments, payment attempts and refunds.
-`ORDER` and `RETURN` appear as stubs.
+## Payments detail
 
 ```mermaid
 ---
@@ -310,15 +289,12 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-  htmlLabels: false
-  er:
-    minEntityWidth: 200
+  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
 ---
 erDiagram
-  ORDER ||--o{ PAYMENT : records
   PAYMENT ||--|{ PAYMENT_ATTEMPT : attempts
   PAYMENT ||--o{ REFUND : refunds
+  ORDER ||--o{ PAYMENT : records
   RETURN ||--o| REFUND : settles
   PAYMENT {
     string payment_id PK
@@ -356,17 +332,14 @@ erDiagram
     datetime requested_at
     datetime completed_at
   }
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
   style PAYMENT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
   style PAYMENT_ATTEMPT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
   style REFUND fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
+  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
 ```
 
-## Shipments and returns detail
-
-This view carries the rows for shipments, shipment items and returns.
-The order, its lines and the refund a return settles appear as stubs.
+## Fulfilment and returns detail
 
 ```mermaid
 ---
@@ -377,14 +350,11 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
-  htmlLabels: false
-  er:
-    minEntityWidth: 200
+  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
 ---
 erDiagram
-  ORDER ||--o{ SHIPMENT : dispatches
   SHIPMENT ||--|{ SHIPMENT_ITEM : contains
+  ORDER ||--o{ SHIPMENT : dispatches
   ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
   ORDER_LINE ||--o{ RETURN : returned
   RETURN ||--o| REFUND : settles
@@ -424,10 +394,10 @@ erDiagram
     datetime received_at
     datetime inspected_at
   }
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
   style SHIPMENT fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
   style SHIPMENT_ITEM fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
   style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style REFUND fill:#92e56f29,stroke:#92e56f,stroke-width:2px
+  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+  style REFUND fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
 ```
