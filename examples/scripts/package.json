@@ -9,7 +9,7 @@
     "accept": "node accept-examples.ts",
     "validate": "node validate-examples.ts",
     "test": "node --test *.test.ts",
-    "test:render": "node --test browser/*.test.ts",
+    "test:render": "node browser/parallel.ts",
     "typecheck": "tsc --project tsconfig.json",
     "format": "biome format --write . && eslint --fix . --max-warnings 0",
     "lint": "biome check --error-on-warnings . && eslint . --max-warnings 0",

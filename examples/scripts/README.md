@@ -120,6 +120,8 @@ Originals can fail on purpose, so `--originals` renders them into `tmp/renders/o
 The verifier uses the site's pinned Mermaid and Playwright's Chromium.
 Install that browser once with `bunx playwright install chromium`, or set `CHROME_PATH` to an installed Chrome or Chromium executable.
 `bun run test:render` checks the verifier itself against real renders, and needs the same browser.
+It runs the viewer comparisons as parallel `RENDER_SHARD` processes beside the other browser tests, and prints one summary with each process's log under `tmp/browser-tests/`.
+Set `RENDER_JOBS` to change the shard count, which defaults to half the available cores.
 It also checks each Viewer Profile against a browser's paint of its host, which reads the built site, so run `make site` first.
 The documentation site's CI build runs both and uploads the renders as the `diagram-renders` artifact.
 

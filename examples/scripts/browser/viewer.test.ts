@@ -967,15 +967,59 @@ after(async () => {
   await new Promise((done) => server?.close(done));
 });
 
-const hex = (value: string) => new Color(value).to("srgb").toString({ format: "hex", collapse: false });
-const channels = (value: string) => (new Color(value).to("srgb").coords as number[]).map((c) => Math.round(c * 255));
+// Parsed once per colour: the samples repeat a few dozen colours thousands of
+// times, and parsing each with Color.js was most of a magnified case's time.
+const memo = <T>(parse: (value: string) => T) => {
+  const cache = new Map<string, T>();
 
-// A decoded screenshot: every pixel of the viewport, read row by row from
-// Chromium's PNG and its per-row filters.
+  return (value: string): T => {
+    let parsed = cache.get(value);
+
+    if (parsed === undefined) {
+      parsed = parse(value);
+      cache.set(value, parsed);
+    }
+
+    return parsed;
+  };
+};
+
+const hex = memo((value) => new Color(value).to("srgb").toString({ format: "hex", collapse: false }));
+const channels = memo((value) => (new Color(value).to("srgb").coords as number[]).map((c) => Math.round(c * 255)));
+
+// A decoded screenshot of the diagram stage, read row by row from Chromium's
+// PNG and its per-row filters. Its pixels keep page coordinates: x0 and y0 are
+// the device-pixel origin of the clip it was taken with.
 interface Shot {
   width: number;
+  height: number;
   pixels: Uint8Array;
   size: number;
+  x0: number;
+  y0: number;
+
+  // The page in device pixels: nothing is painted past it.
+  pageWidth: number;
+  pageHeight: number;
+}
+
+// A page pixel past the page edge, which no screenshot holds.
+const offPage = (shot: Shot, x: number, y: number): boolean =>
+  x < 0 || y < 0 || x >= shot.pageWidth || y >= shot.pageHeight;
+
+// A page pixel's byte offset in a shot. A sample outside the clip is a
+// verifier bug, never a silent black pixel.
+function pixelIndex(shot: Shot, x: number, y: number): number {
+  const column = x - shot.x0;
+  const row = y - shot.y0;
+
+  if (column < 0 || row < 0 || column >= shot.width || row >= shot.height) {
+    throw new Error(
+      `pixel ${x},${y} lies outside the screenshot clip at ${shot.x0},${shot.y0} ${shot.width}x${shot.height}`,
+    );
+  }
+
+  return (row * shot.width + column) * shot.size;
 }
 
 // The header fields and concatenated image data of a PNG.
@@ -1015,7 +1059,7 @@ const paeth = (left: number, up: number, corner: number): number => {
 const predict = (filter: number, left: number, up: number, corner: number): number =>
   [0, left, up, Math.floor((left + up) / 2), paeth(left, up, corner)][filter] ?? 0;
 
-function decodePng(png: Buffer): Shot {
+function decodePng(png: Buffer, x0 = 0, y0 = 0, page?: { width: number; height: number }): Shot {
   const { width, colourType, data } = pngChunks(png);
 
   assert.ok([2, 6].includes(colourType), `unexpected PNG colour type ${colourType}`);
@@ -1044,11 +1088,20 @@ function decodePng(png: Buffer): Shot {
     unfilter(row);
   }
 
-  return { width, pixels, size };
+  return {
+    width,
+    height: rows,
+    pixels,
+    size,
+    x0,
+    y0,
+    pageWidth: page?.width ?? x0 + width,
+    pageHeight: page?.height ?? y0 + rows,
+  };
 }
 
 const pixelAt = (shot: Shot, x: number, y: number): string => {
-  const at = (y * shot.width + x) * shot.size;
+  const at = pixelIndex(shot, x, y);
 
   return `#${[0, 1, 2].map((i) => (shot.pixels[at + i] ?? 0).toString(16).padStart(2, "0")).join("")}`;
 };
@@ -1058,14 +1111,15 @@ const pixelAt = (shot: Shot, x: number, y: number): string => {
 // neighbourhood reaches as far in CSS pixels, a reach in device pixels times
 // the scale.
 const steady = (shot: Shot, x: number, y: number, reach = 1): string | undefined => {
-  const { pixels, width, size } = shot;
-  const centre = (y * width + x) * size;
+  const { pixels } = shot;
+  const centre = pixelIndex(shot, x, y);
   const same = (at: number) =>
     pixels[at] === pixels[centre] && pixels[at + 1] === pixels[centre + 1] && pixels[at + 2] === pixels[centre + 2];
 
   for (let dy = -reach; dy <= reach; dy++) {
     for (let dx = -reach; dx <= reach; dx++) {
-      if (!same(((y + dy) * width + x + dx) * size)) {
+      // A neighbourhood that leaves the page cannot show the pixel is steady.
+      if (offPage(shot, x + dx, y + dy) || !same(pixelIndex(shot, x + dx, y + dy))) {
         return;
       }
     }
@@ -1074,8 +1128,46 @@ const steady = (shot: Shot, x: number, y: number, reach = 1): string | undefined
   return pixelAt(shot, x, y);
 };
 
+// Room around the stage for text that overflows its diagram and for the
+// widest neighbourhood a magnified sample reads.
+const CLIP_MARGIN = 48;
+
+// Screenshots only the diagram stage: a full magnified viewport is 16 times
+// the pixels to capture, encode and decode, nearly all of them page margin.
 async function shoot(page: Page): Promise<Shot> {
-  return decodePng(await page.screenshot());
+  const clip = await page.evaluate((margin) => {
+    const stage = document.getElementById("viewer-stage");
+
+    if (!stage) {
+      return null;
+    }
+
+    const r = stage.getBoundingClientRect();
+    const x = Math.max(0, Math.floor(r.left - margin));
+    const y = Math.max(0, Math.floor(r.top - margin));
+
+    return {
+      x,
+      y,
+      width: Math.min(window.innerWidth, Math.ceil(r.right + margin)) - x,
+      height: Math.min(window.innerHeight, Math.ceil(r.bottom + margin)) - y,
+      scale: window.devicePixelRatio,
+      pageWidth: window.innerWidth,
+      pageHeight: window.innerHeight,
+    };
+  }, CLIP_MARGIN);
+
+  if (!clip) {
+    return decodePng(await page.screenshot());
+  }
+
+  const { scale, pageWidth, pageHeight, ...area } = clip;
+  const png = await page.screenshot({ clip: area });
+
+  return decodePng(png, Math.round(area.x * scale), Math.round(area.y * scale), {
+    width: Math.round(pageWidth * scale),
+    height: Math.round(pageHeight * scale),
+  });
 }
 
 // A label's own box and the matrix from it to the screen; an HTML label's box
@@ -1247,10 +1339,16 @@ function crossed(label: LabelGeometry, paths: { width: number; points: [number, 
 async function labelsOf(page: Page, root: string, dense: boolean, scale: number): Promise<Painted["texts"]> {
   const labels = await labelGeometry(page, root);
   const paths = await connectorPaths(page, root);
+  const viewport = page.viewportSize() ?? { width: 0, height: 0 };
+
+  // A glyph bound past the page edge has no pixel to read: Chromium paints
+  // nothing there, so it is no sample.
+  const onPage = ([x, y]: [number, number]) =>
+    x >= 0 && y >= 0 && x < viewport.width * scale && y < viewport.height * scale;
 
   return labels.map((label) => ({
     what: label.what,
-    points: along(label, dense || scale > 1, scale),
+    points: along(label, dense || scale > 1, scale).filter(onPage),
     crossed: crossed(label, paths),
   }));
 }
@@ -2183,15 +2281,17 @@ async function sankeyModel(source: string, viewer: Viewer, theme: Theme): Promis
 // Bytes are compared directly, as close does with parsed colours, since this
 // runs for every pixel a Sankey label inks.
 const nearBytes = (a: Shot, b: Shot, [x, y]: [number, number], [u, v]: [number, number]) => {
-  const at = (y * a.width + x) * a.size;
-  const to = (v * b.width + u) * b.size;
+  const at = pixelIndex(a, x, y);
+  const to = pixelIndex(b, u, v);
 
   return [0, 1, 2].every((i) => Math.abs((a.pixels[at + i] ?? 0) - (b.pixels[to + i] ?? 0)) <= 2);
 };
 
 const settled = (shot: Shot, x: number, y: number, reach: number): string | undefined => {
   const offsets = [...Array(reach * 2 + 1).keys()].map((i) => i - reach);
-  const steadyHere = offsets.every((dx) => offsets.every((dy) => nearBytes(shot, shot, [x + dx, y + dy], [x, y])));
+  const steadyHere = offsets.every((dx) =>
+    offsets.every((dy) => !offPage(shot, x + dx, y + dy) && nearBytes(shot, shot, [x + dx, y + dy], [x, y])),
+  );
 
   return steadyHere ? pixelAt(shot, x, y) : undefined;
 };
