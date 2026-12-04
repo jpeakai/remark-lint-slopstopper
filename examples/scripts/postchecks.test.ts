@@ -91,6 +91,7 @@ test("every post-check runs and reports when several fail at once", async (t) =>
     agent: { code: 0, signal: null, cancelled: null },
     before,
     prior: new Map(),
+    profile: async () => [],
     renders: noBrowser(root),
   });
 
@@ -100,6 +101,7 @@ test("every post-check runs and reports when several fail at once", async (t) =>
       ["family", false],
       ["fresh", true],
       ["lint", false],
+      ["profile", true],
       ["renders", false],
       ["scope", false],
     ],
@@ -136,7 +138,15 @@ test("the report keeps a nonzero Agent exit and refuses to overwrite or leave tm
   await writeFile(child, "process.stdin.resume(); process.stdin.on('end', () => process.exit(3));\n");
 
   const agent = await runAgent(process.execPath, [child], { cwd: root, env: process.env, input: "prompt" });
-  const report = await repairReport({ root, names: [FLOW], agent, before, prior: new Map(), renders: noBrowser(root) });
+  const report = await repairReport({
+    root,
+    names: [FLOW],
+    agent,
+    before,
+    prior: new Map(),
+    profile: async () => [],
+    renders: noBrowser(root),
+  });
   const path = join(root, "tmp", "report.json");
 
   await writeReport(root, path, report);
@@ -151,6 +161,7 @@ test("the report keeps a nonzero Agent exit and refuses to overwrite or leave tm
       ["family", true],
       ["fresh", true],
       ["lint", true],
+      ["profile", true],
       ["renders", false],
       ["scope", true],
     ],
@@ -176,7 +187,7 @@ try {
   const before = await snapshotUnselected(root, names);
   const agent = await runAgent(process.execPath, [join(root, "tmp", "agent.mjs")], { cwd: root, env: process.env, input: "" });
   settleAgent(agent);
-  const report = await repairReport({ root, names, agent, before, prior: new Map(),
+  const report = await repairReport({ root, names, agent, before, prior: new Map(), profile: async () => [],
     renders: () => renderProblems(root, names, { executablePath: join(root, "no-browser"), out: join(root, "tmp", "r") }) });
   const failure = reportFailure(report);
   if (failure) throw new Error(failure);

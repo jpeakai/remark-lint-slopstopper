@@ -12,6 +12,7 @@ import {
   snapshotUnselected,
   writeReport,
 } from "./postchecks.ts";
+import { type ProfileExpectation, profileExpectation, profileProblems } from "./profile-check.ts";
 import { exampleNames, type Matrix, renderExamples, resolveBrowser, verifyRenderer } from "./render.ts";
 import { createRunDir, selectedSkills } from "./run-dir.ts";
 
@@ -179,6 +180,9 @@ export async function repairExamples(root: string, options: Options): Promise<vo
 
   const labels = labelsOf(options);
   const { skills, launch, browser, run, scratch } = await prepareRun(root, options, labels);
+
+  // Read before the Agent starts: a run whose profile cannot be read never resets a repair.
+  const profile = profileExpectation(root, skills, options.designProfile);
   const prompt = await repairPrompt(root, names, skills, options.designProfile);
   const before = await snapshotUnselected(root, names);
   const prior = await snapshotPrior(root, names);
@@ -200,7 +204,7 @@ export async function repairExamples(root: string, options: Options): Promise<vo
   }
 
   try {
-    await reportRepair(root, { labels, run, names, agent, before, prior, browser, render: options.render });
+    await reportRepair(root, { labels, run, names, agent, before, prior, browser, profile, render: options.render });
   } finally {
     if (agent.code !== 0) {
       await restoreSelected(root, run, kept);
@@ -246,6 +250,7 @@ interface Finished {
   before: ReadonlyMap<string, string | null>;
   prior: ReadonlyMap<string, readonly string[]>;
   browser: string;
+  profile: ProfileExpectation;
   render?: Matrix | undefined;
 }
 
@@ -259,6 +264,7 @@ async function reportRepair(root: string, run: Finished): Promise<void> {
     agent: run.agent,
     before: run.before,
     prior: run.prior,
+    profile: () => profileProblems(root, run.names, run.profile),
     renders: () => renderProblems(root, run.names, { executablePath: run.browser, out, matrix: run.render }),
   });
   const reportPath = join(run.run, "report.json");

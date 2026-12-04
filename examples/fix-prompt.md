@@ -15,6 +15,9 @@ Keep every diagram's type: a repair never translates a diagram into another Merm
 Split dense diagrams only when every fact remains recoverable from the resulting views.
 
 Apply the skill's palette guidance and verify both light and dark viewers.
+Follow the skill's fence contract exactly.
+A post-check fails a fence whose frontmatter is not the `mermaid-config` output or whose colours are not from `group-styles`.
+
 Lint with this package, `@jpeakai/remark-lint-slopstopper`, in place of the lint gate the skill names.
 Build it once from the working tree, so repairs are checked against the current rules.
 Then run its Mermaid policies after each repair batch:

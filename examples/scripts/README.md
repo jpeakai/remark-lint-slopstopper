@@ -66,13 +66,16 @@ If the browser or the renderer fails, no fixed diagram is reset and no run direc
 The agent then receives the verified browser as `CHROME_PATH` and a `tmp/` folder inside its run directory as `TMPDIR`.
 `CHROME_ARGS` adds space-separated Chromium flags to every render launch, such as `--single-process` inside a macOS sandbox.
 
-After the agent finishes, the runner runs five post-checks, each to completion, so one failure never hides another:
+After the agent finishes, the runner runs its post-checks, each to completion, so one failure never hides another:
 
 - **family:** each comparison keeps its original diagram family
 - **fresh:** no selected `diagram-fixed.md` is an earlier repair restored from the working tree or the last commit
 - **lint:** strict lint, as `bun run validate:examples` runs it, reports zero Diagnostics
+- **profile:** every fence carries the staged skill's `design_profile.ts mermaid-config` output as its frontmatter, and takes every colour from its `group-styles`, with no text colour
 - **renders:** the selected comparisons render into `renders/` inside the run directory, as described below
 - **scope:** every unselected example's `diagram-fixed.md` is unchanged
+
+The profile check reads the staged `mermaidjs-diagrams` skill, so a run without `--skill` for it stops before the reset.
 
 A missing, empty or invalid artifact fails the renders check, and the manifest stays there as evidence.
 `--render matched` checks each theme on its own page colour only; the default `--render full` keeps the whole matrix.

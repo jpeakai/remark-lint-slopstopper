@@ -9,7 +9,7 @@ import { describeDiagnostic, type LintDiagnostic, strictLint } from "./strict.ts
 // After an Agent exits, every post-check runs on its own, so one failure can
 // never hide another. The report records each result beside the Agent's exit.
 
-export type PostCheckName = "family" | "fresh" | "lint" | "renders" | "scope";
+export type PostCheckName = "family" | "fresh" | "lint" | "profile" | "renders" | "scope";
 
 export interface PostCheck {
   name: PostCheckName;
@@ -122,6 +122,9 @@ export interface RepairCheckPlan {
   before: ReadonlyMap<string, string | null>;
   prior: ReadonlyMap<string, readonly string[]>;
 
+  // Holds each fence to the staged skill's profile outputs.
+  profile: () => Promise<string[]>;
+
   // Renders the selected comparisons and returns their failures.
   renders: () => Promise<string[]>;
 }
@@ -139,6 +142,7 @@ export async function repairReport(plan: RepairCheckPlan): Promise<RepairReport>
         return lint.map(describeDiagnostic);
       },
     ],
+    ["profile", plan.profile],
     ["renders", plan.renders],
     ["scope", () => scopeProblems(plan.root, plan.before)],
   ]);

@@ -240,6 +240,7 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
     agent: outcome,
     before,
     prior: new Map(),
+    profile: async () => [],
     renders: () =>
       renderProblems(root, [name], { executablePath: browser, out: join(root, "tmp", "renders"), matrix: "matched" }),
   });
@@ -249,7 +250,9 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
     report.checks.map((check) => [check.name, check.passed]),
     [
       ["family", true],
+      ["fresh", true],
       ["lint", false],
+      ["profile", true],
       ["renders", true],
       ["scope", true],
     ],

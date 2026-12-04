@@ -199,6 +199,12 @@ They live in [finding-budgets.yml](../examples/finding-budgets.yml).
 The agent CLI a diagram repair runs under, such as Codex or Claude Code.
 The repair runner gives each run its own run directory and the same prompt, post-checks and report whatever the Harness; see [the runner guide](../examples/scripts/README.md).
 
+## Profile Post-Check
+
+The post-check that holds every repaired fence to the staged skill's design profile outputs.
+A fence's frontmatter must be `design_profile.ts mermaid-config` output, and each of its colours must come from `group-styles`, with no text colour.
+It is defined in [`profile-check.ts`](../examples/scripts/profile-check.ts).
+
 ## Host Anchor
 
 One measured colour of the host page that the `mkdocs-material` Viewer Profile paints with in place of Mermaid's theme, such as `edge` or `nodeFill`.
