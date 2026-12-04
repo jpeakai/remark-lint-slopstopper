@@ -732,13 +732,41 @@ function labelSurfaces(edge: Edge, index: number, scene: Scene, line: number): T
     ]),
   );
 
+  // The label is a Host Default Surface when the fence colours neither its
+  // text nor its theme, and the box paints the same over the bare page, so no
+  // authored backdrop or line shows through it.
+  const unstyled = !statesThemeColour(ctx.config) && edgeLabelColour(edge, ctx) === undefined;
+  const bare = edgeBackground(ctx, ctx.page);
+
   return [...boxes].map((box) => ({
     name: `edge ${ctx.kind === "flowchart" ? index : edge.id}`,
     foreground: edgeText(edge, ctx),
     background: box,
     line,
+    ...(unstyled && box === bare ? { hostDefault: true as const } : {}),
   }));
 }
+
+const isColour = (value: unknown): boolean => {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  try {
+    alphaOf(value);
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Whether a fence states any theme colour: a named theme, its own themeCSS,
+// or a colour for any theme variable.
+const statesThemeColour = (config: MermaidConfig): boolean =>
+  config.theme !== undefined ||
+  config.themeCSS !== undefined ||
+  Object.values(config.themeVariables ?? {}).some(isColour);
 
 export function styledSurfaces(ctx: PaintContext): TextSurface[] {
   const nodes = new Map(ctx.data.nodes.map((node) => [node.id, node as RenderNode]));

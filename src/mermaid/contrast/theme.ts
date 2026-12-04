@@ -12,6 +12,10 @@ export interface TextSurface {
   foreground: string;
   background: string;
   line?: number;
+
+  // A Host Default Surface: the viewer's theme gives both colours, and no
+  // styling the fence may state changes them (SLOP-0054).
+  hostDefault?: true;
 }
 export interface SurfaceContext {
   kind: string;

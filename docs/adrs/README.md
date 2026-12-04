@@ -67,6 +67,7 @@ How Mermaid diagrams are parsed, scored, split and audited for contrast.
 | [SLOP-0050](mermaid/0050-use-case-edge-labels-take-no-edge-style.md) | A use case edge label takes the theme's text colour, never its edge's style, and as SVG text sits on one layer of its box, which Material clears |
 | [SLOP-0051](mermaid/0051-swimlane-labels-are-measured-on-the-lanes-mermaid-stacks-between-their-ends.md) | A swimlane edge label is measured as a Label Node on each lane Mermaid stacks between its edge's ends, and one whose edge ends on a lane on everything those lanes hold |
 | [SLOP-0052](mermaid/0052-use-case-labels-are-measured-on-what-is-painted-under-and-over-them.md) | A use case label is measured on every backdrop painted under the glyphs a bound may reach, through every shape painted over them, and a short SVG label by its ink in the faces its viewer may draw |
+| [SLOP-0054](mermaid/0054-a-host-default-surface-passes-within-five-percent-of-its-target.md) | Text whose colours only the viewer's Mermaid theme sets passes at 95% of the WCAG target; text the fence can colour keeps the full target |
 
 ## API
 

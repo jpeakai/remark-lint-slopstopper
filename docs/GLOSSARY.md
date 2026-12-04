@@ -210,6 +210,11 @@ It is defined in [`profile-check.ts`](../examples/scripts/profile-check.ts).
 One measured colour of the host page that the `mkdocs-material` Viewer Profile paints with in place of Mermaid's theme, such as `edge` or `nodeFill`.
 Each is a computed Material custom property, read in both palettes; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles).
 
+## Host Default Surface
+
+A text surface whose colours the viewer's Mermaid theme alone sets: the fence states no theme colour, no style reaches the text, and its box paints the same over the bare page.
+It passes within 5% of its contrast target, because no fence styling can correct it for both modes; see [SLOP-0054](adrs/mermaid/0054-a-host-default-surface-passes-within-five-percent-of-its-target.md).
+
 ## Interpunct Run
 
 A running paragraph whose prose joins items with interpuncts.

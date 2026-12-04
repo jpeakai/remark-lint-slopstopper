@@ -43,6 +43,9 @@ export interface AnalyzedSurface {
 
   // Diagram-relative source line, when the surface comes from authored source.
   line?: number;
+
+  // A Host Default Surface, whose colours no fence styling can change (SLOP-0054).
+  hostDefault?: true;
 }
 
 export interface UnsupportedStyling {
@@ -130,6 +133,7 @@ const collector =
       foreground: surface.foreground,
       background: surface.background,
       ...(surface.line === undefined ? {} : { line: surface.line }),
+      ...(surface.hostDefault ? { hostDefault: true as const } : {}),
     });
   };
 
