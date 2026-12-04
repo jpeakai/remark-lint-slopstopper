@@ -81,7 +81,8 @@ A missing, empty or invalid artifact fails the renders check, and the manifest s
 `--render matched` checks each theme on its own page colour only; the default `--render full` keeps the whole matrix.
 The run writes `report.json` to its run directory with the selected examples, the agent's exit status, each check's result and every strict Diagnostic.
 If the agent fails, the run keeps its exit status even when a post-check also fails.
-If the agent does not finish, out of quota or cancelled, each selected `diagram-fixed.md` returns to what it was before the reset, after the post-checks; its attempt stays in `attempt/` in the run directory.
+If the agent does not finish, out of quota or cancelled, each selected `diagram-fixed.md` returns to what it was before the reset, after the post-checks.
+Its attempt stays in `attempt/` in the run directory.
 
 Run `make site` after repairs, or `make site-serve` to review them in the local site.
 
@@ -120,10 +121,11 @@ Originals can fail on purpose, so `--originals` renders them into `tmp/renders/o
 The verifier uses the site's pinned Mermaid and Playwright's Chromium.
 Install that browser once with `bunx playwright install chromium`, or set `CHROME_PATH` to an installed Chrome or Chromium executable.
 `bun run test:render` checks the verifier itself against real renders, and needs the same browser.
-It runs the viewer comparisons as parallel `RENDER_SHARD` processes beside the other browser tests, and prints one summary with each process's log under `tmp/browser-tests/`.
-Set `RENDER_JOBS` to change the shard count, which defaults to half the available cores.
 It also checks each Viewer Profile against a browser's paint of its host, which reads the built site, so run `make site` first.
 The documentation site's CI build runs both and uploads the renders as the `diagram-renders` artifact.
+
+It runs the viewer comparisons as parallel `RENDER_SHARD` processes beside the other browser tests, and prints one summary with each process's log under `tmp/browser-tests/`.
+Set `RENDER_JOBS` to change the shard count, which defaults to half the available cores.
 
 ## Validate current outputs
 
