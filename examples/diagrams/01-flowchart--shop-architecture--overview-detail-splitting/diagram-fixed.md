@@ -1,29 +1,47 @@
 # Shop architecture
 
-The single diagram scored VCS 62.7 from 29 nodes, 32 edges and four author subgraphs.
-This version splits it into one overview and one detail for each of the four groups.
-Together the five views keep every service and every relationship.
+Expected VCS: 62.7 from 29 nodes, 32 edges and four author subgraphs.
 
-Color marks responsibility, and it means the same thing in every view.
-Amber is Web, blue is Orders, pink is Billing and green is Shipping.
-Each data store takes the color of the group that writes to it.
-Periwinkle is stock, orange is the way in for people, teal is outbound messages and violet is an outside partner.
-Grey marks the audit log, which three groups share.
+The diagram is split into an overview and one detail per author subgraph.
+Each color marks one responsibility and keeps it in every view:
 
-## Overview of groups and shared services
+- amber for Web
+- cyan for Orders
+- pink for Billing
+- green for Shipping
+- periwinkle for stock
+- orange for data and records
+- teal for messaging
+- magenta for partners
 
-Each group folds to one node here, and every relationship that crosses a group boundary stays.
+People, the content cache and the web firewall stay neutral grey.
+A dashed outline marks a boundary stub, a node drawn in full in another view.
+
+## Overview of the shop
+
+Each author subgraph folds into one node, and every relationship between groups stays visible.
 
 ```mermaid
+---
+config:
+  theme: base
+  look: classic
+  themeVariables:
+    primaryColor: '#f3f3f3'
+    primaryTextColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    textColor: '#1a1818'
+---
 flowchart TD
   CUST[Customer]
   ADMIN[Administrator]
   CDN[Content cache]
   WAF[Web firewall]
-  WEB[["Web"]]
-  ORD[["Orders"]]
-  BIL[["Billing"]]
-  SHP[["Shipping"]]
+  WEB[[Web]]
+  ORD[[Orders]]
+  BIL[[Billing]]
+  SHP[[Shipping]]
   SS[Stock service]
   WH[Warehouse feed]
   RES[Reservation service]
@@ -43,199 +61,237 @@ flowchart TD
   ADMIN --> WEB
   WEB --> CACHE
   WEB --> ORD
-  WEB --> BIL
   ORD --> BIL
   ORD --> RES
   ORD --> DB
-  ORD --> SHP
-  ORD --> LOG
   BIL --> PDB
   BIL --> PSP
+  WEB --> BIL
   BIL --> MAIL
-  BIL --> LOG
   RES --> SS
   SS --> SDB
   WH --> SS
+  ORD --> SHP
   SHP --> CAR
   CAR --> SHP
   SHP --> SMS
   SHP --> PUSH
-  linkStyle default stroke:#767676,stroke-width:2px
-  classDef entry fill:#ffb98f,color:#1a1818,stroke:#a4704b,stroke-width:2px
-  classDef web fill:#ffc000,color:#1a1818,stroke:#9b7800,stroke-width:2px
-  classDef orders fill:#70dcff,color:#1a1818,stroke:#3189a8,stroke-width:2px
-  classDef billing fill:#ffb2c9,color:#1a1818,stroke:#a66979,stroke-width:2px
-  classDef shipping fill:#92e56f,color:#1a1818,stroke:#459238,stroke-width:2px
-  classDef stock fill:#bbc8ff,color:#1a1818,stroke:#747aa5,stroke-width:2px
-  classDef notify fill:#00e9e0,color:#1a1818,stroke:#00908f,stroke-width:2px
-  classDef partner fill:#ffa7fe,color:#1a1818,stroke:#a85fa1,stroke-width:2px
-  classDef shared fill:#ebebeb,color:#1a1818,stroke:#878787,stroke-width:2px
-  class CUST,ADMIN,CDN,WAF entry
-  class WEB,CACHE web
-  class ORD,DB orders
-  class BIL,PDB billing
+  ORD --> LOG
+  BIL --> LOG
+  classDef neutral fill:#f3f3f3,stroke:#878787,color:#1a1818
+  classDef web fill:#ffc000,stroke:#9b7800,color:#1a1818
+  classDef orders fill:#70dcff,stroke:#3189a8,color:#1a1818
+  classDef billing fill:#ffb2c9,stroke:#a66979,color:#1a1818
+  classDef shipping fill:#92e56f,stroke:#459238,color:#1a1818
+  classDef stock fill:#bbc8ff,stroke:#747aa5,color:#1a1818
+  classDef records fill:#ffb98f,stroke:#a4704b,color:#1a1818
+  classDef messaging fill:#00e9e0,stroke:#00908f,color:#1a1818
+  classDef partner fill:#ffa7fe,stroke:#a85fa1,color:#1a1818
+  class CUST,ADMIN,CDN,WAF neutral
+  class WEB web
+  class ORD orders
+  class BIL billing
   class SHP shipping
-  class SS,WH,RES,SDB stock
-  class MAIL,SMS,PUSH notify
+  class SS,WH,RES stock
+  class DB,PDB,SDB,CACHE,LOG records
+  class MAIL,SMS,PUSH messaging
   class PSP,CAR partner
-  class LOG shared
 ```
 
 ## Web detail
 
-The storefront and the admin console both reach the API gateway, and the admin console also starts refunds.
-Dashed nodes are stubs for services outside the group.
+The Storefront and the Admin console both call the API gateway.
 
 ```mermaid
+---
+config:
+  theme: base
+  look: classic
+  themeVariables:
+    primaryColor: '#f3f3f3'
+    primaryTextColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+---
 flowchart TD
-  s1(["Web firewall"])
-  s2(["Administrator"])
+  ADMIN[Administrator]
+  WAF[Web firewall]
   subgraph web [Web]
     UI[Storefront]
     ADM[Admin console]
     API[API gateway]
   end
-  s3(["Session cache"])
-  s4(["Order service (in Orders)"])
-  s5(["Refund service (in Billing)"])
-  s1 --> UI
-  s2 --> ADM
+  OS[Order service]
+  REF[Refund service]
+  CACHE[(Session cache)]
+  WAF --> UI
+  ADMIN --> ADM
   UI --> API
   ADM --> API
-  API --> s3
-  API --> s4
-  ADM --> s5
-  linkStyle default stroke:#767676,stroke-width:2px
-  classDef web fill:#ffc000,color:#1a1818,stroke:#9b7800,stroke-width:2px
-  classDef entryStub fill:#fff4ed,color:#1a1818,stroke:#a4704b,stroke-width:2px,stroke-dasharray:4
-  classDef webStub fill:#fff5d6,color:#1a1818,stroke:#9b7800,stroke-width:2px,stroke-dasharray:4
-  classDef ordersStub fill:#e8f9ff,color:#1a1818,stroke:#3189a8,stroke-width:2px,stroke-dasharray:4
-  classDef billingStub fill:#fff3f6,color:#1a1818,stroke:#a66979,stroke-width:2px,stroke-dasharray:4
+  API --> CACHE
+  API --> OS
+  ADM --> REF
+  classDef web fill:#ffc000,stroke:#9b7800,color:#1a1818
+  classDef neutralStub fill:#f3f3f3,stroke:#878787,color:#1a1818,stroke-dasharray:4
+  classDef ordersStub fill:#e8f9ff,stroke:#3189a8,color:#1a1818,stroke-dasharray:4
+  classDef billingStub fill:#fff3f6,stroke:#a66979,color:#1a1818,stroke-dasharray:4
+  classDef recordsStub fill:#fff4ed,stroke:#a4704b,color:#1a1818,stroke-dasharray:4
   class UI,ADM,API web
-  class s1,s2 entryStub
-  class s3 webStub
-  class s4 ordersStub
-  class s5 billingStub
-  style web fill:#fff5d6,color:#1a1818,stroke:#9b7800,stroke-width:2px
+  class ADMIN,WAF neutralStub
+  class OS ordersStub
+  class REF billingStub
+  class CACHE recordsStub
+  style web fill:#fff5d6,stroke:#c39500,stroke-width:2px,color:#1a1818
 ```
 
 ## Orders detail
 
-The order service queues each order, and the order worker hands it on to payment, stock reservation and shipping.
+The Order service feeds the Order queue, and the Order worker calls billing, stock and shipping.
 
 ```mermaid
+---
+config:
+  theme: base
+  look: classic
+  themeVariables:
+    primaryColor: '#f3f3f3'
+    primaryTextColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+---
 flowchart TD
-  s1(["API gateway (in Web)"])
+  API[API gateway]
   subgraph orders [Orders]
     OS[Order service]
     OQ[Order queue]
     OW[Order worker]
   end
-  s2(["Orders DB"])
-  s3(["Audit log"])
-  s4(["Payment service (in Billing)"])
-  s5(["Reservation service"])
-  s6(["Shipping service (in Shipping)"])
-  s1 --> OS
+  PS[Payment service]
+  SHS[Shipping service]
+  RES[Reservation service]
+  DB[(Orders DB)]
+  LOG[Audit log]
+  API --> OS
   OS --> OQ
   OQ --> OW
-  OW --> s4
-  OW --> s5
-  OS --> s2
-  OW --> s6
-  OS --> s3
-  linkStyle default stroke:#767676,stroke-width:2px
-  classDef orders fill:#70dcff,color:#1a1818,stroke:#3189a8,stroke-width:2px
-  classDef webStub fill:#fff5d6,color:#1a1818,stroke:#9b7800,stroke-width:2px,stroke-dasharray:4
-  classDef ordersStub fill:#e8f9ff,color:#1a1818,stroke:#3189a8,stroke-width:2px,stroke-dasharray:4
-  classDef billingStub fill:#fff3f6,color:#1a1818,stroke:#a66979,stroke-width:2px,stroke-dasharray:4
-  classDef shippingStub fill:#eefbe8,color:#1a1818,stroke:#459238,stroke-width:2px,stroke-dasharray:4
-  classDef stockStub fill:#f4f6ff,color:#1a1818,stroke:#747aa5,stroke-width:2px,stroke-dasharray:4
-  classDef sharedStub fill:#f5f5f5,color:#1a1818,stroke:#878787,stroke-width:2px,stroke-dasharray:4
+  OW --> PS
+  OW --> RES
+  OS --> DB
+  OW --> SHS
+  OS --> LOG
+  classDef orders fill:#70dcff,stroke:#3189a8,color:#1a1818
+  classDef webStub fill:#fff5d6,stroke:#9b7800,color:#1a1818,stroke-dasharray:4
+  classDef billingStub fill:#fff3f6,stroke:#a66979,color:#1a1818,stroke-dasharray:4
+  classDef shippingStub fill:#edfbe8,stroke:#459238,color:#1a1818,stroke-dasharray:4
+  classDef stockStub fill:#f4f6ff,stroke:#747aa5,color:#1a1818,stroke-dasharray:4
+  classDef recordsStub fill:#fff4ed,stroke:#a4704b,color:#1a1818,stroke-dasharray:4
   class OS,OQ,OW orders
-  class s1 webStub
-  class s2 ordersStub
-  class s3 sharedStub
-  class s4 billingStub
-  class s5 stockStub
-  class s6 shippingStub
-  style orders fill:#e8f9ff,color:#1a1818,stroke:#3189a8,stroke-width:2px
+  class API webStub
+  class PS billingStub
+  class SHS shippingStub
+  class RES stockStub
+  class DB,LOG recordsStub
+  style orders fill:#e8f9ff,stroke:#39abcf,stroke-width:2px,color:#1a1818
 ```
 
 ## Billing detail
 
-The payment service charges the card processor and raises invoices, and refunds return through it.
+The Payment service calls the Card processor, and the Admin console reaches it through the Refund service.
 
 ```mermaid
+---
+config:
+  theme: base
+  look: classic
+  themeVariables:
+    primaryColor: '#f3f3f3'
+    primaryTextColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+---
 flowchart TD
-  s1(["Order worker (in Orders)"])
-  s2(["Admin console (in Web)"])
+  ADM[Admin console]
+  OW[Order worker]
   subgraph billing [Billing]
     PS[Payment service]
     INV[Invoice service]
     REF[Refund service]
   end
-  s3(["Payments DB"])
-  s4(["Card processor"])
-  s5(["Email"])
-  s6(["Audit log"])
-  s1 --> PS
-  PS --> s3
-  PS --> s4
+  PDB[(Payments DB)]
+  MAIL[Email]
+  PSP[Card processor]
+  LOG[Audit log]
+  OW --> PS
+  PS --> PDB
+  PS --> PSP
   PS --> INV
   REF --> PS
-  s2 --> REF
-  INV --> s5
-  PS --> s6
-  REF --> s6
-  linkStyle default stroke:#767676,stroke-width:2px
-  classDef billing fill:#ffb2c9,color:#1a1818,stroke:#a66979,stroke-width:2px
-  classDef webStub fill:#fff5d6,color:#1a1818,stroke:#9b7800,stroke-width:2px,stroke-dasharray:4
-  classDef ordersStub fill:#e8f9ff,color:#1a1818,stroke:#3189a8,stroke-width:2px,stroke-dasharray:4
-  classDef billingStub fill:#fff3f6,color:#1a1818,stroke:#a66979,stroke-width:2px,stroke-dasharray:4
-  classDef notifyStub fill:#d6fbfa,color:#1a1818,stroke:#00908f,stroke-width:2px,stroke-dasharray:4
-  classDef partnerStub fill:#fff1ff,color:#1a1818,stroke:#a85fa1,stroke-width:2px,stroke-dasharray:4
-  classDef sharedStub fill:#f5f5f5,color:#1a1818,stroke:#878787,stroke-width:2px,stroke-dasharray:4
+  ADM --> REF
+  INV --> MAIL
+  PS --> LOG
+  REF --> LOG
+  classDef billing fill:#ffb2c9,stroke:#a66979,color:#1a1818
+  classDef webStub fill:#fff5d6,stroke:#9b7800,color:#1a1818,stroke-dasharray:4
+  classDef ordersStub fill:#e8f9ff,stroke:#3189a8,color:#1a1818,stroke-dasharray:4
+  classDef recordsStub fill:#fff4ed,stroke:#a4704b,color:#1a1818,stroke-dasharray:4
+  classDef messagingStub fill:#d6fbfa,stroke:#00908f,color:#1a1818,stroke-dasharray:4
+  classDef partnerStub fill:#fff1ff,stroke:#a85fa1,color:#1a1818,stroke-dasharray:4
   class PS,INV,REF billing
-  class s1 ordersStub
-  class s2 webStub
-  class s3 billingStub
-  class s4 partnerStub
-  class s5 notifyStub
-  class s6 sharedStub
-  style billing fill:#fff3f6,color:#1a1818,stroke:#a66979,stroke-width:2px
+  class ADM webStub
+  class OW ordersStub
+  class PDB,LOG recordsStub
+  class MAIL messagingStub
+  class PSP partnerStub
+  style billing fill:#fff3f6,stroke:#ce8399,stroke-width:2px,color:#1a1818
 ```
 
 ## Shipping detail
 
-The shipping service prints labels, books the carrier and alerts the customer, while the carrier's tracking feed reports back.
+The Shipping service calls the Label printer, the Carrier and two message channels, and the Tracking feed reports back.
 
 ```mermaid
-flowchart LR
-  s1(["Order worker (in Orders)"])
+---
+config:
+  theme: base
+  look: classic
+  themeVariables:
+    primaryColor: '#f3f3f3'
+    primaryTextColor: '#1a1818'
+    primaryBorderColor: '#878787'
+    lineColor: '#878787'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+---
+flowchart TD
+  OW[Order worker]
   subgraph shipping [Shipping]
     SHS[Shipping service]
     LBL[Label printer]
     TRK[Tracking feed]
   end
-  s2(["Carrier"])
-  s3(["Text message"])
-  s4(["Push alert"])
-  s1 --> SHS
+  SMS[Text message]
+  PUSH[Push alert]
+  CAR[Carrier]
+  OW --> SHS
   SHS --> LBL
-  SHS --> s2
-  s2 --> TRK
+  SHS --> CAR
+  CAR --> TRK
   TRK --> SHS
-  SHS --> s3
-  SHS --> s4
-  linkStyle default stroke:#767676,stroke-width:2px
-  classDef shipping fill:#92e56f,color:#1a1818,stroke:#459238,stroke-width:2px
-  classDef ordersStub fill:#e8f9ff,color:#1a1818,stroke:#3189a8,stroke-width:2px,stroke-dasharray:4
-  classDef notifyStub fill:#d6fbfa,color:#1a1818,stroke:#00908f,stroke-width:2px,stroke-dasharray:4
-  classDef partnerStub fill:#fff1ff,color:#1a1818,stroke:#a85fa1,stroke-width:2px,stroke-dasharray:4
+  SHS --> SMS
+  SHS --> PUSH
+  classDef shipping fill:#92e56f,stroke:#459238,color:#1a1818
+  classDef ordersStub fill:#e8f9ff,stroke:#3189a8,color:#1a1818,stroke-dasharray:4
+  classDef messagingStub fill:#d6fbfa,stroke:#00908f,color:#1a1818,stroke-dasharray:4
+  classDef partnerStub fill:#fff1ff,stroke:#a85fa1,color:#1a1818,stroke-dasharray:4
   class SHS,LBL,TRK shipping
-  class s1 ordersStub
-  class s2 partnerStub
-  class s3,s4 notifyStub
-  style shipping fill:#eefbe8,color:#1a1818,stroke:#459238,stroke-width:2px
+  class OW ordersStub
+  class SMS,PUSH messagingStub
+  class CAR partnerStub
+  style shipping fill:#edfbe8,stroke:#5eb53f,stroke-width:2px,color:#1a1818
 ```

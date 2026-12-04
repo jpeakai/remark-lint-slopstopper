@@ -2,27 +2,24 @@
 
 Family detector: `stateDiagram`.
 
-The lifecycle splits into one overview and one detail per composite phase.
-Each phase keeps its own hue in every view.
-Blue marks lifecycle milestones and orange marks exits.
+The lifecycle splits into one overview and one detail per composite state.
+Each composite keeps its hue in every view:
 
-## Lifecycle overview
+- Authorization is amber.
+- Capture is cyan.
+- Settlement is pink.
+- Dispute is green.
+- Refund is periwinkle.
 
-Each composite phase folds to a single dashed state here; its detail follows below.
+Neutral grey marks top-level states outside any composite.
+
+## Overview with composites folded
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#9bbeff","mainBkg":"#9bbeff","stateBkg":"#9bbeff","primaryTextColor":"#1c1a20","primaryBorderColor":"#5d73a8","textColor":"#1c1a20","lineColor":"#898788","transitionColor":"#898788","transitionLabelColor":"#1c1a20","edgeLabelBackground":"#faf8f9","labelBackgroundColor":"#faf8f9","stateLabelColor":"#1c1a20","specialStateColor":"#898788","innerEndBackground":"#898788","compositeBackground":"#faf8f9","compositeTitleBackground":"#faf8f9","titleColor":"#1c1a20"}}
+config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
 ---
 stateDiagram
-  classDef milestone fill:#9bbeff,stroke:#5d73a8,stroke-width:2px,color:#1c1a20
-  classDef exit fill:#fba587,stroke:#a36246,stroke-width:2px,color:#1c1a20
-  classDef authorization fill:#c3affd,stroke:#7d68a4,stroke-width:3px,stroke-dasharray:6 3,color:#1c1a20
-  classDef capture fill:#e9b26a,stroke:#946c2d,stroke-width:3px,stroke-dasharray:6 3,color:#1c1a20
-  classDef settlement fill:#58d1e5,stroke:#148396,stroke-width:3px,stroke-dasharray:6 3,color:#1c1a20
-  classDef dispute fill:#f2a0cb,stroke:#9e5c7c,stroke-width:3px,stroke-dasharray:6 3,color:#1c1a20
-  classDef refund fill:#adca7b,stroke:#647f42,stroke-width:3px,stroke-dasharray:6 3,color:#1c1a20
-
   [*] --> Created
   Created --> Authorization : submit to bank
   Created --> Abandoned : buyer leaves checkout
@@ -43,26 +40,25 @@ stateDiagram
   Expired --> [*]
   Closed --> [*]
 
-  class Created,Authorized,Settled,Closed milestone
-  class Abandoned,Declined,Voided,Expired exit
-  class Authorization authorization
-  class Capture capture
-  class Settlement settlement
-  class Dispute dispute
-  class Refund refund
+  classDef authorizationNode fill:#ffc000,stroke:#9b7800,stroke-width:2px,color:#1a1818
+  classDef captureNode fill:#70dcff,stroke:#3189a8,stroke-width:2px,color:#1a1818
+  classDef settlementNode fill:#ffb2c9,stroke:#a66979,stroke-width:2px,color:#1a1818
+  classDef disputeNode fill:#92e56f,stroke:#459238,stroke-width:2px,color:#1a1818
+  classDef refundNode fill:#bbc8ff,stroke:#747aa5,stroke-width:2px,color:#1a1818
+  class Authorization authorizationNode
+  class Capture captureNode
+  class Settlement settlementNode
+  class Dispute disputeNode
+  class Refund refundNode
 ```
 
 ## Authorization detail
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#c3affd","mainBkg":"#c3affd","stateBkg":"#c3affd","primaryTextColor":"#1c1a20","primaryBorderColor":"#7d68a4","textColor":"#1c1a20","lineColor":"#898788","transitionColor":"#898788","transitionLabelColor":"#1c1a20","edgeLabelBackground":"#faf8f9","labelBackgroundColor":"#faf8f9","stateLabelColor":"#1c1a20","specialStateColor":"#898788","innerEndBackground":"#898788","compositeBackground":"#f1ecfa","compositeTitleBackground":"#f1ecfa","compositeBorder":"#7d68a4","titleColor":"#1c1a20"}}
+config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
 ---
 stateDiagram
-  classDef authorization fill:#c3affd,stroke:#7d68a4,stroke-width:2px,color:#1c1a20
-  classDef milestoneStub fill:#9bbeff,stroke:#5d73a8,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-  classDef exitStub fill:#fba587,stroke:#a36246,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-
   Created --> Authorization : submit to bank
 
   state Authorization {
@@ -81,22 +77,17 @@ stateDiagram
   Authorization --> Authorized : approval recorded
   Authorization --> Declined : decline recorded
 
-  class RiskScreening,ThreeDSChallenge,BankRequest,ChallengeFailed,Approved,SoftDeclined,HardDeclined authorization
-  class Created,Authorized milestoneStub
-  class Declined exitStub
+  classDef authorization fill:#ffedb8,stroke:#9b7800,stroke-width:2px,color:#1a1818
+  class Authorization authorization
 ```
 
 ## Capture detail
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#e9b26a","mainBkg":"#e9b26a","stateBkg":"#e9b26a","primaryTextColor":"#1c1a20","primaryBorderColor":"#946c2d","textColor":"#1c1a20","lineColor":"#898788","transitionColor":"#898788","transitionLabelColor":"#1c1a20","edgeLabelBackground":"#faf8f9","labelBackgroundColor":"#faf8f9","stateLabelColor":"#1c1a20","specialStateColor":"#898788","innerEndBackground":"#898788","compositeBackground":"#f7ede2","compositeTitleBackground":"#f7ede2","compositeBorder":"#946c2d","titleColor":"#1c1a20"}}
+config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
 ---
 stateDiagram
-  classDef capture fill:#e9b26a,stroke:#946c2d,stroke-width:2px,color:#1c1a20
-  classDef milestoneStub fill:#9bbeff,stroke:#5d73a8,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-  classDef settlementStub fill:#58d1e5,stroke:#148396,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-
   Authorized --> Capture : fulfilment starts
 
   state Capture {
@@ -111,22 +102,19 @@ stateDiagram
 
   Capture --> Settlement : batch closes
 
-  class CaptureRequested,PartiallyCaptured,FullyCaptured,CaptureFailed capture
-  class Authorized milestoneStub
-  class Settlement settlementStub
+  classDef capture fill:#d7f5ff,stroke:#3189a8,stroke-width:2px,color:#1a1818
+  classDef settlementNode fill:#ffb2c9,stroke:#a66979,stroke-width:2px,color:#1a1818
+  class Capture capture
+  class Settlement settlementNode
 ```
 
 ## Settlement detail
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#58d1e5","mainBkg":"#58d1e5","stateBkg":"#58d1e5","primaryTextColor":"#1c1a20","primaryBorderColor":"#148396","textColor":"#1c1a20","lineColor":"#898788","transitionColor":"#898788","transitionLabelColor":"#1c1a20","edgeLabelBackground":"#faf8f9","labelBackgroundColor":"#faf8f9","stateLabelColor":"#1c1a20","specialStateColor":"#898788","innerEndBackground":"#898788","compositeBackground":"#e0f2f6","compositeTitleBackground":"#e0f2f6","compositeBorder":"#148396","titleColor":"#1c1a20"}}
+config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
 ---
 stateDiagram
-  classDef settlement fill:#58d1e5,stroke:#148396,stroke-width:2px,color:#1c1a20
-  classDef captureStub fill:#e9b26a,stroke:#946c2d,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-  classDef milestoneStub fill:#9bbeff,stroke:#5d73a8,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-
   Capture --> Settlement : batch closes
 
   state Settlement {
@@ -140,21 +128,19 @@ stateDiagram
 
   Settlement --> Settled : funds reconciled
 
-  class Batched,Submitted,Funded,Rejected settlement
-  class Capture captureStub
-  class Settled milestoneStub
+  classDef settlement fill:#ffe9f0,stroke:#a66979,stroke-width:2px,color:#1a1818
+  classDef captureNode fill:#70dcff,stroke:#3189a8,stroke-width:2px,color:#1a1818
+  class Settlement settlement
+  class Capture captureNode
 ```
 
 ## Dispute detail
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#f2a0cb","mainBkg":"#f2a0cb","stateBkg":"#f2a0cb","primaryTextColor":"#1c1a20","primaryBorderColor":"#9e5c7c","textColor":"#1c1a20","lineColor":"#898788","transitionColor":"#898788","transitionLabelColor":"#1c1a20","edgeLabelBackground":"#faf8f9","labelBackgroundColor":"#faf8f9","stateLabelColor":"#1c1a20","specialStateColor":"#898788","innerEndBackground":"#898788","compositeBackground":"#f9eaf2","compositeTitleBackground":"#f9eaf2","compositeBorder":"#9e5c7c","titleColor":"#1c1a20"}}
+config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
 ---
 stateDiagram
-  classDef dispute fill:#f2a0cb,stroke:#9e5c7c,stroke-width:2px,color:#1c1a20
-  classDef milestoneStub fill:#9bbeff,stroke:#5d73a8,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-
   Settled --> Dispute : chargeback received
 
   state Dispute {
@@ -169,20 +155,17 @@ stateDiagram
 
   Dispute --> Closed : case resolved
 
-  class Opened,EvidenceSubmitted,Won,Lost dispute
-  class Settled,Closed milestoneStub
+  classDef dispute fill:#e0f8d7,stroke:#459238,stroke-width:2px,color:#1a1818
+  class Dispute dispute
 ```
 
 ## Refund detail
 
 ```mermaid
 ---
-config: {"themeVariables":{"primaryColor":"#adca7b","mainBkg":"#adca7b","stateBkg":"#adca7b","primaryTextColor":"#1c1a20","primaryBorderColor":"#647f42","textColor":"#1c1a20","lineColor":"#898788","transitionColor":"#898788","transitionLabelColor":"#1c1a20","edgeLabelBackground":"#faf8f9","labelBackgroundColor":"#faf8f9","stateLabelColor":"#1c1a20","specialStateColor":"#898788","innerEndBackground":"#898788","compositeBackground":"#eef1e5","compositeTitleBackground":"#eef1e5","compositeBorder":"#647f42","titleColor":"#1c1a20"}}
+config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
 ---
 stateDiagram
-  classDef refund fill:#adca7b,stroke:#647f42,stroke-width:2px,color:#1c1a20
-  classDef milestoneStub fill:#9bbeff,stroke:#5d73a8,stroke-width:2px,stroke-dasharray:4 3,color:#1c1a20
-
   Settled --> Refund : return accepted
 
   state Refund {
@@ -196,6 +179,6 @@ stateDiagram
 
   Refund --> Closed : refund complete
 
-  class RefundRequested,RefundPending,Refunded,RefundFailed refund
-  class Settled,Closed milestoneStub
+  classDef refund fill:#ecf0ff,stroke:#747aa5,stroke-width:2px,color:#1a1818
+  class Refund refund
 ```

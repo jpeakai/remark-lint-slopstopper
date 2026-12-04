@@ -2,86 +2,90 @@
 
 Family detector: `sequence`.
 
-The lifecycle runs through eight ordered phases.
-The overview folds each participant family into one lifeline and shows how the phases hand off.
-Each phase view below keeps every message of that phase in its original order.
-Read the phase views top to bottom to recover the whole sequence.
+The lifecycle reads as eight ordered phases.
+The overview names each phase and its participants in order, and each phase view keeps its messages in their original order.
+Boxes group participants by role in every view:
 
-Participant families keep the same box color in every view:
+- Customer touchpoints and customer support share one hue.
+- Commerce services hold orders, inventory and payments.
+- Physical fulfilment holds the warehouse and the carrier.
+- Audit records hold the ledger.
 
-- **Customer touchpoints** (amber): Buyer, Storefront and Support.
-- **Order services** (cyan): Orders, Inventory and Payments.
-- **Fulfilment partners** (green): Warehouse and Carrier.
-- **Audit records** (pink): Ledger.
-
-## Overview of the eight phases
+## Phase overview
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor C as Buyer, Storefront, Support
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant O@{ "type": "control" } as Orders, Inventory, Payments
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(146, 229, 111, 0.18) Fulfilment partners
-    participant F as Warehouse, Carrier
+  box rgba(146,229,111,0.16) Physical fulfilment
+    participant Warehouse
+    participant Carrier
   end
-  box rgba(255, 167, 254, 0.18) Audit records
-    participant A@{ "type": "database" } as Ledger
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
   end
-  Note over C,O: 1. Basket validation
-  C->>O: Validate basket, tax and promotion
-  O-->>C: Quoted total accepted
-  Note over C,A: 2. Inventory reservation
-  O->>F: Check picking capacity for holds
-  O->>A: Record reservation intent and receipt
-  O-->>C: Reserved total and payment choice
-  Note over C,A: 3. Payment authorization
-  O->>A: Record authorization and confirmation
-  O-->>C: Confirmed order displayed
-  Note over O,A: 4. Warehouse fulfilment
-  F->>O: Pick, pack and report parcels
-  F->>A: Record packing evidence
-  Note over O,A: 5. Carrier dispatch
-  O->>F: Book carrier and collection
-  O->>A: Record dispatch and capture
-  Note over C,A: 6. Delivery confirmation
-  F->>O: Report tracking and delivery
-  O-->>C: Delivery confirmation presented
-  Note over C,F: 7. Return inspection
-  C->>F: Book and deliver returned parcel
-  F->>O: Report inspection and restock
-  Note over C,A: 8. Refund reconciliation
-  O->>A: Record refund and reconciliation
-  O-->>C: Refund confirmed and case closed
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
+  end
+  Note over Buyer,Inventory: 1. Basket validation<br/>Buyer, Storefront, Orders, Inventory
+  Note over Buyer,Ledger: 2. Inventory reservation<br/>Buyer, Storefront, Orders, Inventory, Warehouse, Ledger
+  Note over Buyer,Ledger: 3. Payment authorization<br/>Buyer, Storefront, Orders, Inventory, Payments, Ledger
+  Note over Orders,Ledger: 4. Warehouse fulfilment<br/>Orders, Inventory, Warehouse, Ledger
+  Note over Orders,Ledger: 5. Carrier dispatch<br/>Orders, Payments, Warehouse, Carrier, Ledger
+  Note over Buyer,Ledger: 6. Delivery confirmation<br/>Buyer, Storefront, Orders, Carrier, Ledger
+  Note over Buyer,Support: 7. Return inspection<br/>Buyer, Orders, Inventory, Warehouse, Carrier, Support
+  Note over Buyer,Support: 8. Refund reconciliation<br/>Buyer, Storefront, Orders, Payments, Ledger, Support
 ```
 
-## Phase 1: Basket validation
+## Phase 1: basket validation
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
-    participant Storefront@{ "type": "boundary" }
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
-    participant Inventory@{ "type": "database" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
+  end
+  box rgba(146,229,111,0.16) Physical fulfilment
+    participant Warehouse
+    participant Carrier
+  end
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Basket validation
   Buyer->>Storefront: Open basket
@@ -100,30 +104,38 @@ sequenceDiagram
   Storefront-->>Buyer: Basket acceptance recorded
 ```
 
-## Phase 2: Inventory reservation
+## Phase 2: inventory reservation
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
-    participant Storefront@{ "type": "boundary" }
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
-    participant Inventory@{ "type": "database" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(146, 229, 111, 0.18) Fulfilment partners
+  box rgba(146,229,111,0.16) Physical fulfilment
     participant Warehouse
+    participant Carrier
   end
-  box rgba(255, 167, 254, 0.18) Audit records
-    participant Ledger@{ "type": "database" }
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Inventory reservation
   Storefront->>Orders: Submit checkout intent
@@ -142,28 +154,38 @@ sequenceDiagram
   Buyer-->>Storefront: Payment choice
 ```
 
-## Phase 3: Payment authorization
+## Phase 3: payment authorization
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
-    participant Storefront@{ "type": "boundary" }
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
-    participant Inventory@{ "type": "database" }
-    participant Payments@{ "type": "control" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(255, 167, 254, 0.18) Audit records
-    participant Ledger@{ "type": "database" }
+  box rgba(146,229,111,0.16) Physical fulfilment
+    participant Warehouse
+    participant Carrier
+  end
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Payment authorization
   Storefront->>Payments: Tokenize selected payment
@@ -182,29 +204,38 @@ sequenceDiagram
   Buyer-->>Storefront: Confirmation acknowledged
 ```
 
-## Phase 4: Warehouse fulfilment
+## Phase 4: warehouse fulfilment
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
-    participant Inventory@{ "type": "database" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(146, 229, 111, 0.18) Fulfilment partners
+  box rgba(146,229,111,0.16) Physical fulfilment
     participant Warehouse
+    participant Carrier
   end
-  box rgba(255, 167, 254, 0.18) Audit records
-    participant Ledger@{ "type": "database" }
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Warehouse fulfilment
   Orders->>Warehouse: Release picking request
@@ -223,30 +254,38 @@ sequenceDiagram
   Orders-->>Warehouse: Shipment request
 ```
 
-## Phase 5: Carrier dispatch
+## Phase 5: carrier dispatch
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
-    participant Payments@{ "type": "control" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(146, 229, 111, 0.18) Fulfilment partners
+  box rgba(146,229,111,0.16) Physical fulfilment
     participant Warehouse
     participant Carrier
   end
-  box rgba(255, 167, 254, 0.18) Audit records
-    participant Ledger@{ "type": "database" }
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Carrier dispatch
   Orders->>Carrier: Quote selected service
@@ -265,29 +304,38 @@ sequenceDiagram
   Ledger-->>Orders: Dispatch audit receipt
 ```
 
-## Phase 6: Delivery confirmation
+## Phase 6: delivery confirmation
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
-    participant Storefront@{ "type": "boundary" }
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(146, 229, 111, 0.18) Fulfilment partners
+  box rgba(146,229,111,0.16) Physical fulfilment
+    participant Warehouse
     participant Carrier
   end
-  box rgba(255, 167, 254, 0.18) Audit records
-    participant Ledger@{ "type": "database" }
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Delivery confirmation
   Orders->>Carrier: Read tracking progress
@@ -306,28 +354,38 @@ sequenceDiagram
   Buyer-->>Storefront: Delivery confirmation acknowledged
 ```
 
-## Phase 7: Return inspection
+## Phase 7: return inspection
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
-    participant Support@{ "type": "boundary" }
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
-    participant Inventory@{ "type": "database" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(146, 229, 111, 0.18) Fulfilment partners
+  box rgba(146,229,111,0.16) Physical fulfilment
     participant Warehouse
     participant Carrier
+  end
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Return inspection
   Buyer->>Support: Request damaged-item return
@@ -346,28 +404,38 @@ sequenceDiagram
   Buyer-->>Support: Return acceptance acknowledged
 ```
 
-## Phase 8: Refund reconciliation
+## Phase 8: refund reconciliation
 
 ```mermaid
 ---
 config:
   themeVariables:
-    noteBkgColor: '#bbc8ff'
+    actorBkg: '#f3f3f3'
+    actorBorder: '#878787'
+    actorTextColor: '#1a1818'
+    noteBkgColor: '#ebebeb'
+    noteBorderColor: '#878787'
     noteTextColor: '#1a1818'
-    noteBorderColor: '#5d6183'
 ---
 sequenceDiagram
-  box rgba(255, 192, 0, 0.18) Customer touchpoints
-    actor Buyer
-    participant Storefront@{ "type": "boundary" }
-    participant Support@{ "type": "boundary" }
+  box rgba(112,220,255,0.16) Customer touchpoints
+    participant Buyer
+    participant Storefront
   end
-  box rgba(112, 220, 255, 0.18) Order services
-    participant Orders@{ "type": "control" }
-    participant Payments@{ "type": "control" }
+  box rgba(187,200,255,0.16) Commerce services
+    participant Orders
+    participant Inventory
+    participant Payments
   end
-  box rgba(255, 167, 254, 0.18) Audit records
-    participant Ledger@{ "type": "database" }
+  box rgba(146,229,111,0.16) Physical fulfilment
+    participant Warehouse
+    participant Carrier
+  end
+  box rgba(255,192,0,0.16) Audit records
+    participant Ledger
+  end
+  box rgba(112,220,255,0.16) Customer support
+    participant Support
   end
   Note over Buyer,Orders: Refund reconciliation
   Support->>Orders: Approve inspected refund

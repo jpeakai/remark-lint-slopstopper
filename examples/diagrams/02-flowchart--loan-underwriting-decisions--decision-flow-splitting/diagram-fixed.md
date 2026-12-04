@@ -1,128 +1,159 @@
 # Loan underwriting decisions
 
-The original flow scored VCS 65 from 41 nodes and 48 edges, above the detail budget of 60.
-It is split by underwriting stage: one overview of the seven stages, then one detail per stage.
-Each stage keeps one color in every view.
-Dashed nodes are boundary stubs that name a step in another stage.
-Dark nodes are the outcomes that end an application.
+Family detector: `flowchart`.
+
+The decision flow splits into five underwriting stages.
+The overview comes first, then one detail per stage in the same order.
+Each stage keeps its hue in every view.
+A dashed node is a boundary stub for a step in another stage.
+A red outline marks an outcome that ends the application without funds.
 
 ## Overview of the underwriting stages
 
-Every edge between two stages appears here, labelled with the answer that leads on.
+Each stage folds to one node, which lists the outcomes that end the application there.
 
 ```mermaid
 ---
 config:
+  theme: base
+  look: neo
+  layout: elk
   themeVariables:
-    edgeLabelBackground: '#f1f5f9'
+    background: '#ffffff'
+    primaryColor: '#fff5d6'
+    mainBkg: '#fff5d6'
+    nodeBkg: '#fff5d6'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+    labelTextColor: '#1a1818'
+    primaryBorderColor: '#ac8000'
+    nodeBorder: '#ac8000'
+    lineColor: '#878787'
+    arrowheadColor: '#878787'
+    edgeLabelBackground: '#ffffff'
+    labelBackground: '#ffffff'
+    clusterBkg: '#f3f3f3'
+    clusterBorder: '#878787'
 ---
 flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  identity["Intake and identity"]
-  sanctionsStage["Sanctions screening"]
-  credit["Credit assessment"]
-  affordability["Affordability"]
-  fraudStage["Fraud review"]
-  approval["Pricing and approval"]
-  offerStage["Offer and funding"]
-  identity -->|"Verified"| sanctionsStage
-  sanctionsStage -->|"No hit"| credit
-  sanctionsStage -->|"Cleared"| credit
-  credit -->|"Above 680"| affordability
-  credit -->|"Alt above 620"| affordability
-  credit -->|"LTV under 80%"| affordability
-  affordability -->|"DTI under 40%"| fraudStage
-  affordability -->|"Counter accepted"| fraudStage
-  fraudStage -->|"Not flagged"| approval
-  fraudStage -->|"Cleared"| approval
-  approval -->|"50k or less"| offerStage
-  approval -->|"Signed off"| offerStage
-  style identity fill:#ffc000,stroke:#7b6100,stroke-width:2px,color:#1a1818
-  style sanctionsStage fill:#70dcff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
-  style credit fill:#ffb2c9,stroke:#84545f,stroke-width:2px,color:#1a1818
-  style affordability fill:#92e56f,stroke:#357531,stroke-width:2px,color:#1a1818
-  style fraudStage fill:#bbc8ff,stroke:#5d6183,stroke-width:2px,color:#1a1818
-  style approval fill:#ffb98f,stroke:#825a3c,stroke-width:2px,color:#1a1818
-  style offerStage fill:#00e9e0,stroke:#007374,stroke-width:2px,color:#1a1818
+  screening["`**Identity and sanctions screening**
+  Ends: identity or sanctions decline`"]
+  credit["`**Credit assessment**
+  Ends: insufficient history, credit score
+  or collateral decline`"]
+  affordability["`**Affordability**
+  Ends: affordability decline or withdrawn`"]
+  fraudpricing["`**Fraud review and pricing**
+  Ends: fraud decline`"]
+  approval["`**Approval and offer**
+  Ends: underwriter decline, offer expired
+  or funds disbursed`"]
+
+  screening -->|"Cleared"| credit
+  credit -->|"Creditworthy"| affordability
+  affordability -->|"Affordable"| fraudpricing
+  fraudpricing -->|"Priced"| approval
+
+  classDef screening fill:#ffc000,stroke:#9b7800,stroke-width:2px,color:#1a1818
+  classDef credit fill:#70dcff,stroke:#3189a8,stroke-width:2px,color:#1a1818
+  classDef affordability fill:#ffb2c9,stroke:#a66979,stroke-width:2px,color:#1a1818
+  classDef fraudpricing fill:#92e56f,stroke:#459238,stroke-width:2px,color:#1a1818
+  classDef approval fill:#bbc8ff,stroke:#747aa5,stroke-width:2px,color:#1a1818
+  class screening screening
+  class credit credit
+  class affordability affordability
+  class fraudpricing fraudpricing
+  class approval approval
 ```
 
-## Intake and identity
+## Identity and sanctions screening
 
-An application starts here and passes on once identity is verified.
+The application waits up to 14 days for identity documents, then passes sanctions screening to the credit bureau pull.
 
 ```mermaid
 ---
 config:
+  theme: base
+  look: neo
+  layout: elk
   themeVariables:
-    edgeLabelBackground: '#f1f5f9'
+    background: '#ffffff'
+    primaryColor: '#fff5d6'
+    mainBkg: '#fff5d6'
+    nodeBkg: '#fff5d6'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+    labelTextColor: '#1a1818'
+    primaryBorderColor: '#ac8000'
+    nodeBorder: '#ac8000'
+    lineColor: '#878787'
+    arrowheadColor: '#878787'
+    edgeLabelBackground: '#ffffff'
+    labelBackground: '#ffffff'
+    clusterBkg: '#f3f3f3'
+    clusterBorder: '#878787'
 ---
 flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  subgraph identityGroup["Intake and identity"]
+  subgraph screeningStage["Identity and sanctions screening"]
     start(["Application received"]) --> kyc{"Identity verified?"}
     kyc -->|No| kycdoc["Request ID documents"] --> kycwait{"Documents within 14 days?"}
     kycwait -->|No| declinekyc(["Decline: identity"])
     kycwait -->|Yes| kyc
-  end
-  sanctions(["Sanctions list hit? (in Sanctions screening)"])
-  kyc -->|Yes| sanctions
-  classDef step fill:#ffc000,stroke:#7b6100,stroke-width:2px,color:#1a1818
-  classDef outcome fill:#614e00,stroke:#7b6100,stroke-width:2px,color:#ffffff
-  classDef stub fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  class start,kyc,kycdoc,kycwait step
-  class declinekyc outcome
-  class sanctions stub
-  style identityGroup fill:#fff5d6,stroke:#7b6100,stroke-width:2px,color:#1a1818
-```
-
-## Sanctions screening
-
-A sanctions hit goes to compliance, and a clear result continues to the credit bureau.
-
-```mermaid
----
-config:
-  themeVariables:
-    edgeLabelBackground: '#f1f5f9'
----
-flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  kyc(["Identity verified? (in Intake and identity)"])
-  subgraph sanctionsGroup["Sanctions screening"]
-    sanctions{"Sanctions list hit?"}
+    kyc -->|Yes| sanctions{"Sanctions list hit?"}
     sanctions -->|Yes| compliance["Refer to compliance"] --> compok{"Compliance clears?"}
     compok -->|No| declinesan(["Decline: sanctions"])
   end
-  bureau(["Pull credit bureau file (in Credit assessment)"])
-  kyc -->|Yes| sanctions
+  bureau("Pull credit bureau file<br/>(in Credit assessment)")
   compok -->|Yes| bureau
   sanctions -->|No| bureau
-  classDef step fill:#70dcff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
-  classDef outcome fill:#26576b,stroke:#2c6d86,stroke-width:2px,color:#ffffff
-  classDef stubIdentity fill:#fff5d6,stroke:#7b6100,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  classDef stubCredit fill:#fff3f6,stroke:#84545f,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  class sanctions,compliance,compok step
-  class declinesan outcome
-  class kyc stubIdentity
-  class bureau stubCredit
-  style sanctionsGroup fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,color:#1a1818
+
+  classDef screening fill:#ffc000,stroke:#9b7800,stroke-width:2px,color:#1a1818
+  classDef screeningEnd fill:#ffc000,stroke:#c33435,stroke-width:3px,color:#1a1818
+  classDef screeningGroup fill:#fff5d6,stroke:#c39500,stroke-width:2px,color:#1a1818
+  classDef creditStub fill:#e8f9ff,stroke:#3189a8,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  class start,kyc,kycdoc,kycwait,sanctions,compliance,compok screening
+  class declinekyc,declinesan screeningEnd
+  class screeningStage screeningGroup
+  class bureau creditStub
 ```
 
 ## Credit assessment
 
-A thin file is scored with open banking data, and a low bureau score can still pass through a secured product.
+Thin files score on open banking data, and lower bureau scores can still qualify through a secured product.
 
 ```mermaid
 ---
 config:
+  theme: base
+  look: neo
+  layout: elk
   themeVariables:
-    edgeLabelBackground: '#f1f5f9'
+    background: '#ffffff'
+    primaryColor: '#fff5d6'
+    mainBkg: '#fff5d6'
+    nodeBkg: '#fff5d6'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+    labelTextColor: '#1a1818'
+    primaryBorderColor: '#ac8000'
+    nodeBorder: '#ac8000'
+    lineColor: '#878787'
+    arrowheadColor: '#878787'
+    edgeLabelBackground: '#ffffff'
+    labelBackground: '#ffffff'
+    clusterBkg: '#f3f3f3'
+    clusterBorder: '#878787'
 ---
 flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  sanctions(["Sanctions list hit? (in Sanctions screening)"])
-  compok(["Compliance clears? (in Sanctions screening)"])
-  subgraph creditGroup["Credit assessment"]
+  sanctions("Sanctions list hit?<br/>(in Identity and sanctions screening)")
+  compok("Compliance clears?<br/>(in Identity and sanctions screening)")
+  subgraph creditStage["Credit assessment"]
     bureau["Pull credit bureau file"]
     bureau --> thin{"Thin file?"}
     thin -->|Yes| alt["Score with open banking data"] --> altscore{"Alt score above 620?"}
@@ -135,39 +166,59 @@ flowchart TD
     ltv -->|No| declineltv(["Decline: collateral"])
     secured -->|No| declinescore
   end
-  income(["Verify income (in Affordability)"])
+  income("Verify income<br/>(in Affordability)")
   compok -->|Yes| bureau
   sanctions -->|No| bureau
   altscore -->|Yes| income
   ltv -->|Yes| income
   score -->|Yes| income
-  classDef step fill:#ffb2c9,stroke:#84545f,stroke-width:2px,color:#1a1818
-  classDef outcome fill:#69444b,stroke:#84545f,stroke-width:2px,color:#ffffff
-  classDef stubSanctions fill:#e8f9ff,stroke:#2c6d86,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  classDef stubAffordability fill:#eefbe8,stroke:#357531,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  class bureau,thin,alt,altscore,score,score2,secured,collat,ltv step
-  class declinethin,declinescore,declineltv outcome
-  class sanctions,compok stubSanctions
-  class income stubAffordability
-  style creditGroup fill:#fff3f6,stroke:#84545f,stroke-width:2px,color:#1a1818
+
+  classDef credit fill:#70dcff,stroke:#3189a8,stroke-width:2px,color:#1a1818
+  classDef creditEnd fill:#70dcff,stroke:#c33435,stroke-width:3px,color:#1a1818
+  classDef creditGroup fill:#e8f9ff,stroke:#39abcf,stroke-width:2px,color:#1a1818
+  classDef screeningStub fill:#fff5d6,stroke:#9b7800,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  classDef affordabilityStub fill:#fff3f6,stroke:#a66979,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  class bureau,thin,alt,altscore,score,score2,secured,collat,ltv credit
+  class declinethin,declinescore,declineltv creditEnd
+  class creditStage creditGroup
+  class sanctions,compok screeningStub
+  class income affordabilityStub
 ```
 
 ## Affordability
 
-Income is verified against a 40% debt-to-income limit, with a lower counter-offer when the full amount does not fit.
+An application over the 40% debt-to-income limit can continue only through an accepted counter-offer.
 
 ```mermaid
 ---
 config:
+  theme: base
+  look: neo
+  layout: elk
   themeVariables:
-    edgeLabelBackground: '#f1f5f9'
+    background: '#ffffff'
+    primaryColor: '#fff5d6'
+    mainBkg: '#fff5d6'
+    nodeBkg: '#fff5d6'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+    labelTextColor: '#1a1818'
+    primaryBorderColor: '#ac8000'
+    nodeBorder: '#ac8000'
+    lineColor: '#878787'
+    arrowheadColor: '#878787'
+    edgeLabelBackground: '#ffffff'
+    labelBackground: '#ffffff'
+    clusterBkg: '#f3f3f3'
+    clusterBorder: '#878787'
 ---
 flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  altscore(["Alt score above 620? (in Credit assessment)"])
-  ltv(["LTV under 80%? (in Credit assessment)"])
-  score(["Bureau score above 680? (in Credit assessment)"])
-  subgraph affordabilityGroup["Affordability"]
+  altscore("Alt score above 620?<br/>(in Credit assessment)")
+  ltv("LTV under 80%?<br/>(in Credit assessment)")
+  score("Bureau score above 680?<br/>(in Credit assessment)")
+  subgraph affordabilityStage["Affordability"]
     income["Verify income"]
     income --> dti{"Debt-to-income under 40%?"}
     dti -->|No| reduce{"Lower amount fits DTI?"}
@@ -175,121 +226,130 @@ flowchart TD
     reduce -->|Yes| counter["Counter-offer lower amount"] --> accept{"Applicant accepts?"}
     accept -->|No| withdrawn(["Withdrawn"])
   end
-  fraud(["Fraud model flags? (in Fraud review)"])
+  fraud("Fraud model flags?<br/>(in Fraud review and pricing)")
   altscore -->|Yes| income
   ltv -->|Yes| income
   score -->|Yes| income
   accept -->|Yes| fraud
   dti -->|Yes| fraud
-  classDef step fill:#92e56f,stroke:#357531,stroke-width:2px,color:#1a1818
-  classDef outcome fill:#295e2b,stroke:#357531,stroke-width:2px,color:#ffffff
-  classDef stubCredit fill:#fff3f6,stroke:#84545f,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  classDef stubFraud fill:#f4f6ff,stroke:#5d6183,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  class income,dti,reduce,counter,accept step
-  class declinedti,withdrawn outcome
-  class altscore,ltv,score stubCredit
-  class fraud stubFraud
-  style affordabilityGroup fill:#eefbe8,stroke:#357531,stroke-width:2px,color:#1a1818
+
+  classDef affordability fill:#ffb2c9,stroke:#a66979,stroke-width:2px,color:#1a1818
+  classDef affordabilityEnd fill:#ffb2c9,stroke:#c33435,stroke-width:3px,color:#1a1818
+  classDef affordabilityGroup fill:#fff3f6,stroke:#ce8399,stroke-width:2px,color:#1a1818
+  classDef creditStub fill:#e8f9ff,stroke:#3189a8,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  classDef fraudpricingStub fill:#edfbe8,stroke:#459238,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  class income,dti,reduce,counter,accept affordability
+  class declinedti,withdrawn affordabilityEnd
+  class affordabilityStage affordabilityGroup
+  class altscore,ltv,score creditStub
+  class fraud fraudpricingStub
 ```
 
-## Fraud review
+## Fraud review and pricing
 
-A fraud flag sends the application to a reviewer before pricing.
+A flagged application needs a reviewer to clear it before risk-based pricing.
 
 ```mermaid
 ---
 config:
+  theme: base
+  look: neo
+  layout: elk
   themeVariables:
-    edgeLabelBackground: '#f1f5f9'
+    background: '#ffffff'
+    primaryColor: '#fff5d6'
+    mainBkg: '#fff5d6'
+    nodeBkg: '#fff5d6'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+    labelTextColor: '#1a1818'
+    primaryBorderColor: '#ac8000'
+    nodeBorder: '#ac8000'
+    lineColor: '#878787'
+    arrowheadColor: '#878787'
+    edgeLabelBackground: '#ffffff'
+    labelBackground: '#ffffff'
+    clusterBkg: '#f3f3f3'
+    clusterBorder: '#878787'
 ---
 flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  accept(["Applicant accepts? (in Affordability)"])
-  dti(["Debt-to-income under 40%? (in Affordability)"])
-  subgraph fraudGroup["Fraud review"]
+  accept("Applicant accepts?<br/>(in Affordability)")
+  dti("Debt-to-income under 40%?<br/>(in Affordability)")
+  subgraph fraudpricingStage["Fraud review and pricing"]
     fraud{"Fraud model flags?"}
     fraud -->|Yes| manual["Manual fraud review"] --> fraudok{"Reviewer clears?"}
     fraudok -->|No| declinefraud(["Decline: fraud"])
+    fraudok -->|Yes| pricing
+    fraud -->|No| pricing["Risk-based pricing"]
   end
-  pricing(["Risk-based pricing (in Pricing and approval)"])
+  large("Amount above 50k?<br/>(in Approval and offer)")
   accept -->|Yes| fraud
   dti -->|Yes| fraud
-  fraudok -->|Yes| pricing
-  fraud -->|No| pricing
-  classDef step fill:#bbc8ff,stroke:#5d6183,stroke-width:2px,color:#1a1818
-  classDef outcome fill:#4b4d68,stroke:#5d6183,stroke-width:2px,color:#ffffff
-  classDef stubAffordability fill:#eefbe8,stroke:#357531,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  classDef stubApproval fill:#fff4ed,stroke:#825a3c,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  class fraud,manual,fraudok step
-  class declinefraud outcome
-  class accept,dti stubAffordability
-  class pricing stubApproval
-  style fraudGroup fill:#f4f6ff,stroke:#5d6183,stroke-width:2px,color:#1a1818
+  pricing --> large
+
+  classDef fraudpricing fill:#92e56f,stroke:#459238,stroke-width:2px,color:#1a1818
+  classDef fraudpricingEnd fill:#92e56f,stroke:#c33435,stroke-width:3px,color:#1a1818
+  classDef fraudpricingGroup fill:#edfbe8,stroke:#5eb53f,stroke-width:2px,color:#1a1818
+  classDef affordabilityStub fill:#fff3f6,stroke:#a66979,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  classDef approvalStub fill:#f4f6ff,stroke:#747aa5,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  class fraud,manual,fraudok,pricing fraudpricing
+  class declinefraud fraudpricingEnd
+  class fraudpricingStage fraudpricingGroup
+  class accept,dti affordabilityStub
+  class large approvalStub
 ```
 
-## Pricing and approval
+## Approval and offer
 
-Amounts above 50k need a senior underwriter to sign off before an offer is issued.
+Amounts above 50k need a senior underwriter's sign-off, and an offer expires unless e-signed within 30 days.
 
 ```mermaid
 ---
 config:
+  theme: base
+  look: neo
+  layout: elk
   themeVariables:
-    edgeLabelBackground: '#f1f5f9'
+    background: '#ffffff'
+    primaryColor: '#fff5d6'
+    mainBkg: '#fff5d6'
+    nodeBkg: '#fff5d6'
+    primaryTextColor: '#1a1818'
+    nodeTextColor: '#1a1818'
+    textColor: '#1a1818'
+    titleColor: '#1a1818'
+    labelTextColor: '#1a1818'
+    primaryBorderColor: '#ac8000'
+    nodeBorder: '#ac8000'
+    lineColor: '#878787'
+    arrowheadColor: '#878787'
+    edgeLabelBackground: '#ffffff'
+    labelBackground: '#ffffff'
+    clusterBkg: '#f3f3f3'
+    clusterBorder: '#878787'
 ---
 flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  fraudok(["Reviewer clears? (in Fraud review)"])
-  fraud(["Fraud model flags? (in Fraud review)"])
-  subgraph approvalGroup["Pricing and approval"]
-    pricing["Risk-based pricing"]
-    pricing --> large{"Amount above 50k?"}
+  pricing("Risk-based pricing<br/>(in Fraud review and pricing)")
+  subgraph approvalStage["Approval and offer"]
+    large{"Amount above 50k?"}
     large -->|Yes| senior["Senior underwriter sign-off"] --> signed{"Signed off?"}
     signed -->|No| declinesenior(["Decline: underwriter"])
-  end
-  offer(["Issue offer (in Offer and funding)"])
-  fraudok -->|Yes| pricing
-  fraud -->|No| pricing
-  signed -->|Yes| offer
-  large -->|No| offer
-  classDef step fill:#ffb98f,stroke:#825a3c,stroke-width:2px,color:#1a1818
-  classDef outcome fill:#674830,stroke:#825a3c,stroke-width:2px,color:#ffffff
-  classDef stubFraud fill:#f4f6ff,stroke:#5d6183,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  classDef stubOffer fill:#d6fbfa,stroke:#007374,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  class pricing,large,senior,signed step
-  class declinesenior outcome
-  class fraudok,fraud stubFraud
-  class offer stubOffer
-  style approvalGroup fill:#fff4ed,stroke:#825a3c,stroke-width:2px,color:#1a1818
-```
-
-## Offer and funding
-
-Funds are disbursed only when the offer is e-signed within 30 days.
-
-```mermaid
----
-config:
-  themeVariables:
-    edgeLabelBackground: '#f1f5f9'
----
-flowchart TD
-  linkStyle default stroke:#767676,stroke-width:2px,color:#1a1818
-  signed(["Signed off? (in Pricing and approval)"])
-  large(["Amount above 50k? (in Pricing and approval)"])
-  subgraph offerGroup["Offer and funding"]
-    offer["Issue offer"]
+    signed -->|Yes| offer
+    large -->|No| offer["Issue offer"]
     offer --> esign{"E-signed within 30 days?"}
     esign -->|No| expired(["Offer expired"])
     esign -->|Yes| disburse(["Disburse funds"])
   end
-  signed -->|Yes| offer
-  large -->|No| offer
-  classDef step fill:#00e9e0,stroke:#007374,stroke-width:2px,color:#1a1818
-  classDef outcome fill:#005c5e,stroke:#007374,stroke-width:2px,color:#ffffff
-  classDef stubApproval fill:#fff4ed,stroke:#825a3c,stroke-width:2px,stroke-dasharray:4,color:#1a1818
-  class offer,esign step
-  class expired,disburse outcome
-  class signed,large stubApproval
-  style offerGroup fill:#d6fbfa,stroke:#007374,stroke-width:2px,color:#1a1818
+  pricing --> large
+
+  classDef approval fill:#bbc8ff,stroke:#747aa5,stroke-width:2px,color:#1a1818
+  classDef approvalEnd fill:#bbc8ff,stroke:#c33435,stroke-width:3px,color:#1a1818
+  classDef approvalGroup fill:#f4f6ff,stroke:#8e99ce,stroke-width:2px,color:#1a1818
+  classDef fraudpricingStub fill:#edfbe8,stroke:#459238,stroke-width:2px,stroke-dasharray:5 4,color:#1a1818
+  class large,senior,signed,offer,esign,disburse approval
+  class declinesenior,expired approvalEnd
+  class approvalStage approvalGroup
+  class pricing fraudpricingStub
 ```
