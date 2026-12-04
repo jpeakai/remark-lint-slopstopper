@@ -2,22 +2,24 @@
 
 Family detector: `stateDiagram`.
 
-The lifecycle splits into one overview and one detail per composite state.
-Each composite keeps its hue in every view:
+The lifecycle is split into one overview and one detail per composite state.
+Each phase keeps one hue in every view.
+Dashed outlines mark boundary stubs: states outside the composite that its transitions enter or leave.
 
-- Authorization is amber.
-- Capture is cyan.
-- Settlement is pink.
-- Dispute is green.
-- Refund is periwinkle.
+## Overview: payment phases
 
-Neutral grey marks top-level states outside any composite.
-
-## Overview with composites folded
+Each composite state is folded to a single state, and every transition between phases is kept.
 
 ```mermaid
 ---
-config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 ---
 stateDiagram
   [*] --> Created
@@ -40,23 +42,37 @@ stateDiagram
   Expired --> [*]
   Closed --> [*]
 
-  classDef authorizationNode fill:#ffc000,stroke:#9b7800,stroke-width:2px,color:#1a1818
-  classDef captureNode fill:#70dcff,stroke:#3189a8,stroke-width:2px,color:#1a1818
-  classDef settlementNode fill:#ffb2c9,stroke:#a66979,stroke-width:2px,color:#1a1818
-  classDef disputeNode fill:#92e56f,stroke:#459238,stroke-width:2px,color:#1a1818
-  classDef refundNode fill:#bbc8ff,stroke:#747aa5,stroke-width:2px,color:#1a1818
-  class Authorization authorizationNode
-  class Capture captureNode
-  class Settlement settlementNode
-  class Dispute disputeNode
-  class Refund refundNode
+  classDef checkout fill:#ffc00029,stroke:#ffc000,stroke-width:2px
+  classDef authorization fill:#70dcff29,stroke:#70dcff,stroke-width:2px
+  classDef capture fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
+  classDef settlement fill:#92e56f29,stroke:#92e56f,stroke-width:2px
+  classDef dispute fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
+  classDef refund fill:#ffb98f29,stroke:#ffb98f,stroke-width:2px
+  classDef closure fill:#00e9e029,stroke:#00e9e0,stroke-width:2px
+  class Created,Abandoned checkout
+  class Authorization,Authorized,Declined,Voided,Expired authorization
+  class Capture capture
+  class Settlement,Settled settlement
+  class Dispute dispute
+  class Refund refund
+  class Closed closure
 ```
 
-## Authorization detail
+## Detail: Authorization
+
+Risk screening, the optional 3-D Secure challenge and the bank request.
+A soft decline can retry within 24 hours.
 
 ```mermaid
 ---
-config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 ---
 stateDiagram
   Created --> Authorization : submit to bank
@@ -77,15 +93,29 @@ stateDiagram
   Authorization --> Authorized : approval recorded
   Authorization --> Declined : decline recorded
 
-  classDef authorization fill:#ffedb8,stroke:#9b7800,stroke-width:2px,color:#1a1818
+  classDef checkoutStub fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
+  classDef authorizationStub fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
+  class Created checkoutStub
+  class Authorized,Declined authorizationStub
+  classDef authorization fill:#70dcff29,stroke:#70dcff,stroke-width:2px
   class Authorization authorization
 ```
 
-## Capture detail
+## Detail: Capture
+
+Capture runs once for a single shipment or in parts for a split shipment.
+A processor timeout sends the capture back for a retry.
 
 ```mermaid
 ---
-config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 ---
 stateDiagram
   Authorized --> Capture : fulfilment starts
@@ -102,17 +132,29 @@ stateDiagram
 
   Capture --> Settlement : batch closes
 
-  classDef capture fill:#d7f5ff,stroke:#3189a8,stroke-width:2px,color:#1a1818
-  classDef settlementNode fill:#ffb2c9,stroke:#a66979,stroke-width:2px,color:#1a1818
+  classDef authorizationStub fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
+  classDef settlementStub fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  class Authorized authorizationStub
+  class Settlement settlementStub
+  classDef capture fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
   class Capture capture
-  class Settlement settlementNode
 ```
 
-## Settlement detail
+## Detail: Settlement
+
+Batches go to the acquirer at the nightly cutoff.
+A rejected batch is corrected and resubmitted.
 
 ```mermaid
 ---
-config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 ---
 stateDiagram
   Capture --> Settlement : batch closes
@@ -128,17 +170,29 @@ stateDiagram
 
   Settlement --> Settled : funds reconciled
 
-  classDef settlement fill:#ffe9f0,stroke:#a66979,stroke-width:2px,color:#1a1818
-  classDef captureNode fill:#70dcff,stroke:#3189a8,stroke-width:2px,color:#1a1818
+  classDef captureStub fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+  classDef settlementStub fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  class Capture captureStub
+  class Settled settlementStub
+  classDef settlement fill:#92e56f29,stroke:#92e56f,stroke-width:2px
   class Settlement settlement
-  class Capture captureNode
 ```
 
-## Dispute detail
+## Detail: Dispute
+
+A chargeback opens a dispute.
+Without a merchant response in 10 days, the merchant loses it.
 
 ```mermaid
 ---
-config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 ---
 stateDiagram
   Settled --> Dispute : chargeback received
@@ -155,15 +209,29 @@ stateDiagram
 
   Dispute --> Closed : case resolved
 
-  classDef dispute fill:#e0f8d7,stroke:#459238,stroke-width:2px,color:#1a1818
+  classDef settlementStub fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  classDef closureStub fill:#00e9e029,stroke:#00e9e0,stroke-width:2px,stroke-dasharray:4
+  class Settled settlementStub
+  class Closed closureStub
+  classDef dispute fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
   class Dispute dispute
 ```
 
-## Refund detail
+## Detail: Refund
+
+An accepted return starts a refund.
+A processor rejection sends the refund back for a retry.
 
 ```mermaid
 ---
-config: {"theme":"base","themeVariables":{"background":"#ffffff","primaryColor":"#f3f3f3","mainBkg":"#f3f3f3","stateBkg":"#f3f3f3","primaryTextColor":"#1a1818","nodeTextColor":"#1a1818","stateLabelColor":"#1a1818","primaryBorderColor":"#878787","lineColor":"#878787","transitionColor":"#878787","transitionLabelColor":"#1a1818","labelBackgroundColor":"#ffffff","edgeLabelBackground":"#ffffff","stateEdgeLabelBackground":"#ffffff","textColor":"#767676","titleColor":"#767676","compositeBackground":"#ffffff00","compositeTitleBackground":"#ffffff00","altBackground":"#ffffff00","specialStateColor":"#878787","innerEndBackground":"#878787"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 ---
 stateDiagram
   Settled --> Refund : return accepted
@@ -179,6 +247,10 @@ stateDiagram
 
   Refund --> Closed : refund complete
 
-  classDef refund fill:#ecf0ff,stroke:#747aa5,stroke-width:2px,color:#1a1818
+  classDef settlementStub fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  classDef closureStub fill:#00e9e029,stroke:#00e9e0,stroke-width:2px,stroke-dasharray:4
+  class Settled settlementStub
+  class Closed closureStub
+  classDef refund fill:#ffb98f29,stroke:#ffb98f,stroke-width:2px
   class Refund refund
 ```
