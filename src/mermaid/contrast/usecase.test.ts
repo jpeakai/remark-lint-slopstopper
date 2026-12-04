@@ -219,9 +219,10 @@ test("a stroke width that is not a length is reported", async () => {
 const LABELLED = (html: boolean) =>
   `---\nconfig:\n  htmlLabels: ${html}\n---\nusecase-beta\nactor Buyer\nPay[Pay order]\nBuyer wide@-- "browses" --> Pay\nstyle wide stroke:#7c2d12,stroke-width:8px,color:#b91c1c`;
 
-test("an SVG edge label sits on one layer of its box, over the page and its line", async () => {
-  assert.deepEqual([...(await backdrops(LABELLED(false), GITHUB, "edge browses"))].sort(), ["#d2c3bd", "#ededed"]);
-  assert.deepEqual([...(await backdrops(LABELLED(true), GITHUB, "edge browses"))].sort(), ["#e4e1df", "#e9e9e9"]);
+// The edge line showing through the box is not a backdrop (SLOP-0055).
+test("an SVG edge label sits on one layer of its box, over the page", async () => {
+  assert.deepEqual([...(await backdrops(LABELLED(false), GITHUB, "edge browses"))].sort(), ["#ededed"]);
+  assert.deepEqual([...(await backdrops(LABELLED(true), GITHUB, "edge browses"))].sort(), ["#e9e9e9"]);
 });
 
 test("an edge label never takes its edge's authored colour", async () => {
@@ -233,7 +234,7 @@ test("an edge label never takes its edge's authored colour", async () => {
 });
 
 test("Material clears an SVG edge label's box and fills its text with its label colour", async () => {
-  assert.deepEqual([...(await backdrops(LABELLED(false), MATERIAL, "edge browses"))].sort(), ["#7c2d12", HOST.canvas]);
+  assert.deepEqual([...(await backdrops(LABELLED(false), MATERIAL, "edge browses"))].sort(), [HOST.canvas]);
   assert.equal((await light(LABELLED(false), MATERIAL)).get("edge browses")?.split(" on ")[0], HOST.text);
   assert.equal((await light(LABELLED(true), MATERIAL)).get("edge browses"), `${HOST.edge} on ${HOST.canvas}`);
 });

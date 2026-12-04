@@ -67,19 +67,17 @@ export function requirementSurfaces(ctx: SurfaceContext, add: AddSurface): void 
   }
 }
 
-// The label box is Mermaid's .labelBkg, over the page and over the relation line
-// that runs under it. Material's .edgeLabel rules set an HTML label's box to
-// the canvas and its text to the edge colour; an SVG label's box is cleared,
-// so its text, in Material's label colour, sits on the page and on the line.
+// The label box is Mermaid's .labelBkg over the page; the relation line under
+// it is not a backdrop (SLOP-0055). Material's .edgeLabel rules set an HTML
+// label's box to the canvas and its text to the edge colour; an SVG label's box
+// is cleared, so its text, in Material's label colour, sits on the page.
 function relationshipLabels(ctx: SurfaceContext, add: AddSurface): void {
   const { vars: v, host } = ctx;
   const box = v.requirementEdgeLabelBackground ?? v.edgeLabelBackground;
   const html = drawsHtml(ctx.config, "edge");
 
   if (host && !html) {
-    for (const under of [ctx.page, compositeOver(host.edge, ctx.page)]) {
-      add("relationship labels", host.text, under);
-    }
+    add("relationship labels", host.text, ctx.page);
 
     return;
   }
@@ -87,9 +85,7 @@ function relationshipLabels(ctx: SurfaceContext, add: AddSurface): void {
   // Mermaid's .edgeLabel .label text rule fills SVG label text with relationLabelColor.
   const text = host?.edge ?? (html ? (v.nodeTextColor ?? v.textColor) : v.relationLabelColor);
 
-  for (const under of [ctx.page, compositeOver(v.relationColor, ctx.page)]) {
-    add("relationship labels", text, host?.canvas ?? compositeOver(box, under));
-  }
+  add("relationship labels", text, host?.canvas ?? compositeOver(box, ctx.page));
 }
 
 export function architectureSurfaces(ctx: SurfaceContext, add: AddSurface): void {

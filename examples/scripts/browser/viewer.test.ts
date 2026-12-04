@@ -1230,8 +1230,8 @@ function along({ box, matrix }: LabelGeometry, dense: boolean, scale = 1): [numb
   );
 }
 
-// An edge label sits on its own edge; any other label counts only a line
-// broad enough to be a backdrop, such as a gitGraph branch.
+// An edge label's own edge line is never a backdrop (SLOP-0055); any other
+// label counts only a line broad enough to be one, such as a gitGraph branch.
 function crossed(label: LabelGeometry, paths: { width: number; points: [number, number][] }[]): boolean {
   const { box, matrix } = label;
   const back = matrix ? invert(matrix) : null;
@@ -1241,7 +1241,7 @@ function crossed(label: LabelGeometry, paths: { width: number; points: [number, 
     return x > box.x && x < box.x + box.width && y > box.y && y < box.y + box.height;
   };
 
-  return paths.some((path) => (label.edge || path.width >= 4) && path.points.some(inside));
+  return !label.edge && paths.some((path) => path.width >= 4 && path.points.some(inside));
 }
 
 async function labelsOf(page: Page, root: string, dense: boolean, scale: number): Promise<Painted["texts"]> {
