@@ -5,7 +5,7 @@
 | **Status** | Accepted, 2026-12-04 |
 | **Summary** | Text whose colours only the viewer's Mermaid theme sets passes at 95% of the WCAG target; text the fence can colour keeps the full target |
 | **Tags** | mermaid, contrast, accessibility |
-| **Relates to** | See also [SLOP-0006](../api/0006-a-finding-fails-or-the-policy-is-off.md) (a surface inside the tolerance is no finding; every finding still fails)<br>See also [SLOP-0024](0024-theme-colours-come-from-mermaids-theme-engine.md) (the theme engine resolves the default colours this record tolerates) |
+| **Relates to** | See also [SLOP-0006](../api/0006-a-finding-fails-or-the-policy-is-off.md) (a surface inside the tolerance is no finding; every finding still fails)<br>See also [SLOP-0024](0024-theme-colours-come-from-mermaids-theme-engine.md) (the theme engine resolves the default colours this record tolerates)<br>See also [SLOP-0055](0055-an-edge-label-is-measured-on-its-box-not-the-edge-line-behind-it.md) (SVG labels pass at the full target once the line is not scored) |
 | **Enforced in** | src/mermaid/contrast/rendered.ts, whose labelSurfaces marks an edge label a Host Default Surface<br>src/mermaid/contrast/policy.ts, whose HOST_DEFAULT_TOLERANCE lowers that surface's target<br>src/mermaid/contrast/host-default.test.ts |
 
 ## Decision

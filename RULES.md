@@ -181,6 +181,7 @@ Worked example: [Interpunct in prose](docs-site/docs/examples/prose/punctuation.
 [`contrast-text-below-aa.ts`](src/rules/mermaid/contrast-text-below-aa.ts) checks actual text surfaces in light and dark themes against 4.5:1.
 A Host Default Surface passes from 4.275:1, 5% below the target, because only the viewer's theme sets its colours ([SLOP-0054](docs/adrs/mermaid/0054-a-host-default-surface-passes-within-five-percent-of-its-target.md)).
 An edge label is one when the fence states no theme colour and no link style colours it.
+An edge label is measured on its box over each backdrop its edge crosses; the edge line showing through a translucent box is not scored ([SLOP-0055](docs/adrs/mermaid/0055-an-edge-label-is-measured-on-its-box-not-the-edge-line-behind-it.md)).
 The rule resolves supported styles, theme colours and translucent backgrounds using Color.js.
 The default page canvas follows GitHub; pass the host's opaque `canvas.light` and `canvas.dark` values when different.
 Unsupported CSS or unmodelled surfaces produce unauditable errors instead of passing silently.

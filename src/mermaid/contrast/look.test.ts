@@ -102,10 +102,10 @@ test("a handDrawn swimlane hatches only its title strip", async () => {
 
   assert.equal(hex(light.find((surface) => surface.name === "Buyer")?.background ?? ""), "#ffffde");
 
-  // The edge label's box sits over the page, not over the lane.
+  // The edge label's box sits over the page, not over the lane; its line is no backdrop (SLOP-0055).
   assert.deepEqual(
     light.filter((surface) => surface.name === "edge 0").map((surface) => hex(surface.background)),
-    ["#ededed", "#c4c4c4"],
+    ["#ededed"],
   );
 });
 
