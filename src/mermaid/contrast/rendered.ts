@@ -19,7 +19,7 @@ import {
   slotPen,
 } from "./look.ts";
 import { drawsLabel, glyphColour, labelBackdrop } from "./node-shapes.ts";
-import type { TextSurface, ThemeVariables } from "./theme.ts";
+import { statesThemeColour, type TextSurface, type ThemeVariables } from "./theme.ts";
 import type { HostColours } from "./viewer.ts";
 
 type RenderNode = Node & { styles?: string[]; attributes?: readonly unknown[]; colorIndex?: number };
@@ -739,27 +739,6 @@ function labelSurfaces(edge: Edge, index: number, scene: Scene, line: number): T
     ...(unstyled && box === bare ? { hostDefault: true as const } : {}),
   }));
 }
-
-const isColour = (value: unknown): boolean => {
-  if (typeof value !== "string") {
-    return false;
-  }
-
-  try {
-    alphaOf(value);
-
-    return true;
-  } catch {
-    return false;
-  }
-};
-
-// Whether a fence states any theme colour: a named theme, its own themeCSS,
-// or a colour for any theme variable.
-const statesThemeColour = (config: MermaidConfig): boolean =>
-  config.theme !== undefined ||
-  config.themeCSS !== undefined ||
-  Object.values(config.themeVariables ?? {}).some(isColour);
 
 export function styledSurfaces(ctx: PaintContext): TextSurface[] {
   const nodes = new Map(ctx.data.nodes.map((node) => [node.id, node as RenderNode]));

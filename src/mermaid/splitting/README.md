@@ -11,6 +11,20 @@ Read the [Mermaid subsystem](../README.md) for parsing and policy dispatch and t
 Which parts produce a candidate, and which parts verify it?
 
 ```mermaid
+---
+config:
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "htmlLabels": false
+  }
+---
 flowchart TD
     I[Split coordinator]:::input --> G[Work graph]:::data
     G --> P[Bounded planning search]:::logic
@@ -21,10 +35,10 @@ flowchart TD
     Q --> E
     E --> V[Independent verifier]:::verify
     V --> O[Plan or refusal]:::data
-    classDef input fill:#2563eb,stroke:#bfdbfe,color:#ffffff
-    classDef logic fill:#7c3aed,stroke:#ddd6fe,color:#ffffff
-    classDef data fill:#0f766e,stroke:#99f6e4,color:#ffffff
-    classDef verify fill:#047857,stroke:#6ee7b7,color:#ffffff
+    classDef input fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+    classDef logic fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+    classDef data fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+    classDef verify fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
 ```
 
 [`index.ts`](index.ts) owns family eligibility, graph/statistics agreement, mesh/star alternatives and final acceptance.
@@ -48,11 +62,16 @@ How does one source reach an accepted plan or a refusal?
 ```mermaid
 ---
 config:
-  themeVariables:
-    actorBorder: '#2563eb'
-    noteBkgColor: '#7c3aed'
-    noteTextColor: '#ffffff'
-    noteBorderColor: '#ddd6fe'
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 sequenceDiagram
     participant C as Complexity policy
@@ -115,11 +134,16 @@ How can the verifier reject a plausible but incorrect producer result?
 ```mermaid
 ---
 config:
-  themeVariables:
-    actorBorder: '#2563eb'
-    noteBkgColor: '#7c3aed'
-    noteTextColor: '#ffffff'
-    noteBorderColor: '#ddd6fe'
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 sequenceDiagram
     participant I as Split coordinator
@@ -172,14 +196,24 @@ Each Row Diagram holds one relationship neighbourhood and stays within the split
   Entities with no relationship share a diagram only with each other.
 
 - **Every row is drawn.**
-  A split plan never drops detail. Row Diagrams draw the rows of every node that no detail draws with its rows, including the members of a detail too dense to carry them.
+  A split plan never drops detail.
+  Row Diagrams draw the rows of every node that no detail draws with its rows.
+  That includes the members of a detail too dense to carry them.
 - **One entity too large alone stands over the target.**
   Its rows and relationships get a Row Diagram of their own, marked `overTarget`; an entity's rows never split across diagrams.
 
 The verifier rejects any row drawn in no diagram, and checks that an over-target Row Diagram holds one entity and is really over the target.
 A lollipop interface is no entity, so a Row Diagram draws no edge to it.
-The verifier rederives each diagram's relationships and stubs from the original graph, and checks every relationship of a member is drawn in at least one Row Diagram.
-`loss` explicitly records additional reachable pairs, dropped rows, merged markers, reversed overview edges and per-tier reachability changes.
+The verifier rederives each diagram's relationships and stubs from the original graph.
+It checks every relationship of a member is drawn in at least one Row Diagram.
+`loss` explicitly records:
+
+- additional reachable pairs
+- dropped rows
+- merged markers
+- reversed overview edges
+- per-tier reachability changes
+
 Overview folding can imply new paths, but details must retain the original facts required by the contract.
 
 ## Main contracts

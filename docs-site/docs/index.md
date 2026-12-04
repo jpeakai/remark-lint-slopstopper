@@ -6,8 +6,7 @@
 
 <p class="lead">Check Markdown with one CLI or your existing remark pipeline. Find hidden lists, long sentences and Mermaid diagrams that are hard to read.</p>
 
-[Get started](get-started.md){ .md-button .md-button--primary }
-[Browse the rules](RULES.md){ .md-button }
+[Get started](get-started.md){ .md-button .md-button--primary } [Browse the rules](RULES.md){ .md-button }
 
 </div>
 

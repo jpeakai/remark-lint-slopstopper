@@ -124,6 +124,8 @@ Copy `mermaid.min.js` from the `mermaid` 12.4.0 package's `dist` folder into `do
 
 Mermaid 12 draws most graph families in its `redux-color` theme, whose light palette fills keep their tint in Material's dark palette.
 Light text on those fills fails, so name `theme: default` in a diagram's front matter where the dark palette must pass.
-gitGraph, wardley, mindmap, cynefin, block and event modeling diagrams are out of scope, so the linter reports them as unauditable; see the [rules](../RULES.md) for every out-of-scope case.
+
+gitGraph, wardley, mindmap, cynefin, block and event modeling diagrams are out of scope, so the linter reports them as unauditable.
+See the [rules](../RULES.md) for every out-of-scope case.
 The [Warehouse pick confirmation](../examples/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads.md) comparison is measured this way, with this site's own palettes.
 See the [configuration reference](../reference/configuration.md) for types and the [rules](../RULES.md) for policy-specific limits.

@@ -44,6 +44,28 @@ export type AddSurface = (name: string, foreground: string | undefined, backgrou
 
 export type Theme = "light" | "dark";
 
+const isColour = (value: unknown): boolean => {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  try {
+    alphaOf(value);
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+// Whether a fence states any theme colour: a named theme, its own themeCSS,
+// or a colour for any theme variable. A fence that states none leaves every
+// theme default to the host (SLOP-0054).
+export const statesThemeColour = (config: MermaidConfig): boolean =>
+  config.theme !== undefined ||
+  config.themeCSS !== undefined ||
+  Object.values(config.themeVariables ?? {}).some(isColour);
+
 export type Canvas = Readonly<Record<Theme, string>>;
 
 export const GITHUB_CANVAS: Canvas = { light: "#ffffff", dark: "#0d1117" };

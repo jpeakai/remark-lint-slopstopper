@@ -59,3 +59,14 @@ test("the tolerance is a fraction of the target and applies only to a Host Defau
   assert.equal(reported([surface("#585858", false)]).length, 1);
   assert.equal(reported([surface("#5f5f5f", true)]).length, 1);
 });
+
+// Mermaid 12.4.0's dark theme paints a sequence note #b8b6b6 on #474949, 4.49:1.
+test("a sequence note is a Host Default Surface unless the fence states a theme colour", async () => {
+  const note = "sequenceDiagram\n  participant A\n  Note over A: await earlier jobs";
+
+  assert.deepEqual(await findings(note), []);
+
+  const themed = await findings(`---\nconfig:\n  themeVariables:\n    noteBkgColor: '#474949'\n---\n${note}`);
+
+  assert.ok(themed.some((message) => /noteTextColor: .* dark theme \(4\.49:1 < 4\.5:1\)/.test(message)));
+});
