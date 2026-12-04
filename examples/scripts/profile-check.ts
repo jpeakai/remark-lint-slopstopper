@@ -12,8 +12,9 @@ import { diagramSources } from "./render.ts";
 // every colour from group-styles. A repair that skips either step fails here.
 
 export interface ProfileExpectation {
-  // The frontmatter config every fence carries, as mermaid-config prints it.
-  config: Record<string, unknown>;
+  // The frontmatter config a fence of this diagram type carries, as
+  // mermaid-config --diagram prints it.
+  config: (diagram: string) => Record<string, unknown>;
 
   // Every colour a fence may use: each shared root, its tint and its rgba() form.
   colours: ReadonlySet<string>;
@@ -66,27 +67,60 @@ export function profileExpectation(
     ...printed(root, script, ["group-styles", "--sequence", ...profile, "--groups", names]).split("\n"),
   ];
 
+  const configs = new Map<string, Record<string, unknown>>();
+  const config = (diagram: string): Record<string, unknown> => {
+    if (!configs.has(diagram)) {
+      const text = printed(root, script, ["mermaid-config", ...profile, "--diagram", diagram]);
+
+      configs.set(diagram, JSON.parse(text) as Record<string, unknown>);
+    }
+
+    return configs.get(diagram) as Record<string, unknown>;
+  };
+
   return {
-    config: JSON.parse(printed(root, script, ["mermaid-config", ...profile])) as Record<string, unknown>,
+    config,
     colours: new Set(lines.flatMap((line) => (line.match(COLOUR) ?? []).map(normal))),
   };
 }
 
+// The diagram type a fence's first statement names, after its frontmatter and comments.
+export const diagramType = (source: string): string =>
+  source
+    .replace(/^---\n[\s\S]*?\n---\n/, "")
+    .split("\n")
+    .map((line) => line.trim())
+    .find((line) => line && !line.startsWith("%%"))
+    ?.split(/\s/)[0] ?? "";
+
 function configProblems(source: string, expected: ProfileExpectation): string[] {
   const match = /^---\n([\s\S]*?)\n---\n/.exec(source);
+  const diagram = diagramType(source);
 
   if (!match) {
-    return ["has no frontmatter; paste design_profile.ts mermaid-config output under config:"];
+    return [`has no frontmatter; paste design_profile.ts mermaid-config --diagram ${diagram} output under config:`];
   }
 
   const config = ((parse(match[1] ?? "") ?? {}) as { config?: Record<string, unknown> }).config ?? {};
+  const want = expected.config(diagram);
   const problems = FORBIDDEN.filter((key) => key in config).map(
     (key) => `sets ${key}; the host's theme draws a fence, so the profile pins none`,
   );
 
-  for (const [key, value] of Object.entries(expected.config)) {
+  // Labels are the profile's choice per diagram type (DT-025): no other htmlLabels.
+  if ("htmlLabels" in config && !("htmlLabels" in want)) {
+    problems.push(`sets htmlLabels, which mermaid-config --diagram ${diagram} does not print`);
+  }
+
+  if ((config.flowchart as Record<string, unknown> | undefined)?.htmlLabels !== undefined) {
+    problems.push("sets flowchart.htmlLabels; labels come from mermaid-config's root htmlLabels");
+  }
+
+  for (const [key, value] of Object.entries(want)) {
     if (!isDeepStrictEqual(config[key], value)) {
-      problems.push(`config.${key} differs from design_profile.ts mermaid-config: ${JSON.stringify(config[key])}`);
+      problems.push(
+        `config.${key} differs from design_profile.ts mermaid-config --diagram ${diagram}: ${JSON.stringify(config[key])}`,
+      );
     }
   }
 
