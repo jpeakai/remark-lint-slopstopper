@@ -20,11 +20,11 @@ A post-check fails a fence whose frontmatter is not the `mermaid-config` output 
 
 Lint with this package, `@jpeakai/remark-lint-slopstopper`, in place of the lint gate the skill names.
 Build it once from the working tree, so repairs are checked against the current rules.
-Then run its Mermaid policies after each repair batch:
+Then run every policy after each repair batch, prose included, as the strict lint post-check does:
 
 ```sh
 bun run build
-bun dist/cli.js --mermaid-only "examples/diagrams/$example/diagram-fixed.md"
+bun dist/cli.js "examples/diagrams/$example/diagram-fixed.md"
 ```
 
 ## Verify renders
