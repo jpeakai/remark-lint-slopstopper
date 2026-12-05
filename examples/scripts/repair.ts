@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { type AgentLaunch, HARNESSES } from "./harness.ts";
-import type { Harness, Options, Variant } from "./options.ts";
+import type { Harness, Options } from "./options.ts";
 import { assertOwnedLocation, diagramDir } from "./paths.ts";
 import {
   type RunLabels,
@@ -132,10 +132,9 @@ async function verifiedBrowser(options: Options): Promise<string> {
   return browser;
 }
 
-// What a run is: its Harness, variant, model, effort and design profile.
+// What a run is: its Harness, model, effort and design profile.
 const labelsOf = (options: Options): RunLabels => ({
   harness: options.harness ?? "codex",
-  variant: options.variant ?? "sandboxed",
   ...(options.model ? { model: options.model } : {}),
   ...(options.effort ? { effort: options.effort } : {}),
   ...(options.designProfile ? { designProfile: options.designProfile } : {}),
@@ -155,7 +154,6 @@ async function prepareRun(root: string, options: Options, labels: RunLabels) {
     root,
     run,
     sources,
-    variant: labels.variant as Variant,
     model: options.model,
     effort: options.effort,
     agentArgs: options.agentArgs,
@@ -166,7 +164,7 @@ async function prepareRun(root: string, options: Options, labels: RunLabels) {
   await mkdir(scratch, { recursive: true });
   await assertOwnedLocation(root, join(run, "renders"));
   console.error(`Browser: ${browser}`);
-  console.error(`Harness: ${labels.harness} (${labels.variant}), run ${run}`);
+  console.error(`Harness: ${labels.harness}, run ${run}`);
 
   return { ...prepared, browser, run, scratch };
 }
@@ -242,7 +240,7 @@ export async function restoreSelected(root: string, run: string, kept: ReadonlyM
 }
 
 interface Finished {
-  // What this run was: its Harness, variant, model, effort and design profile.
+  // What this run was: its Harness, model, effort and design profile.
   labels: RunLabels;
   run: string;
   names: readonly string[];

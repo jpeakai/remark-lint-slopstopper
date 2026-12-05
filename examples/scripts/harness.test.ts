@@ -3,19 +3,17 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { claudeLaunch, claudePermissionMode, claudeSettings, prepareClaude } from "./claude-agent.ts";
+import { CLAUDE_SETTINGS, claudeLaunch, prepareClaude } from "./claude-agent.ts";
 import { parseOptions } from "./cli.ts";
 import { codexLaunch } from "./codex-agent.ts";
 
 const TMP = fileURLToPath(new URL("../../tmp/", import.meta.url));
 
-test("harness, variant, model, effort and design profile reach the runner as options", () => {
+test("harness, model, effort and design profile reach the runner as options", () => {
   const options = parseOptions([
     "01-flowchart",
     "--harness",
     "claude",
-    "--variant",
-    "escalated",
     "--model",
     "opus",
     "--effort",
@@ -25,28 +23,19 @@ test("harness, variant, model, effort and design profile reach the runner as opt
   ]);
 
   assert.deepEqual(
-    [options.harness, options.variant, options.model, options.effort, options.designProfile],
-    ["claude", "escalated", "opus", "high", "v2ai"],
+    [options.harness, options.model, options.effort, options.designProfile],
+    ["claude", "opus", "high", "v2ai"],
   );
   assert.throws(() => parseOptions(["--harness", "gemini"]), /Expected codex or claude after --harness/);
-  assert.throws(() => parseOptions(["--variant"]), /Expected sandboxed or escalated after --variant/);
   assert.throws(() => parseOptions(["--effort", "huge"]), /Expected low or medium or high or xhigh or max/);
 });
 
-test("Codex keeps workspace-write; only the escalated variant routes requests to review", () => {
-  const sandboxed = codexLaunch({
-    home: "/run/codex-home",
-    variant: "sandboxed",
-    model: "gpt",
-    effort: "high",
-    agentArgs: ["--search"],
-  });
-  const escalated = codexLaunch({ home: "/run/codex-home", variant: "escalated", agentArgs: [] });
+test("Codex routes escalation requests to automatic review", () => {
+  const launch = codexLaunch({ home: "/run/codex-home", model: "gpt", effort: "high", agentArgs: ["--search"] });
 
-  assert.deepEqual(sandboxed.args, [
+  assert.deepEqual(launch.args, [
     "exec",
-    "--sandbox",
-    "workspace-write",
+    "--approve-for-me",
     "--model",
     "gpt",
     "-c",
@@ -54,8 +43,8 @@ test("Codex keeps workspace-write; only the escalated variant routes requests to
     "--search",
     "-",
   ]);
-  assert.deepEqual(escalated.args, ["exec", "--approve-for-me", "-"]);
-  assert.deepEqual(sandboxed.env, { CODEX_HOME: "/run/codex-home" });
+  assert.deepEqual(codexLaunch({ home: "/run/codex-home", agentArgs: [] }).args, ["exec", "--approve-for-me", "-"]);
+  assert.deepEqual(launch.env, { CODEX_HOME: "/run/codex-home" });
 });
 
 test("Claude Code runs under the user's own login, loading no settings file but the run's", () => {
@@ -64,7 +53,6 @@ test("Claude Code runs under the user's own login, loading no settings file but 
     settings: "/run/claude-settings.json",
     plugin: "/run/claude-plugin",
     sessionId: "s",
-    variant: "sandboxed",
     model: "opus",
     effort: "max",
     agentArgs: [],
@@ -83,7 +71,7 @@ test("Claude Code runs under the user's own login, loading no settings file but 
     "--session-id",
     "s",
     "--permission-mode",
-    "acceptEdits",
+    "auto",
     "--permission-prompts",
     "none",
     "--model",
@@ -94,16 +82,13 @@ test("Claude Code runs under the user's own login, loading no settings file but 
   assert.equal("CLAUDE_CONFIG_DIR" in launch.env, false);
 });
 
-test("both Claude variants keep the sandbox on; only escalated may leave it, by review", () => {
-  assert.equal(claudeSettings("sandboxed").sandbox.enabled, true);
-  assert.equal(claudeSettings("escalated").sandbox.enabled, true);
-  assert.equal(claudeSettings("sandboxed").sandbox.allowUnsandboxedCommands, false);
-  assert.equal(claudeSettings("escalated").sandbox.allowUnsandboxedCommands, true);
-  assert.equal(claudePermissionMode("sandboxed"), "acceptEdits");
-  assert.equal(claudePermissionMode("escalated"), "auto");
+test("Claude keeps the sandbox on and may leave it only by review", () => {
+  assert.equal(CLAUDE_SETTINGS.sandbox.enabled, true);
+  assert.equal(CLAUDE_SETTINGS.sandbox.failIfUnavailable, true);
+  assert.equal(CLAUDE_SETTINGS.sandbox.allowUnsandboxedCommands, true);
 });
 
-test("Claude stages skills as one plugin and writes the variant's settings into the run", async (t) => {
+test("Claude stages skills as one plugin and writes the sandbox settings into the run", async (t) => {
   await mkdir(TMP, { recursive: true });
 
   const run = await mkdtemp(join(TMP, "claude-agent-"));
@@ -117,7 +102,6 @@ test("Claude stages skills as one plugin and writes the variant's settings into 
     root: "/repo",
     run,
     sources: [skill],
-    variant: "escalated",
     agentArgs: [],
     options: parseOptions([]),
   });
@@ -127,5 +111,5 @@ test("Claude stages skills as one plugin and writes the variant's settings into 
     JSON.parse(await readFile(join(run, "claude-plugin", ".claude-plugin", "plugin.json"), "utf8")).name,
     "repair-skills",
   );
-  assert.deepEqual(JSON.parse(await readFile(join(run, "claude-settings.json"), "utf8")), claudeSettings("escalated"));
+  assert.deepEqual(JSON.parse(await readFile(join(run, "claude-settings.json"), "utf8")), CLAUDE_SETTINGS);
 });

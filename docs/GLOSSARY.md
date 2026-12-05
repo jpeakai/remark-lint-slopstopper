@@ -34,7 +34,7 @@ flowchart LR
     HAN["Host Anchor"]:::info
     FBG["Finding Budget"]:::rule
     HRN["Harness"]:::people
-    SBV["Sandbox Variant"]:::rule
+    AAP["Automatic Approval"]:::rule
     ACR["Acceptance Record"]:::record
     RDF["Rule Definition"]:::rule
     RRG["Rule Registry"]:::record
@@ -76,7 +76,7 @@ flowchart LR
     HAN -- feeds --> VPR
     FBG -- bounds --> DIG
     HRN -- runs --> AGT
-    SBV -- confines --> HRN
+    AAP -- confines --> HRN
     ACR -- applies --> FBG
     RRG -- lists --> RDF
     RDF -- declares --> POL
@@ -128,6 +128,12 @@ Mermaid 12 resolves it from the diagram's front matter, then the viewer's initia
 
 The diagram families and styling cases the contrast policies measure.
 Each case outside it, such as a mindmap or custom `themeCSS`, is always reported as unauditable with an out-of-scope reason; [SLOP-0044](adrs/mermaid/0044-mermaid-twelve-four-is-the-supported-engine-and-audit-scope.md) records the list.
+
+## Automatic Approval
+
+How every repair run lets an Agent's command leave the Harness's sandbox.
+The sandbox stays on, and the Harness's automatic reviewer approves or refuses each request to run outside it.
+See [SLOP-0057](adrs/dev/0057-repair-runs-use-automatic-approval.md).
 
 ## Complexity Preset
 
@@ -316,11 +322,6 @@ The filled band a Sankey diagram draws for one flow, with a width proportional t
 A Ribbon is painted over the node labels it crosses, so text contrast measures those labels through it.
 Natively it multiplies the colour channels under it at half opacity, and by default its colour runs as a gradient from its source node's colour to its target's.
 Ribbons are not Connectors.
-
-## Sandbox Variant
-
-How a Harness sandboxes an Agent's commands during a repair run.
-Both variants keep the Harness's own sandbox on: `sandboxed` refuses every request to leave it, and `escalated` lets the Harness's automatic reviewer approve a command outside it.
 
 ## Split Plan
 

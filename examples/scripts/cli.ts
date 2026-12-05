@@ -1,4 +1,4 @@
-import { EFFORTS, type Effort, type Harness, type Options, type Variant } from "./options.ts";
+import { EFFORTS, type Effort, type Harness, type Options } from "./options.ts";
 
 export function parseOptions(argv: string[]): Options {
   const args = [...argv];
@@ -51,7 +51,6 @@ const CHOICE_OPTIONS: Record<string, { values: readonly string[]; assign: (optio
   {
     "--render": { values: ["full", "matched"], assign: (o, v) => (o.render = v as Options["render"]) },
     "--harness": { values: ["codex", "claude"], assign: (o, v) => (o.harness = v as Harness) },
-    "--variant": { values: ["sandboxed", "escalated"], assign: (o, v) => (o.variant = v as Variant) },
     "--effort": { values: EFFORTS, assign: (o, v) => (o.effort = v as Effort) },
   };
 

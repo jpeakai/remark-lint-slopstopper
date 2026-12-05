@@ -28,22 +28,19 @@ Without `--skill`, the prompt asks the agent to use the installed plugin skill.
 Repeat `--skill` to stage additional local guidance.
 Arguments the runner does not know, and every argument after `--`, are forwarded literally to the agent CLI.
 
-## Choose the harness and sandbox variant
+## Choose the harness
 
 `--harness codex` (the default) or `--harness claude` picks the agent CLI.
-`--variant sandboxed` (the default) or `--variant escalated` picks how its sandbox treats a command that needs to leave it:
+Every run uses Automatic Approval: the harness's sandbox stays on, and its automatic reviewer approves or refuses each command that needs to leave it.
 
-| Harness | `sandboxed` | `escalated` |
-|---|---|---|
-| Codex | `codex exec --sandbox workspace-write`; escalation is refused | `codex exec --approve-for-me`; automatic review may approve a command outside the sandbox |
-| Claude Code | sandbox on, unsandboxed commands refused, `acceptEdits` | sandbox on, unsandboxed commands allowed, `auto` permission mode reviews them |
-
-Neither variant turns a sandbox off.
-Run the same example under each pair to compare how the skill copes with the restriction.
+| Harness | Launch |
+|---|---|
+| Codex | `codex exec --approve-for-me` |
+| Claude Code | sandbox on, unsandboxed commands allowed, `auto` permission mode reviews them |
 
 `--model NAME` and `--effort low|medium|high|xhigh|max` pick the model and reasoning effort, in each CLI's own flags.
 `--design-profile NAME` tells the agent which design profile to color every diagram with, such as `v2ai`.
-Each run's `report.json` records the harness, variant, model, effort and design profile.
+Each run's `report.json` records the harness, model, effort and design profile.
 
 Each run gets a new directory under `tmp/codex-runs/` or `tmp/claude-runs/`, holding its report, renders, scratch and the harness's own files.
 Use `--run-dir PATH` for a new, unused run directory.

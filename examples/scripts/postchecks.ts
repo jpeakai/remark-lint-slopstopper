@@ -17,10 +17,9 @@ export interface PostCheck {
   problems: string[];
 }
 
-// What a run was: its Harness, sandbox variant, model, effort and design profile.
+// What a run was: its Harness, model, effort and design profile.
 export interface RunLabels {
   harness: string;
-  variant: string;
   model?: string;
   effort?: string;
   designProfile?: string;

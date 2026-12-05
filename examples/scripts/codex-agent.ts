@@ -3,7 +3,6 @@ import { chmod, copyFile, mkdir, realpath, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import type { AgentLaunch, AgentRequest, PreparedAgent } from "./harness.ts";
-import type { Variant } from "./options.ts";
 import { copySkills } from "./run-dir.ts";
 
 // Codex has no session id to correlate a run with, so each run gets a private
@@ -49,21 +48,20 @@ function verifyAuthentication(root: string, home: string): void {
   }
 }
 
-// "sandboxed" refuses escalation outright; "escalated" keeps the
-// workspace-write sandbox and routes escalation requests to automatic review.
+// The workspace-write sandbox stays on, and escalation requests go to
+// automatic review.
 export interface CodexLaunch {
   home: string;
-  variant: Variant;
   model?: string | undefined;
   effort?: string | undefined;
   agentArgs: readonly string[];
 }
 
-export const codexLaunch = ({ home, variant, model, effort, agentArgs }: CodexLaunch): AgentLaunch => ({
+export const codexLaunch = ({ home, model, effort, agentArgs }: CodexLaunch): AgentLaunch => ({
   command: "codex",
   args: [
     "exec",
-    ...(variant === "escalated" ? ["--approve-for-me"] : ["--sandbox", "workspace-write"]),
+    "--approve-for-me",
     ...(model ? ["--model", model] : []),
     ...(effort ? ["-c", `model_reasoning_effort=${effort}`] : []),
     ...agentArgs,
