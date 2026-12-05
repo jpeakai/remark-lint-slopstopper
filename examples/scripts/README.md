@@ -101,7 +101,8 @@ A Shell that needs anything else stops before any Cell runs.
 By default every Cell repairs its own copy of the checkout, under `tmp/examples/evals/cells/<cell_id>/<time>/workspace/`:
 
 - the copy holds every tracked and unignored file, uncommitted edits included, and links the installed `node_modules`
-- it is never a git worktree, and the checkout's own `diagram-fixed.md` files stay as they are
+- it is never a git worktree, but a repository of its own with one commit, so git inside it never reaches the checkout
+- the checkout's own `diagram-fixed.md` files stay as they are
 - Cells run in parallel, `--jobs N` at a time, 2 by default so one account is not flooded
 - each Cell's directory keeps its `agent.log`, and its workspace keeps the repair, report and renders
 

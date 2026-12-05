@@ -1,12 +1,14 @@
-import { spawnSync } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { copyFile, lstat, mkdir, symlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { promisify } from "node:util";
 import { assertOwnedLocation } from "../paths.ts";
 
 // An isolated Cell repairs in its own copy of the checkout, so Cells of one
 // example never collide. The copy holds every file git would commit, edits
 // included, and links the installed packages rather than copying them. It is
-// never a git worktree.
+// never a git worktree: it gets a repository of its own, so git run inside it
+// never reaches the checkout that holds it.
 
 // Every tracked and unignored file in the checkout, as it stands on disk.
 function workingFiles(checkout: string): string[] {
@@ -45,6 +47,26 @@ export async function createWorkspace(checkout: string, workspace: string): Prom
   }
 
   await symlink(join(checkout, "node_modules"), join(workspace, "node_modules"), "dir");
+  await snapshotRepository(workspace);
 
   return workspace;
 }
+
+// One commit of the copy as it was made, so an agent's git diff shows its own
+// changes and a reset restores the copy, not the checkout.
+async function snapshotRepository(workspace: string): Promise<void> {
+  const steps = [
+    ["init", "-q"],
+    ["add", "-A"],
+    ["-c", "user.name=eval", "-c", "user.email=eval@localhost", "commit", "-q", "--no-verify", "-m", "Cell workspace"],
+  ];
+
+  // Asynchronous, so Cells copying at once do not wait on each other's git.
+  for (const args of steps) {
+    await git(args, { cwd: workspace }).catch((error: Error & { stderr?: string }) => {
+      throw new Error(`git ${args.join(" ")} failed in ${workspace}: ${(error.stderr ?? error.message).trim()}`);
+    });
+  }
+}
+
+const git = promisify(execFile).bind(null, "git");

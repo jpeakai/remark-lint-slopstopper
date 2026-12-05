@@ -47,15 +47,29 @@ interface Call {
 
 // A real repair stand-in: it writes a repair into the root it is given and
 // reports each Cell as the outcome function decides, recording concurrency.
-function repairer(outcome: (call: Call) => Partial<RepairOutcome> = () => ({})) {
+// The first repairs wait until `together` of them run at once, so a peak does
+// not depend on how fast each workspace is copied; a pool that never reaches
+// it is released after a few seconds and fails on its peak.
+function repairer(outcome: (call: Call) => Partial<RepairOutcome> = () => ({}), together = 1) {
   const calls: Call[] = [];
   let running = 0;
   let peak = 0;
+  let release = () => {};
+  const gathered = new Promise<void>((resolve) => {
+    release = resolve;
+    setTimeout(resolve, 5000).unref();
+  });
   const repair: RepairFn = async (root, options, seam) => {
     running += 1;
     peak = Math.max(peak, running);
     calls.push({ root, options, seam });
+
+    if (running >= together) {
+      release();
+    }
+
     await writeFile(join(root, "examples", "diagrams", options.examples[0] ?? "", "diagram-fixed.md"), "new repair");
+    await gathered;
     await new Promise((resolve) => setTimeout(resolve, 20));
     running -= 1;
 
@@ -96,7 +110,7 @@ const history = async (root: string): Promise<HistoryRow[]> =>
 
 test("isolated Cells run in parallel in their own copies and each appends a row", async (t) => {
   const root = await checkout(t);
-  const fake = repairer();
+  const fake = repairer(undefined, 3);
   const run = await runShell(root, shell({ jobs: 3 }), fake.repair);
   const rows = await history(root);
 

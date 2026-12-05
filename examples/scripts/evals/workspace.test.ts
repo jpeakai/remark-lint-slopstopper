@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { lstat, mkdir, mkdtemp, readFile, readlink, rm, symlink, writeFile } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readFile, readlink, realpath, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -49,9 +49,27 @@ test("a workspace copies what git would commit, edits included, and links the pa
   assert.equal(await readFile(join(workspace, "src", "new.ts"), "utf8"), "not yet committed");
   await assert.rejects(lstat(join(workspace, "deleted.ts")), /ENOENT/);
   await assert.rejects(lstat(join(workspace, "ignored.txt")), /ENOENT/);
-  await assert.rejects(lstat(join(workspace, ".git")), /ENOENT/);
   assert.equal(await readlink(join(workspace, "node_modules")), join(root, "node_modules"));
   assert.equal(await readFile(join(workspace, "node_modules", "pkg", "index.js"), "utf8"), "installed");
+});
+
+// The workspace sits inside the checkout's tmp/, so without a repository of
+// its own an agent's git commands would reach the checkout.
+test("git inside a workspace reaches only the workspace, never the checkout", async (t) => {
+  const root = await checkout(t);
+  const workspace = await createWorkspace(root, join(root, "tmp", "cell", "workspace"));
+  const run = (...args: string[]) => spawnSync("git", args, { cwd: workspace, encoding: "utf8" });
+  const top = run("rev-parse", "--show-toplevel");
+
+  assert.equal(top.status, 0, top.stderr);
+  assert.equal(await realpath(top.stdout.trim()), await realpath(workspace));
+  assert.equal(run("status", "--porcelain").stdout, "");
+
+  await writeFile(join(workspace, "src", "kept.ts"), "repaired");
+  assert.equal(run("checkout", "--", ".").status, 0);
+  assert.equal(await readFile(join(workspace, "src", "kept.ts"), "utf8"), "committed");
+  assert.equal(await readFile(join(root, "src", "edited.ts"), "utf8"), "edited in the working tree");
+  assert.equal(await readFile(join(root, "src", "new.ts"), "utf8"), "not yet committed");
 });
 
 test("a workspace outside the checkout's tmp/, or over a link, is refused", async (t) => {
