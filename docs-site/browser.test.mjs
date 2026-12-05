@@ -75,7 +75,7 @@ test("Examples groups every diagram pair by family after the Prose group", async
   );
   assert.equal(groups[0].pairs.length, 0);
   assert.deepEqual(groups[0].links, ["prose/sentences/", "prose/lists/", "prose/punctuation/"]);
-  assert.equal(groups[1].pairs.length, 6);
+  assert.equal(groups[1].pairs.length, 4);
   assert.equal(new Set(paths).size, comparisons.length);
   assert(paths.every((path) => !path.includes("/gallery/")));
   assert.equal(await page.locator(".md-content h2").count(), groups.length - 1);
