@@ -1,14 +1,18 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "src/**/*.test.ts",
-    "src/cli/main.ts!",
-    "examples/*.mjs",
-    "examples/scripts/*.test.ts",
-    "scripts/*.test.ts",
-    "docs-site/diagrams.js"
-  ],
-  "project": ["src/**/*.ts!", "!src/**/*.test.ts!", "examples/*.mjs", "examples/scripts/**/*.ts", "scripts/**/*.ts"],
-  "ignoreBinaries": ["codex"],
+  "workspaces": {
+    ".": {
+      "entry": [
+        "src/**/*.test.ts",
+        "src/cli/main.ts!",
+        "examples/*.mjs",
+        "scripts/*.test.ts",
+        "docs-site/diagrams.js",
+        "config/eslint-spacing.mjs"
+      ],
+      "project": ["src/**/*.ts!", "!src/**/*.test.ts!", "examples/*.mjs", "scripts/**/*.ts"]
+    }
+  },
+  "ignoreWorkspaces": ["examples/scripts"],
   "ignoreExportsUsedInFile": true
 }

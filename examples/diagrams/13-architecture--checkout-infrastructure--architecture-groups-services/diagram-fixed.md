@@ -4,10 +4,7 @@ Family detector: `architecture`.
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    archEdgeColor: '#737373'
-    archEdgeArrowColor: '#737373'
+config: {"themeVariables":{"archEdgeColor":"#898788","archEdgeArrowColor":"#898788","lineColor":"#898788","archGroupBorderColor":"#7d68a4"}}
 ---
 architecture-beta
   group edge(cloud)[Public edge]

@@ -526,12 +526,12 @@ function nodeSurfaces(node: Node, scene: Scene, add: AddSurface): void {
   surfacesFor(item.shape)(item, scene, text, add);
 }
 
-// An edge label's box, over each backdrop the edge crosses and over the line
-// that runs through it. An HTML label's .labelBkg box and its paragraph are
-// both painted with edgeLabelBackground; SVG text sits on one background rect
-// of it. Material fills an HTML label's box with its canvas, and its
-// .edgeLabel .label rect rule clears an SVG label's, so SVG text sits straight
-// on the edge's backdrops and its line.
+// An edge label's box, over each backdrop the edge crosses; the edge's own
+// line showing through it is not a backdrop (SLOP-0055). An HTML label's
+// .labelBkg box and its paragraph are both painted with edgeLabelBackground;
+// SVG text sits on one background rect of it. Material fills an HTML label's
+// box with its canvas, and its .edgeLabel .label rect rule clears an SVG
+// label's, so SVG text sits straight on the edge's backdrops.
 function labelBoxBackdrops(edge: UsecaseLayoutEdge, scene: Scene): string[] {
   const { ctx } = scene;
   const html = drawsHtml(ctx.config, "edge");
@@ -540,12 +540,9 @@ function labelBoxBackdrops(edge: UsecaseLayoutEdge, scene: Scene): string[] {
     return [ctx.host.canvas];
   }
 
-  const line = edgeStroke(edge, ctx);
   const layers = ctx.host ? 0 : html ? 2 : 1;
 
-  return crossed(edge, scene).flatMap((under) =>
-    [under, compositeOver(line, under)].map((behind) => boxed(ctx.vars.edgeLabelBackground, behind, layers)),
-  );
+  return crossed(edge, scene).map((under) => boxed(ctx.vars.edgeLabelBackground, under, layers));
 }
 
 // A backdrop under this many layers of a fill.

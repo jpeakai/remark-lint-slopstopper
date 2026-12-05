@@ -1,0 +1,36 @@
+{
+  "name": "@jpeakai/slopstopper-examples",
+  "private": true,
+  "type": "module",
+  "description": "Diagram example repair, render and acceptance harness for remark-lint-slopstopper",
+  "scripts": {
+    "fix": "bun run prompt-to-fix.ts",
+    "render": "node render-examples.ts",
+    "accept": "node accept-examples.ts",
+    "validate": "node validate-examples.ts",
+    "test": "node --test *.test.ts",
+    "test:render": "node browser/parallel.ts",
+    "typecheck": "tsc --project tsconfig.json",
+    "format": "biome format --write . && eslint --fix . --max-warnings 0",
+    "lint": "biome check --error-on-warnings . && eslint . --max-warnings 0",
+    "lint:dead-code": "knip --config knip.json",
+    "check": "bun run typecheck && bun run lint && bun run lint:dead-code && bun run test && bun run validate"
+  },
+  "dependencies": {
+    "colorjs.io": "0.6.1",
+    "htmlparser2": "12.0.0",
+    "mermaid": "12.4.0",
+    "playwright": "1.65.0",
+    "remark-parse": "11.0.0",
+    "unified": "11.0.5",
+    "vfile": "6.0.3",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.7",
+    "@types/node": "26.2.0",
+    "eslint": "9.39.5",
+    "knip": "6.42.1",
+    "typescript": "6.0.3"
+  }
+}

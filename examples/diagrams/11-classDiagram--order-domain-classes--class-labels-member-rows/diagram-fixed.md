@@ -5,10 +5,11 @@ Family detector: `classDiagram`.
 ```mermaid
 ---
 config:
-  layout: dagre
   look: classic
+  class:
+    defaultRenderer: dagre-wrapper
   themeVariables:
-    lineColor: '#737373'
+    lineColor: "#7d68a4"
 ---
 classDiagram
   class Order {
@@ -30,10 +31,8 @@ classDiagram
   Customer "1" --> "0..*" Order : places
   Order "1" *-- "1..*" OrderLine : contains
   Order "1" --> "1" Payment : charges
-  cssClass "Customer" customer
-  cssClass "Order,OrderLine" order
-  cssClass "Payment" payment
-  classDef customer fill:#96d9ff,color:#0a0a0a,stroke:#737373,stroke-width:2px
-  classDef order fill:#cbc9ff,color:#0a0a0a,stroke:#737373,stroke-width:2px
-  classDef payment fill:#eacf5a,color:#0a0a0a,stroke:#737373,stroke-width:2px
+  style Order fill:#c3affd,stroke:#7d68a4,color:#1c1a20
+  style OrderLine fill:#c3affd,stroke:#7d68a4,color:#1c1a20
+  style Payment fill:#e9b26a,stroke:#946c2d,color:#1c1a20
+  style Customer fill:#58d1e5,stroke:#148396,color:#1c1a20
 ```

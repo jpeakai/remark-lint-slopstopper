@@ -3,7 +3,7 @@ import { edgeKey, endpointLabel, type WorkGraph } from "../graph/model.ts";
 import { sorted } from "../graph/order.ts";
 import { FROM, fromMembers, IN, ownSuffices, readerOf, readingsOf } from "../labels/context.ts";
 import { soleRegion } from "../labels/groups.ts";
-import type { Build, SplitGroup, SplitPlan } from "../planning/state.ts";
+import type { Build, RowDetail, SplitGroup, SplitPlan } from "../planning/state.ts";
 import { groupIds, overOf } from "./overview.ts";
 
 type Violations = string[];
@@ -335,47 +335,85 @@ const rowsDrawn = (plan: SplitPlan): Map<string, DiagramGraph["nodes"]> => {
   return drawn;
 };
 
-// Auxiliary row diagrams only repeat original kept nodes. Matching a row
+// A Row Diagram's node as the original draws it: at the top level, with its
+// own label, shape and descriptions.
+const drawnAsOriginal = (build: Build, node: DiagramGraph["nodes"][number]): boolean => {
+  const source = build.work.nodes.get(node.id);
+
+  return (
+    source !== undefined &&
+    node.parent === null &&
+    node.label === source.label &&
+    node.markdown === source.markdown &&
+    node.shape === source.shape &&
+    JSON.stringify(node.descriptions ?? []) === JSON.stringify(source.descriptions ?? [])
+  );
+};
+
+// The relationships an entity set takes part in, read from the original:
+// each edge between two entities with an end in the set.
+const relationshipsOf = (build: Build, ids: ReadonlySet<string>): GraphEdge[] =>
+  build.work.edges.filter(
+    (e) => build.work.nodes.has(e.source) && build.work.nodes.has(e.target) && (ids.has(e.source) || ids.has(e.target)),
+  );
+
+// Auxiliary Row Diagrams only repeat original kept nodes. Matching a row
 // diagram's own emitted source is insufficient evidence that it came from
-// the input graph.
+// the input graph. Its members are the nodes it draws with rows, each an
+// ungrouped node with rows of its own. It draws exactly the relationships
+// those members take part in, cardinality and label unchanged, and every
+// other end of one as a Name Stub: an original entity with no rows.
+const plainGraph = (graph: DiagramGraph): boolean =>
+  graph.subgraphs.length === 0 && (graph.pseudo?.nodes.length ?? 0) === 0 && (graph.pseudo?.edges.length ?? 0) === 0;
+
+const rowDiagramOf = (build: Build, covered: ReadonlySet<string>, detail: RowDetail, name: string): Violations => {
+  const { graph } = detail;
+  const withRows = graph.nodes.filter((n) => (n.rows?.length ?? 0) > 0);
+  const members = new Set(withRows.map((n) => n.id));
+  const stubs = graph.nodes.filter((n) => !members.has(n.id)).map((n) => n.id);
+  const edges = relationshipsOf(build, members);
+  const ends = edges.flatMap((e) => [e.source, e.target]).filter((id) => !members.has(id));
+  const declared = multiset(detail.members) === multiset([...members]) && multiset(detail.stubs) === multiset(stubs);
+  const original =
+    graph.nodes.every((n) => drawnAsOriginal(build, n)) &&
+    withRows.every((n) => !covered.has(n.id) && (build.work.nodes.get(n.id)?.rows?.length ?? 0) > 0);
+  const checks: [boolean, string][] = [
+    [declared && original && plainGraph(graph) && members.size > 0, "is not a diagram of its original kept nodes"],
+    [
+      multiset(graph.edges.map(tuple)) === multiset(edges.map(tuple)),
+      "does not draw exactly the relationships of its members",
+    ],
+    [multiset(stubs) === multiset([...new Set(ends)]), "does not stub exactly the entities its members relate to"],
+  ];
+
+  return checks.filter(([ok]) => !ok).map(([, what]) => `5: ${name} ${what}`);
+};
+
 const rowDiagramViolations = (build: Build): Violations => {
-  const grouped = new Set(build.plan.groups.flatMap((g) => g.members));
+  const covered = new Set(build.plan.details.filter((d) => d.rows).flatMap((d) => d.graph.nodes.map((n) => n.id)));
 
-  return build.plan.rowDetails.flatMap((detail, index) => {
-    const { graph, members } = detail;
-    const declared = multiset(members) === multiset(graph.nodes.map((n) => n.id));
-    const original = graph.nodes.every((node) => {
-      const source = build.work.nodes.get(node.id);
+  return build.plan.rowDetails.flatMap((detail, index) =>
+    rowDiagramOf(build, covered, detail, `row diagram ${index + 1}`),
+  );
+};
 
-      return (
-        source &&
-        !grouped.has(node.id) &&
-        (source.rows?.length ?? 0) > 0 &&
-        (node.rows?.length ?? 0) > 0 &&
-        node.parent === null &&
-        node.label === source.label &&
-        node.markdown === source.markdown &&
-        node.shape === source.shape &&
-        JSON.stringify(node.descriptions ?? []) === JSON.stringify(source.descriptions ?? [])
-      );
-    });
-    const isolated =
-      graph.edges.length === 0 &&
-      graph.subgraphs.length === 0 &&
-      (graph.pseudo?.nodes.length ?? 0) === 0 &&
-      (graph.pseudo?.edges.length ?? 0) === 0;
+// Every relationship a Row Diagram's member takes part in is drawn in at
+// least one Row Diagram.
+const rowRelationships = (build: Build): Violations => {
+  const rowDetails = build.plan.rowDetails;
+  const members = new Set(rowDetails.flatMap((d) => d.graph.nodes.filter((n) => n.rows?.length).map((n) => n.id)));
+  const drawn = new Set(rowDetails.flatMap((d) => d.graph.edges.map(tuple)));
 
-    return declared && original && isolated && graph.nodes.length > 0
-      ? []
-      : [`5: row diagram ${index + 1} is not a diagram of its original kept nodes`];
-  });
+  return relationshipsOf(build, members)
+    .filter((e) => !drawn.has(tuple(e)))
+    .map((e) => `5: the relationship ${e.source} to ${e.target} is drawn in no row diagram`);
 };
 
 // Each original node's rows come back exactly where they are drawn, and the
 // declared count is what no diagram draws.
 const checkRows = (build: Build): Violations => {
   const { plan, work } = build;
-  const out: Violations = rowDiagramViolations(build);
+  const out: Violations = [...rowDiagramViolations(build), ...rowRelationships(build)];
   const drawn = rowsDrawn(plan);
 
   for (const [id, copies] of drawn) {
@@ -399,6 +437,10 @@ const checkRows = (build: Build): Violations => {
 
   if (plan.loss.droppedRows !== work.rows - shown) {
     out.push("7: the dropped rows are wrong");
+  }
+
+  if (shown !== work.rows) {
+    out.push(`5: ${work.rows - shown} rows are drawn in no diagram; a split plan never drops detail`);
   }
 
   return out;

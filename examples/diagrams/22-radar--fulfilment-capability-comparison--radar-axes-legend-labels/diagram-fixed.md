@@ -4,13 +4,7 @@ Family detector: `radar`.
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    cScale0: '#7d74d6'
-    cScale1: '#239b8e'
-    radar:
-      curveOpacity: 0.25
-      curveStrokeWidth: 3
+config: {"themeVariables":{"cScale0":"#c3affd","cScale1":"#58d1e5","radar":{"axisColor":"#898788","axisStrokeColor":"#898788","graticuleStrokeColor":"#898788"}}}
 ---
 radar-beta
   axis speed["Speed"], reliability["Reliability"], coverage["Coverage"], cost["Cost"]

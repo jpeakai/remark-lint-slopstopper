@@ -14,9 +14,8 @@ Each comparison is measured with the default `github` Viewer Profile unless [vie
 A `mkdocs-material` entry records this site's Host Anchors, and the render tests fail when they drift from the built site.
 The site draws such a comparison with Material's own Mermaid renderer.
 
-A comparison keeps its original's diagram family.
-A Portable Translation to another family needs an entry in [translations.yml](translations.yml).
-Its fact check must find every label, relationship, order and number of the original.
+A comparison always keeps its original's diagram family; a repair never changes a diagram's type.
+It must keep every label, relationship, order and number of the original.
 
 Each comparison is accepted on its own evidence by `bun run accept:examples`, which writes an Acceptance Record per example; see the [runner guide](scripts/README.md#accept-comparisons).
 The site draws with Mermaid 12.4.0, the same version the package's analysis engine pins.
@@ -53,7 +52,7 @@ See the [runner guide](scripts/README.md) to select a local copy of that skill.
 | treemap | Monthly fulfilment costs | [Before](diagrams/27-treemap--monthly-fulfilment-costs--nested-treemap-labels/diagram.md) | [After](diagrams/27-treemap--monthly-fulfilment-costs--nested-treemap-labels/diagram-fixed.md) |
 | treeView | Checkout repository ownership | [Before](diagrams/28-treeView--checkout-repository-ownership--portable-ownership-hierarchy/diagram.md) | [After](diagrams/28-treeView--checkout-repository-ownership--portable-ownership-hierarchy/diagram-fixed.md) |
 | venn | Buyer channel overlap | [Before](diagrams/29-venn--buyer-channel-overlap--set-intersection-labels/diagram.md) | [After](diagrams/29-venn--buyer-channel-overlap--set-intersection-labels/diagram-fixed.md) |
-| stateDiagram | Legacy payment lifecycle | [Before](diagrams/30-stateDiagram--legacy-payment-lifecycle--state-diagram-labels/diagram.md) | [After](diagrams/30-stateDiagram--legacy-payment-lifecycle--state-diagram-labels/diagram-fixed.md) |
+| stateDiagram | Legacy payment lifecycle | [Before](diagrams/30-stateDiagram--legacy-payment-lifecycle--composite-state-splitting/diagram.md) | [After](diagrams/30-stateDiagram--legacy-payment-lifecycle--composite-state-splitting/diagram-fixed.md) |
 | stateDiagram | Reservation lifecycle | [Before](diagrams/31-stateDiagram--reservation-lifecycle--composite-state-surfaces/diagram.md) | [After](diagrams/31-stateDiagram--reservation-lifecycle--composite-state-surfaces/diagram-fixed.md) |
 | sequenceDiagram | Warehouse pick confirmation, on Material | [Before](diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/diagram.md) | [After](diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/diagram-fixed.md) |
 

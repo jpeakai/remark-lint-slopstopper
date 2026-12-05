@@ -19,7 +19,7 @@ import {
   slotPen,
 } from "./look.ts";
 import { drawsLabel, glyphColour, labelBackdrop } from "./node-shapes.ts";
-import type { TextSurface, ThemeVariables } from "./theme.ts";
+import { statesThemeColour, type TextSurface, type ThemeVariables } from "./theme.ts";
 import type { HostColours } from "./viewer.ts";
 
 type RenderNode = Node & { styles?: string[]; attributes?: readonly unknown[]; colorIndex?: number };
@@ -721,22 +721,22 @@ function labelSurfaces(edge: Edge, index: number, scene: Scene, line: number): T
     return [];
   }
 
-  // The label is centred on its own edge, so a translucent box also shows the
-  // line through it, over each backdrop the edge crosses.
-  const { stroke, dim, whole } = strokeOf(edge, ctx);
-  const through = (backdrop: string) => compositeOver(paint(stroke, dim * whole), backdrop);
-  const boxes = new Set(
-    labelBackdrops(scene, edge).flatMap((backdrop) => [
-      edgeBackground(ctx, backdrop),
-      edgeBackground(ctx, through(backdrop)),
-    ]),
-  );
+  // The label is measured on its box over each backdrop the edge crosses. The
+  // edge line seen through a translucent box is not a backdrop (SLOP-0055).
+  const boxes = new Set(labelBackdrops(scene, edge).map((backdrop) => edgeBackground(ctx, backdrop)));
+
+  // The label is a Host Default Surface when the fence colours neither its
+  // text nor its theme, and the box paints the same over the bare page, so no
+  // authored backdrop shows through it.
+  const unstyled = !statesThemeColour(ctx.config) && edgeLabelColour(edge, ctx) === undefined;
+  const bare = edgeBackground(ctx, ctx.page);
 
   return [...boxes].map((box) => ({
     name: `edge ${ctx.kind === "flowchart" ? index : edge.id}`,
     foreground: edgeText(edge, ctx),
     background: box,
     line,
+    ...(unstyled && box === bare ? { hostDefault: true as const } : {}),
   }));
 }
 

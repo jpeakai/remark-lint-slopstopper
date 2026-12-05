@@ -226,12 +226,18 @@ export interface SplitDetail {
 // A diagram drawing the rows of nodes kept in the overview, which draws no
 // rows: an erDiagram's entities with their attributes, or a classDiagram's
 // classes with their members.
+// A Row Diagram: its members with their rows, and a Name Stub, the entity's
+// name alone, for each other end of a relationship a member takes part in.
 export interface RowDetail {
   members: string[];
+  stubs: string[];
   graph: DiagramGraph;
   source: string;
   nodes: number;
   score: number;
+
+  // One node whose rows and relationships exceed the target even alone.
+  overTarget: boolean;
 }
 
 export interface SplitLoss {

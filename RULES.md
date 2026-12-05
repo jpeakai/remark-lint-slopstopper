@@ -184,6 +184,14 @@ The default page canvas follows GitHub; pass the host's opaque `canvas.light` an
 Unsupported CSS or unmodelled surfaces produce unauditable errors instead of passing silently.
 The analysis renders as Mermaid 12.4 does; Mermaid 11 is not supported.
 
+A Host Default Surface passes from 4.275:1, 5% below the target ([SLOP-0054](docs/adrs/mermaid/0054-a-host-default-surface-passes-within-five-percent-of-its-target.md)).
+Only the viewer's theme sets its colours.
+An edge label is one when the fence states no theme colour and no link style colours it.
+A sequence note is one when the fence states no theme colour ([SLOP-0056](docs/adrs/mermaid/0056-a-sequence-note-is-a-host-default-surface-when-the-fence-states-no-theme-colour.md)).
+
+An edge label is measured on its box over each backdrop its edge crosses ([SLOP-0055](docs/adrs/mermaid/0055-an-edge-label-is-measured-on-its-box-not-the-edge-line-behind-it.md)).
+The edge line showing through a translucent box is not scored.
+
 These cases are out of the audit scope, and each is always reported as unauditable with its reason:
 
 - gitGraph, wardley, mindmap and cynefin diagrams
@@ -206,9 +214,11 @@ Any other declaration, selector, stroke colour, width or join is reported as una
 Sankey Ribbons are drawn over the node labels.
 The rule follows Mermaid's own layout to find which Ribbons cover each point of a label, however many cross it.
 Natively each Ribbon multiplies every colour channel under it at half opacity, so the label and its backdrop both darken.
+
 A gradient Ribbon, Mermaid's default `linkColor`, changes colour along its run from the source node's colour to the target's.
 A node without a `sankey.nodeColors` entry takes Mermaid's next Tableau 10 colour, and a node colour may be translucent.
-A colour that is not a CSS colour is measured as the browser ignores it: the node takes the text colour, the Ribbon's stroke paints nothing, and a gradient stop is black.
+A colour that is not a CSS colour is measured as the browser ignores it.
+The node takes the text colour, the Ribbon's stroke paints nothing, and a gradient stop is black.
 
 This normal-blend recipe, as the whole `themeCSS`, blends every Ribbon normally at a lower opacity instead:
 
@@ -228,9 +238,13 @@ It then measures each one on every region its glyphs may reach, overlaps include
 Glyph extents are bounded from the widest common sans-serif advances, so text near a region's edge may be measured on the neighbouring region too.
 A region label drawn before a circle that covers it is measured through that circle's fill.
 
-A use case label that runs past its body is measured on every backdrop its glyphs may reach: a wide outline, the shadow and boundary behind it and, past the layout's clearance, whatever Mermaid paints before it there.
-A note, JSON table or later use case painted over it is a Cover, which hides the glyphs when opaque and tints them and their backdrop when translucent.
-On `github` a short SVG label is bounded by its ink in each Face its theme's font stack names, and every other label by the widest common sans-serif advances.
+A use case label that runs past its body is measured on every backdrop its glyphs may reach.
+These are a wide outline, the shadow and boundary behind it, and whatever Mermaid paints before it past the layout's clearance.
+A note, JSON table or later use case painted over it is a Cover.
+An opaque Cover hides the glyphs, and a translucent one tints them and their backdrop.
+
+On `github` a short SVG label is bounded by its ink in each Face its theme's font stack names.
+Every other label is bounded by the widest common sans-serif advances.
 
 A `style` statement is measured where Mermaid paints it:
 
@@ -261,10 +275,11 @@ A styled ER entity with attributes is measured as Mermaid 12.4 draws its box and
 
 With `htmlLabels: false` an ER entity is drawn as SVG text in `textColor`.
 Its relationship labels sit on a box of `erEdgeLabelBackground` under a colour theme, which ignores an override, and of `edgeLabelBackground` under any other.
-On `mkdocs-material` that box is cleared, so the label sits on the line and what lies behind it.
+On `mkdocs-material` that box is cleared, so the label sits on what lies behind it.
 
 Drawn as HTML, an ER relationship label takes `nodeTextColor`, falling back to `textColor`.
-Under a colour theme it sits on the theme's opaque `erEdgeLabelBackground` in every look, and under any other theme on `tertiaryColor` at half opacity, over the line.
+Under a colour theme it sits on the theme's opaque `erEdgeLabelBackground` in every look.
+Under any other theme it sits on `tertiaryColor` at half opacity.
 
 Each flowchart label is measured on what its node shape paints under it:
 
@@ -276,7 +291,9 @@ Each flowchart label is measured on what its node shape paints under it:
 The redux themes repaint timeline nodes, and the `neo` look repaints them in a gradient theme.
 The `handDrawn` look fills shapes with rough.js hatching, lines drawn in a pen with gaps between them.
 Text is measured against the flat colour of that pen, composited over what lies behind the shape, as for a classic fill.
-The pen is the colour rough.js is given, as the stylesheet rules that reach a rough.js path restroke it: Material's node and cluster fills miss it, and a colour theme strokes a container's pen in its palette border colour.
+The pen is the colour rough.js is given, as the stylesheet rules that reach a rough.js path restroke it.
+Material's node and cluster fills miss it, and a colour theme strokes a container's pen in its palette border colour.
+
 Sequence diagrams are checked through their theme and ordered surface model.
 In a diagram with coloured participant groups (`box`), each label is measured on every backdrop it can overlap:
 
@@ -339,8 +356,11 @@ An authored text colour on that node still wins.
 
 `mkdocs-material` follows Material for MkDocs with Mermaid 12.4.
 Material initialises Mermaid with no theme in both palettes and restyles diagrams with its own CSS.
-So each family renders in its Mermaid 12 default theme and look: most in Mermaid's default theme, and the families listed above in `redux-color` and `neo`.
-Material loads Mermaid 11 from its CDN unless the site supplies Mermaid itself, so load Mermaid 12.4 as a global `mermaid` before Material's bundle, as this documentation site does.
+So each family renders in its Mermaid 12 default theme and look.
+
+Most use Mermaid's default theme, and the families listed above use `redux-color` and `neo`.
+Material loads Mermaid 11 from its CDN unless the site supplies Mermaid itself.
+So load Mermaid 12.4 as a global `mermaid` before Material's bundle, as this documentation site does.
 Its colours come from the site's palette, so the profile takes measured `host.light` and `host.dark` colours instead of `canvas`:
 
 | Anchor | Material custom property | Paints |
@@ -389,21 +409,34 @@ It reaches these texts:
 
 On those families the host colours replace authored theme variables, as Material's stylesheet does.
 Fills and strokes from inline styles, class definitions and link styles still win over the host, with one ER exception.
-Outside the redux themes, an authored entity fill reaches the box and odd rows only as an attribute, so `nodeFill` replaces it there and it shows on the even rows alone.
+Outside the redux themes, an authored entity fill reaches the box and odd rows only as an attribute.
+So `nodeFill` replaces it there, and it shows on the even rows alone.
 
 An authored text `color` follows Material's label colour precedence.
-Material's `.nodeLabel p` and `.edgeLabel p` rules colour the paragraph an HTML label wraps its text in, so `text` or `edge` replaces the authored colour, even one marked `!important`.
+Material's `.nodeLabel p` and `.edgeLabel p` rules colour the paragraph an HTML label wraps its text in.
+So `text` or `edge` replaces the authored colour, even one marked `!important`.
 This holds for flowchart, swimlane, agentflow, class, state, ER, requirement and use case labels, Markdown labels included.
+
 An SVG label, drawn when `htmlLabels` is `false`, keeps its authored colour as an inline fill.
 An SVG flowchart or state container title takes a class's colour but never a `style` statement's, on every viewer.
 Mermaid reads the root `htmlLabels` for node labels, but falls back to the deprecated `flowchart.htmlLabels` for container and edge labels.
-A swimlane edge label is a Label Node in one lane on its edge's route, on every viewer: it reads the root `htmlLabels` alone, takes only the first declaration of its link style, keeping one marked `!important`, and as SVG text has no box, so it sits straight on its lane.
-Its lane depends on the layout, so a label whose edge crosses lanes is measured on every lane between the edge's ends in the Lane Order, `automaticLaneOrdering` included.
-A label whose edge ends on a lane itself may sit on anything those lanes hold, so it is also measured on their title strips and on every node and Nested Box in them.
-A subgraph nested in a lane is a Nested Box, drawn as a flowchart subgraph box, and its title, which the layout leaves no room for, is also measured beneath each of its children.
+
+A swimlane edge label is a Label Node in one lane on its edge's route, on every viewer.
+It reads the root `htmlLabels` alone and takes only the first declaration of its link style, keeping one marked `!important`.
+As SVG text it has no box, so it sits straight on its lane.
+Its lane depends on the layout.
+So a label whose edge crosses lanes is measured on every lane between the edge's ends in the Lane Order, `automaticLaneOrdering` included.
+
+A label whose edge ends on a lane itself may sit on anything those lanes hold.
+So it is also measured on their title strips and on every node and Nested Box in them.
+A subgraph nested in a lane is a Nested Box, drawn as a flowchart subgraph box.
+Its title, which the layout leaves no room for, is also measured beneath each of its children.
+
 A `handDrawn` lane's body shows only a colour theme's palette hatching, never an authored fill.
 Nodes outside every lane sit in a Default Lane Mermaid draws before the declared ones, filled from the next palette slot.
-Every renderer but the class diagram's appends its own `!important` to the styles it inlines, so a declaration already marked `!important` is invalid and dropped, on every viewer.
+
+Every renderer but the class diagram's appends its own `!important` to the styles it inlines.
+So a declaration already marked `!important` is invalid and dropped, on every viewer.
 Material repaints every sequence `box` and `rect` with its node fill, and translucent fills are composited before measuring.
 Class and sequence arrowheads keep the theme's line colour, because Material's marker rules do not reach them.
 

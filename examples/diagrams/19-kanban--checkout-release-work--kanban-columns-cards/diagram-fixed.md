@@ -4,12 +4,7 @@ Family detector: `kanban`.
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    cScale2: 'rgba(150,217,255,0.12)'
-    cScale3: 'rgba(203,201,255,0.12)'
-    cScale4: 'rgba(234,207,90,0.12)'
-    cScale5: 'rgba(140,232,156,0.12)'
+config: {"theme":"base","themeVariables":{"textColor":"#1c1a20","background":"#faf8f9","cScale2":"#c3affd","cScale3":"#e9b26a","cScale4":"#58d1e5","cScale5":"#f2a0cb"}}
 ---
 kanban
   backlog[Backlog]

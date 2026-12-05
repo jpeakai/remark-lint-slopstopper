@@ -13,6 +13,20 @@ The [split planner](splitting/README.md) documents its own architecture and cont
 Where do shared parsing and policy-specific calculations meet?
 
 ```mermaid
+---
+config:
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "htmlLabels": false
+  }
+---
 flowchart TD
     D[DocumentContext]:::input --> A[Serial analyser]:::logic
     A --> F[Actual Mermaid fences]:::data
@@ -24,10 +38,10 @@ flowchart TD
     S --> R[Positioned diagnostics]:::data
     C --> R
     T --> R
-    classDef input fill:#2563eb,stroke:#bfdbfe,color:#ffffff
-    classDef logic fill:#7c3aed,stroke:#ddd6fe,color:#ffffff
-    classDef data fill:#0f766e,stroke:#99f6e4,color:#ffffff
-    classDef external fill:#475569,stroke:#cbd5e1,color:#ffffff
+    classDef input fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+    classDef logic fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+    classDef data fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+    classDef external fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
 ```
 
 The process-local Promise queue in [`analyze.ts`](analyze.ts) protects Mermaid's mutable parser and theme singletons.
@@ -61,11 +75,16 @@ How are multiple diagrams checked without sharing authored styles?
 ```mermaid
 ---
 config:
-  themeVariables:
-    actorBorder: '#2563eb'
-    noteBkgColor: '#7c3aed'
-    noteTextColor: '#ffffff'
-    noteBorderColor: '#ddd6fe'
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 sequenceDiagram
     participant A as Remark adapter
@@ -104,11 +123,16 @@ How do parser facts become a readable-colour decision?
 ```mermaid
 ---
 config:
-  themeVariables:
-    actorBorder: '#2563eb'
-    noteBkgColor: '#7c3aed'
-    noteTextColor: '#ffffff'
-    noteBorderColor: '#ddd6fe'
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 sequenceDiagram
     participant C as Contrast policy
@@ -148,8 +172,10 @@ Theme transactions restore Mermaid configuration between theme resolutions.
 
 The Viewer Profile in [`contrast/viewer.ts`](contrast/viewer.ts) picks each mode's theme and, for Material for MkDocs, the host colours that replace theme defaults.
 [`viewer.test.ts`](../../examples/scripts/browser/viewer.test.ts) checks each profile against a browser's paint of its host; re-run it on every Mermaid or Material bump.
+
 [`contrast/theme.ts`](contrast/theme.ts) accepts a pinned theme when the engine defines it, and resolves each mode's theme and look per family as Mermaid 12 does.
-[`contrast/look.ts`](contrast/look.ts) models what the `neo` and `handDrawn` looks and the colour themes paint beyond theme variables: drop shadows, palette slots and the Pen a handDrawn shape is hatched with.
+[`contrast/look.ts`](contrast/look.ts) models what the `neo` and `handDrawn` looks and the colour themes paint beyond theme variables.
+That covers drop shadows, palette slots and the Pen a handDrawn shape is hatched with.
 [`contrast/node-shapes.ts`](contrast/node-shapes.ts) gives each flowchart shape's Label Backdrop: a double circle's two layers, a caption off the fill, or no label at all.
 Re-read the renderers that branch on a theme or look name on every Mermaid bump.
 

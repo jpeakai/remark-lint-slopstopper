@@ -5,7 +5,7 @@
 | **Status** | Accepted, 2026-10-25 |
 | **Summary** | Custom severities accept only error or off, and a Mermaid diagram that cannot be evaluated is an error too |
 | **Tags** | policy, severity, mermaid |
-| **Relates to** | Depended on by [SLOP-0026](../mermaid/0026-unmodelled-styling-is-an-error-never-a-guess.md) (an unauditable surface is a failing finding, not an advisory note) |
+| **Relates to** | Depended on by [SLOP-0026](../mermaid/0026-unmodelled-styling-is-an-error-never-a-guess.md) (an unauditable surface is a failing finding, not an advisory note)<br>See also [SLOP-0054](../mermaid/0054-a-host-default-surface-passes-within-five-percent-of-its-target.md) (a Host Default Surface inside its tolerance is no finding) |
 | **Enforced in** | src/remark/plugin.ts, whose Severity type admits only boolean, 0, 2, off and error, and which marks every emitted message fatal<br>src/mermaid/analyze.ts, which reports a parse failure as mermaid/parse-diagram-unparseable for the selected policy<br>RULES.md, Entry points and severity |
 
 ## Decision

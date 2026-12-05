@@ -1264,6 +1264,18 @@ erDiagram
 config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
 ---
 erDiagram
+  CUSTOMER {
+    string customer_id PK
+    string email UK
+    string full_name
+    string phone
+    string loyalty_tier
+    string country
+    boolean marketing_opt_in
+    datetime created_at
+    datetime updated_at
+    string status
+  }
   ADDRESS {
     string address_id PK
     string customer_id FK
@@ -1275,18 +1287,6 @@ erDiagram
     string country
     boolean default_shipping
     datetime verified_at
-  }
-  AUDIT_EVENT {
-    string audit_event_id PK
-    string order_id FK
-    string actor_id
-    string action
-    string correlation_id
-    string source_system
-    string previous_status
-    string next_status
-    datetime occurred_at
-    datetime recorded_at
   }
   CART {
     string cart_id PK
@@ -1300,42 +1300,6 @@ erDiagram
     datetime expires_at
     string status
   }
-  CART_LINE {
-    string cart_line_id PK
-    string cart_id FK
-    string sku FK
-    int quantity
-    decimal unit_price
-    decimal tax_amount
-    decimal discount_amount
-    string fulfilment_region
-    datetime added_at
-    datetime updated_at
-  }
-  CUSTOMER {
-    string customer_id PK
-    string email UK
-    string full_name
-    string phone
-    string loyalty_tier
-    string country
-    boolean marketing_opt_in
-    datetime created_at
-    datetime updated_at
-    string status
-  }
-  INVENTORY {
-    string inventory_id PK
-    string sku FK
-    string warehouse_code
-    int on_hand
-    int reserved
-    int available
-    int reorder_point
-    string stock_status
-    datetime counted_at
-    datetime updated_at
-  }
   ORDER {
     string order_id PK
     string customer_id FK
@@ -1347,6 +1311,19 @@ erDiagram
     string status
     datetime placed_at
     datetime confirmed_at
+  }
+  CART_LINE
+  AUDIT_EVENT {
+    string audit_event_id PK
+    string order_id FK
+    string actor_id
+    string action
+    string correlation_id
+    string source_system
+    string previous_status
+    string next_status
+    datetime occurred_at
+    datetime recorded_at
   }
   ORDER_LINE {
     string order_line_id PK
@@ -1360,6 +1337,125 @@ erDiagram
     datetime promised_at
     datetime fulfilled_at
   }
+  PAYMENT
+  SHIPMENT {
+    string shipment_id PK
+    string order_id FK
+    string carrier_code
+    string service_level
+    string tracking_number UK
+    string warehouse_code
+    string status
+    datetime booked_at
+    datetime dispatched_at
+    datetime delivered_at
+  }
+  RETURN
+  SHIPMENT_ITEM {
+    string shipment_item_id PK
+    string shipment_id FK
+    string order_line_id FK
+    int quantity
+    string parcel_reference
+    int parcel_weight_grams
+    string packaging_type
+    string scan_status
+    datetime packed_at
+    datetime scanned_at
+  }
+  PRODUCT
+  CUSTOMER ||--o{ ADDRESS : "has"
+  CUSTOMER ||--o{ CART : "opens"
+  CUSTOMER ||--o{ ORDER : "places"
+  ADDRESS ||--o{ ORDER : "ships_to"
+  CART ||--|{ CART_LINE : "contains"
+  ORDER ||--o{ AUDIT_EVENT : "audits"
+  ORDER ||--|{ ORDER_LINE : "contains"
+  ORDER ||--o{ PAYMENT : "records"
+  ORDER ||--o{ SHIPMENT : "dispatches"
+  ORDER_LINE ||--o{ RETURN : "returned"
+  ORDER_LINE ||--o{ SHIPMENT_ITEM : "fulfils"
+  SHIPMENT ||--|{ SHIPMENT_ITEM : "contains"
+  PRODUCT ||--o{ ORDER_LINE : "identifies"
+  classDef stub stroke-dasharray:4
+  class CART_LINE,PAYMENT,PRODUCT,RETURN stub
+```
+
+### Checkout ledger storage detail retained rows
+
+```mermaid
+---
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
+---
+erDiagram
+  PRODUCT {
+    string sku PK
+    string product_name
+    string category
+    string brand
+    decimal list_price
+    string currency
+    int weight_grams
+    boolean hazardous
+    string lifecycle_status
+    datetime updated_at
+  }
+  CART_LINE {
+    string cart_line_id PK
+    string cart_id FK
+    string sku FK
+    int quantity
+    decimal unit_price
+    decimal tax_amount
+    decimal discount_amount
+    string fulfilment_region
+    datetime added_at
+    datetime updated_at
+  }
+  INVENTORY {
+    string inventory_id PK
+    string sku FK
+    string warehouse_code
+    int on_hand
+    int reserved
+    int available
+    int reorder_point
+    string stock_status
+    datetime counted_at
+    datetime updated_at
+  }
+  ORDER_LINE
+  RESERVATION {
+    string reservation_id PK
+    string cart_line_id FK
+    string inventory_id FK
+    int quantity
+    string owner_token
+    string idempotency_key UK
+    datetime created_at
+    datetime expires_at
+    datetime released_at
+    string status
+  }
+  CART
+  PRODUCT ||--o{ CART_LINE : "selected"
+  PRODUCT ||--o{ INVENTORY : "stocked"
+  PRODUCT ||--o{ ORDER_LINE : "identifies"
+  CART_LINE ||--o{ RESERVATION : "holds"
+  INVENTORY ||--o{ RESERVATION : "allocates"
+  CART ||--|{ CART_LINE : "contains"
+  classDef stub stroke-dasharray:4
+  class CART,ORDER_LINE stub
+```
+
+### Checkout ledger storage detail retained rows
+
+```mermaid
+---
+config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
+---
+erDiagram
+  ORDER
   PAYMENT {
     string payment_id PK
     string order_id FK
@@ -1384,27 +1480,6 @@ erDiagram
     datetime started_at
     datetime completed_at
   }
-  PRODUCT {
-    string sku PK
-    string product_name
-    string category
-    string brand
-    decimal list_price
-    string currency
-    int weight_grams
-    boolean hazardous
-    string lifecycle_status
-    datetime updated_at
-  }
-```
-
-### Checkout ledger storage detail retained rows
-
-```mermaid
----
-config: {"themeVariables":{"mainBkg":"#dbeafe","nodeTextColor":"#0f172a","textColor":"#0f172a","rowOdd":"#ccfbf1","rowEven":"#dbeafe","tertiaryColor":"#ffffff"}}
----
-erDiagram
   REFUND {
     string refund_id PK
     string payment_id FK
@@ -1417,18 +1492,7 @@ erDiagram
     datetime requested_at
     datetime completed_at
   }
-  RESERVATION {
-    string reservation_id PK
-    string cart_line_id FK
-    string inventory_id FK
-    int quantity
-    string owner_token
-    string idempotency_key UK
-    datetime created_at
-    datetime expires_at
-    datetime released_at
-    string status
-  }
+  ORDER_LINE
   RETURN {
     string return_id PK
     string order_line_id FK
@@ -1441,30 +1505,13 @@ erDiagram
     datetime received_at
     datetime inspected_at
   }
-  SHIPMENT {
-    string shipment_id PK
-    string order_id FK
-    string carrier_code
-    string service_level
-    string tracking_number UK
-    string warehouse_code
-    string status
-    datetime booked_at
-    datetime dispatched_at
-    datetime delivered_at
-  }
-  SHIPMENT_ITEM {
-    string shipment_item_id PK
-    string shipment_id FK
-    string order_line_id FK
-    int quantity
-    string parcel_reference
-    int parcel_weight_grams
-    string packaging_type
-    string scan_status
-    datetime packed_at
-    datetime scanned_at
-  }
+  ORDER ||--o{ PAYMENT : "records"
+  PAYMENT ||--|{ PAYMENT_ATTEMPT : "attempts"
+  PAYMENT ||--o{ REFUND : "refunds"
+  ORDER_LINE ||--o{ RETURN : "returned"
+  RETURN ||--o| REFUND : "settles"
+  classDef stub stroke-dasharray:4
+  class ORDER,ORDER_LINE stub
 ```
 
 ## Purchase delivery return and refund lifecycle

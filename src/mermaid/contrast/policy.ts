@@ -4,6 +4,14 @@ import { compositeOver, wcagRatio } from "./colors.ts";
 
 const TEXT_AA = 4.5;
 
+// A Host Default Surface passes within this fraction of its target: the
+// viewer's theme sets its colours and no fence styling corrects them for both
+// modes (SLOP-0054).
+export const HOST_DEFAULT_TOLERANCE = 0.05;
+
+const textTarget = (surface: AnalyzedSurface): number =>
+  surface.hostDefault ? TEXT_AA * (1 - HOST_DEFAULT_TOLERANCE) : TEXT_AA;
+
 export function reportContrast(analysis: SurfaceAnalysis, report: MermaidReport): void {
   for (const surface of analysis.surfaces.filter((item) => item.kind !== "connector")) {
     checkText(surface, report);
@@ -44,7 +52,7 @@ function checkText(surface: AnalyzedSurface, report: MermaidReport): void {
   const foreground = compositeOver(surface.foreground, surface.background);
   const ratio = wcagRatio(foreground, surface.background);
 
-  if (ratio >= TEXT_AA) {
+  if (ratio >= textTarget(surface)) {
     return;
   }
 

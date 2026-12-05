@@ -23,6 +23,8 @@ flowchart LR
     CON["Concepts File"]:::info
     DIG["Diagnostic"]:::info
     SPL["Split Plan"]:::info
+    RDG["Row Diagram"]:::info
+    NST["Name Stub"]:::info
     IPR["Interpunct Run"]:::info
     LPR["List Promotion"]:::info
     SFA["Surface Analysis"]:::pipeline
@@ -31,7 +33,8 @@ flowchart LR
     VPR["Viewer Profile"]:::rule
     HAN["Host Anchor"]:::info
     FBG["Finding Budget"]:::rule
-    PTR["Portable Translation"]:::rule
+    HRN["Harness"]:::people
+    SBV["Sandbox Variant"]:::rule
     ACR["Acceptance Record"]:::record
     RDF["Rule Definition"]:::rule
     RRG["Rule Registry"]:::record
@@ -62,6 +65,8 @@ flowchart LR
     DOC -- serves --> POL
     POL -- reports --> DIG
     DIG -- may carry --> SPL
+    SPL -- may hold --> RDG
+    RDG -- links off to --> NST
     DOC -- derives --> IPR
     DIG -- may carry --> LPR
     SFA -- serves --> POL
@@ -70,7 +75,8 @@ flowchart LR
     VPR -- shapes --> SFA
     HAN -- feeds --> VPR
     FBG -- bounds --> DIG
-    PTR -- complements --> FBG
+    HRN -- runs --> AGT
+    SBV -- confines --> HRN
     ACR -- applies --> FBG
     RRG -- lists --> RDF
     RDF -- declares --> POL
@@ -188,10 +194,26 @@ The most Diagnostics one diagram example may report for a rule, surface and them
 Budgets bound regression tests only; the plugin still reports every finding.
 They live in [finding-budgets.yml](../examples/finding-budgets.yml).
 
+## Harness
+
+The agent CLI a diagram repair runs under, such as Codex or Claude Code.
+The repair runner gives each run its own run directory and the same prompt, post-checks and report whatever the Harness; see [the runner guide](../examples/scripts/README.md).
+
+## Profile Post-Check
+
+The post-check that holds every repaired fence to the staged skill's design profile outputs.
+A fence's frontmatter must be `design_profile.ts mermaid-config --diagram TYPE` output for its own diagram type, and each of its colours must come from `group-styles`, with no text colour.
+It is defined in [`profile-check.ts`](../examples/scripts/profile-check.ts).
+
 ## Host Anchor
 
 One measured colour of the host page that the `mkdocs-material` Viewer Profile paints with in place of Mermaid's theme, such as `edge` or `nodeFill`.
 Each is a computed Material custom property, read in both palettes; see [Mermaid viewer profiles](../RULES.md#mermaid-viewer-profiles).
+
+## Host Default Surface
+
+A text surface whose colours the viewer's Mermaid theme alone sets: the fence states no theme colour, no style reaches the text, and its box paints the same over the bare page.
+It passes within 5% of its contrast target, because no fence styling can correct it for both modes; see [SLOP-0054](adrs/mermaid/0054-a-host-default-surface-passes-within-five-percent-of-its-target.md).
 
 ## Interpunct Run
 
@@ -256,11 +278,6 @@ Under `redux-color` each slot has its own light fill, which outranks a viewer's 
 The colour rough.js strokes a shape's hatching with under the `handDrawn` look, after the stylesheet rules that reach a rough.js path.
 The Surface Analysis measures text over a hatched shape against its Pen as a flat colour, never against the gaps between its lines; [SLOP-0047](adrs/mermaid/0047-a-handdrawn-scribble-is-measured-as-its-flat-pen-colour.md) records the model.
 
-## Portable Translation
-
-An approved change of a diagram example to another Mermaid family that keeps every label, relationship, order and number of the original.
-Each one is listed with its reason and fact check in [translations.yml](../examples/translations.yml).
-
 ## Positioned Text
 
 Text a Venn diagram attaches to a set or an overlap with a `text` statement, such as `text Mobile "app only"`.
@@ -300,10 +317,26 @@ A Ribbon is painted over the node labels it crosses, so text contrast measures t
 Natively it multiplies the colour channels under it at half opacity, and by default its colour runs as a gradient from its source node's colour to its target's.
 Ribbons are not Connectors.
 
+## Sandbox Variant
+
+How a Harness sandboxes an Agent's commands during a repair run.
+Both variants keep the Harness's own sandbox on: `sandboxed` refuses every request to leave it, and `escalated` lets the Harness's automatic reviewer approve a command outside it.
+
 ## Split Plan
 
 A verified recommendation for breaking one over-complex Mermaid diagram into smaller ones.
 See [the splitting README](../src/mermaid/splitting/README.md).
+
+## Row Diagram
+
+A diagram of a Split Plan that draws the ER attributes or class members the overview drops.
+It holds one relationship neighbourhood of kept nodes with their rows, and every relationship they take part in.
+See [Row diagrams](../src/mermaid/splitting/README.md#row-diagrams).
+
+## Name Stub
+
+An entity a Row Diagram declares by name alone, with no rows, at the far end of a relationship that leaves the diagram.
+Its rows are drawn in the Row Diagram that holds it as a member.
 
 ## Strict Validation
 

@@ -2,25 +2,27 @@
 
 Family detector: `sequence`.
 Measured with the `mkdocs-material` viewer profile, using this site's palettes.
-The revision names the default theme.
-The colour theme would fill each participant box with a light palette colour, which the dark palette's text cannot read.
-A white rect keeps the messages readable where the default theme meets GitHub's dark page.
 
 ```mermaid
 ---
 config:
-  theme: default
+  look: classic
   themeVariables:
-    signalColor: '#7a7a8c'
+    actorBorder: '#1c8778'
+    dropShadow: 'none'
+    actorLineColor: '#1c8778'
+    signalColor: '#1c8778'
 ---
 sequenceDiagram
-  participant Picker
-  participant Scanner
-  participant Stock as Stock service
-  rect rgb(255, 255, 255)
-    Picker->>Scanner: Scan shelf label
-    Scanner->>Stock: Reserve item
-    Stock-->>Scanner: Reservation confirmed
-    Scanner-->>Picker: Show next shelf
+  box rgba(195,175,253,0.16) Warehouse floor
+    actor Picker
+    participant Scanner@{"type":"boundary"}
   end
+  box rgba(233,178,106,0.16) Inventory
+    participant Stock@{"type":"control"} as Stock service
+  end
+  Picker->>Scanner: Scan shelf label
+  Scanner->>Stock: Reserve item
+  Stock-->>Scanner: Reservation confirmed
+  Scanner-->>Picker: Show next shelf
 ```

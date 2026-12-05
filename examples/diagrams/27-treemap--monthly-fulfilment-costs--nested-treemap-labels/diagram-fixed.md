@@ -5,11 +5,17 @@ Family detector: `treemap`.
 ```mermaid
 ---
 config:
-  theme: base
   themeVariables:
-    textColor: '#0a0a0a'
-    primaryTextColor: '#0a0a0a'
-    scaleLabelColor: '#0a0a0a'
+    cScale0: "#faf8f9"
+    cScale1: "#c3affd"
+    cScale2: "#e9b26a"
+    cScaleLabel0: "#1c1a20"
+    cScaleLabel1: "#1c1a20"
+    cScaleLabel2: "#1c1a20"
+    cScaleLabel3: "#1c1a20"
+    cScaleLabel4: "#1c1a20"
+    cScaleLabel5: "#1c1a20"
+    cScaleLabel6: "#1c1a20"
 ---
 treemap-beta
 "Fulfilment"

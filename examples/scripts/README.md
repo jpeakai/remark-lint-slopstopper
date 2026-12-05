@@ -1,7 +1,11 @@
 # Run diagram repairs and verify renders
 
-The runner resets the selected `diagram-fixed.md` files, then starts one Codex process with the [repair prompt](../fix-prompt.md).
-It requires Node 24 or newer, Bun and the Codex CLI.
+This folder is a workspace subproject with its own `package.json`, type check and lint config.
+Its commands run from the repo root through the root scripts below, and `bun run check` at the root runs its `check`.
+To check the harness alone, run `bun run --cwd examples/scripts check` from the root.
+
+The runner resets the selected `diagram-fixed.md` files, then starts one agent with the [repair prompt](../fix-prompt.md).
+It requires Node 24 or newer, Bun and the CLI of the chosen Harness: Codex, or Claude Code.
 
 Use the `mermaidjs-diagrams` folder from your installed **jpai-essentials** plugin from **jpeakai/skills**.
 Pass its local path with `--skill` so the runner stages the skill and its resources:
@@ -17,18 +21,40 @@ bun run fix:examples 03-flowchart--unreadable-label--text-against-node-fills \
   --skill /path/to/jpai-essentials/skills/mermaidjs-diagrams
 ```
 
+Name several folders, before any option, to repair just those together.
+
 Replace the placeholder with your installed skill directory, which must contain `SKILL.md`.
-Without `--skill`, the prompt asks Codex to use the installed plugin skill.
+Without `--skill`, the prompt asks the agent to use the installed plugin skill.
 Repeat `--skill` to stage additional local guidance.
-Arguments after `--` are forwarded literally to `codex exec`.
+Arguments the runner does not know, and every argument after `--`, are forwarded literally to the agent CLI.
 
-Each run creates an isolated Codex home under `tmp/codex-runs/`.
-Personal configuration is not copied, but repository and system guidance remains discoverable.
+## Choose the harness and sandbox variant
 
-The runner copies the saved login with owner-only permissions unless `CODEX_API_KEY` is set.
-Use `--auth-file PATH` for another saved login or `--codex-home PATH` for a new, unused run directory.
-Authentication is checked before diagrams are reset.
-Retained run directories can contain credentials; remove them when no longer needed.
+`--harness codex` (the default) or `--harness claude` picks the agent CLI.
+`--variant sandboxed` (the default) or `--variant escalated` picks how its sandbox treats a command that needs to leave it:
+
+| Harness | `sandboxed` | `escalated` |
+|---|---|---|
+| Codex | `codex exec --sandbox workspace-write`; escalation is refused | `codex exec --approve-for-me`; automatic review may approve a command outside the sandbox |
+| Claude Code | sandbox on, unsandboxed commands refused, `acceptEdits` | sandbox on, unsandboxed commands allowed, `auto` permission mode reviews them |
+
+Neither variant turns a sandbox off.
+Run the same example under each pair to compare how the skill copes with the restriction.
+
+`--model NAME` and `--effort low|medium|high|xhigh|max` pick the model and reasoning effort, in each CLI's own flags.
+`--design-profile NAME` tells the agent which design profile to color every diagram with, such as `v2ai`.
+Each run's `report.json` records the harness, variant, model, effort and design profile.
+
+Each run gets a new directory under `tmp/codex-runs/` or `tmp/claude-runs/`, holding its report, renders, scratch and the harness's own files.
+Use `--run-dir PATH` for a new, unused run directory.
+
+Both harnesses run headless under your own login; personal configuration never reaches the agent:
+
+- **Codex** gets a private `CODEX_HOME` in the run directory, seeded with the saved login and the staged skills.
+  Use `--auth-file PATH` for another saved login, or set `CODEX_API_KEY`.
+  Retained run directories hold that login; remove them when no longer needed.
+- **Claude Code** runs `claude --print` with your own config folder and login, but loads no settings file (`--setting-sources ""`).
+  The run's sandbox settings come from `claude-settings.json` through `--settings`, the staged skills from a one-run plugin through `--plugin-dir`, and the repository's `CLAUDE.md` through `--add-dir`.
 
 Before resetting anything, the runner checks that visual verification can run.
 It resolves a browser, launches it and renders a test diagram through the site renderer:
@@ -37,19 +63,27 @@ It resolves a browser, launches it and renders a test diagram through the site r
 - without either, Playwright's Chromium must be installed; run `bunx playwright install chromium` once
 
 If the browser or the renderer fails, no fixed diagram is reset and no run directory is created.
-Codex then receives the verified browser as `CHROME_PATH` and a `tmp/` folder inside its run directory as `TMPDIR`.
+The agent then receives the verified browser as `CHROME_PATH` and a `tmp/` folder inside its run directory as `TMPDIR`.
+`CHROME_ARGS` adds space-separated Chromium flags to every render launch, such as `--single-process` inside a macOS sandbox.
 
-After Codex finishes, the runner runs four post-checks, each to completion, so one failure never hides another:
+After the agent finishes, the runner runs its post-checks, each to completion, so one failure never hides another:
 
-- **family:** each comparison keeps its family, unless [translations.yml](../translations.yml) approves a Portable Translation whose facts survive
+- **family:** each comparison keeps its original diagram family
+- **fresh:** no selected `diagram-fixed.md` is an earlier repair restored from the working tree or the last commit
 - **lint:** strict lint, as `bun run validate:examples` runs it, reports zero Diagnostics
+- **profile:** every fence carries the staged skill's `design_profile.ts mermaid-config` output as its frontmatter, and takes every colour from its `group-styles`, with no text colour
 - **renders:** the selected comparisons render into `renders/` inside the run directory, as described below
 - **scope:** every unselected example's `diagram-fixed.md` is unchanged
 
+The profile check reads the staged `mermaidjs-diagrams` skill, so a run without `--skill` for it stops before the reset.
+
 A missing, empty or invalid artifact fails the renders check, and the manifest stays there as evidence.
 `--render matched` checks each theme on its own page colour only; the default `--render full` keeps the whole matrix.
-The run writes `report.json` to its run directory with the selected examples, Codex's exit status, each check's result and every strict Diagnostic.
-If Codex fails, the run keeps Codex's exit status even when a post-check also fails.
+The run writes `report.json` to its run directory with the selected examples, the agent's exit status, each check's result and every strict Diagnostic.
+
+If the agent fails, the run keeps its exit status even when a post-check also fails.
+If the agent does not finish, out of quota or cancelled, each selected `diagram-fixed.md` returns to what it was before the reset, after the post-checks.
+Its attempt stays in `attempt/` in the run directory.
 
 Run `make site` after repairs, or `make site-serve` to review them in the local site.
 
@@ -79,7 +113,7 @@ The scripts check their paths before they reset a comparison or launch a browser
 - output goes to a new folder inside the project's `tmp/`, reached without filesystem links
 - every artifact, manifest and Acceptance Record is created exclusively, so an existing path cannot redirect or overwrite evidence
 
-A Codex home given with `--codex-home` must therefore also be inside `tmp/`.
+A run directory given with `--run-dir` must therefore also be inside `tmp/`.
 
 Pass `--matched` for the fast matched-background matrix.
 Comparisons must render.
@@ -90,6 +124,9 @@ Install that browser once with `bunx playwright install chromium`, or set `CHROM
 `bun run test:render` checks the verifier itself against real renders, and needs the same browser.
 It also checks each Viewer Profile against a browser's paint of its host, which reads the built site, so run `make site` first.
 The documentation site's CI build runs both and uploads the renders as the `diagram-renders` artifact.
+
+`bun run test:render` runs the viewer comparisons as parallel `RENDER_SHARD` processes beside the other browser tests, and prints one summary with each process's log under `tmp/browser-tests/`.
+Set `RENDER_JOBS` to change the shard count, which defaults to half the available cores.
 
 ## Validate current outputs
 
@@ -116,13 +153,13 @@ bun run accept:examples
 
 For each selected example, the Acceptance Record in a new `tmp/acceptance/<time>/` folder records five checks:
 
-- **family:** it keeps its family, or makes an approved Portable Translation that keeps its facts
+- **family:** it keeps its original diagram family
 - **facts:** a same-family comparison keeps every label, relationship, message order and number of its original
 - **findings:** every package policy passes, except diagram findings within its Finding Budget
 - **renders:** every artifact in the full matrix renders and validates
 - **site:** the built site has its page, and both downloads match their sources
 
-The record also lists the budgeted limitations it still shows and any translation it keeps.
+The record also lists the budgeted limitations it still shows.
 Its `strict` field is true only when the comparison reports no Diagnostics at all.
 A comparison accepted within its Finding Budget is reported as not strict; budgeted findings are never strict lint success.
 

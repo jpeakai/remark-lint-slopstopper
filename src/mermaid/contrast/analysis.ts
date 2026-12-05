@@ -15,6 +15,7 @@ import {
   type Canvas,
   type ModeTheme,
   resolveThemes,
+  statesThemeColour,
   type TextSurface,
   THEMES,
   type Theme,
@@ -43,6 +44,9 @@ export interface AnalyzedSurface {
 
   // Diagram-relative source line, when the surface comes from authored source.
   line?: number;
+
+  // A Host Default Surface, whose colours no fence styling can change (SLOP-0054).
+  hostDefault?: true;
 }
 
 export interface UnsupportedStyling {
@@ -130,6 +134,7 @@ const collector =
       foreground: surface.foreground,
       background: surface.background,
       ...(surface.line === undefined ? {} : { line: surface.line }),
+      ...(surface.hostDefault ? { hostDefault: true as const } : {}),
     });
   };
 
@@ -183,7 +188,7 @@ async function discover(source: string, stats: DiagramStats, viewer: Viewer, ana
   if (kind === "sequence") {
     rejectSequenceHtml(diagram);
 
-    return collectSequence(source, viewer, analysis, collect);
+    return collectSequence(source, viewer, { analysis, collect, themed: statesThemeColour(config) });
   }
 
   await collectFamily(run, analysis, collect);
@@ -308,11 +313,15 @@ function collectTitles(title: unknown, run: SurfaceRun, collect: Collect): void 
 // alone in its group.
 const HOST_TITLES = new Set(["flowchart", "classDiagram", "stateDiagram", "quadrantChart", "xychart", "c4"]);
 
+// A sequence note takes no style of its own, so its text and box are the
+// host theme's whenever the fence states no theme colour: a Host Default
+// Surface (SLOP-0054).
+const NOTE = /^noteTextColor\b/;
+
 async function collectSequence(
   source: string,
   viewer: Viewer,
-  analysis: SurfaceAnalysis,
-  collect: Collect,
+  { analysis, collect, themed }: { analysis: SurfaceAnalysis; collect: Collect; themed: boolean },
 ): Promise<void> {
   const result = await scoreSequence(source, viewer);
 
@@ -323,7 +332,13 @@ async function collectSequence(
   for (const pair of result.pairs) {
     collect(
       pair.kind === "connector" ? "connector" : "label",
-      { name: pair.selector, foreground: pair.foreground, background: pair.background, line: pair.line },
+      {
+        name: pair.selector,
+        foreground: pair.foreground,
+        background: pair.background,
+        line: pair.line,
+        ...(!themed && NOTE.test(pair.selector) ? { hostDefault: true as const } : {}),
+      },
       pair.theme,
     );
   }

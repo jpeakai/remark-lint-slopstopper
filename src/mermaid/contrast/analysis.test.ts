@@ -94,15 +94,12 @@ test("an HTML edge label shows its paragraph box over the backdrop it crosses", 
   const clustered = "flowchart LR\n  subgraph shop[Shop]\n    cart -->|checkout| pay\n  end";
 
   assert.deepEqual(await paintOf(clustered, (name) => name === "edge 0"), [
+    // The edge runs under its own label, but its line is no backdrop (SLOP-0055).
     ["light", "#333333", "#eaeae7"],
-
-    // The edge runs under its own label, and the box lets a tenth of it through.
-    ["light", "#333333", "#d6d6d6"],
     ["dark", "#cccccc", "#585858"],
   ]);
   assert.deepEqual(await paintOf("stateDiagram-v2\n  A --> B : submit", (name) => name.startsWith("edge")), [
     ["light", "#333333", "#ededed"],
-    ["light", "#333333", "#c4c4c4"],
     ["dark", "#cccccc", "#585858"],
   ]);
 
@@ -128,10 +125,9 @@ test("an SVG ER relationship label sits on its theme's label box, and entity tex
   assert.deepEqual(await light(svg("redux-color", translucent), edge), [["light", "#28253d", "#ffffff"]]);
   assert.deepEqual(await light(svg("redux-dark-color"), edge), [["light", "#cccccc", "#16141f"]]);
 
-  // Any other theme fills it with edgeLabelBackground at its own alpha, over the line.
+  // Any other theme fills it with edgeLabelBackground at its own alpha; the line behind it is no backdrop.
   assert.deepEqual(await light(svg("default", "  themeVariables:\n    edgeLabelBackground: '#7c2d12cc'\n"), edge), [
     ["light", "#333333", "#965741"],
-    ["light", "#333333", "#6d2e19"],
   ]);
 
   // The root rule fills SVG entity text with textColor, not the HTML label's nodeTextColor.
@@ -150,11 +146,8 @@ test("an HTML ER relationship label takes nodeTextColor, on a colour theme's opa
     // The neo look's labelBkg rule never reaches the label's div, so the box stays opaque.
     assert.deepEqual(await edges(html("redux-dark-color", look)), [["light", "#e0dfdf", "#16141f"]]);
 
-    // Any other theme backs it with tertiaryColor at half opacity, over the line.
-    assert.deepEqual(await edges(html("redux-dark", look)), [
-      ["light", "#e0dfdf", "#908f8f"],
-      ["light", "#e0dfdf", "#767676"],
-    ]);
+    // Any other theme backs it with tertiaryColor at half opacity; the line behind it is no backdrop.
+    assert.deepEqual(await edges(html("redux-dark", look)), [["light", "#e0dfdf", "#908f8f"]]);
   }
 });
 

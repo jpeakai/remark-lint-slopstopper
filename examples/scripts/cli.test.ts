@@ -10,23 +10,28 @@ test("the example selector and installed skill path reach the runner separately"
   const options = parseOptions(["03-flowchart", "--skill", "./plugin/mermaidjs-diagrams", "--model", "chosen-model"]);
 
   assert.deepEqual(options, {
-    example: "03-flowchart",
+    examples: ["03-flowchart"],
     skills: ["./plugin/mermaidjs-diagrams"],
-    codexArgs: ["--model", "chosen-model"],
+    model: "chosen-model",
+    agentArgs: [],
   });
+});
+
+test("several leading example selectors are all selected", () => {
+  assert.deepEqual(parseOptions(["01", "02", "--skill", "./skill"]).examples, ["01", "02"]);
 });
 
 test("arguments after the separator remain literal Codex arguments", () => {
   const options = parseOptions(["--skill", "./skill", "--", "--skill", "$(literal); value"]);
 
   assert.deepEqual(options.skills, ["./skill"]);
-  assert.deepEqual(options.codexArgs, ["--skill", "$(literal); value"]);
+  assert.deepEqual(options.agentArgs, ["--skill", "$(literal); value"]);
 });
 
 test("path options reject missing values before a repair starts", () => {
-  for (const flag of ["--skill", "--auth-file", "--codex-home"]) {
-    assert.throws(() => parseOptions([flag]), /Expected a path/);
-    assert.throws(() => parseOptions([flag, "--model"]), /Expected a path/);
+  for (const flag of ["--skill", "--auth-file", "--run-dir", "--model", "--design-profile"]) {
+    assert.throws(() => parseOptions([flag]), /Expected a value/);
+    assert.throws(() => parseOptions([flag, "--model"]), /Expected a value/);
   }
 });
 
@@ -44,7 +49,7 @@ test("an invalid selector leaves real comparison files untouched", async (t) => 
 
   for (const example of ["../01-flowchart", "missing", ".", ".."]) {
     await assert.rejects(
-      repairExamples(root, { example, skills: [], codexArgs: [] }),
+      repairExamples(root, { examples: [example], skills: [], agentArgs: [] }),
       /Expected an example|Unknown example/,
     );
   }
@@ -57,7 +62,7 @@ test("an invalid selector leaves real comparison files untouched", async (t) => 
 
 test("the browser option reaches the runner as a path", () => {
   assert.equal(parseOptions(["--browser", "/opt/chrome"]).browser, "/opt/chrome");
-  assert.throws(() => parseOptions(["--browser"]), /Expected a path/);
+  assert.throws(() => parseOptions(["--browser"]), /Expected a value/);
 });
 
 test("an unavailable explicit browser stops the run before any reset or login copy", async (t) => {
@@ -74,7 +79,7 @@ test("an unavailable explicit browser stops the run before any reset or login co
   await writeFile(join(diagramDir(root, "01-flowchart"), "diagram-fixed.md"), "reviewed comparison");
 
   await assert.rejects(
-    repairExamples(root, { browser: join(root, "no-such-chrome"), skills: [], codexArgs: [] }),
+    repairExamples(root, { examples: [], browser: join(root, "no-such-chrome"), skills: [], agentArgs: [] }),
     /Browser executable not found or not executable: .*no-such-chrome.*No fixed diagrams were reset/,
   );
   assert.equal(

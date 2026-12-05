@@ -6,12 +6,11 @@ import { VFile } from "vfile";
 import { createDocument } from "../../src/document/context.ts";
 import { analyzeMermaid } from "../../src/mermaid/analyze.ts";
 import { fences } from "../../src/mermaid/markdown.ts";
-import { extractStats } from "../../src/mermaid/parsing/statistics.ts";
 import remarkSlopstopper from "../../src/remark/plugin.ts";
 import { MERMAID_RULES } from "../../src/rules/index.ts";
 import { type Budgets, checkBudget, findingKey, knownSurfaces } from "./budgets.ts";
 import { factProblems } from "./facts.ts";
-import { guardExample, normalFamily, type Translation } from "./families.ts";
+import { guardExample } from "./families.ts";
 import { diagramDir } from "./paths.ts";
 import type { Manifest } from "./render.ts";
 import type { ViewerOptions } from "./viewers.ts";
@@ -36,14 +35,10 @@ export interface AcceptanceRecord {
 
   // Reasons for the budgeted findings this comparison still reports.
   limitations: string[];
-
-  // The approved Portable Translation it keeps, if any.
-  translation?: string;
 }
 
 export interface AcceptanceContext {
   budgets: Budgets;
-  translations: Readonly<Record<string, Translation>>;
   renders: Manifest;
   site: string;
   viewers: Readonly<Record<string, ViewerOptions>>;
@@ -51,17 +46,9 @@ export interface AcceptanceContext {
 
 const check = (name: Check["name"], problems: string[]): Check => ({ name, passed: !problems.length, problems });
 
-async function familyOf(source: string): Promise<string> {
-  return normalFamily((await extractStats(source)).diagram_type);
-}
-
-// A Portable Translation's facts are checked by its family guard; every other
-// comparison must keep its original's facts directly.
-async function factsCheck(original: string, comparisons: string[], translation?: Translation): Promise<Check> {
-  const families = await Promise.all(comparisons.map(familyOf));
-  const translated = translation !== undefined && families.includes(translation.to);
-
-  return check("facts", translated ? [] : await factProblems(original, comparisons));
+// Every comparison must keep its original's labels, relationships, order and numbers.
+async function factsCheck(original: string, comparisons: string[]): Promise<Check> {
+  return check("facts", await factProblems(original, comparisons));
 }
 
 // Every package policy over the whole file, as a user runs it with the
@@ -136,11 +123,10 @@ export async function acceptExample(root: string, example: string, ctx: Acceptan
   const [originalMarkdown, markdown] = await Promise.all([read("diagram.md"), read("diagram-fixed.md")]);
   const original = fences(createDocument(originalMarkdown))[0]?.value ?? "";
   const comparisons = fences(createDocument(markdown)).map((fence) => fence.value);
-  const translation = ctx.translations[example];
   const findings = await findingsCheck(example, markdown, ctx.budgets, ctx.viewers[example] ?? {});
   const checks = [
-    check("family", await guardExample(root, example, translation)),
-    await factsCheck(original, comparisons, translation),
+    check("family", await guardExample(root, example)),
+    await factsCheck(original, comparisons),
     findings.check,
     rendersCheck(example, ctx.renders),
     await siteCheck(root, example, ctx.site),
@@ -154,6 +140,5 @@ export async function acceptExample(root: string, example: string, ctx: Acceptan
     strict: accepted && findings.clean,
     checks,
     limitations: findings.limitations,
-    ...(translation ? { translation: `${translation.from} to ${translation.to}: ${translation.reason}` } : {}),
   };
 }

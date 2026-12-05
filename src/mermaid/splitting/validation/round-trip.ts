@@ -99,7 +99,8 @@ const reparse = async (
 };
 
 // One emitted source: it parses to the planned graph, measures what was
-// planned, and meets the target unless it is split again.
+// planned, and meets the target unless it is split again. A Row Diagram of
+// one entity too large even alone is marked over the target, and must be.
 const roundTrip = async (
   name: string,
   d: {
@@ -108,6 +109,8 @@ const roundTrip = async (
     nodes: number;
     score: number;
     split?: unknown;
+    overTarget?: boolean;
+    members?: readonly string[];
   },
   config: ThresholdConfig,
 ): Promise<Violations> => {
@@ -115,7 +118,13 @@ const roundTrip = async (
   const out = await reparse(name, d.source, d.graph, stats);
   const score = calculateComplexity(stats, config).visual_complexity_score;
 
-  if (!(d.split || (stats.nodes <= config.node_target && score <= config.vcs_target))) {
+  const within = stats.nodes <= config.node_target && score <= config.vcs_target;
+
+  if (d.overTarget && (within || d.members?.length !== 1)) {
+    out.push(`9: the ${name} is marked over the target, but is not one entity over it`);
+  }
+
+  if (!(d.split || d.overTarget || within)) {
     out.push(`9: the ${name} measures ${stats.nodes} nodes and ${score}, over the target`);
   }
 

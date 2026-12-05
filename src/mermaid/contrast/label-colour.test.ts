@@ -90,10 +90,10 @@ test("a swimlane's SVG edge label has no box, so its text sits straight on its l
 });
 
 test("a swimlane edge label reads only the root htmlLabels, as a node label does", async () => {
-  // The paragraph's rgba(232, 232, 232, 0.8) over the #fafafa lane and over the #333333 line.
+  // The paragraph's rgba(232, 232, 232, 0.8) over the #fafafa lane; its line is no backdrop (SLOP-0055).
   const backdrops = await backdropsOf(lanes(DEPRECATED, "  linkStyle 0 color:#eeeeee"), "edge 0");
 
-  assert.deepEqual(backdrops, new Set(["#ececec", "#c4c4c4"]));
+  assert.deepEqual(backdrops, new Set(["#ececec"]));
 });
 
 test("a label crossing swimlanes is measured on every lane its edge runs through, never the page", async () => {
@@ -119,8 +119,8 @@ test("on Material a swimlane's SVG edge label keeps its authored colour on its l
 
   const html = await backdropsOf(lanes(DEPRECATED, "  linkStyle 0 color:#eeeeee"), "edge 0", options);
 
-  // On its lane and on the line, which Material strokes in its edge colour.
-  assert.deepEqual(svg, new Set(["#fafafa", "#526cfe"]));
+  // On its lane; the line Material strokes behind it is no backdrop (SLOP-0055).
+  assert.deepEqual(svg, new Set(["#fafafa"]));
   assert.deepEqual(html, new Set());
 });
 

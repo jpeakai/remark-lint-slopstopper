@@ -1,32 +1,20 @@
 import { spawn } from "node:child_process";
-import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { prepareCodexHome } from "./codex-home.ts";
-import type { Options } from "./options.ts";
-import { assertOwnedLocation, canonicalExample, diagramDir, diagramName, diagramNames } from "./paths.ts";
-import { repairReport, reportFailure, snapshotUnselected, writeReport } from "./postchecks.ts";
-import { type Matrix, renderExamples, resolveBrowser, verifyRenderer } from "./render.ts";
-
-async function exampleNames(root: string, selection?: string): Promise<string[]> {
-  if (selection) {
-    const name = diagramName(selection);
-
-    await canonicalExample(root, name);
-
-    return [name];
-  }
-
-  return diagramNames(root);
-}
-
-interface CodexRun {
-  home: string;
-  args: string[];
-  prompt: string;
-
-  // Environment the verified preflight hands to Codex and its subagents.
-  shared: Record<string, string>;
-}
+import { type AgentLaunch, HARNESSES } from "./harness.ts";
+import type { Harness, Options, Variant } from "./options.ts";
+import { assertOwnedLocation, diagramDir } from "./paths.ts";
+import {
+  type RunLabels,
+  repairReport,
+  reportFailure,
+  snapshotPrior,
+  snapshotUnselected,
+  writeReport,
+} from "./postchecks.ts";
+import { type ProfileExpectation, profileExpectation, profileProblems } from "./profile-check.ts";
+import { exampleNames, type Matrix, renderExamples, resolveBrowser, verifyRenderer } from "./render.ts";
+import { createRunDir, selectedSkills } from "./run-dir.ts";
 
 export interface AgentOutcome {
   code: number | null;
@@ -96,29 +84,43 @@ export function settleAgent(outcome: AgentOutcome): "cancelled" | "failed" | "su
   return outcome.code === 0 ? "succeeded" : "failed";
 }
 
-function runCodex(root: string, { home, args, prompt, shared }: CodexRun): Promise<AgentOutcome> {
-  return runAgent("codex", ["exec", "--sandbox", "workspace-write", ...args, "-"], {
+// The shared environment is what the verified preflight hands to the agent
+// and its subagents.
+function runHarness(root: string, launch: AgentLaunch, prompt: string, shared: Record<string, string>) {
+  return runAgent(launch.command, launch.args, {
     cwd: root,
-    env: { ...process.env, ...shared, CODEX_HOME: home },
+    env: { ...process.env, ...shared, ...launch.env },
     input: prompt,
   });
 }
 
-export async function repairExamples(root: string, options: Options): Promise<void> {
-  const names = await exampleNames(root, options.example);
-
-  if (!names.length) {
-    throw new Error("No examples found");
-  }
-
+// The repair prompt, told which staged skills to read and which example it owns.
+async function repairPrompt(
+  root: string,
+  names: readonly string[],
+  skills: readonly string[],
+  designProfile?: string,
+): Promise<string> {
   let prompt = await readFile(join(root, "examples", "fix-prompt.md"), "utf8");
 
-  if (options.codexHome) {
-    await assertOwnedLocation(root, options.codexHome);
+  if (skills.length) {
+    prompt += `\nUse these local skills for repair guidance for the jpai-essentials:mermaidjs-diagrams guidance. Read their SKILL.md files and relevant references, and pass these paths to every subagent:\n${skills.map((path) => `- ${path}`).join("\n")}\n`;
   }
 
-  // Visual verification must work before any comparison is overwritten, and
-  // before a run directory receives a copy of the saved login.
+  if (designProfile) {
+    prompt += `\nUse the \`${designProfile}\` design profile for every diagram: pass \`--design-profile ${designProfile}\` to the skill's design_profile.ts palette commands.\n`;
+  }
+
+  if (names.length === 1) {
+    prompt += `\nFor this run, restrict all delegation, edits and verification to examples/diagrams/${names[0]}/diagram-fixed.md. Leave every other example unchanged.\n`;
+  }
+
+  return prompt;
+}
+
+// Visual verification must work before any comparison is overwritten, and
+// before a run directory receives a copy of the saved login.
+async function verifiedBrowser(options: Options): Promise<string> {
   const browser = await resolveBrowser(options.browser ?? process.env.CHROME_PATH).catch((error: Error) => {
     throw new Error(`${error.message} No fixed diagrams were reset.`);
   });
@@ -127,54 +129,147 @@ export async function repairExamples(root: string, options: Options): Promise<vo
     throw new Error(`${error.message} No fixed diagrams were reset.`);
   });
 
-  const { home, skills } = await prepareCodexHome(root, options);
-  const scratch = join(home, "tmp");
-  const renders = join(home, "renders");
+  return browser;
+}
+
+// What a run is: its Harness, variant, model, effort and design profile.
+const labelsOf = (options: Options): RunLabels => ({
+  harness: options.harness ?? "codex",
+  variant: options.variant ?? "sandboxed",
+  ...(options.model ? { model: options.model } : {}),
+  ...(options.effort ? { effort: options.effort } : {}),
+  ...(options.designProfile ? { designProfile: options.designProfile } : {}),
+});
+
+// A run directory with its Harness prepared, once the browser is verified.
+async function prepareRun(root: string, options: Options, labels: RunLabels) {
+  if (options.runDir) {
+    await assertOwnedLocation(root, options.runDir);
+  }
+
+  const browser = await verifiedBrowser(options);
+  const harness = labels.harness as Harness;
+  const sources = await selectedSkills(options.skills);
+  const run = await createRunDir(root, harness, options.runDir);
+  const prepared = await HARNESSES[harness]({
+    root,
+    run,
+    sources,
+    variant: labels.variant as Variant,
+    model: options.model,
+    effort: options.effort,
+    agentArgs: options.agentArgs,
+    options,
+  });
+  const scratch = join(run, "tmp");
 
   await mkdir(scratch, { recursive: true });
-  await assertOwnedLocation(root, renders);
+  await assertOwnedLocation(root, join(run, "renders"));
   console.error(`Browser: ${browser}`);
+  console.error(`Harness: ${labels.harness} (${labels.variant}), run ${run}`);
 
-  console.error(`Codex home: ${home}`);
+  return { ...prepared, browser, run, scratch };
+}
 
-  if (skills.length) {
-    prompt += `\nUse these local skills for repair guidance for the jpai-essentials:mermaidjs-diagrams guidance. Read their SKILL.md files and relevant references, and pass these paths to every subagent:\n${skills.map((path) => `- ${path}`).join("\n")}\n`;
+export async function repairExamples(root: string, options: Options): Promise<void> {
+  const names = await exampleNames(root, options.examples);
+
+  if (!names.length) {
+    throw new Error("No examples found");
   }
 
-  if (names.length === 1) {
-    prompt += `\nFor this run, restrict all delegation, edits and verification to examples/diagrams/${names[0]}/diagram-fixed.md. Leave every other example unchanged.\n`;
-  }
+  const labels = labelsOf(options);
+  const { skills, launch, browser, run, scratch } = await prepareRun(root, options, labels);
 
+  // Read before the Agent starts: a run whose profile cannot be read never resets a repair.
+  const profile = profileExpectation(root, skills, options.designProfile);
+  const prompt = await repairPrompt(root, names, skills, options.designProfile);
   const before = await snapshotUnselected(root, names);
+  const prior = await snapshotPrior(root, names);
+  const kept = await snapshotSelected(root, names);
 
   for (const name of names) {
     await copyFile(join(diagramDir(root, name), "diagram.md"), join(diagramDir(root, name), "diagram-fixed.md"));
   }
 
-  const agent = await runCodex(root, {
-    home,
-    args: options.codexArgs,
-    prompt,
-    shared: { CHROME_PATH: browser, TMPDIR: scratch },
-  });
+  const agent = await runHarness(root, launch, prompt, { CHROME_PATH: browser, TMPDIR: scratch });
+
+  // A cancelled run ends this process at once, so it restores first.
+  if (agent.cancelled ?? agent.signal) {
+    await restoreSelected(root, run, kept);
+  }
 
   if (settleAgent(agent) === "cancelled") {
     return;
   }
 
-  // Family, strict lint, renders and scope each run whatever the Agent's exit
-  // or another check's result; a repair keeps each example's family unless a
-  // mapping approves a translation that keeps the original's facts.
+  try {
+    await reportRepair(root, { labels, run, names, agent, before, prior, browser, profile, render: options.render });
+  } finally {
+    if (agent.code !== 0) {
+      await restoreSelected(root, run, kept);
+    }
+  }
+}
+
+// The selected comparisons as they stood before the reset.
+export async function snapshotSelected(root: string, names: readonly string[]): Promise<Map<string, string>> {
+  return new Map(
+    await Promise.all(
+      names.map(
+        async (name) => [name, await readFile(join(diagramDir(root, name), "diagram-fixed.md"), "utf8")] as const,
+      ),
+    ),
+  );
+}
+
+// An agent that did not finish, out of quota or cancelled, must not cost the
+// earlier repairs: its attempt moves to the run directory as evidence, after
+// the post-checks have judged it, and each comparison returns as it was.
+export async function restoreSelected(root: string, run: string, kept: ReadonlyMap<string, string>): Promise<void> {
+  for (const [name, text] of kept) {
+    const path = join(diagramDir(root, name), "diagram-fixed.md");
+    const attempt = join(run, "attempt", name);
+
+    await mkdir(attempt, { recursive: true });
+    await copyFile(path, join(attempt, "diagram-fixed.md"));
+    await writeFile(path, text);
+  }
+
+  console.error(
+    `The agent did not finish: ${kept.size} comparisons restored; its attempt is in ${join(run, "attempt")}`,
+  );
+}
+
+interface Finished {
+  // What this run was: its Harness, variant, model, effort and design profile.
+  labels: RunLabels;
+  run: string;
+  names: readonly string[];
+  agent: AgentOutcome;
+  before: ReadonlyMap<string, string | null>;
+  prior: ReadonlyMap<string, readonly string[]>;
+  browser: string;
+  profile: ProfileExpectation;
+  render?: Matrix | undefined;
+}
+
+// Family, strict lint, renders and scope each run whatever the Agent's exit
+// or another check's result; a repair always keeps each example's family.
+async function reportRepair(root: string, run: Finished): Promise<void> {
+  const out = join(run.run, "renders");
   const report = await repairReport({
     root,
-    names,
-    agent,
-    before,
-    renders: () => renderProblems(root, names, { executablePath: browser, out: renders, matrix: options.render }),
+    names: run.names,
+    agent: run.agent,
+    before: run.before,
+    prior: run.prior,
+    profile: () => profileProblems(root, run.names, run.profile),
+    renders: () => renderProblems(root, run.names, { executablePath: run.browser, out, matrix: run.render }),
   });
-  const reportPath = join(home, "report.json");
+  const reportPath = join(run.run, "report.json");
 
-  await writeReport(root, reportPath, report);
+  await writeReport(root, reportPath, { ...run.labels, ...report });
   console.error(`Repair report: ${reportPath}`);
 
   const failure = reportFailure(report);

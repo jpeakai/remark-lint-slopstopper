@@ -150,7 +150,7 @@ Three policies read each fence:
 | Policy | Reads | Threshold |
 | --- | --- | --- |
 | `mermaid/complexity-visual-score-acceptable-exceeded` | Canonical statistics | The Complexity Preset's acceptable score |
-| `mermaid/contrast-text-below-aa` | Text surfaces of the Surface Analysis | 4.5:1 |
+| `mermaid/contrast-text-below-aa` | Text surfaces of the Surface Analysis | 4.5:1, or 4.275:1 for a Host Default Surface |
 | `mermaid/contrast-connectors-below-minimum` | Connector surfaces of the Surface Analysis | 3:1 |
 
 Both contrast policies share one Surface Analysis per fence, built by [`analyzeSurfaces`](../src/mermaid/contrast/analysis.ts).

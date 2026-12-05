@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { acceptExample } from "../acceptance.ts";
 import { loadBudgets } from "../budgets.ts";
-import { loadTranslations } from "../families.ts";
 import { DIAGRAMS, diagramDir, diagramNames } from "../paths.ts";
 import { repairReport, snapshotUnselected } from "../postchecks.ts";
 import { type Manifest, pngDimensions, renderExamples, resolveBrowser, verifyRenderer } from "../render.ts";
@@ -123,8 +122,9 @@ test("a repair passes the browser preflight before failing on its own login", as
     repairExamples(root, {
       ...(executablePath ? { browser: executablePath } : {}),
       authFile: join(root, "missing-auth.json"),
+      examples: [],
       skills: [],
-      codexArgs: [],
+      agentArgs: [],
     }),
     /ENOENT.*missing-auth\.json/,
   );
@@ -153,27 +153,37 @@ test("verified repair renders write a manifest and fail on a comparison that can
   );
 });
 
+// A radar whose text the dark theme cannot show. The fixture is its own, so a
+// regenerated example can never quietly remove the limitation under test.
+const RADAR = (config: string) => `# Capability comparison
+
+Family detector: \`radar\`.
+
+\`\`\`mermaid
+---
+config: ${config}
+---
+radar-beta
+  axis speed["Speed"], reliability["Reliability"], coverage["Coverage"], cost["Cost"]
+  curve current["Current"]{3,4,3,4}
+  curve target["Target"]{4,5,5,3}
+\`\`\`
+`;
+
 test("each comparison is accepted on its own evidence, and a broken download rejects it", async (t) => {
-  const root = await scratchRoot(t, {});
+  const radar = "22-radar-limited";
+  const root = await scratchRoot(t, {
+    [`${radar}/diagram.md`]: RADAR('{"themeVariables":{"radar":{"axisColor":"#fff"}}}'),
+    [`${radar}/diagram-fixed.md`]: RADAR('{"themeVariables":{"textColor":"#333333"}}'),
+  });
   const site = join(root, "site");
-  const names = (await diagramNames(ROOT)).filter((name) => /^(03|22)-/.test(name)).sort();
+  const clean = (await diagramNames(ROOT)).find((name) => name.startsWith("03-"));
 
-  for (const name of names) {
-    await cp(diagramDir(ROOT, name), diagramDir(root, name), { recursive: true });
-  }
+  assert.ok(clean);
+  await cp(diagramDir(ROOT, clean), diagramDir(root, clean), { recursive: true });
 
-  const [clean, radar] = names;
-
-  assert.ok(clean && radar);
-
-  // Radar text the dark theme cannot show, accepted only within a budget.
-  const limited = join(diagramDir(root, radar), "diagram-fixed.md");
+  const names = [clean, radar];
   const surfaces = ["axis speed", "axis reliability", "axis coverage", "axis cost", "legend current", "legend target"];
-
-  await writeFile(
-    limited,
-    (await readFile(limited, "utf8")).replace("  themeVariables:\n", '  themeVariables:\n    textColor: "#333333"\n'),
-  );
 
   for (const name of names) {
     await mkdir(join(site, "examples", name), { recursive: true });
@@ -194,7 +204,6 @@ test("each comparison is accepted on its own evidence, and a broken download rej
         )
         .join("\n")}\n`,
     ),
-    translations: loadTranslations(await readFile(join(ROOT, "examples", "translations.yml"), "utf8")),
     renders: await renderExamples(root, { set: "comparison", out: join(root, "tmp", "renders"), ...browserOption }),
     site,
     viewers: {},
@@ -224,7 +233,7 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
   const agent = join(root, "tmp", "agent.mjs");
 
   await cp(diagramDir(ROOT, name), diagramDir(root, name), { recursive: true });
-  await cp(join(ROOT, "examples", "translations.yml"), join(root, "examples", "translations.yml"));
+  await mkdir(join(root, "examples"), { recursive: true });
   await writeFile(join(root, "examples", "viewer-profiles.yml"), "{}\n");
   await mkdir(join(root, "tmp"), { recursive: true });
   await writeFile(
@@ -240,6 +249,8 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
     names: [name],
     agent: outcome,
     before,
+    prior: new Map(),
+    profile: async () => [],
     renders: () =>
       renderProblems(root, [name], { executablePath: browser, out: join(root, "tmp", "renders"), matrix: "matched" }),
   });
@@ -249,7 +260,9 @@ test("a successful Agent exit followed by a lint failure fails only the lint pos
     report.checks.map((check) => [check.name, check.passed]),
     [
       ["family", true],
+      ["fresh", true],
       ["lint", false],
+      ["profile", true],
       ["renders", true],
       ["scope", true],
     ],

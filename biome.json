@@ -7,7 +7,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!.claude"]
+    "includes": ["**", "!!.claude", "!examples/scripts"]
   },
   "formatter": {
     "indentStyle": "space",

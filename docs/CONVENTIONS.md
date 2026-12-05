@@ -36,7 +36,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | `src/**/README.md` | Architecture of the subsystem in that directory | Contributors | That subsystem's design changes |
 | `examples/` | Runnable remark configs, shared budgets, translations, viewer profiles and repair guidance | Consumers | An entry point, option or shared example input changes |
 | `examples/diagrams/` | Numbered diagram comparisons, one `{NN}-*` folder per original and revision | Consumers | A diagram comparison is added, renamed or repaired |
-| `examples/scripts/` | Diagram repair runner and local skill selection | Contributors | The repair workflow changes |
+| `examples/scripts/` | Diagram repair, render and acceptance harness: a workspace subproject with its own `package.json`, type check and lint | Contributors | The repair workflow changes |
 | `scripts/` | Package verification that runs against the packed archive | Contributors | Release verification changes |
 | `src/mermaid/fixtures/` | Aggregate regression inputs for whole-document analysis | Contributors | A tested contract changes |
 | `docs/adrs/AREA/NNNN-slug.md` | Immutable accepted decisions, one per file | Both | A binding decision is made, or a later one relates to it |

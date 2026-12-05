@@ -1,14 +1,12 @@
 import assert from "node:assert/strict";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { guardExample, guardExamples, loadTranslations, normalFamily } from "./families.ts";
+import { guardExample, guardExamples, normalFamily } from "./families.ts";
 import { DIAGRAMS, diagramDir, diagramNames } from "./paths.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const translations = loadTranslations(await readFile(join(root, "examples", "translations.yml"), "utf8"));
-const named = async (prefix: string) => (await diagramNames(root)).find((name) => name.startsWith(prefix)) ?? prefix;
 
 async function scratch(t: { after: (fn: () => Promise<void>) => void }) {
   await mkdir(join(root, "tmp"), { recursive: true });
@@ -21,28 +19,7 @@ async function scratch(t: { after: (fn: () => Promise<void>) => void }) {
   return dir;
 }
 
-// A copy of a real example whose comparison is edited by `change`.
-async function tampered(
-  t: { after: (fn: () => Promise<void>) => void },
-  prefix: string,
-  change: (text: string) => string,
-) {
-  const dir = await scratch(t);
-  const example = await named(prefix);
-
-  await cp(diagramDir(root, example), diagramDir(dir, example), { recursive: true });
-
-  const path = join(diagramDir(dir, example), "diagram-fixed.md");
-  const before = await readFile(path, "utf8");
-  const after = change(before);
-
-  assert.notEqual(after, before, "the tamper must change the comparison");
-  await writeFile(path, after);
-
-  return guardExample(dir, example, translations[example]);
-}
-
-test("every example keeps its family or makes an approved, fact-preserving translation", async () => {
+test("every example keeps its original diagram family", async () => {
   const examples = await diagramNames(root);
 
   assert.deepEqual(await guardExamples(root, examples), []);
@@ -57,7 +34,7 @@ test("equivalent flowchart, class and state detectors share a family, but ELK st
   );
 });
 
-test("an unapproved family change and a missing diagram are rejected by file", async (t) => {
+test("any family change and a missing diagram are rejected by file", async (t) => {
   const dir = await scratch(t);
 
   await mkdir(diagramDir(dir, "01-a"));
@@ -66,34 +43,17 @@ test("an unapproved family change and a missing diagram are rejected by file", a
   await mkdir(diagramDir(dir, "02-b"));
   await writeFile(join(diagramDir(dir, "02-b"), "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
   await writeFile(join(diagramDir(dir, "02-b"), "diagram-fixed.md"), "# The diagram went missing\n");
+  await mkdir(diagramDir(dir, "03-c"));
+  await writeFile(join(diagramDir(dir, "03-c"), "diagram.md"), "```mermaid\nsankey\n\nA,B,5\n```\n");
+  await writeFile(join(diagramDir(dir, "03-c"), "diagram-fixed.md"), "```mermaid\nflowchart LR\n  A -->|5| B\n```\n");
 
   assert.deepEqual(await guardExample(dir, "01-a"), [
-    "examples/diagrams/01-a/diagram-fixed.md: pie replaces the original flowchart without an approved translation",
+    "examples/diagrams/01-a/diagram-fixed.md: pie replaces the original flowchart",
   ]);
   assert.deepEqual(await guardExample(dir, "02-b"), [
     "examples/diagrams/02-b/diagram-fixed.md: has no Mermaid diagram",
   ]);
-});
-
-test("a translated example without its mapping is a family change", async () => {
-  const example = await named("15-");
-
-  assert.match((await guardExample(root, example)).join("\n"), /flowchart replaces the original c4/);
-});
-
-test("each approved translation must keep its facts", async (t) => {
-  const sankey = await tampered(t, "24-", (text) => text.replace("|870|", "|871|"));
-  const timeline = await tampered(t, "26-", (text) => text.replace("Jan --> Contract", "Jan --> Tracing"));
-  const c4 = await tampered(t, "15-", (text) => text.replace("Books shipment", "Ships"));
-  const tree = await tampered(t, "28-", (text) => text.replace("orders.ts", "order.ts"));
-
-  assert.match(sankey.join("\n"), /Flows and volumes differ/);
-  assert.match(timeline.join("\n"), /Chronology and event order differ/);
-  assert.match(c4.join("\n"), /Relationships differ/);
-  assert.match(tree.join("\n"), /Hierarchy edges differ/);
-});
-
-test("a mapping needs a reason and a translation with a fact check", () => {
-  assert.throws(() => loadTranslations("01-a:\n  from: pie\n  to: flowchart\n  reason: x\n"), /has no fact check/);
-  assert.throws(() => loadTranslations("01-a:\n  from: c4\n  to: flowchart\n"), /needs from, to and a reason/);
+  assert.deepEqual(await guardExample(dir, "03-c"), [
+    "examples/diagrams/03-c/diagram-fixed.md: flowchart replaces the original sankey",
+  ]);
 });

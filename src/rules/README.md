@@ -21,6 +21,20 @@ Read [contributing](../../docs/CONTRIBUTING.md) for the full checklist before ad
 How does a Rule Definition become a remark message?
 
 ```mermaid
+---
+config:
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+    "htmlLabels": false
+  }
+---
 flowchart LR
     REG[Rule Registry]:::data --> ADP[Remark adapter]:::ingress
     ADP --> ENG[Prose or Mermaid engine]:::compute
@@ -28,9 +42,9 @@ flowchart LR
     ENG --> DEF[Rule Definition check]:::compute
     DEF --> DIA[Diagnostics]:::data
     DIA --> ADP
-    classDef ingress fill:#2563eb,stroke:#bfdbfe,color:#ffffff,stroke-width:2px
-    classDef compute fill:#7c3aed,stroke:#ddd6fe,color:#ffffff,stroke-width:2px
-    classDef data fill:#0f766e,stroke:#99f6e4,color:#ffffff,stroke-width:2px
+    classDef ingress fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+    classDef compute fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+    classDef data fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
 ```
 
 1. The [Rule Registry](index.ts) lists every definition in order.
