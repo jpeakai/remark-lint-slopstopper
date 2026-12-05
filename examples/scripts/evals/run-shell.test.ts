@@ -8,7 +8,7 @@ import type { Options } from "../options.ts";
 import type { RepairOutcome, RepairSeam } from "../repair.ts";
 import type { RepairFn } from "./cell.ts";
 import { parseEvalOptions } from "./cli.ts";
-import { type HistoryRow, historyPath } from "./history.ts";
+import { historyPath, type RunRow, readHistory } from "./history.ts";
 import { runShell, type ShellOptions } from "./run-shell.ts";
 
 const TMP = fileURLToPath(new URL("../../../tmp/", import.meta.url));
@@ -73,7 +73,7 @@ function repairer(outcome: (call: Call) => Partial<RepairOutcome> = () => ({}), 
     await new Promise((resolve) => setTimeout(resolve, 20));
     running -= 1;
 
-    return {
+    const result: RepairOutcome = {
       agent: { code: 0, signal: null, cancelled: null },
       report: {
         examples: options.examples,
@@ -89,6 +89,18 @@ function repairer(outcome: (call: Call) => Partial<RepairOutcome> = () => ({}), 
       wallS: 1.5,
       ...outcome({ root, options, seam }),
     };
+    const { code, signal, cancelled } = result.agent;
+
+    // Like the real repair, an agent that did not finish leaves its attempt
+    // in the run directory.
+    if (cancelled ?? signal ?? code !== 0) {
+      const attempt = join(result.run, "attempt", options.examples[0] ?? "");
+
+      await mkdir(attempt, { recursive: true });
+      await writeFile(join(attempt, "diagram-fixed.md"), "unfinished attempt");
+    }
+
+    return result;
   };
 
   return { repair, calls, peak: () => peak };
@@ -102,11 +114,13 @@ const shell = (overrides: Partial<ShellOptions>): ShellOptions => ({
   ...overrides,
 });
 
-const history = async (root: string): Promise<HistoryRow[]> =>
-  (await readFile(historyPath(root), "utf8"))
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as HistoryRow);
+// Every row a Shell appends is a run row.
+const history = async (root: string): Promise<RunRow[]> =>
+  (await readHistory(historyPath(root))).map((row) => {
+    assert.equal(row.kind, "run");
+
+    return row as RunRow;
+  });
 
 test("isolated Cells run in parallel in their own copies and each appends a row", async (t) => {
   const root = await checkout(t);
@@ -128,6 +142,8 @@ test("isolated Cells run in parallel in their own copies and each appends a row"
   const [first] = rows;
 
   assert.ok(first);
+  assert.equal(await readFile(join(first.dir, "evidence", "diagram-fixed.md"), "utf8"), "new repair");
+  assert.equal(JSON.parse(await readFile(join(first.dir, "evidence", "report.json"), "utf8")).passed, true);
   assert.deepEqual(first.params, {
     example: first.cell_id.slice(0, 2),
     harness: "claude",
@@ -221,6 +237,12 @@ test("a cancelled Cell stops the Shell starting more, and its row has no checks"
   assert.equal(rows.length, 1);
   assert.equal(rows[0]?.checks, null);
   assert.equal(rows[0]?.passed, false);
+
+  // The unfinished attempt is the evidence, and no report was written.
+  const evidence = join(rows[0]?.dir ?? "", "evidence");
+
+  assert.equal(await readFile(join(evidence, "diagram-fixed.md"), "utf8"), "unfinished attempt");
+  await assert.rejects(readFile(join(evidence, "report.json")), /ENOENT/);
 });
 
 test("a Cell that cannot run stops the Shell after the running Cells finish", async (t) => {

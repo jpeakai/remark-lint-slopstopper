@@ -105,17 +105,36 @@ By default every Cell repairs its own copy of the checkout, under `tmp/examples/
 - the checkout's own `diagram-fixed.md` files stay as they are
 - Cells run in parallel, `--jobs N` at a time, 2 by default so one account is not flooded
 - each Cell's directory keeps its `agent.log`, and its workspace keeps the repair, report and renders
+- every Cell, in place or not, keeps the repair the agent left and its report in `evidence/` in its directory
 
 `--inplace` repairs the checkout itself, one Cell at a time, so the repairs are ready for `make site-serve`.
 It refuses a Shell in which two Cells share an example.
 
-Every Cell appends one row to `tmp/examples/evals/history.jsonl`, passed or failed.
+Every Cell appends one row of kind `run` to `tmp/examples/evals/history.jsonl`, passed or failed.
 A row records the Cell id, the Shell, the time, and the repository and skill revisions.
 It also records the parameters, the agent's exit, each post-check's result, `passed` and `wall_s`.
 `passed` is true only when the agent exits zero and every post-check passes, and `wall_s` is the agent process's wall-clock time.
 
 A cancelled Cell's row has no checks, and no further Cell starts.
 The command exits nonzero when any Cell fails.
+
+## Annotate a run
+
+A run can pass every check and still show something worth recording, such as a sequence diagram split into too few fences.
+An Annotation records that observation against the run, without editing its row:
+
+```sh
+bun run eval:annotate --run tmp/examples/evals/cells/<cell_id>/<time> \
+  --tag under-split --note "112 messages split into only 2 fences"
+```
+
+`--run` takes the run's `dir`, absolute or from the repo root, and it must match a run row.
+Repeat `--tag` for several tags, each in lowercase kebab-case.
+
+The command copies the run's `agent.log`, repair and report into `tmp/examples/evals/annotations/<cell_id>/<time>/`.
+It then appends a row of kind `annotation` with the run's `dir`, the tags, the note, that folder and each file's SHA-256.
+The copy outlives the Cell directory, and a tag counted across runs shows whether an observation repeats.
+Every history row names its kind, and a row without one stops any read of the history.
 
 ## Verify renders
 

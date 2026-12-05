@@ -2,7 +2,7 @@ import { diagramNames } from "../paths.ts";
 import type { Matrix } from "../render.ts";
 import { type Cell, cellId, expandShell } from "./catalogue.ts";
 import { type CellContext, type RepairFn, revisions, runCell } from "./cell.ts";
-import { appendHistory, type HistoryRow, historyPath } from "./history.ts";
+import { appendHistory, historyPath, type RunRow } from "./history.ts";
 
 // Run every Cell of a Shell and append one Eval History row for each. Cells
 // run in parallel, each in its own workspace; --inplace runs them one at a
@@ -22,7 +22,7 @@ export interface ShellOptions {
 }
 
 export interface ShellRun {
-  rows: HistoryRow[];
+  rows: RunRow[];
 
   // The first cancellation any Cell's agent received; no later Cell started.
   cancelled: NodeJS.Signals | null;

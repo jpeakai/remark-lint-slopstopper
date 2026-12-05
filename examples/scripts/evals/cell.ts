@@ -1,13 +1,14 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
-import { mkdir, open } from "node:fs/promises";
+import { copyFile, mkdir, open, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import type { Options } from "../options.ts";
+import { diagramDir } from "../paths.ts";
 import type { Matrix } from "../render.ts";
 import type { RepairOutcome, RepairSeam } from "../repair.ts";
 import { type Cell, cellId, exampleNumber } from "./catalogue.ts";
-import type { HistoryRow } from "./history.ts";
+import type { RunRow } from "./history.ts";
 import { createWorkspace } from "./workspace.ts";
 
 // One Cell: a fresh agent session repairing one example at effort low, judged
@@ -21,7 +22,7 @@ export interface CellContext {
   stamp: string;
   inplace: boolean;
   skills: string[];
-  sha: HistoryRow["sha"];
+  sha: RunRow["sha"];
   browser?: string | undefined;
   authFile?: string | undefined;
   render?: Matrix | undefined;
@@ -31,7 +32,7 @@ export interface CellContext {
 export const cellsDir = (checkout: string): string => join(checkout, "tmp", "examples", "evals", "cells");
 
 // The repository and skill revisions a row was measured at.
-export function revisions(checkout: string, skills: readonly string[]): HistoryRow["sha"] {
+export function revisions(checkout: string, skills: readonly string[]): RunRow["sha"] {
   const git = (cwd: string, ...args: string[]) => spawnSync("git", args, { cwd, encoding: "utf8" });
   const repo = git(checkout, "rev-parse", "--short", "HEAD");
 
@@ -69,7 +70,7 @@ function contentRevision(skills: readonly string[]): string {
   return hash.digest("hex").slice(0, 12);
 }
 
-export async function runCell(checkout: string, cell: Cell, context: CellContext): Promise<HistoryRow> {
+export async function runCell(checkout: string, cell: Cell, context: CellContext): Promise<RunRow> {
   const id = cellId(cell);
   const dir = join(cellsDir(checkout), id, context.stamp);
 
@@ -95,7 +96,10 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
   try {
     const outcome = await context.repair(root, options, { priorRoot: checkout, output: log.fd });
 
+    await keepEvidence(root, cell.example, outcome, join(dir, "evidence"));
+
     return {
+      kind: "run",
       cell_id: id,
       shell: context.shell,
       at: new Date().toISOString(),
@@ -118,5 +122,23 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
     };
   } finally {
     await log.close();
+  }
+}
+
+// What a reviewer judges, kept in the Cell's own directory: the repair the
+// agent left and the post-check report. An agent that did not finish had its
+// comparison restored, so its repair is the attempt the run directory kept.
+async function keepEvidence(root: string, example: string, outcome: RepairOutcome, evidence: string): Promise<void> {
+  const { code, signal, cancelled } = outcome.agent;
+  const repaired =
+    (cancelled ?? signal ?? code !== 0)
+      ? join(outcome.run, "attempt", example, "diagram-fixed.md")
+      : join(diagramDir(root, example), "diagram-fixed.md");
+
+  await mkdir(evidence, { recursive: true });
+  await copyFile(repaired, join(evidence, "diagram-fixed.md"));
+
+  if (outcome.report) {
+    await writeFile(join(evidence, "report.json"), `${JSON.stringify(outcome.report, null, 2)}\n`);
   }
 }

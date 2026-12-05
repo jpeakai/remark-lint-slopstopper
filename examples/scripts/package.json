@@ -6,6 +6,7 @@
   "scripts": {
     "fix": "bun run prompt-to-fix.ts",
     "eval": "bun run eval-examples.ts",
+    "annotate": "bun run annotate-examples.ts",
     "render": "node render-examples.ts",
     "accept": "node accept-examples.ts",
     "validate": "node validate-examples.ts",
