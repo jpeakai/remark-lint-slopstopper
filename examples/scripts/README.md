@@ -59,7 +59,11 @@ It resolves a browser, launches it and renders a test diagram through the site r
 - `--browser PATH`, or else `CHROME_PATH`, names the browser explicitly; a missing or non-executable path is an error, never replaced by another browser
 - without either, Playwright's Chromium must be installed; run `bunx playwright install chromium` once
 
-If the browser or the renderer fails, no fixed diagram is reset and no run directory is created.
+The test render has 60 seconds to finish.
+If the browser or the renderer fails, or runs past that, no fixed diagram is reset and no run directory is created.
+A browser past that deadline is killed, never waited on.
+SIGINT, SIGTERM or SIGHUP kills every open render browser at once, so an unresponsive browser never keeps a run alive.
+
 The agent then receives the verified browser as `CHROME_PATH` and a `tmp/` folder inside its run directory as `TMPDIR`.
 `CHROME_ARGS` adds space-separated Chromium flags to every render launch, such as `--single-process` inside a macOS sandbox.
 
@@ -83,6 +87,61 @@ If the agent does not finish, out of quota or cancelled, each selected `diagram-
 Its attempt stays in `attempt/` in the run directory.
 
 Run `make site` after repairs, or `make site-serve` to review them in the local site.
+
+## Run an eval Shell
+
+The eval runner repairs a Shell of Cells, one fresh agent session per Cell at effort `low`:
+
+```sh
+bun run eval:examples --shell S1 --skill /path/to/jpai-essentials/skills/mermaidjs-diagrams
+```
+
+`--shell` takes an id from S1 to S18, or a name `<scope>-<tier>-<flavour>-<host>-<harness>` where `*` stands for every value of a part.
+The [catalogue](evals/catalogue.ts) lists every Shell, scope and Model Tier.
+A Shell that reaches tier 4 runs only with `--allow-t4`.
+
+`--cells 10,30` narrows a Shell to some of its Cells, each named by its example number or its whole Cell id.
+A name that matches no Cell of the Shell stops it before any Cell runs.
+So far the runner stages the `osakanights` and `v2ai` Flavours on the `github` Host.
+A Shell that needs anything else stops before any Cell runs.
+
+By default every Cell repairs its own copy of the checkout, under `tmp/examples/evals/cells/<cell_id>/<time>/workspace/`:
+
+- the copy holds every tracked and unignored file, uncommitted edits included, and links the installed `node_modules`
+- it is never a git worktree, but a repository of its own with one commit, so git inside it never reaches the checkout
+- the checkout's own `diagram-fixed.md` files stay as they are
+- Cells run in parallel, `--jobs N` at a time, 2 by default so one account is not flooded
+- each Cell's directory keeps its `agent.log`, and its workspace keeps the repair, report and renders
+- every Cell, in place or not, keeps the repair the agent left and its report in `evidence/` in its directory
+
+`--inplace` repairs the checkout itself, one Cell at a time, so the repairs are ready for `make site-serve`.
+It refuses a Shell in which two Cells share an example.
+
+Every Cell appends one row of kind `run` to `tmp/examples/evals/history.jsonl`, passed or failed.
+A row records the Cell id, the Shell, the time, and the repository and skill revisions.
+It also records the parameters, the agent's exit, each post-check's result, `passed` and `wall_s`.
+`passed` is true only when the agent exits zero and every post-check passes, and `wall_s` is the agent process's wall-clock time.
+
+A cancelled Cell's row has no checks, and no further Cell starts.
+The command exits nonzero when any Cell fails.
+
+## Annotate a run
+
+A run can pass every check and still show something worth recording, such as a sequence diagram split into too few fences.
+An Annotation records that observation against the run, without editing its row:
+
+```sh
+bun run eval:annotate --run tmp/examples/evals/cells/<cell_id>/<time> \
+  --tag under-split --note "112 messages split into only 2 fences"
+```
+
+`--run` takes the run's `dir`, absolute or from the repo root, and it must match a run row.
+Repeat `--tag` for several tags, each in lowercase kebab-case.
+
+The command copies the run's `agent.log`, repair and report into `tmp/examples/evals/annotations/<cell_id>/<time>/`.
+It then appends a row of kind `annotation` with the run's `dir`, the tags, the note, that folder and each file's SHA-256.
+The copy outlives the Cell directory, and a tag counted across runs shows whether an observation repeats.
+Every history row names its kind, and a row without one stops any read of the history.
 
 ## Verify renders
 

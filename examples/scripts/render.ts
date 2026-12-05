@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { access, mkdir, readFile, stat, writeFile } from "node:fs/promises";
@@ -320,24 +321,146 @@ export async function resolveBrowser(explicit?: string): Promise<string> {
 export const browserArgs = (value = process.env.CHROME_ARGS): string[] =>
   (value ?? "").split(" ").filter((flag) => flag !== "");
 
+// Every render launches its browser here. Playwright's own signal handlers
+// close the browser gracefully before exiting, and an unresponsive browser
+// never closes, so the process would ignore SIGTERM forever. Instead, while
+// any render browser is open, a signal kills those browsers outright. It then
+// ends the process with that signal, unless another listener, such as a
+// running agent's, is there to settle it.
+//
+// Playwright does not expose a launched browser's process, and connecting to a
+// browser server hangs under Bun, which runs the Shell. So launches take turns,
+// and the one new browser child of this process is that launch's browser.
+export async function launchBrowser(executablePath?: string): Promise<Browser> {
+  const turn = launches.then(async () => {
+    const before = new Set(browserChildren());
+    const browser = await chromium.launch({
+      ...(executablePath ? { executablePath } : {}),
+      args: browserArgs(),
+      handleSIGINT: false,
+      handleSIGTERM: false,
+      handleSIGHUP: false,
+    });
+    const started = browserChildren().filter((pid) => !before.has(pid));
+
+    if (started.length !== 1) {
+      await browser.close();
+
+      throw new Error(`Expected one new browser process for this launch, found ${started.length}`);
+    }
+
+    watchBrowser(browser, started[0] as number);
+
+    return browser;
+  });
+
+  launches = turn.catch(() => undefined);
+
+  return turn;
+}
+
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+const openBrowsers = new Map<Browser, number>();
+let launches: Promise<unknown> = Promise.resolve();
+
+// This process's direct children running Chromium. Agents are children too,
+// but none runs a Chromium executable.
+function browserChildren(): number[] {
+  const listed = spawnSync("ps", ["-o", "pid=,ppid=,comm=", "-A"], { encoding: "utf8" });
+
+  if (listed.status !== 0) {
+    throw new Error(`ps failed: ${listed.stderr}`);
+  }
+
+  return listed.stdout
+    .split("\n")
+    .map((line) => line.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/))
+    .filter((match): match is RegExpMatchArray => match !== null && Number(match[2]) === process.pid)
+    .filter((match) => /chrom|Chrome/.test(match[3] ?? ""))
+    .map((match) => Number(match[1]));
+}
+
+function watchBrowser(browser: Browser, pid: number): void {
+  if (!openBrowsers.size) {
+    for (const signal of SIGNALS) {
+      process.on(signal, killOpenBrowsers);
+    }
+  }
+
+  openBrowsers.set(browser, pid);
+  browser.on("disconnected", () => {
+    openBrowsers.delete(browser);
+
+    if (!openBrowsers.size) {
+      for (const signal of SIGNALS) {
+        process.removeListener(signal, killOpenBrowsers);
+      }
+    }
+  });
+}
+
+// Kill one browser's process without asking it to close, since an
+// unresponsive browser never answers.
+export function killBrowser(browser: Browser): void {
+  const pid = openBrowsers.get(browser);
+
+  if (pid !== undefined) {
+    process.kill(pid, "SIGKILL");
+  }
+}
+
+function killOpenBrowsers(signal: NodeJS.Signals): void {
+  for (const browser of openBrowsers.keys()) {
+    killBrowser(browser);
+  }
+
+  for (const each of SIGNALS) {
+    process.removeListener(each, killOpenBrowsers);
+  }
+
+  if (!process.listenerCount(signal)) {
+    process.kill(process.pid, signal);
+  }
+}
+
 const PREFLIGHT = "flowchart LR\n  Ready --> Render";
 
-// Launch the browser and render one diagram through the site renderer, so a
-// repair only starts once visual verification is known to work.
-export async function verifyRenderer(executablePath: string): Promise<Dimensions> {
-  const browser = await chromium.launch({ executablePath, args: browserArgs() });
+// A preflight normally finishes in seconds; S2 waited 90 minutes on two that
+// never did.
+export const PREFLIGHT_DEADLINE_MS = 60_000;
 
-  try {
-    const page = await newStage(browser, join(MERMAID_SITE, "dist", "mermaid.min.js"));
+// Launch the browser and render one diagram through the site renderer, so a
+// repair only starts once visual verification is known to work. A preflight
+// past its deadline fails, and its browser is killed, never waited on.
+export async function verifyRenderer(
+  executablePath: string,
+  deadlineMs: number = PREFLIGHT_DEADLINE_MS,
+): Promise<Dimensions> {
+  const launching = launchBrowser(executablePath);
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`it did not finish within ${deadlineMs / 1000}s`)), deadlineMs);
+  });
+  const draw = async () => {
+    const page = await newStage(await launching, join(MERMAID_SITE, "dist", "mermaid.min.js"));
     const rendered = await renderScenario(page, PREFLIGHT, "light", "white");
 
     svgDimensions(rendered.svg);
 
     return pngDimensions(rendered.png);
+  };
+
+  let late = false;
+
+  try {
+    return await Promise.race([draw(), deadline]);
   } catch (error) {
+    late = error instanceof Error && error.message.startsWith("it did not finish within");
+
     throw new Error(`The renderer could not draw a test diagram with ${executablePath}: ${message(error)}`);
   } finally {
-    await browser.close();
+    clearTimeout(timer);
+    await launching.then((browser) => (late ? killBrowser(browser) : browser.close()));
   }
 }
 
@@ -348,7 +471,7 @@ export async function renderExamples(root: string, options: RenderOptions): Prom
   const { version: mermaid } = JSON.parse(await readFile(join(MERMAID_SITE, "package.json"), "utf8")) as {
     version: string;
   };
-  const browser = await chromium.launch({ executablePath: options.executablePath, args: browserArgs() });
+  const browser = await launchBrowser(options.executablePath);
   const manifest: Manifest = {
     set: options.set,
     matrix: options.matrix ?? "full",

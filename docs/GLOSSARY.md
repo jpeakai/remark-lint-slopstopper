@@ -40,6 +40,8 @@ flowchart LR
     FLV["Flavour"]:::info
     HST["Host"]:::info
     MTR["Model Tier"]:::rule
+    EVH["Eval History"]:::record
+    ANN["Annotation"]:::record
     ACR["Acceptance Record"]:::record
     RDF["Rule Definition"]:::rule
     RRG["Rule Registry"]:::record
@@ -87,6 +89,8 @@ flowchart LR
     MTR -- picks the model of --> CEL
     FLV -- stages --> CEL
     HST -- picks --> VPR
+    CEL -- appends to --> EVH
+    ANN -- is appended to --> EVH
     ACR -- applies --> FBG
     RRG -- lists --> RDF
     RDF -- declares --> POL
@@ -128,6 +132,14 @@ The evidence that one diagram comparison passed its family, facts, findings, ren
 
 An AI coding assistant working in this repo, such as Claude Code or Codex.
 Every Agent is bound by the instructions in [AGENTS.md](../AGENTS.md).
+
+## Annotation
+
+A reviewer's observation of one Cell run, such as a repair that split too little, whether the run passed or failed.
+It is an Eval History row of kind `annotation` that names its run's `dir`.
+It carries tags, a note and a hashed copy of the run's evidence.
+Its tags accumulate across runs, so a repeated observation becomes a pattern worth steering a skill on.
+`bun run eval:annotate` writes it through [`annotate.ts`](../examples/scripts/evals/annotate.ts).
 
 ## Appearance
 
@@ -203,6 +215,13 @@ This repo's declared documentation conventions, in [docs/CONVENTIONS.md](CONVENT
 
 The shared, lazily built view of one markdown document that every Custom Policy reads.
 It is created by [`createDocument`](../src/document/context.ts).
+
+## Eval History
+
+The append-only `tmp/examples/evals/history.jsonl`, one row per Cell run, passed or failed, and one per Annotation.
+Every row names its kind, `run` or `annotation`.
+A row records the Cell's parameters, revisions, post-check results, `passed` and `wall_s`.
+It is written by [`history.ts`](../examples/scripts/evals/history.ts).
 
 ## Face
 
