@@ -31,16 +31,15 @@ export interface ShellRun {
   cancelled: NodeJS.Signals | null;
 }
 
-// The Flavours and Hosts the runner can stage and judge so far.
-const SUPPORTED = { flavours: ["osakanights", "v2ai"], hosts: ["github"] };
+// The Hosts the runner can judge so far; every Flavour can be staged.
+const SUPPORTED_HOSTS = ["github"];
 
 function assertRunnable(selection: string, cells: readonly Cell[], inplace: boolean): void {
-  const flavours = [...new Set(cells.map((cell) => cell.flavour))].filter((f) => !SUPPORTED.flavours.includes(f));
-  const hosts = [...new Set(cells.map((cell) => cell.host))].filter((h) => !SUPPORTED.hosts.includes(h));
+  const hosts = [...new Set(cells.map((cell) => cell.host))].filter((h) => !SUPPORTED_HOSTS.includes(h));
 
-  if (flavours.length || hosts.length) {
+  if (hosts.length) {
     throw new Error(
-      `Shell ${selection} needs ${[...flavours.map((f) => `the ${f} flavour`), ...hosts.map((h) => `the ${h} host`)].join(" and ")}, which the runner cannot run yet`,
+      `Shell ${selection} needs ${hosts.map((h) => `the ${h} host`).join(" and ")}, which the runner cannot run yet`,
     );
   }
 

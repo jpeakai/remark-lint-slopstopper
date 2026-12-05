@@ -21,7 +21,7 @@ Each comparison is accepted on its own evidence by `bun run accept:examples`, wh
 The site draws with Mermaid 12.4.0, the same version the package's analysis engine pins.
 
 Use **jpai-essentials:mermaidjs-diagrams** from the **jpeakai/skills** plugin for repair and styling guidance.
-The [repair prompt](fix-prompt.md) explains how to preserve diagram facts and verify changes.
+The [repair prompt](fix-prompt.md) explains how to preserve diagram facts and verify changes, and the [skill prompt](skill-prompt.md) adds the skill's guidance.
 See the [runner guide](scripts/README.md) to select a local copy of that skill.
 
 | Diagram type | Example | Original | Comparison |

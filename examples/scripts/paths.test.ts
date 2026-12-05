@@ -22,6 +22,7 @@ async function project(t: { after: (fn: () => Promise<void>) => void }) {
   await mkdir(join(root, "tmp"), { recursive: true });
   await mkdir(outside, { recursive: true });
   await writeFile(join(root, "examples", "fix-prompt.md"), "Repair the diagrams.");
+  await writeFile(join(root, "examples", "skill-prompt.md"), "Use the skill.");
   await writeFile(join(diagramDir(root, "01-real"), "diagram.md"), "```mermaid\nflowchart LR\n  A --> B\n```\n");
   await writeFile(join(diagramDir(root, "01-real"), "diagram-fixed.md"), "reviewed comparison");
   await writeFile(join(outside, "secret.md"), "outside");

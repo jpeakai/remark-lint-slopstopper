@@ -70,6 +70,25 @@ function contentRevision(skills: readonly string[]): string {
   return hash.digest("hex").slice(0, 12);
 }
 
+// What a Cell asks of one repair.
+function cellOptions(cell: Cell, context: CellContext, runDir: string): Options {
+  const raw = cell.flavour === "raw";
+
+  return {
+    examples: [cell.example],
+    harness: cell.harness,
+    model: cell.model,
+    effort: "low",
+    ...(raw ? { raw } : { designProfile: cell.flavour }),
+    runDir,
+    skills: raw ? [] : context.skills,
+    agentArgs: [],
+    ...(context.browser ? { browser: context.browser } : {}),
+    ...(context.authFile ? { authFile: context.authFile } : {}),
+    ...(context.render ? { render: context.render } : {}),
+  };
+}
+
 export async function runCell(checkout: string, cell: Cell, context: CellContext): Promise<RunRow> {
   const id = cellId(cell);
   const dir = join(cellsDir(checkout), id, context.stamp);
@@ -78,19 +97,10 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
 
   // An isolated Cell repairs its own copy; an in-place Cell repairs the checkout.
   const root = context.inplace ? checkout : await createWorkspace(checkout, join(dir, "workspace"));
-  const options: Options = {
-    examples: [cell.example],
-    harness: cell.harness,
-    model: cell.model,
-    effort: "low",
-    designProfile: cell.flavour,
-    runDir: context.inplace ? join(dir, "run") : join(root, "tmp", "run"),
-    skills: context.skills,
-    agentArgs: [],
-    ...(context.browser ? { browser: context.browser } : {}),
-    ...(context.authFile ? { authFile: context.authFile } : {}),
-    ...(context.render ? { render: context.render } : {}),
-  };
+
+  // A raw Cell stages no skill, so it has no skill revision and no design profile.
+  const raw = cell.flavour === "raw";
+  const options = cellOptions(cell, context, context.inplace ? join(dir, "run") : join(root, "tmp", "run"));
   const log = await open(join(dir, "agent.log"), "wx");
 
   try {
@@ -103,7 +113,7 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
       cell_id: id,
       shell: context.shell,
       at: new Date().toISOString(),
-      sha: context.sha,
+      sha: raw ? { ...context.sha, skill: null } : context.sha,
       params: {
         example: exampleNumber(cell.example),
         harness: cell.harness,

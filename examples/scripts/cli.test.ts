@@ -75,6 +75,7 @@ test("an unavailable explicit browser stops the run before any reset or login co
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(diagramDir(root, "01-flowchart"), { recursive: true });
   await writeFile(join(root, "examples", "fix-prompt.md"), "Repair the diagrams.");
+  await writeFile(join(root, "examples", "skill-prompt.md"), "Use the skill.");
   await writeFile(join(diagramDir(root, "01-flowchart"), "diagram.md"), "original");
   await writeFile(join(diagramDir(root, "01-flowchart"), "diagram-fixed.md"), "reviewed comparison");
 

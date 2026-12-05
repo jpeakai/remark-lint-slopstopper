@@ -110,20 +110,25 @@ function runHarness(
 }
 
 // The repair prompt, told which staged skills to read and which example it owns.
-async function repairPrompt(
+export async function repairPrompt(
   root: string,
   names: readonly string[],
   skills: readonly string[],
-  designProfile?: string,
+  options: Pick<Options, "designProfile" | "raw">,
 ): Promise<string> {
   let prompt = await readFile(join(root, "examples", "fix-prompt.md"), "utf8");
+
+  // A raw run names no skill, so it reads the base prompt alone.
+  if (!options.raw) {
+    prompt += `\n${await readFile(join(root, "examples", "skill-prompt.md"), "utf8")}`;
+  }
 
   if (skills.length) {
     prompt += `\nUse these local skills for repair guidance for the jpai-essentials:mermaidjs-diagrams guidance. Read their SKILL.md files and relevant references, and pass these paths to every subagent:\n${skills.map((path) => `- ${path}`).join("\n")}\n`;
   }
 
-  if (designProfile) {
-    prompt += `\nUse the \`${designProfile}\` design profile for every diagram: pass \`--design-profile ${designProfile}\` to the skill's design_profile.ts palette commands.\n`;
+  if (options.designProfile) {
+    prompt += `\nUse the \`${options.designProfile}\` design profile for every diagram: pass \`--design-profile ${options.designProfile}\` to the skill's design_profile.ts palette commands.\n`;
   }
 
   if (names.length === 1) {
@@ -217,8 +222,21 @@ export interface RepairOutcome {
   wallS: number;
 }
 
+// A raw run stages nothing of the skill.
+function assertRaw(options: Options): void {
+  if (options.raw && (options.skills.length || options.designProfile)) {
+    throw new Error("A raw run stages no skill and no design profile");
+  }
+}
+
+// The profile a run's fences are held to; a raw run, staging no skill, has none.
+const runProfile = (root: string, skills: readonly string[], options: Options): ProfileExpectation | null =>
+  options.raw ? null : profileExpectation(root, skills, options.designProfile);
+
 // One repair from reset to report, leaving this process's exit to the caller.
 export async function repair(root: string, options: Options, seam: RepairSeam = {}): Promise<RepairOutcome> {
+  assertRaw(options);
+
   const names = await exampleNames(root, options.examples);
 
   if (!names.length) {
@@ -229,8 +247,8 @@ export async function repair(root: string, options: Options, seam: RepairSeam = 
   const { skills, launch, browser, run, scratch } = await prepareRun(root, options, labels);
 
   // Read before the Agent starts: a run whose profile cannot be read never resets a repair.
-  const profile = profileExpectation(root, skills, options.designProfile);
-  const prompt = await repairPrompt(root, names, skills, options.designProfile);
+  const profile = runProfile(root, skills, options);
+  const prompt = await repairPrompt(root, names, skills, options);
   const before = await snapshotUnselected(root, names);
   const prior = await snapshotPrior(seam.priorRoot ?? root, names);
   const kept = await snapshotSelected(root, names);
@@ -312,7 +330,7 @@ interface Finished {
   before: ReadonlyMap<string, string | null>;
   prior: ReadonlyMap<string, readonly string[]>;
   browser: string;
-  profile: ProfileExpectation;
+  profile: ProfileExpectation | null;
   render?: Matrix | undefined;
 }
 
@@ -326,7 +344,7 @@ async function reportRepair(root: string, run: Finished): Promise<RepairReport> 
     agent: run.agent,
     before: run.before,
     prior: run.prior,
-    profile: () => profileProblems(root, run.names, run.profile),
+    profile: run.profile ? () => profileProblems(root, run.names, run.profile as ProfileExpectation) : null,
     renders: () => renderProblems(root, run.names, { executablePath: run.browser, out, matrix: run.render }),
   });
   const reportPath = join(run.run, "report.json");

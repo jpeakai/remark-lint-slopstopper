@@ -4,7 +4,7 @@ This folder is a workspace subproject with its own `package.json`, type check an
 Its commands run from the repo root through the root scripts below, and `bun run check` at the root runs its `check`.
 To check the harness alone, run `bun run --cwd examples/scripts check` from the root.
 
-The runner resets the selected `diagram-fixed.md` files, then starts one agent with the [repair prompt](../fix-prompt.md).
+The runner resets the selected `diagram-fixed.md` files, then starts one agent with the [repair prompt](../fix-prompt.md) and the [skill prompt](../skill-prompt.md).
 It requires Node 24 or newer, Bun and the CLI of the chosen Harness: Codex, or Claude Code.
 
 Use the `mermaidjs-diagrams` folder from your installed **jpai-essentials** plugin from **jpeakai/skills**.
@@ -102,8 +102,11 @@ A Shell that reaches tier 4 runs only with `--allow-t4`.
 
 `--cells 10,30` narrows a Shell to some of its Cells, each named by its example number or its whole Cell id.
 A name that matches no Cell of the Shell stops it before any Cell runs.
-So far the runner stages the `osakanights` and `v2ai` Flavours on the `github` Host.
-A Shell that needs anything else stops before any Cell runs.
+
+So far the runner stages every Flavour on the `github` Host, and a Shell that needs another Host stops before any Cell runs.
+`osakanights` and `v2ai` stage the skill with that design profile.
+`raw` stages no skill and no profile, and its prompt leaves out the skill prompt.
+A raw row has no profile check and no skill revision (SLOP-0060).
 
 By default every Cell repairs its own copy of the checkout, under `tmp/examples/evals/cells/<cell_id>/<time>/workspace/`:
 

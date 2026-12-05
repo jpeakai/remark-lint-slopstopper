@@ -22,6 +22,7 @@ How this project is built, tested, documented and released.
 | [SLOP-0057](dev/0057-repair-runs-use-automatic-approval.md) | Every repair run keeps the Harness's sandbox on and uses its automatic approval, with no flag to choose otherwise |
 | [SLOP-0058](dev/0058-eval-cells-run-once-in-isolation.md) | Each eval Cell runs once in its own copy of the checkout, in parallel, and records a row whether it passes or fails |
 | [SLOP-0059](dev/0059-reviewers-annotate-runs-in-the-history.md) | A reviewer annotates an eval run with its own history row, linked by dir and carrying a hashed copy of the evidence |
+| [SLOP-0060](dev/0060-raw-cells-have-no-profile-check.md) | A raw eval Cell stages no skill, names none in its prompt and has no profile check |
 
 ## Prose
 

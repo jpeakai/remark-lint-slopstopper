@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { prepareClaude } from "../claude-agent.ts";
 import type { Options } from "../options.ts";
 import type { RepairOutcome, RepairSeam } from "../repair.ts";
 import type { RepairFn } from "./cell.ts";
@@ -263,10 +264,47 @@ test("unsupported Flavours, Hosts and tier 4 stop a Shell before any Cell", asyn
   const root = await checkout(t);
   const fake = repairer();
 
-  await assert.rejects(runShell(root, shell({ shell: "S5" }), fake.repair), /needs the raw flavour/);
   await assert.rejects(runShell(root, shell({ shell: "S13" }), fake.repair), /needs the mkdocs host/);
   await assert.rejects(runShell(root, shell({ shell: "S15" }), fake.repair), /runs tier 4 models/);
   assert.equal(fake.calls.length, 0);
+});
+
+test("a raw Cell stages no skill and no design profile, and launches without a skill plugin", async (t) => {
+  const root = await checkout(t);
+  const skill = join(root, "skills", "mermaidjs-diagrams");
+
+  await mkdir(skill, { recursive: true });
+  await writeFile(join(skill, "SKILL.md"), "# Skill\n");
+
+  const fake = repairer();
+
+  await runShell(root, shell({ shell: "S5", cells: ["01"], skills: [skill] }), fake.repair);
+
+  const [call] = fake.calls;
+  const [row] = await history(root);
+
+  assert.ok(call && row);
+  assert.equal(call.options.raw, true);
+  assert.deepEqual(call.options.skills, []);
+  assert.equal(call.options.designProfile, undefined);
+  assert.equal(row.params.flavour, "raw");
+  assert.equal(row.sha.skill, null);
+
+  // The options a raw Cell hands the repair reach the Harness with no skill to stage.
+  const run = join(root, "tmp", "raw-run");
+
+  await mkdir(run, { recursive: true });
+
+  const prepared = await prepareClaude({
+    root: call.root,
+    run,
+    sources: call.options.skills,
+    agentArgs: [],
+    options: call.options,
+  });
+
+  assert.deepEqual(prepared.skills, []);
+  assert.equal(prepared.launch.args.includes("--plugin-dir"), false);
 });
 
 test("the eval options name a Shell and reject what the runner cannot use", () => {
