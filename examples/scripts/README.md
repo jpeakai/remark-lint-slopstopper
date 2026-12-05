@@ -102,7 +102,7 @@ By default every Cell repairs its own copy of the checkout, under `tmp/examples/
 
 - the copy holds every tracked and unignored file, uncommitted edits included, and links the installed `node_modules`
 - it is never a git worktree, and the checkout's own `diagram-fixed.md` files stay as they are
-- Cells run in parallel, `--jobs N` at a time, 4 by default
+- Cells run in parallel, `--jobs N` at a time, 2 by default so one account is not flooded
 - each Cell's directory keeps its `agent.log`, and its workspace keeps the repair, report and renders
 
 `--inplace` repairs the checkout itself, one Cell at a time, so the repairs are ready for `make site-serve`.

@@ -8,7 +8,7 @@ import { appendHistory, type HistoryRow, historyPath } from "./history.ts";
 // run in parallel, each in its own workspace; --inplace runs them one at a
 // time in the checkout, so their repairs stay there for review.
 
-export const DEFAULT_JOBS = 4;
+export const DEFAULT_JOBS = 2;
 
 export interface ShellOptions {
   shell: string;
