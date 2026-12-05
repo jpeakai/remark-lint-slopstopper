@@ -5,7 +5,7 @@
 | **Status** | Accepted, 2026-12-06 |
 | **Summary** | A repair run keeps the Harness's sandbox on and lets its automatic reviewer approve or refuse each command that needs to leave it, with no flag to choose otherwise |
 | **Tags** | examples, harness, evals |
-| **Relates to** | - |
+| **Relates to** | See also [SLOP-0058](0058-eval-cells-run-once-in-isolation.md) (every eval Cell runs under this approval mode) |
 | **Enforced in** | examples/scripts/claude-agent.ts, whose settings keep the sandbox on, allow unsandboxed commands and launch in the auto permission mode<br>examples/scripts/codex-agent.ts, which launches codex exec with --approve-for-me<br>examples/scripts/README.md, which documents the one approval mode per Harness |
 
 ## Decision
