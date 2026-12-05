@@ -59,7 +59,11 @@ It resolves a browser, launches it and renders a test diagram through the site r
 - `--browser PATH`, or else `CHROME_PATH`, names the browser explicitly; a missing or non-executable path is an error, never replaced by another browser
 - without either, Playwright's Chromium must be installed; run `bunx playwright install chromium` once
 
-If the browser or the renderer fails, no fixed diagram is reset and no run directory is created.
+The test render has 60 seconds to finish.
+If the browser or the renderer fails, or runs past that, no fixed diagram is reset and no run directory is created.
+A browser past that deadline is killed, never waited on.
+SIGINT, SIGTERM or SIGHUP kills every open render browser at once, so an unresponsive browser never keeps a run alive.
+
 The agent then receives the verified browser as `CHROME_PATH` and a `tmp/` folder inside its run directory as `TMPDIR`.
 `CHROME_ARGS` adds space-separated Chromium flags to every render launch, such as `--single-process` inside a macOS sandbox.
 
@@ -95,6 +99,9 @@ bun run eval:examples --shell S1 --skill /path/to/jpai-essentials/skills/mermaid
 `--shell` takes an id from S1 to S18, or a name `<scope>-<tier>-<flavour>-<host>-<harness>` where `*` stands for every value of a part.
 The [catalogue](evals/catalogue.ts) lists every Shell, scope and Model Tier.
 A Shell that reaches tier 4 runs only with `--allow-t4`.
+
+`--cells 10,30` narrows a Shell to some of its Cells, each named by its example number or its whole Cell id.
+A name that matches no Cell of the Shell stops it before any Cell runs.
 So far the runner stages the `osakanights` and `v2ai` Flavours on the `github` Host.
 A Shell that needs anything else stops before any Cell runs.
 

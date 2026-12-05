@@ -1,7 +1,7 @@
 import type { ShellOptions } from "./run-shell.ts";
 
 // eval:examples --shell NAME [--allow-t4] [--inplace] [--jobs N] [--skill PATH]...
-//   [--browser PATH] [--auth-file PATH] [--render full|matched]
+//   [--browser PATH] [--auth-file PATH] [--render full|matched] [--cells 10,30]
 
 type Draft = Partial<ShellOptions> & Pick<ShellOptions, "skills" | "allowT4" | "inplace">;
 
@@ -49,6 +49,12 @@ const VALUES: Record<string, (options: Draft, value: string) => void> = {
   },
   "--auth-file": (o, v) => {
     o.authFile = v;
+  },
+  "--cells": (o, v) => {
+    o.cells = v
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean);
   },
   "--render": (o, v) => {
     o.render = renderOf(v);

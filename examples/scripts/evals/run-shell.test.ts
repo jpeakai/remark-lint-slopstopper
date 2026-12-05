@@ -275,9 +275,33 @@ test("the eval options name a Shell and reject what the runner cannot use", () =
     { shell: "S1", jobs: 2, inplace: true, allowT4: true, skills: ["a", "b"] },
   );
   assert.equal(parseEvalOptions(["--shell", "S1", "--render", "matched"]).render, "matched");
+  assert.deepEqual(parseEvalOptions(["--shell", "S2", "--cells", "10, 30"]).cells, ["10", "30"]);
   assert.throws(() => parseEvalOptions([]), /Expected --shell NAME/);
   assert.throws(() => parseEvalOptions(["--shell"]), /Expected a value after --shell/);
   assert.throws(() => parseEvalOptions(["--shell", "S1", "--jobs", "1.5"]), /whole number of jobs/);
   assert.throws(() => parseEvalOptions(["--shell", "S1", "--variant", "sandboxed"]), /Unknown option --variant/);
   assert.throws(() => parseEvalOptions(["--shell", "S1", "--render", "fast"]), /Expected full or matched/);
+});
+
+test("--cells runs only the named Cells of a Shell, by example number or Cell id", async (t) => {
+  const root = await checkout(t);
+  const fake = repairer();
+
+  await runShell(root, shell({ cells: ["10", "30.claude.opus-5-5.osakanights.github"] }), fake.repair);
+
+  assert.deepEqual((await history(root)).map((row) => row.cell_id).sort(), [
+    "10.claude.opus-5-5.osakanights.github",
+    "30.claude.opus-5-5.osakanights.github",
+  ]);
+});
+
+test("--cells naming no Cell of the Shell stops before any Cell runs", async (t) => {
+  const root = await checkout(t);
+  const fake = repairer();
+
+  await assert.rejects(
+    runShell(root, shell({ cells: ["10", "03"] }), fake.repair),
+    /--cells 03 names no Cell of Shell S1/,
+  );
+  assert.equal(fake.calls.length, 0);
 });

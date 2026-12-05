@@ -2,6 +2,6 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["*-examples.ts", "*.test.ts", "evals/*.test.ts", "browser/*.test.ts"],
   "project": ["**/*.ts"],
-  "ignoreBinaries": ["codex"],
+  "ignoreBinaries": ["codex", "pgrep"],
   "ignoreExportsUsedInFile": true
 }

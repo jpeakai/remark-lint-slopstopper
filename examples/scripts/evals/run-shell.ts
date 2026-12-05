@@ -1,6 +1,6 @@
 import { diagramNames } from "../paths.ts";
 import type { Matrix } from "../render.ts";
-import { type Cell, cellId, expandShell } from "./catalogue.ts";
+import { type Cell, cellId, exampleNumber, expandShell } from "./catalogue.ts";
 import { type CellContext, type RepairFn, revisions, runCell } from "./cell.ts";
 import { appendHistory, historyPath, type RunRow } from "./history.ts";
 
@@ -19,6 +19,9 @@ export interface ShellOptions {
   browser?: string | undefined;
   authFile?: string | undefined;
   render?: Matrix | undefined;
+
+  // Narrows the Shell to these Cells, each an example number or a Cell id.
+  cells?: string[] | undefined;
 }
 
 export interface ShellRun {
@@ -54,6 +57,23 @@ function assertRunnable(selection: string, cells: readonly Cell[], inplace: bool
   }
 }
 
+// A name matches a Cell by its example number or its whole Cell id. A name
+// matching no Cell of the Shell is an error, never quietly dropped.
+function selectCells(selection: string, cells: readonly Cell[], names: readonly string[] = []): Cell[] {
+  if (!names.length) {
+    return [...cells];
+  }
+
+  const matches = (cell: Cell, name: string) => exampleNumber(cell.example) === name || cellId(cell) === name;
+  const unmatched = names.filter((name) => !cells.some((cell) => matches(cell, name)));
+
+  if (unmatched.length) {
+    throw new Error(`--cells ${unmatched.join(", ")} names no Cell of Shell ${selection}`);
+  }
+
+  return cells.filter((cell) => names.some((name) => matches(cell, name)));
+}
+
 const stampOf = (date: Date): string =>
   date
     .toISOString()
@@ -61,7 +81,11 @@ const stampOf = (date: Date): string =>
     .replace(/\.\d+Z$/, "Z");
 
 export async function runShell(checkout: string, options: ShellOptions, repair: RepairFn): Promise<ShellRun> {
-  const cells = expandShell(options.shell, await diagramNames(checkout), { allowT4: options.allowT4 });
+  const cells = selectCells(
+    options.shell,
+    expandShell(options.shell, await diagramNames(checkout), { allowT4: options.allowT4 }),
+    options.cells,
+  );
 
   assertRunnable(options.shell, cells, options.inplace);
 
