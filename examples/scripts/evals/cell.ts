@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { mkdir, open } from "node:fs/promises";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import type { Options } from "../options.ts";
 import type { Matrix } from "../render.ts";
 import type { RepairOutcome, RepairSeam } from "../repair.ts";
@@ -37,13 +39,34 @@ export function revisions(checkout: string, skills: readonly string[]): HistoryR
     throw new Error(`git rev-parse failed in ${checkout}: ${repo.stderr.trim()}`);
   }
 
-  const skill = skills[0] ? git(skills[0], "rev-parse", "--short", "HEAD") : null;
-
   return {
     repo: repo.stdout.trim(),
     dirty: git(checkout, "status", "--porcelain").stdout.trim() !== "",
-    skill: skill?.status === 0 ? skill.stdout.trim() : null,
+    skill: skills.length ? contentRevision(skills) : null,
   };
+}
+
+// An installed skill is a plain folder, and may sit inside an unrelated
+// repository, so its revision is a hash of every file path and content in
+// each staged skill, in order.
+function contentRevision(skills: readonly string[]): string {
+  const hash = createHash("sha256");
+
+  for (const skill of skills) {
+    const files = readdirSync(skill, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => relative(skill, join(entry.parentPath, entry.name)))
+      .sort();
+
+    for (const file of files) {
+      hash
+        .update(`${file}\0`)
+        .update(readFileSync(join(skill, file)))
+        .update("\0");
+    }
+  }
+
+  return hash.digest("hex").slice(0, 12);
 }
 
 export async function runCell(checkout: string, cell: Cell, context: CellContext): Promise<HistoryRow> {
