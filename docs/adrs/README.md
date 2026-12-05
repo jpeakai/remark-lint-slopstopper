@@ -20,6 +20,7 @@ How this project is built, tested, documented and released.
 | [SLOP-0043](dev/0043-release-deploys-skip-repeat-browser-checks.md) | A release deploy builds the site without repeating the browser checks |
 | [SLOP-0053](dev/0053-decisions-are-authored-one-markdown-file-per-decision.md) | Decisions are one markdown file each, filed by area in one number sequence, and a superseded record moves aside |
 | [SLOP-0057](dev/0057-repair-runs-use-automatic-approval.md) | Every repair run keeps the Harness's sandbox on and uses its automatic approval, with no flag to choose otherwise |
+| [SLOP-0058](dev/0058-eval-cells-run-once-in-isolation.md) | Each eval Cell runs once in its own copy of the checkout, in parallel, and records a row whether it passes or fails |
 
 ## Prose
 

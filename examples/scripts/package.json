@@ -5,6 +5,7 @@
   "description": "Diagram example repair, render and acceptance harness for remark-lint-slopstopper",
   "scripts": {
     "fix": "bun run prompt-to-fix.ts",
+    "eval": "bun run eval-examples.ts",
     "render": "node render-examples.ts",
     "accept": "node accept-examples.ts",
     "validate": "node validate-examples.ts",

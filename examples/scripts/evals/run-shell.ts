@@ -1,0 +1,113 @@
+import { diagramNames } from "../paths.ts";
+import type { Matrix } from "../render.ts";
+import { type Cell, cellId, expandShell } from "./catalogue.ts";
+import { type CellContext, type RepairFn, revisions, runCell } from "./cell.ts";
+import { appendHistory, type HistoryRow, historyPath } from "./history.ts";
+
+// Run every Cell of a Shell and append one Eval History row for each. Cells
+// run in parallel, each in its own workspace; --inplace runs them one at a
+// time in the checkout, so their repairs stay there for review.
+
+export const DEFAULT_JOBS = 4;
+
+export interface ShellOptions {
+  shell: string;
+  allowT4: boolean;
+  inplace: boolean;
+  jobs?: number | undefined;
+  skills: string[];
+  browser?: string | undefined;
+  authFile?: string | undefined;
+  render?: Matrix | undefined;
+}
+
+export interface ShellRun {
+  rows: HistoryRow[];
+
+  // The first cancellation any Cell's agent received; no later Cell started.
+  cancelled: NodeJS.Signals | null;
+}
+
+// The Flavours and Hosts the runner can stage and judge so far.
+const SUPPORTED = { flavours: ["osakanights", "v2ai"], hosts: ["github"] };
+
+function assertRunnable(selection: string, cells: readonly Cell[], inplace: boolean): void {
+  const flavours = [...new Set(cells.map((cell) => cell.flavour))].filter((f) => !SUPPORTED.flavours.includes(f));
+  const hosts = [...new Set(cells.map((cell) => cell.host))].filter((h) => !SUPPORTED.hosts.includes(h));
+
+  if (flavours.length || hosts.length) {
+    throw new Error(
+      `Shell ${selection} needs ${[...flavours.map((f) => `the ${f} flavour`), ...hosts.map((h) => `the ${h} host`)].join(" and ")}, which the runner cannot run yet`,
+    );
+  }
+
+  if (!inplace) {
+    return;
+  }
+
+  const shared = cells.map((cell) => cell.example).filter((example, index, all) => all.indexOf(example) !== index);
+
+  if (shared.length) {
+    throw new Error(
+      `--inplace needs every Cell of a Shell to own a different example, but Shell ${selection} runs ${[...new Set(shared)].join(", ")} in more than one Cell`,
+    );
+  }
+}
+
+const stampOf = (date: Date): string =>
+  date
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d+Z$/, "Z");
+
+export async function runShell(checkout: string, options: ShellOptions, repair: RepairFn): Promise<ShellRun> {
+  const cells = expandShell(options.shell, await diagramNames(checkout), { allowT4: options.allowT4 });
+
+  assertRunnable(options.shell, cells, options.inplace);
+
+  const context: CellContext = {
+    shell: options.shell,
+    stamp: stampOf(new Date()),
+    inplace: options.inplace,
+    skills: options.skills,
+    sha: revisions(checkout, options.skills),
+    browser: options.browser,
+    authFile: options.authFile,
+    render: options.render,
+    repair,
+  };
+  const jobs = options.inplace ? 1 : Math.max(1, options.jobs ?? DEFAULT_JOBS);
+  const queue = [...cells];
+  const run: ShellRun = { rows: [], cancelled: null };
+
+  console.error(`Shell ${options.shell}: ${cells.length} Cells, ${jobs} at a time`);
+
+  const errors: unknown[] = [];
+
+  // Each worker takes the next Cell until the queue empties, a Cell is
+  // cancelled or a Cell cannot run at all; Cells already running finish.
+  const worker = async () => {
+    for (let cell = queue.shift(); cell && !run.cancelled && !errors.length; cell = queue.shift()) {
+      console.error(`Cell ${cellId(cell)}: started`);
+
+      try {
+        const row = await runCell(checkout, cell, context);
+
+        await appendHistory(historyPath(checkout), row);
+        run.rows.push(row);
+        run.cancelled ??= (row.agent.cancelled ?? row.agent.signal) as NodeJS.Signals | null;
+        console.error(`Cell ${row.cell_id}: ${row.passed ? "passed" : "failed"} in ${row.wall_s}s, ${row.dir}`);
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(jobs, cells.length) }, worker));
+
+  if (errors.length) {
+    throw errors[0];
+  }
+
+  return run;
+}

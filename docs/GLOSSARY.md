@@ -40,6 +40,7 @@ flowchart LR
     FLV["Flavour"]:::info
     HST["Host"]:::info
     MTR["Model Tier"]:::rule
+    EVH["Eval History"]:::record
     ACR["Acceptance Record"]:::record
     RDF["Rule Definition"]:::rule
     RRG["Rule Registry"]:::record
@@ -87,6 +88,7 @@ flowchart LR
     MTR -- picks the model of --> CEL
     FLV -- stages --> CEL
     HST -- picks --> VPR
+    CEL -- appends to --> EVH
     ACR -- applies --> FBG
     RRG -- lists --> RDF
     RDF -- declares --> POL
@@ -203,6 +205,12 @@ This repo's declared documentation conventions, in [docs/CONVENTIONS.md](CONVENT
 
 The shared, lazily built view of one markdown document that every Custom Policy reads.
 It is created by [`createDocument`](../src/document/context.ts).
+
+## Eval History
+
+The append-only `tmp/examples/evals/history.jsonl`, one row per Cell run, passed or failed.
+A row records the Cell's parameters, revisions, post-check results, `passed` and `wall_s`.
+It is written by [`history.ts`](../examples/scripts/evals/history.ts).
 
 ## Face
 

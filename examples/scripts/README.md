@@ -84,6 +84,38 @@ Its attempt stays in `attempt/` in the run directory.
 
 Run `make site` after repairs, or `make site-serve` to review them in the local site.
 
+## Run an eval Shell
+
+The eval runner repairs a Shell of Cells, one fresh agent session per Cell at effort `low`:
+
+```sh
+bun run eval:examples --shell S1 --skill /path/to/jpai-essentials/skills/mermaidjs-diagrams
+```
+
+`--shell` takes an id from S1 to S18, or a name `<scope>-<tier>-<flavour>-<host>-<harness>` where `*` stands for every value of a part.
+The [catalogue](evals/catalogue.ts) lists every Shell, scope and Model Tier.
+A Shell that reaches tier 4 runs only with `--allow-t4`.
+So far the runner stages the `osakanights` and `v2ai` Flavours on the `github` Host.
+A Shell that needs anything else stops before any Cell runs.
+
+By default every Cell repairs its own copy of the checkout, under `tmp/examples/evals/cells/<cell_id>/<time>/workspace/`:
+
+- the copy holds every tracked and unignored file, uncommitted edits included, and links the installed `node_modules`
+- it is never a git worktree, and the checkout's own `diagram-fixed.md` files stay as they are
+- Cells run in parallel, `--jobs N` at a time, 4 by default
+- each Cell's directory keeps its `agent.log`, and its workspace keeps the repair, report and renders
+
+`--inplace` repairs the checkout itself, one Cell at a time, so the repairs are ready for `make site-serve`.
+It refuses a Shell in which two Cells share an example.
+
+Every Cell appends one row to `tmp/examples/evals/history.jsonl`, passed or failed.
+A row records the Cell id, the Shell, the time, and the repository and skill revisions.
+It also records the parameters, the agent's exit, each post-check's result, `passed` and `wall_s`.
+`passed` is true only when the agent exits zero and every post-check passes, and `wall_s` is the agent process's wall-clock time.
+
+A cancelled Cell's row has no checks, and no further Cell starts.
+The command exits nonzero when any Cell fails.
+
 ## Verify renders
 
 A renderer can exit successfully and still write an empty or truncated image.

@@ -65,6 +65,7 @@
   },
   "scripts": {
     "fix:examples": "bun run --cwd examples/scripts fix",
+    "eval:examples": "bun run --cwd examples/scripts eval",
     "render:examples": "bun run --cwd examples/scripts render",
     "accept:examples": "bun run --cwd examples/scripts accept",
     "validate:examples": "bun run --cwd examples/scripts validate",

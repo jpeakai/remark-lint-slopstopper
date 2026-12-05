@@ -1,10 +1,12 @@
 import { spawn } from "node:child_process";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { Writable } from "node:stream";
 import { type AgentLaunch, HARNESSES } from "./harness.ts";
 import type { Harness, Options } from "./options.ts";
 import { assertOwnedLocation, diagramDir } from "./paths.ts";
 import {
+  type RepairReport,
   type RunLabels,
   repairReport,
   reportFailure,
@@ -24,17 +26,24 @@ export interface AgentOutcome {
   cancelled: NodeJS.Signals | null;
 }
 
+// Where an agent's output goes: this terminal, or an open file descriptor.
+type AgentOutput = "inherit" | number;
+
 // Run an agent with the prompt on stdin, forwarding cancellation to it. The
 // parent remembers its own first cancellation, because a child may catch the
 // signal and still exit zero.
 export function runAgent(
   command: string,
   args: string[],
-  options: { cwd: string; env: NodeJS.ProcessEnv; input: string },
+  options: { cwd: string; env: NodeJS.ProcessEnv; input: string; output?: AgentOutput },
 ): Promise<AgentOutcome> {
   return new Promise((resolve, reject) => {
     let cancelled: NodeJS.Signals | null = null;
-    const child = spawn(command, args, { cwd: options.cwd, env: options.env, stdio: ["pipe", "inherit", "inherit"] });
+    const output = options.output ?? "inherit";
+    const child = spawn(command, args, { cwd: options.cwd, env: options.env, stdio: ["pipe", output, output] });
+
+    // stdin is a pipe, so Node always opens it.
+    const stdin = child.stdin as Writable;
     const forward = (signal: NodeJS.Signals) => () => {
       cancelled ??= signal;
       child.kill(signal);
@@ -49,13 +58,13 @@ export function runAgent(
 
     process.on("SIGINT", interrupt);
     process.on("SIGTERM", terminate);
-    child.stdin.on("error", (error: NodeJS.ErrnoException) => {
+    stdin.on("error", (error: NodeJS.ErrnoException) => {
       if (error.code !== "EPIPE") {
         cleanup();
         reject(error);
       }
     });
-    child.stdin.end(options.input);
+    stdin.end(options.input);
     child.on("error", (error) => {
       cleanup();
       reject(error);
@@ -86,11 +95,17 @@ export function settleAgent(outcome: AgentOutcome): "cancelled" | "failed" | "su
 
 // The shared environment is what the verified preflight hands to the agent
 // and its subagents.
-function runHarness(root: string, launch: AgentLaunch, prompt: string, shared: Record<string, string>) {
+function runHarness(
+  root: string,
+  launch: AgentLaunch,
+  prompt: string,
+  { shared, output }: { shared: Record<string, string>; output?: AgentOutput | undefined },
+) {
   return runAgent(launch.command, launch.args, {
     cwd: root,
     env: { ...process.env, ...shared, ...launch.env },
     input: prompt,
+    ...(output === undefined ? {} : { output }),
   });
 }
 
@@ -170,6 +185,40 @@ async function prepareRun(root: string, options: Options, labels: RunLabels) {
 }
 
 export async function repairExamples(root: string, options: Options): Promise<void> {
+  const outcome = await repair(root, options);
+
+  if (settleAgent(outcome.agent) === "cancelled" || !outcome.report) {
+    return;
+  }
+
+  const failure = reportFailure(outcome.report);
+
+  if (failure) {
+    throw new Error(failure);
+  }
+}
+
+// How one repair differs from a plain run of the runner. An eval Cell reads
+// earlier repairs from the checkout it copied, and sends the agent's output to
+// its own log.
+export interface RepairSeam {
+  priorRoot?: string;
+  output?: AgentOutput;
+}
+
+export interface RepairOutcome {
+  agent: AgentOutcome;
+
+  // Null when the agent was cancelled, since no post-check judges it then.
+  report: RepairReport | null;
+  run: string;
+
+  // Wall-clock seconds the agent process ran.
+  wallS: number;
+}
+
+// One repair from reset to report, leaving this process's exit to the caller.
+export async function repair(root: string, options: Options, seam: RepairSeam = {}): Promise<RepairOutcome> {
   const names = await exampleNames(root, options.examples);
 
   if (!names.length) {
@@ -183,26 +232,41 @@ export async function repairExamples(root: string, options: Options): Promise<vo
   const profile = profileExpectation(root, skills, options.designProfile);
   const prompt = await repairPrompt(root, names, skills, options.designProfile);
   const before = await snapshotUnselected(root, names);
-  const prior = await snapshotPrior(root, names);
+  const prior = await snapshotPrior(seam.priorRoot ?? root, names);
   const kept = await snapshotSelected(root, names);
 
   for (const name of names) {
     await copyFile(join(diagramDir(root, name), "diagram.md"), join(diagramDir(root, name), "diagram-fixed.md"));
   }
 
-  const agent = await runHarness(root, launch, prompt, { CHROME_PATH: browser, TMPDIR: scratch });
+  const started = performance.now();
+  const agent = await runHarness(root, launch, prompt, {
+    shared: { CHROME_PATH: browser, TMPDIR: scratch },
+    output: seam.output,
+  });
+  const wallS = Math.round(performance.now() - started) / 1000;
 
-  // A cancelled run ends this process at once, so it restores first.
+  // A cancelled run ends without post-checks, so it restores first.
   if (agent.cancelled ?? agent.signal) {
     await restoreSelected(root, run, kept);
-  }
 
-  if (settleAgent(agent) === "cancelled") {
-    return;
+    return { agent, report: null, run, wallS };
   }
 
   try {
-    await reportRepair(root, { labels, run, names, agent, before, prior, browser, profile, render: options.render });
+    const report = await reportRepair(root, {
+      labels,
+      run,
+      names,
+      agent,
+      before,
+      prior,
+      browser,
+      profile,
+      render: options.render,
+    });
+
+    return { agent, report, run, wallS };
   } finally {
     if (agent.code !== 0) {
       await restoreSelected(root, run, kept);
@@ -254,7 +318,7 @@ interface Finished {
 
 // Family, strict lint, renders and scope each run whatever the Agent's exit
 // or another check's result; a repair always keeps each example's family.
-async function reportRepair(root: string, run: Finished): Promise<void> {
+async function reportRepair(root: string, run: Finished): Promise<RepairReport> {
   const out = join(run.run, "renders");
   const report = await repairReport({
     root,
@@ -270,11 +334,7 @@ async function reportRepair(root: string, run: Finished): Promise<void> {
   await writeReport(root, reportPath, { ...run.labels, ...report });
   console.error(`Repair report: ${reportPath}`);
 
-  const failure = reportFailure(report);
-
-  if (failure) {
-    throw new Error(failure);
-  }
+  return report;
 }
 
 // A later check must not turn an agent's nonzero exit into a generic 1.
