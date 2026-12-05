@@ -1,6 +1,6 @@
 import { prepareClaude } from "./claude-agent.ts";
 import { prepareCodex } from "./codex-agent.ts";
-import type { Harness, Options, Variant } from "./options.ts";
+import type { Harness, Options } from "./options.ts";
 
 // How one agent CLI is prepared and launched. Everything else about a repair,
 // the reset, the post-checks and the report, is the same for every Harness.
@@ -15,7 +15,6 @@ export interface AgentRequest {
   root: string;
   run: string;
   sources: readonly string[];
-  variant: Variant;
   model?: string | undefined;
   effort?: string | undefined;
   agentArgs: readonly string[];

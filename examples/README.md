@@ -4,7 +4,7 @@ Each numbered folder under `diagrams/` contains an original `diagram.md` and an 
 Names follow `{NN}-{diagram-type}--{example-name}--{demonstrated-aspect}`.
 The documentation site groups the same folders by diagram type and shows each pair on its own page.
 
-Originals deliberately exercise complexity, contrast, compatibility and style isolation.
+Originals deliberately exercise complexity, contrast and compatibility.
 The comparison files are reviewable examples, not a promise that every policy passes.
 Each remaining diagram finding must fit the example's Finding Budget in [finding-budgets.yml](finding-budgets.yml), which names its rule, surface, theme, allowance and reason.
 A finding without a budget, or over its allowance, fails the package checks; fewer findings pass.
@@ -29,15 +29,12 @@ See the [runner guide](scripts/README.md) to select a local copy of that skill.
 | flowchart | Shop architecture | [Before](diagrams/01-flowchart--shop-architecture--overview-detail-splitting/diagram.md) | [After](diagrams/01-flowchart--shop-architecture--overview-detail-splitting/diagram-fixed.md) |
 | flowchart | Loan underwriting decisions | [Before](diagrams/02-flowchart--loan-underwriting-decisions--decision-flow-splitting/diagram.md) | [After](diagrams/02-flowchart--loan-underwriting-decisions--decision-flow-splitting/diagram-fixed.md) |
 | flowchart | Unreadable label | [Before](diagrams/03-flowchart--unreadable-label--text-against-node-fills/diagram.md) | [After](diagrams/03-flowchart--unreadable-label--text-against-node-fills/diagram-fixed.md) |
-| flowchart | Clean diagram after the failure | [Before](diagrams/04-flowchart--clean-diagram-after-the-failure--styles-between-diagrams/diagram.md) | [After](diagrams/04-flowchart--clean-diagram-after-the-failure--styles-between-diagrams/diagram-fixed.md) |
 | flowchart | Legacy returns routing | [Before](diagrams/05-flowchart--legacy-returns-routing--legacy-flowchart-theme-colours/diagram.md) | [After](diagrams/05-flowchart--legacy-returns-routing--legacy-flowchart-theme-colours/diagram-fixed.md) |
-| flowchart | Regional order routing | [Before](diagrams/06-flowchart--regional-order-routing--elk-flowchart-theme-colours/diagram.md) | [After](diagrams/06-flowchart--regional-order-routing--elk-flowchart-theme-colours/diagram-fixed.md) |
 | sequenceDiagram | Checkout authorization sequence | [Before](diagrams/07-sequenceDiagram--checkout-authorization-sequence--sequence-participants-messages/diagram.md) | [After](diagrams/07-sequenceDiagram--checkout-authorization-sequence--sequence-participants-messages/diagram-fixed.md) |
 | sequenceDiagram | Purchase delivery return and refund lifecycle | [Before](diagrams/08-sequenceDiagram--purchase-delivery-return-and-refund-lifecycle--ordered-sequence-phases/diagram.md) | [After](diagrams/08-sequenceDiagram--purchase-delivery-return-and-refund-lifecycle--ordered-sequence-phases/diagram-fixed.md) |
 | erDiagram | Order storage relationships | [Before](diagrams/09-erDiagram--order-storage-relationships--entity-labels-attribute-rows/diagram.md) | [After](diagrams/09-erDiagram--order-storage-relationships--entity-labels-attribute-rows/diagram-fixed.md) |
 | erDiagram | Checkout ledger storage detail | [Before](diagrams/10-erDiagram--checkout-ledger-storage-detail--entity-rows-recoverable-detail/diagram.md) | [After](diagrams/10-erDiagram--checkout-ledger-storage-detail--entity-rows-recoverable-detail/diagram-fixed.md) |
 | classDiagram | Order domain classes | [Before](diagrams/11-classDiagram--order-domain-classes--class-labels-member-rows/diagram.md) | [After](diagrams/11-classDiagram--order-domain-classes--class-labels-member-rows/diagram-fixed.md) |
-| classDiagram | Legacy inventory interfaces | [Before](diagrams/12-classDiagram--legacy-inventory-interfaces--interface-labels/diagram.md) | [After](diagrams/12-classDiagram--legacy-inventory-interfaces--interface-labels/diagram-fixed.md) |
 | architecture | Checkout infrastructure | [Before](diagrams/13-architecture--checkout-infrastructure--architecture-groups-services/diagram.md) | [After](diagrams/13-architecture--checkout-infrastructure--architecture-groups-services/diagram-fixed.md) |
 | C4Context | Checkout system context | [Before](diagrams/15-C4Context--checkout-system-context--portable-system-context-view/diagram.md) | [After](diagrams/15-C4Context--checkout-system-context--portable-system-context-view/diagram-fixed.md) |
 | gantt | Warehouse rollout schedule | [Before](diagrams/17-gantt--warehouse-rollout-schedule--gantt-task-labels/diagram.md) | [After](diagrams/17-gantt--warehouse-rollout-schedule--gantt-task-labels/diagram-fixed.md) |
@@ -53,7 +50,6 @@ See the [runner guide](scripts/README.md) to select a local copy of that skill.
 | treeView | Checkout repository ownership | [Before](diagrams/28-treeView--checkout-repository-ownership--portable-ownership-hierarchy/diagram.md) | [After](diagrams/28-treeView--checkout-repository-ownership--portable-ownership-hierarchy/diagram-fixed.md) |
 | venn | Buyer channel overlap | [Before](diagrams/29-venn--buyer-channel-overlap--set-intersection-labels/diagram.md) | [After](diagrams/29-venn--buyer-channel-overlap--set-intersection-labels/diagram-fixed.md) |
 | stateDiagram | Legacy payment lifecycle | [Before](diagrams/30-stateDiagram--legacy-payment-lifecycle--composite-state-splitting/diagram.md) | [After](diagrams/30-stateDiagram--legacy-payment-lifecycle--composite-state-splitting/diagram-fixed.md) |
-| stateDiagram | Reservation lifecycle | [Before](diagrams/31-stateDiagram--reservation-lifecycle--composite-state-surfaces/diagram.md) | [After](diagrams/31-stateDiagram--reservation-lifecycle--composite-state-surfaces/diagram-fixed.md) |
 | sequenceDiagram | Warehouse pick confirmation, on Material | [Before](diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/diagram.md) | [After](diagrams/32-sequenceDiagram--warehouse-pick-confirmation--material-palette-arrowheads/diagram-fixed.md) |
 
 The [grouped-sequence original](sequence-box-contrast.md) and [comparison](sequence-box-contrast-fixed.md) exercise participant backgrounds and message gaps.

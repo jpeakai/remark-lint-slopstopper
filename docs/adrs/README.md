@@ -19,6 +19,7 @@ How this project is built, tested, documented and released.
 | [SLOP-0041](dev/0041-rule-definitions-live-in-src-rules-with-one-registry.md) | Each policy is one Rule Definition under src/rules, listed in one registry |
 | [SLOP-0043](dev/0043-release-deploys-skip-repeat-browser-checks.md) | A release deploy builds the site without repeating the browser checks |
 | [SLOP-0053](dev/0053-decisions-are-authored-one-markdown-file-per-decision.md) | Decisions are one markdown file each, filed by area in one number sequence, and a superseded record moves aside |
+| [SLOP-0057](dev/0057-repair-runs-use-automatic-approval.md) | Every repair run keeps the Harness's sandbox on and uses its automatic approval, with no flag to choose otherwise |
 
 ## Prose
 

@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { AgentLaunch, AgentRequest, PreparedAgent } from "./harness.ts";
-import type { Variant } from "./options.ts";
 import { copySkills } from "./run-dir.ts";
 
 // Claude Code in print mode, headless under the user's own login and config
@@ -10,27 +9,26 @@ import { copySkills } from "./run-dir.ts";
 // the agent; the run's settings, the staged skills and the repository's
 // CLAUDE.md are passed in explicitly.
 
-// Claude Code's own sandbox stays on in both variants; "escalated" lets a
-// command ask to run outside it, for the automatic reviewer to approve.
-export const claudeSettings = (variant: Variant) => ({
+// Claude Code's own sandbox stays on; a command may ask to run outside it,
+// for the automatic reviewer to approve.
+export const CLAUDE_SETTINGS = {
   sandbox: {
     enabled: true,
     failIfUnavailable: true,
     autoAllowBashIfSandboxed: true,
-    allowUnsandboxedCommands: variant === "escalated",
+    allowUnsandboxedCommands: true,
   },
-});
+};
 
 // Edits and sandboxed commands run unprompted; "auto" adds the reviewer that
 // approves or denies the rest.
-export const claudePermissionMode = (variant: Variant): string => (variant === "escalated" ? "auto" : "acceptEdits");
+const CLAUDE_PERMISSION_MODE = "auto";
 
 export interface ClaudeLaunch {
   root: string;
   settings: string;
   plugin: string | null;
   sessionId: string;
-  variant: Variant;
   model?: string | undefined;
   effort?: string | undefined;
   agentArgs: readonly string[];
@@ -50,7 +48,7 @@ export const claudeLaunch = (l: ClaudeLaunch): AgentLaunch => ({
     "--session-id",
     l.sessionId,
     "--permission-mode",
-    claudePermissionMode(l.variant),
+    CLAUDE_PERMISSION_MODE,
     "--permission-prompts",
     "none",
     ...(l.model ? ["--model", l.model] : []),
@@ -80,7 +78,7 @@ export async function prepareClaude(request: AgentRequest): Promise<PreparedAgen
   const settings = join(request.run, "claude-settings.json");
   const staged = request.sources.length ? await skillPlugin(request.run, request.sources) : null;
 
-  await writeFile(settings, `${JSON.stringify(claudeSettings(request.variant), null, 2)}\n`, { flag: "wx" });
+  await writeFile(settings, `${JSON.stringify(CLAUDE_SETTINGS, null, 2)}\n`, { flag: "wx" });
 
   return {
     skills: staged?.skills ?? [],
@@ -89,7 +87,6 @@ export async function prepareClaude(request: AgentRequest): Promise<PreparedAgen
       settings,
       plugin: staged?.plugin ?? null,
       sessionId: randomUUID(),
-      variant: request.variant,
       model: request.model,
       effort: request.effort,
       agentArgs: request.agentArgs,
