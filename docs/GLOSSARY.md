@@ -35,6 +35,11 @@ flowchart LR
     FBG["Finding Budget"]:::rule
     HRN["Harness"]:::people
     AAP["Automatic Approval"]:::rule
+    CEL["Cell"]:::record
+    SHL["Shell"]:::rule
+    FLV["Flavour"]:::info
+    HST["Host"]:::info
+    MTR["Model Tier"]:::rule
     ACR["Acceptance Record"]:::record
     RDF["Rule Definition"]:::rule
     RRG["Rule Registry"]:::record
@@ -77,6 +82,11 @@ flowchart LR
     FBG -- bounds --> DIG
     HRN -- runs --> AGT
     AAP -- confines --> HRN
+    SHL -- names --> CEL
+    CEL -- runs under --> HRN
+    MTR -- picks the model of --> CEL
+    FLV -- stages --> CEL
+    HST -- picks --> VPR
     ACR -- applies --> FBG
     RRG -- lists --> RDF
     RDF -- declares --> POL
@@ -134,6 +144,12 @@ Each case outside it, such as a mindmap or custom `themeCSS`, is always reported
 How every repair run lets an Agent's command leave the Harness's sandbox.
 The sandbox stays on, and the Harness's automatic reviewer approves or refuses each request to run outside it.
 See [SLOP-0057](adrs/dev/0057-repair-runs-use-automatic-approval.md).
+
+## Cell
+
+One example repaired once in the eval matrix, by one Harness and model, staged with one Flavour and judged for one Host.
+Its id is `<example>.<harness>.<model>.<flavour>.<host>`, such as `02.claude.opus-5-5.osakanights.github`.
+It is defined in [`catalogue.ts`](../examples/scripts/evals/catalogue.ts).
 
 ## Complexity Preset
 
@@ -200,6 +216,12 @@ The most Diagnostics one diagram example may report for a rule, surface and them
 Budgets bound regression tests only; the plugin still reports every finding.
 They live in [finding-budgets.yml](../examples/finding-budgets.yml).
 
+## Flavour
+
+What a Cell stages for its Agent.
+`osakanights` and `v2ai` stage the repair skill colouring with that design profile.
+`raw` stages no skill, so the linter's Diagnostics are the only guidance.
+
 ## Harness
 
 The agent CLI a diagram repair runs under, such as Codex or Claude Code.
@@ -210,6 +232,11 @@ The repair runner gives each run its own run directory and the same prompt, post
 The post-check that holds every repaired fence to the staged skill's design profile outputs.
 A fence's frontmatter must be `design_profile.ts mermaid-config --diagram TYPE` output for its own diagram type, and each of its colours must come from `group-styles`, with no text colour.
 It is defined in [`profile-check.ts`](../examples/scripts/profile-check.ts).
+
+## Host
+
+The surface a Cell's diagrams are judged for: `github` and `mkdocs`, which this project cannot change, or `richdocs`, which it owns.
+Each Host picks the Viewer Profile its Cells are measured with.
 
 ## Host Anchor
 
@@ -269,6 +296,11 @@ It is built in [`promotion.ts`](../src/prose/promotion.ts).
 The owner of this repo.
 Only the Maintainer states a Requirement.
 
+## Model Tier
+
+One of four price rungs, `t1` cheapest to `t4` dearest, each naming the model every Harness runs at it.
+A Shell that reaches `t4` runs only with `--allow-t4`.
+
 ## Nested Box
 
 A subgraph declared inside a swimlane lane, which Mermaid 12.4 draws as a flowchart subgraph box rather than a lane.
@@ -322,6 +354,11 @@ The filled band a Sankey diagram draws for one flow, with a width proportional t
 A Ribbon is painted over the node labels it crosses, so text contrast measures those labels through it.
 Natively it multiplies the colour channels under it at half opacity, and by default its colour runs as a gradient from its source node's colour to its target's.
 Ribbons are not Connectors.
+
+## Shell
+
+A named set of Cells, `<scope>-<tier>-<flavour>-<host>-<harness>`, where `*` stands for every value of a part.
+The `inner` scope is examples 01, 02, 08, 10 and 30, and `outer` is every example; S1 to S18 are the Shells in run order.
 
 ## Split Plan
 
