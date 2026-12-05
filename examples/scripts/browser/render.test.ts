@@ -153,27 +153,37 @@ test("verified repair renders write a manifest and fail on a comparison that can
   );
 });
 
+// A radar whose text the dark theme cannot show. The fixture is its own, so a
+// regenerated example can never quietly remove the limitation under test.
+const RADAR = (config: string) => `# Capability comparison
+
+Family detector: \`radar\`.
+
+\`\`\`mermaid
+---
+config: ${config}
+---
+radar-beta
+  axis speed["Speed"], reliability["Reliability"], coverage["Coverage"], cost["Cost"]
+  curve current["Current"]{3,4,3,4}
+  curve target["Target"]{4,5,5,3}
+\`\`\`
+`;
+
 test("each comparison is accepted on its own evidence, and a broken download rejects it", async (t) => {
-  const root = await scratchRoot(t, {});
+  const radar = "22-radar-limited";
+  const root = await scratchRoot(t, {
+    [`${radar}/diagram.md`]: RADAR('{"themeVariables":{"radar":{"axisColor":"#fff"}}}'),
+    [`${radar}/diagram-fixed.md`]: RADAR('{"themeVariables":{"textColor":"#333333"}}'),
+  });
   const site = join(root, "site");
-  const names = (await diagramNames(ROOT)).filter((name) => /^(03|22)-/.test(name)).sort();
+  const clean = (await diagramNames(ROOT)).find((name) => name.startsWith("03-"));
 
-  for (const name of names) {
-    await cp(diagramDir(ROOT, name), diagramDir(root, name), { recursive: true });
-  }
+  assert.ok(clean);
+  await cp(diagramDir(ROOT, clean), diagramDir(root, clean), { recursive: true });
 
-  const [clean, radar] = names;
-
-  assert.ok(clean && radar);
-
-  // Radar text the dark theme cannot show, accepted only within a budget.
-  const limited = join(diagramDir(root, radar), "diagram-fixed.md");
+  const names = [clean, radar];
   const surfaces = ["axis speed", "axis reliability", "axis coverage", "axis cost", "legend current", "legend target"];
-
-  await writeFile(
-    limited,
-    (await readFile(limited, "utf8")).replace("  themeVariables:\n", '  themeVariables:\n    textColor: "#333333"\n'),
-  );
 
   for (const name of names) {
     await mkdir(join(site, "examples", name), { recursive: true });
