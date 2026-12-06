@@ -1,15 +1,76 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
+import { mkdtemp, rm } from "node:fs/promises";
+import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { verifyRenderer } from "../render.ts";
+import { killBrowser, launchBrowser, renderExamples, verifyRenderer } from "../render.ts";
 
 // S2 stalled for 90 minutes in the renderer preflight: two test renders never
 // returned, and the Shell ignored SIGTERM while it waited on them.
 
 const executablePath = process.env.CHROME_PATH ?? chromium.executablePath();
 const RENDER = new URL("../render.ts", import.meta.url).href;
+const REAL = fileURLToPath(new URL("../../../", import.meta.url));
+
+// This process's direct Chromium children, as launchBrowser finds them.
+const browserChildren = () =>
+  spawnSync("pgrep", ["-P", String(process.pid)], { encoding: "utf8" })
+    .stdout.split("\n")
+    .filter(Boolean)
+    .map(Number)
+    .filter((pid) =>
+      /chrom|Chrome/.test(spawnSync("ps", ["-o", "comm=", "-p", String(pid)], { encoding: "utf8" }).stdout),
+    );
+
+test("a launch past its deadline kills what it started, and the next launch still runs", async () => {
+  const before = browserChildren();
+
+  await assert.rejects(launchBrowser(executablePath, 1), /the launch did not finish within 0.001s/);
+
+  for (let waited = 0; browserChildren().length > before.length && waited < 2000; waited += 100) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+
+  assert.deepEqual(browserChildren(), before, "the late launch left no browser behind");
+
+  const browser = await launchBrowser(executablePath);
+
+  await browser.close();
+});
+
+test("a killed browser is forgotten, so its signal listeners go with it", async () => {
+  const listeners = process.listenerCount("SIGTERM");
+  const browser = await launchBrowser(executablePath);
+
+  assert.equal(process.listenerCount("SIGTERM"), listeners + 1);
+  killBrowser(browser);
+  assert.equal(process.listenerCount("SIGTERM"), listeners);
+
+  // Killing it again finds no process and no entry, and does not throw.
+  killBrowser(browser);
+});
+
+test("a render past its deadline fails and kills its browser", async (t) => {
+  const out = await mkdtemp(join(REAL, "tmp", "render-deadline-"));
+  const listeners = process.listenerCount("SIGTERM");
+
+  t.after(() => rm(out, { recursive: true, force: true }));
+
+  await assert.rejects(
+    renderExamples(REAL, {
+      set: "comparison",
+      examples: ["01-flowchart--shop-architecture--overview-detail-splitting"],
+      out,
+      executablePath,
+      deadlineMs: 1,
+    }),
+    /the render did not finish within 0.001s/,
+  );
+  assert.equal(process.listenerCount("SIGTERM"), listeners, "the late render's browser was killed and forgotten");
+});
 
 test("a preflight that does not finish within its deadline fails, naming the deadline", async () => {
   const started = performance.now();

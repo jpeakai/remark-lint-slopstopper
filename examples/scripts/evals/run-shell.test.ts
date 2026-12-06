@@ -4,12 +4,13 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { prepareClaude } from "../claude-agent.ts";
 import type { Options } from "../options.ts";
 import type { RepairOutcome, RepairSeam } from "../repair.ts";
 import type { RepairFn } from "./cell.ts";
 import { parseEvalOptions } from "./cli.ts";
 import { historyPath, type RunRow, readHistory } from "./history.ts";
-import { runShell, type ShellOptions } from "./run-shell.ts";
+import { heartbeatLine, runShell, type ShellOptions } from "./run-shell.ts";
 
 const TMP = fileURLToPath(new URL("../../../tmp/", import.meta.url));
 const INNER = ["01-flowchart--a", "02-flowchart--b", "08-sequenceDiagram--c", "10-erDiagram--d", "30-stateDiagram--e"];
@@ -245,6 +246,39 @@ test("a cancelled Cell stops the Shell starting more, and its row has no checks"
   await assert.rejects(readFile(join(evidence, "report.json")), /ENOENT/);
 });
 
+test("a stalled Cell fails its own row and the Shell runs the rest", async (t) => {
+  const root = await checkout(t);
+  const fake = repairer(({ options }) =>
+    options.examples[0]?.startsWith("08-")
+      ? { agent: { code: null, signal: "SIGTERM", cancelled: null, stalled: true }, report: null }
+      : {},
+  );
+  const run = await runShell(root, shell({ jobs: 1 }), fake.repair);
+  const rows = await history(root);
+  const stalled = rows.find((row) => row.cell_id.startsWith("08."));
+
+  assert.equal(run.cancelled, null);
+  assert.equal(rows.length, 5);
+  assert.equal(stalled?.agent.stalled, true);
+  assert.equal(stalled?.checks, null);
+  assert.equal(stalled?.passed, false);
+  assert.equal(await readFile(join(stalled?.dir ?? "", "evidence", "diagram-fixed.md"), "utf8"), "unfinished attempt");
+  assert.ok(fake.calls.every((call) => call.seam.deadlineMs === 20 * 60_000));
+});
+
+test("a heartbeat names each running Cell and how long it has run", () => {
+  const now = performance.now();
+  const line = heartbeatLine(
+    "S5",
+    { rows: [], cancelled: null },
+    new Map([["08.claude.opus-5-5.raw.github", now - 125_000]]),
+    [],
+  );
+
+  assert.equal(line, "Shell S5: 0 done, 0 queued, running 08.claude.opus-5-5.raw.github 2m05s");
+  assert.match(heartbeatLine("S5", { rows: [], cancelled: null }, new Map(), []), /running none$/);
+});
+
 test("a Cell that cannot run stops the Shell after the running Cells finish", async (t) => {
   const root = await checkout(t);
   const fake = repairer(({ options }) => {
@@ -263,10 +297,47 @@ test("unsupported Flavours, Hosts and tier 4 stop a Shell before any Cell", asyn
   const root = await checkout(t);
   const fake = repairer();
 
-  await assert.rejects(runShell(root, shell({ shell: "S5" }), fake.repair), /needs the raw flavour/);
   await assert.rejects(runShell(root, shell({ shell: "S13" }), fake.repair), /needs the mkdocs host/);
   await assert.rejects(runShell(root, shell({ shell: "S15" }), fake.repair), /runs tier 4 models/);
   assert.equal(fake.calls.length, 0);
+});
+
+test("a raw Cell stages no skill and no design profile, and launches without a skill plugin", async (t) => {
+  const root = await checkout(t);
+  const skill = join(root, "skills", "mermaidjs-diagrams");
+
+  await mkdir(skill, { recursive: true });
+  await writeFile(join(skill, "SKILL.md"), "# Skill\n");
+
+  const fake = repairer();
+
+  await runShell(root, shell({ shell: "S5", cells: ["01"], skills: [skill] }), fake.repair);
+
+  const [call] = fake.calls;
+  const [row] = await history(root);
+
+  assert.ok(call && row);
+  assert.equal(call.options.raw, true);
+  assert.deepEqual(call.options.skills, []);
+  assert.equal(call.options.designProfile, undefined);
+  assert.equal(row.params.flavour, "raw");
+  assert.equal(row.sha.skill, null);
+
+  // The options a raw Cell hands the repair reach the Harness with no skill to stage.
+  const run = join(root, "tmp", "raw-run");
+
+  await mkdir(run, { recursive: true });
+
+  const prepared = await prepareClaude({
+    root: call.root,
+    run,
+    sources: call.options.skills,
+    agentArgs: [],
+    options: call.options,
+  });
+
+  assert.deepEqual(prepared.skills, []);
+  assert.equal(prepared.launch.args.includes("--plugin-dir"), false);
 });
 
 test("the eval options name a Shell and reject what the runner cannot use", () => {

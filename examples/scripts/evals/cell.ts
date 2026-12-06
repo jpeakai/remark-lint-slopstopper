@@ -70,6 +70,29 @@ function contentRevision(skills: readonly string[]): string {
   return hash.digest("hex").slice(0, 12);
 }
 
+// What a Cell asks of one repair.
+function cellOptions(cell: Cell, context: CellContext, runDir: string): Options {
+  const raw = cell.flavour === "raw";
+
+  return {
+    examples: [cell.example],
+    harness: cell.harness,
+    model: cell.model,
+    effort: "low",
+    ...(raw ? { raw } : { designProfile: cell.flavour }),
+    runDir,
+    skills: raw ? [] : context.skills,
+    agentArgs: [],
+    ...(context.browser ? { browser: context.browser } : {}),
+    ...(context.authFile ? { authFile: context.authFile } : {}),
+    ...(context.render ? { render: context.render } : {}),
+  };
+}
+
+// A Cell's agent normally finishes in 2 to 4 minutes; one still running after
+// 20 has stalled, and is killed so the Shell moves on.
+const AGENT_DEADLINE_MS = 20 * 60_000;
+
 export async function runCell(checkout: string, cell: Cell, context: CellContext): Promise<RunRow> {
   const id = cellId(cell);
   const dir = join(cellsDir(checkout), id, context.stamp);
@@ -78,23 +101,18 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
 
   // An isolated Cell repairs its own copy; an in-place Cell repairs the checkout.
   const root = context.inplace ? checkout : await createWorkspace(checkout, join(dir, "workspace"));
-  const options: Options = {
-    examples: [cell.example],
-    harness: cell.harness,
-    model: cell.model,
-    effort: "low",
-    designProfile: cell.flavour,
-    runDir: context.inplace ? join(dir, "run") : join(root, "tmp", "run"),
-    skills: context.skills,
-    agentArgs: [],
-    ...(context.browser ? { browser: context.browser } : {}),
-    ...(context.authFile ? { authFile: context.authFile } : {}),
-    ...(context.render ? { render: context.render } : {}),
-  };
+
+  // A raw Cell stages no skill, so it has no skill revision and no design profile.
+  const raw = cell.flavour === "raw";
+  const options = cellOptions(cell, context, context.inplace ? join(dir, "run") : join(root, "tmp", "run"));
   const log = await open(join(dir, "agent.log"), "wx");
 
   try {
-    const outcome = await context.repair(root, options, { priorRoot: checkout, output: log.fd });
+    const outcome = await context.repair(root, options, {
+      priorRoot: checkout,
+      output: log.fd,
+      deadlineMs: AGENT_DEADLINE_MS,
+    });
 
     await keepEvidence(root, cell.example, outcome, join(dir, "evidence"));
 
@@ -103,7 +121,7 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
       cell_id: id,
       shell: context.shell,
       at: new Date().toISOString(),
-      sha: context.sha,
+      sha: raw ? { ...context.sha, skill: null } : context.sha,
       params: {
         example: exampleNumber(cell.example),
         harness: cell.harness,
@@ -129,9 +147,9 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
 // agent left and the post-check report. An agent that did not finish had its
 // comparison restored, so its repair is the attempt the run directory kept.
 async function keepEvidence(root: string, example: string, outcome: RepairOutcome, evidence: string): Promise<void> {
-  const { code, signal, cancelled } = outcome.agent;
+  const { code, signal, cancelled, stalled } = outcome.agent;
   const repaired =
-    (cancelled ?? signal ?? code !== 0)
+    (cancelled ?? signal ?? stalled ?? code !== 0)
       ? join(outcome.run, "attempt", example, "diagram-fixed.md")
       : join(diagramDir(root, example), "diagram-fixed.md");
 

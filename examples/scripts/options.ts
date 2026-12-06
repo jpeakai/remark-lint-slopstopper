@@ -17,5 +17,9 @@ export interface Options {
   browser?: string;
   render?: "full" | "matched";
   skills: string[];
+
+  // A raw run stages no skill and names none in its prompt, so the linter's
+  // Diagnostics are its only guidance, and no profile check judges it.
+  raw?: boolean;
   agentArgs: string[];
 }

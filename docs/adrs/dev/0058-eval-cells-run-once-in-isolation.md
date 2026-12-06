@@ -5,7 +5,7 @@
 | **Status** | Accepted, 2026-12-06 |
 | **Summary** | An eval Cell repairs a fresh copy of the checkout in parallel with other Cells, runs once with no repeats, and records one Eval History row whether it passes or fails |
 | **Tags** | examples, evals, harness |
-| **Relates to** | Depends on [SLOP-0057](0057-repair-runs-use-automatic-approval.md) (every Cell uses the same approval mode, so a result measures the skill and the linter)<br>See also [SLOP-0059](0059-reviewers-annotate-runs-in-the-history.md) (reviewers annotate runs, so observations accumulate across samples) |
+| **Relates to** | Depends on [SLOP-0057](0057-repair-runs-use-automatic-approval.md) (every Cell uses the same approval mode, so a result measures the skill and the linter)<br>See also [SLOP-0059](0059-reviewers-annotate-runs-in-the-history.md) (reviewers annotate runs, so observations accumulate across samples)<br>See also [SLOP-0060](0060-raw-cells-have-no-profile-check.md) (a raw Cell stages no skill and has no profile check) |
 | **Enforced in** | examples/scripts/evals/workspace.ts, which copies every tracked and unignored file and links node_modules, never as a git worktree<br>examples/scripts/evals/run-shell.ts, which runs Cells in parallel, refuses --inplace for a Shell whose Cells share an example, and appends a row for every Cell<br>examples/scripts/README.md, which documents the eval runner |
 
 ## Decision

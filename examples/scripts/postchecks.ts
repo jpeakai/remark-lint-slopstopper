@@ -121,8 +121,9 @@ export interface RepairCheckPlan {
   before: ReadonlyMap<string, string | null>;
   prior: ReadonlyMap<string, readonly string[]>;
 
-  // Holds each fence to the staged skill's profile outputs.
-  profile: () => Promise<string[]>;
+  // Holds each fence to the staged skill's profile outputs. A raw run, which
+  // stages no skill, has no profile, so the check does not apply.
+  profile: (() => Promise<string[]>) | null;
 
   // Renders the selected comparisons and returns their failures.
   renders: () => Promise<string[]>;
@@ -141,7 +142,7 @@ export async function repairReport(plan: RepairCheckPlan): Promise<RepairReport>
         return lint.map(describeDiagnostic);
       },
     ],
-    ["profile", plan.profile],
+    ...(plan.profile ? [["profile", plan.profile] as const] : []),
     ["renders", plan.renders],
     ["scope", () => scopeProblems(plan.root, plan.before)],
   ]);

@@ -113,6 +113,29 @@ test("every post-check runs and reports when several fail at once", async (t) =>
   assert.equal(report.passed, false);
 });
 
+test("a raw run has no profile check, and passes on the checks that apply", async (t) => {
+  const root = await scratchRoot(t);
+  const before = await snapshotUnselected(root, [FLOW]);
+
+  await writeFile(fixed(root, FLOW), `${await readFile(fixed(root, FLOW), "utf8")}\n`);
+
+  const report = await repairReport({
+    root,
+    names: [FLOW],
+    agent: { code: 0, signal: null, cancelled: null },
+    before,
+    prior: new Map(),
+    profile: null,
+    renders: async () => [],
+  });
+
+  assert.deepEqual(
+    report.checks.map((check) => check.name),
+    ["family", "fresh", "lint", "renders", "scope"],
+  );
+  assert.equal(report.passed, true);
+});
+
 test("a thrown step is that step's failure and later steps still run", async () => {
   const checks = await runPostChecks([
     [

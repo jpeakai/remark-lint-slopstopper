@@ -24,7 +24,9 @@ export interface RunRow {
     flavour: Flavour;
     host: Host;
   };
-  agent: { code: number | null; signal: string | null; cancelled: string | null };
+
+  // stalled is present, and true, only when the agent ran past its deadline.
+  agent: { code: number | null; signal: string | null; cancelled: string | null; stalled?: true };
 
   // Each post-check's result, or null when a cancelled agent left nothing to judge.
   checks: Partial<Record<PostCheckName, boolean>> | null;

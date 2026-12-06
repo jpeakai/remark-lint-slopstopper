@@ -117,6 +117,7 @@ test("a repair passes the browser preflight before failing on its own login", as
   const root = await scratchRoot(t, { "01-valid/diagram.md": VALID, "01-valid/diagram-fixed.md": "reviewed" });
 
   await writeFile(join(root, "examples", "fix-prompt.md"), "Repair the diagrams.");
+  await writeFile(join(root, "examples", "skill-prompt.md"), "Use the skill.");
 
   await assert.rejects(
     repairExamples(root, {

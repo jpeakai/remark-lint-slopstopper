@@ -24,7 +24,14 @@ export interface AgentOutcome {
 
   // The first cancellation the parent received, whatever the child did with it.
   cancelled: NodeJS.Signals | null;
+
+  // Set when the agent ran past its deadline and was killed: a stall, not a
+  // cancellation, so it fails its own run and nothing else.
+  stalled?: true;
 }
+
+// How long a stalled agent has to exit after SIGTERM before SIGKILL.
+const KILL_GRACE_MS = 10_000;
 
 // Where an agent's output goes: this terminal, or an open file descriptor.
 type AgentOutput = "inherit" | number;
@@ -35,12 +42,25 @@ type AgentOutput = "inherit" | number;
 export function runAgent(
   command: string,
   args: string[],
-  options: { cwd: string; env: NodeJS.ProcessEnv; input: string; output?: AgentOutput },
+  options: { cwd: string; env: NodeJS.ProcessEnv; input: string; output?: AgentOutput; deadlineMs?: number },
 ): Promise<AgentOutcome> {
   return new Promise((resolve, reject) => {
     let cancelled: NodeJS.Signals | null = null;
+    let stalled = false;
+    const timers: NodeJS.Timeout[] = [];
     const output = options.output ?? "inherit";
     const child = spawn(command, args, { cwd: options.cwd, env: options.env, stdio: ["pipe", output, output] });
+
+    // An agent past its deadline is asked to stop, then killed.
+    if (options.deadlineMs !== undefined) {
+      timers.push(
+        setTimeout(() => {
+          stalled = true;
+          child.kill("SIGTERM");
+          timers.push(setTimeout(() => child.kill("SIGKILL"), KILL_GRACE_MS));
+        }, options.deadlineMs),
+      );
+    }
 
     // stdin is a pipe, so Node always opens it.
     const stdin = child.stdin as Writable;
@@ -52,6 +72,10 @@ export function runAgent(
     const interrupt = forward("SIGINT");
     const terminate = forward("SIGTERM");
     const cleanup = () => {
+      for (const timer of timers) {
+        clearTimeout(timer);
+      }
+
       process.removeListener("SIGINT", interrupt);
       process.removeListener("SIGTERM", terminate);
     };
@@ -71,7 +95,7 @@ export function runAgent(
     });
     child.on("exit", (code, signal) => {
       cleanup();
-      resolve({ code, signal, cancelled });
+      resolve({ code, signal, cancelled, ...(stalled ? { stalled } : {}) });
     });
   });
 }
@@ -99,31 +123,41 @@ function runHarness(
   root: string,
   launch: AgentLaunch,
   prompt: string,
-  { shared, output }: { shared: Record<string, string>; output?: AgentOutput | undefined },
+  {
+    shared,
+    output,
+    deadlineMs,
+  }: { shared: Record<string, string>; output?: AgentOutput | undefined; deadlineMs?: number | undefined },
 ) {
   return runAgent(launch.command, launch.args, {
     cwd: root,
     env: { ...process.env, ...shared, ...launch.env },
     input: prompt,
     ...(output === undefined ? {} : { output }),
+    ...(deadlineMs === undefined ? {} : { deadlineMs }),
   });
 }
 
 // The repair prompt, told which staged skills to read and which example it owns.
-async function repairPrompt(
+export async function repairPrompt(
   root: string,
   names: readonly string[],
   skills: readonly string[],
-  designProfile?: string,
+  options: Pick<Options, "designProfile" | "raw">,
 ): Promise<string> {
   let prompt = await readFile(join(root, "examples", "fix-prompt.md"), "utf8");
+
+  // A raw run names no skill, so it reads the base prompt alone.
+  if (!options.raw) {
+    prompt += `\n${await readFile(join(root, "examples", "skill-prompt.md"), "utf8")}`;
+  }
 
   if (skills.length) {
     prompt += `\nUse these local skills for repair guidance for the jpai-essentials:mermaidjs-diagrams guidance. Read their SKILL.md files and relevant references, and pass these paths to every subagent:\n${skills.map((path) => `- ${path}`).join("\n")}\n`;
   }
 
-  if (designProfile) {
-    prompt += `\nUse the \`${designProfile}\` design profile for every diagram: pass \`--design-profile ${designProfile}\` to the skill's design_profile.ts palette commands.\n`;
+  if (options.designProfile) {
+    prompt += `\nUse the \`${options.designProfile}\` design profile for every diagram: pass \`--design-profile ${options.designProfile}\` to the skill's design_profile.ts palette commands.\n`;
   }
 
   if (names.length === 1) {
@@ -204,6 +238,9 @@ export async function repairExamples(root: string, options: Options): Promise<vo
 export interface RepairSeam {
   priorRoot?: string;
   output?: AgentOutput;
+
+  // An agent still running after this many milliseconds has stalled, and is killed.
+  deadlineMs?: number;
 }
 
 export interface RepairOutcome {
@@ -217,8 +254,21 @@ export interface RepairOutcome {
   wallS: number;
 }
 
+// A raw run stages nothing of the skill.
+function assertRaw(options: Options): void {
+  if (options.raw && (options.skills.length || options.designProfile)) {
+    throw new Error("A raw run stages no skill and no design profile");
+  }
+}
+
+// The profile a run's fences are held to; a raw run, staging no skill, has none.
+const runProfile = (root: string, skills: readonly string[], options: Options): ProfileExpectation | null =>
+  options.raw ? null : profileExpectation(root, skills, options.designProfile);
+
 // One repair from reset to report, leaving this process's exit to the caller.
 export async function repair(root: string, options: Options, seam: RepairSeam = {}): Promise<RepairOutcome> {
+  assertRaw(options);
+
   const names = await exampleNames(root, options.examples);
 
   if (!names.length) {
@@ -229,8 +279,8 @@ export async function repair(root: string, options: Options, seam: RepairSeam = 
   const { skills, launch, browser, run, scratch } = await prepareRun(root, options, labels);
 
   // Read before the Agent starts: a run whose profile cannot be read never resets a repair.
-  const profile = profileExpectation(root, skills, options.designProfile);
-  const prompt = await repairPrompt(root, names, skills, options.designProfile);
+  const profile = runProfile(root, skills, options);
+  const prompt = await repairPrompt(root, names, skills, options);
   const before = await snapshotUnselected(root, names);
   const prior = await snapshotPrior(seam.priorRoot ?? root, names);
   const kept = await snapshotSelected(root, names);
@@ -243,11 +293,12 @@ export async function repair(root: string, options: Options, seam: RepairSeam = 
   const agent = await runHarness(root, launch, prompt, {
     shared: { CHROME_PATH: browser, TMPDIR: scratch },
     output: seam.output,
+    deadlineMs: seam.deadlineMs,
   });
   const wallS = Math.round(performance.now() - started) / 1000;
 
-  // A cancelled run ends without post-checks, so it restores first.
-  if (agent.cancelled ?? agent.signal) {
+  // A cancelled or stalled run ends without post-checks, so it restores first.
+  if (agent.cancelled ?? agent.signal ?? agent.stalled) {
     await restoreSelected(root, run, kept);
 
     return { agent, report: null, run, wallS };
@@ -312,7 +363,7 @@ interface Finished {
   before: ReadonlyMap<string, string | null>;
   prior: ReadonlyMap<string, readonly string[]>;
   browser: string;
-  profile: ProfileExpectation;
+  profile: ProfileExpectation | null;
   render?: Matrix | undefined;
 }
 
@@ -326,7 +377,7 @@ async function reportRepair(root: string, run: Finished): Promise<RepairReport> 
     agent: run.agent,
     before: run.before,
     prior: run.prior,
-    profile: () => profileProblems(root, run.names, run.profile),
+    profile: run.profile ? () => profileProblems(root, run.names, run.profile as ProfileExpectation) : null,
     renders: () => renderProblems(root, run.names, { executablePath: run.browser, out, matrix: run.render }),
   });
   const reportPath = join(run.run, "report.json");
@@ -349,6 +400,9 @@ interface RenderTarget {
 
 // Render each selected comparison and list every missing, empty or invalid
 // artifact; the manifest stays in the run directory as evidence.
+// One comparison's renders normally take under a minute.
+const RENDER_DEADLINE_MS = 10 * 60_000;
+
 export async function renderProblems(root: string, names: readonly string[], render: RenderTarget): Promise<string[]> {
   const manifest = await renderExamples(root, {
     set: "comparison",
@@ -356,6 +410,7 @@ export async function renderProblems(root: string, names: readonly string[], ren
     out: render.out,
     executablePath: render.executablePath,
     matrix: render.matrix ?? "full",
+    deadlineMs: RENDER_DEADLINE_MS,
   });
 
   console.error(`Render manifest: ${join(render.out, "comparison", "manifest.json")}`);
