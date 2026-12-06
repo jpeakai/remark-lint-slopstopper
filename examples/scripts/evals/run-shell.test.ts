@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -13,6 +13,28 @@ import { historyPath, type RunRow, readHistory } from "./history.ts";
 import { heartbeatLine, runShell, type ShellOptions } from "./run-shell.ts";
 
 const TMP = fileURLToPath(new URL("../../../tmp/", import.meta.url));
+const FIXTURES = fileURLToPath(new URL("sessions/fixtures/", import.meta.url));
+const CLAUDE_SESSION = "c75a9b95-eb21-468b-bd54-6006bf399968";
+
+// Like each Harness, the agent writes a recorded session log where the run
+// expects it: Codex under the run's private home, Claude at its derived path.
+async function writeSession(run: string, harness: string): Promise<RepairOutcome["sessions"]> {
+  if (harness === "claude") {
+    const log = join(run, "claude-projects", `${CLAUDE_SESSION}.jsonl`);
+
+    await mkdir(join(run, "claude-projects"), { recursive: true });
+    await cp(join(FIXTURES, "claude", `${CLAUDE_SESSION}.jsonl`), log);
+
+    return { harness: "claude", log };
+  }
+
+  const home = join(run, "codex-home");
+
+  await cp(join(FIXTURES, "codex-review"), join(home, "sessions", "2026", "12", "06"), { recursive: true });
+
+  return { harness: "codex", home };
+}
+
 const INNER = ["01-flowchart--a", "02-flowchart--b", "08-sequenceDiagram--c", "10-erDiagram--d", "30-stateDiagram--e"];
 
 const git = (cwd: string, ...args: string[]) => spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -74,6 +96,8 @@ function repairer(outcome: (call: Call) => Partial<RepairOutcome> = () => ({}), 
     await new Promise((resolve) => setTimeout(resolve, 20));
     running -= 1;
 
+    const sessions = await writeSession(join(root, "tmp", "run"), options.harness ?? "codex");
+
     const result: RepairOutcome = {
       agent: { code: 0, signal: null, cancelled: null },
       report: {
@@ -87,6 +111,7 @@ function repairer(outcome: (call: Call) => Partial<RepairOutcome> = () => ({}), 
         passed: true,
       },
       run: join(root, "tmp", "run"),
+      sessions,
       wallS: 1.5,
       ...outcome({ root, options, seam }),
     };
@@ -157,6 +182,12 @@ test("isolated Cells run in parallel in their own copies and each appends a row"
   assert.equal(first.passed, true);
   assert.equal(first.wall_s, 1.5);
   assert.equal(first.sha.repo, git(root, "rev-parse", "--short", "HEAD").stdout.trim());
+
+  // The session log is kept with the evidence and fills the row's session metrics.
+  assert.ok((await readFile(join(first.dir, "evidence", "sessions", `${CLAUDE_SESSION}.jsonl`), "utf8")).length);
+  assert.equal(first.session?.cost_usd, 0.623986);
+  assert.equal(first.session?.turns, 15);
+  assert.equal(first.session?.approvals.approved, 2);
 
   for (const call of fake.calls) {
     assert.equal(call.seam.priorRoot, root);

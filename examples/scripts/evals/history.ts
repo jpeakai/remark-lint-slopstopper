@@ -2,6 +2,7 @@ import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { PostCheckName } from "../postchecks.ts";
 import type { Flavour, Host } from "./catalogue.ts";
+import type { SessionMetrics } from "./rollup.ts";
 
 // The Eval History: one JSON line per Cell run, passed or failed, and one per
 // reviewer Annotation of a run, appended and never rewritten. Every row names
@@ -32,6 +33,10 @@ export interface RunRow {
   checks: Partial<Record<PostCheckName, boolean>> | null;
   passed: boolean;
   wall_s: number;
+
+  // Read from the agent's session log. Absent on rows written before session
+  // metrics, which read as unknown, never as zero.
+  session?: SessionMetrics;
 
   // The Cell's directory, holding its agent log and evidence, and the key an
   // Annotation links its run by.

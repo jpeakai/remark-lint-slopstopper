@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { realpathSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -99,7 +100,7 @@ test("Claude stages skills as one plugin and writes the sandbox settings into th
   await writeFile(join(skill, "SKILL.md"), "# Demo\n");
 
   const prepared = await prepareClaude({
-    root: "/repo",
+    root: run,
     run,
     sources: [skill],
     agentArgs: [],
@@ -112,4 +113,14 @@ test("Claude stages skills as one plugin and writes the sandbox settings into th
     "repair-skills",
   );
   assert.deepEqual(JSON.parse(await readFile(join(run, "claude-settings.json"), "utf8")), CLAUDE_SETTINGS);
+
+  // The session log's path is derived from the minted session id and the
+  // working directory, every character but letters and digits made "-".
+  const sessionId = prepared.launch.args[prepared.launch.args.indexOf("--session-id") + 1];
+
+  assert.equal(prepared.sessions.harness, "claude");
+  assert.ok(
+    prepared.sessions.harness === "claude" &&
+      prepared.sessions.log.endsWith(`/projects/${realpathSync(run).replace(/[^a-zA-Z0-9]/g, "-")}/${sessionId}.jsonl`),
+  );
 });

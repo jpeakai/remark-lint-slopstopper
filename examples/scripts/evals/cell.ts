@@ -9,6 +9,9 @@ import type { Matrix } from "../render.ts";
 import type { RepairOutcome, RepairSeam } from "../repair.ts";
 import { type Cell, cellId, exampleNumber } from "./catalogue.ts";
 import type { RunRow } from "./history.ts";
+import { readPrices } from "./prices.ts";
+import { parseSession, rollup } from "./rollup.ts";
+import { captureSessions } from "./sessions/capture.ts";
 import { createWorkspace } from "./workspace.ts";
 
 // One Cell: a fresh agent session repairing one example at effort low, judged
@@ -115,6 +118,9 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
     });
 
     await keepEvidence(root, cell.example, outcome, join(dir, "evidence"));
+    await captureSessions(outcome.sessions, join(dir, "evidence", "sessions"));
+
+    const threads = await parseSession(outcome.sessions, join(dir, "evidence", "sessions"));
 
     return {
       kind: "run",
@@ -136,6 +142,7 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
         : null,
       passed: outcome.report?.passed ?? false,
       wall_s: outcome.wallS,
+      session: rollup(readPrices(), cell.harness, threads),
       dir,
     };
   } finally {

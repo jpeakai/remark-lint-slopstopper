@@ -125,6 +125,30 @@ A row records the Cell id, the Shell, the time, and the repository and skill rev
 It also records the parameters, the agent's exit, each post-check's result, `passed` and `wall_s`.
 `passed` is true only when the agent exits zero and every post-check passes, and `wall_s` is the agent process's wall-clock time.
 
+### Session metrics
+
+Each Cell copies its agent's session log into `evidence/sessions/` and fills the row's `session` from it (SLOP-0061):
+
+- **Claude Code:** the transcript at its derived path under the config folder, `projects/<working directory>/<session id>.jsonl`, and any subagent transcripts beside it
+- **Codex:** every rollout under the run's private `CODEX_HOME`, one per thread
+
+The row's `session` holds:
+
+- `tokens` and `cost_usd` over the agent's threads, root and subagents, each call priced at its own model's rates from [`prices.toml`](evals/prices.toml)
+- `turns`, one per model call, and `tool_calls` and `tool_calls_failed`
+- `threads`, one entry per thread with its own figures and model
+- `approvals`, the automatic reviewer's approved and refused counts, and each decision with its command and the thread it judged
+- `reviewer_tokens`, the tokens of Codex's reviewer thread, whose model `prices.toml` declares unbilled
+
+A Cell stops, with no row, when the session log cannot account for itself:
+
+- its log is missing from its derived path
+- a spawn has no transcript, or a transcript names no spawn
+- a model has no price
+- the reviewer gives a decision the parser does not know
+
+Rows written before session metrics have no `session`.
+
 A cancelled Cell's row has no checks, and no further Cell starts.
 The command exits nonzero when any Cell fails, and exits as soon as the Shell is done.
 

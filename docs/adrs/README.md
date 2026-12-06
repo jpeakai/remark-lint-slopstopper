@@ -23,6 +23,8 @@ How this project is built, tested, documented and released.
 | [SLOP-0058](dev/0058-eval-cells-run-once-in-isolation.md) | Each eval Cell runs once in its own copy of the checkout, in parallel, and records a row whether it passes or fails |
 | [SLOP-0059](dev/0059-reviewers-annotate-runs-in-the-history.md) | A reviewer annotates an eval run with its own history row, linked by dir and carrying a hashed copy of the evidence |
 | [SLOP-0060](dev/0060-raw-cells-have-no-profile-check.md) | A raw eval Cell stages no skill, names none in its prompt and has no profile check |
+| [SLOP-0061](dev/0061-eval-rows-read-session-metrics-from-the-session-log.md) | An eval row reads its tokens, cost, threads and reviewer decisions from the Harness's session log, and stops on anything it cannot account for |
+| [SLOP-0061](dev/0061-eval-rows-read-session-metrics-from-the-session-log.md) | An eval row reads its tokens, cost, threads and reviewer decisions from the Harness's session log, and stops on anything it cannot account for |
 
 ## Prose
 

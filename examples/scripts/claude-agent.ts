@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { claudeSessionLog } from "./evals/sessions/capture.ts";
 import type { AgentLaunch, AgentRequest, PreparedAgent } from "./harness.ts";
 import { copySkills } from "./run-dir.ts";
 
@@ -77,6 +78,7 @@ async function skillPlugin(run: string, sources: readonly string[]): Promise<{ p
 export async function prepareClaude(request: AgentRequest): Promise<PreparedAgent> {
   const settings = join(request.run, "claude-settings.json");
   const staged = request.sources.length ? await skillPlugin(request.run, request.sources) : null;
+  const sessionId = randomUUID();
 
   await writeFile(settings, `${JSON.stringify(CLAUDE_SETTINGS, null, 2)}\n`, { flag: "wx" });
 
@@ -86,10 +88,11 @@ export async function prepareClaude(request: AgentRequest): Promise<PreparedAgen
       root: request.root,
       settings,
       plugin: staged?.plugin ?? null,
-      sessionId: randomUUID(),
+      sessionId,
       model: request.model,
       effort: request.effort,
       agentArgs: request.agentArgs,
     }),
+    sessions: { harness: "claude", log: claudeSessionLog(request.root, sessionId) },
   };
 }
