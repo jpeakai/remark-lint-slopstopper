@@ -97,6 +97,9 @@ const toolResults = (records: readonly ClaudeRecord[]): { record: ClaudeRecord; 
     .flatMap((record) => blocksOf(record).map((block) => ({ record, block })))
     .filter(({ block }) => block.type === "tool_result");
 
+// The reviewer's decisions as Claude Code records them.
+const DECISIONS: Readonly<Record<string, Approval["decision"]>> = { accept: "approved", reject: "refused" };
+
 // A command that asked to leave the sandbox, and the reviewer's verdict on it.
 function approvalsOf(thread: string, records: readonly ClaudeRecord[], uses: Map<string, Block>): Approval[] {
   return toolResults(records).flatMap(({ record, block }) => {
@@ -106,13 +109,14 @@ function approvalsOf(thread: string, records: readonly ClaudeRecord[], uses: Map
       return [];
     }
 
-    const decision = record.permissionDecision?.decision;
+    const recorded = record.permissionDecision?.decision;
+    const decision = Object.hasOwn(DECISIONS, recorded ?? "") ? DECISIONS[recorded as string] : undefined;
 
-    if (decision !== "accept") {
-      throw new Error(`Unknown reviewer decision ${JSON.stringify(decision)} on tool call ${use.id}`);
+    if (!decision) {
+      throw new Error(`Unknown reviewer decision ${JSON.stringify(recorded)} on tool call ${use.id}`);
     }
 
-    return [{ thread, command: String(use.input.command ?? ""), decision: "approved" as const }];
+    return [{ thread, command: String(use.input.command ?? ""), decision }];
   });
 }
 
