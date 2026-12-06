@@ -92,3 +92,29 @@ test("a child that cannot start rejects and leaves no signal listeners behind", 
   await assert.rejects(runAgent(join(dir, "missing-agent"), [], { cwd: dir, env: process.env, input: "" }), /ENOENT/);
   assert.equal(process.listenerCount("SIGINT"), before);
 });
+
+test("an agent past its deadline is killed and marked stalled, not cancelled", async () => {
+  const { runAgent } = await import("./repair.ts");
+  const started = performance.now();
+  const outcome = await runAgent(process.execPath, ["-e", "setInterval(() => {}, 1000)"], {
+    cwd: process.cwd(),
+    env: process.env,
+    input: "prompt",
+    deadlineMs: 200,
+  });
+
+  assert.deepEqual(outcome, { code: null, signal: "SIGTERM", cancelled: null, stalled: true });
+  assert.ok(performance.now() - started < 5000, "the deadline, not the child, ended the agent");
+});
+
+test("an agent that finishes in time is not marked stalled", async () => {
+  const { runAgent } = await import("./repair.ts");
+  const outcome = await runAgent(process.execPath, ["-e", "process.exit(0)"], {
+    cwd: process.cwd(),
+    env: process.env,
+    input: "prompt",
+    deadlineMs: 60_000,
+  });
+
+  assert.deepEqual(outcome, { code: 0, signal: null, cancelled: null });
+});

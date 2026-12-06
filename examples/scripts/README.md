@@ -126,7 +126,13 @@ It also records the parameters, the agent's exit, each post-check's result, `pas
 `passed` is true only when the agent exits zero and every post-check passes, and `wall_s` is the agent process's wall-clock time.
 
 A cancelled Cell's row has no checks, and no further Cell starts.
-The command exits nonzero when any Cell fails.
+The command exits nonzero when any Cell fails, and exits as soon as the Shell is done.
+
+A Shell watches for stalls in three places:
+
+- **Heartbeat:** each minute it prints its progress and how long each running Cell has run, so a silent Shell has hung
+- **Agent deadline:** an agent still running after 20 minutes is killed, and its row is marked `stalled` with no checks; the other Cells still run
+- **Preflight deadline:** a test render past 60 seconds fails its Cell, which stops the Shell, since the browser is not working
 
 ## Annotate a run
 

@@ -10,7 +10,7 @@ import type { RepairOutcome, RepairSeam } from "../repair.ts";
 import type { RepairFn } from "./cell.ts";
 import { parseEvalOptions } from "./cli.ts";
 import { historyPath, type RunRow, readHistory } from "./history.ts";
-import { runShell, type ShellOptions } from "./run-shell.ts";
+import { heartbeatLine, runShell, type ShellOptions } from "./run-shell.ts";
 
 const TMP = fileURLToPath(new URL("../../../tmp/", import.meta.url));
 const INNER = ["01-flowchart--a", "02-flowchart--b", "08-sequenceDiagram--c", "10-erDiagram--d", "30-stateDiagram--e"];
@@ -244,6 +244,39 @@ test("a cancelled Cell stops the Shell starting more, and its row has no checks"
 
   assert.equal(await readFile(join(evidence, "diagram-fixed.md"), "utf8"), "unfinished attempt");
   await assert.rejects(readFile(join(evidence, "report.json")), /ENOENT/);
+});
+
+test("a stalled Cell fails its own row and the Shell runs the rest", async (t) => {
+  const root = await checkout(t);
+  const fake = repairer(({ options }) =>
+    options.examples[0]?.startsWith("08-")
+      ? { agent: { code: null, signal: "SIGTERM", cancelled: null, stalled: true }, report: null }
+      : {},
+  );
+  const run = await runShell(root, shell({ jobs: 1 }), fake.repair);
+  const rows = await history(root);
+  const stalled = rows.find((row) => row.cell_id.startsWith("08."));
+
+  assert.equal(run.cancelled, null);
+  assert.equal(rows.length, 5);
+  assert.equal(stalled?.agent.stalled, true);
+  assert.equal(stalled?.checks, null);
+  assert.equal(stalled?.passed, false);
+  assert.equal(await readFile(join(stalled?.dir ?? "", "evidence", "diagram-fixed.md"), "utf8"), "unfinished attempt");
+  assert.ok(fake.calls.every((call) => call.seam.deadlineMs === 20 * 60_000));
+});
+
+test("a heartbeat names each running Cell and how long it has run", () => {
+  const now = performance.now();
+  const line = heartbeatLine(
+    "S5",
+    { rows: [], cancelled: null },
+    new Map([["08.claude.opus-5-5.raw.github", now - 125_000]]),
+    [],
+  );
+
+  assert.equal(line, "Shell S5: 0 done, 0 queued, running 08.claude.opus-5-5.raw.github 2m05s");
+  assert.match(heartbeatLine("S5", { rows: [], cancelled: null }, new Map(), []), /running none$/);
 });
 
 test("a Cell that cannot run stops the Shell after the running Cells finish", async (t) => {

@@ -24,7 +24,14 @@ export interface AgentOutcome {
 
   // The first cancellation the parent received, whatever the child did with it.
   cancelled: NodeJS.Signals | null;
+
+  // Set when the agent ran past its deadline and was killed: a stall, not a
+  // cancellation, so it fails its own run and nothing else.
+  stalled?: true;
 }
+
+// How long a stalled agent has to exit after SIGTERM before SIGKILL.
+const KILL_GRACE_MS = 10_000;
 
 // Where an agent's output goes: this terminal, or an open file descriptor.
 type AgentOutput = "inherit" | number;
@@ -35,12 +42,25 @@ type AgentOutput = "inherit" | number;
 export function runAgent(
   command: string,
   args: string[],
-  options: { cwd: string; env: NodeJS.ProcessEnv; input: string; output?: AgentOutput },
+  options: { cwd: string; env: NodeJS.ProcessEnv; input: string; output?: AgentOutput; deadlineMs?: number },
 ): Promise<AgentOutcome> {
   return new Promise((resolve, reject) => {
     let cancelled: NodeJS.Signals | null = null;
+    let stalled = false;
+    const timers: NodeJS.Timeout[] = [];
     const output = options.output ?? "inherit";
     const child = spawn(command, args, { cwd: options.cwd, env: options.env, stdio: ["pipe", output, output] });
+
+    // An agent past its deadline is asked to stop, then killed.
+    if (options.deadlineMs !== undefined) {
+      timers.push(
+        setTimeout(() => {
+          stalled = true;
+          child.kill("SIGTERM");
+          timers.push(setTimeout(() => child.kill("SIGKILL"), KILL_GRACE_MS));
+        }, options.deadlineMs),
+      );
+    }
 
     // stdin is a pipe, so Node always opens it.
     const stdin = child.stdin as Writable;
@@ -52,6 +72,10 @@ export function runAgent(
     const interrupt = forward("SIGINT");
     const terminate = forward("SIGTERM");
     const cleanup = () => {
+      for (const timer of timers) {
+        clearTimeout(timer);
+      }
+
       process.removeListener("SIGINT", interrupt);
       process.removeListener("SIGTERM", terminate);
     };
@@ -71,7 +95,7 @@ export function runAgent(
     });
     child.on("exit", (code, signal) => {
       cleanup();
-      resolve({ code, signal, cancelled });
+      resolve({ code, signal, cancelled, ...(stalled ? { stalled } : {}) });
     });
   });
 }
@@ -99,13 +123,18 @@ function runHarness(
   root: string,
   launch: AgentLaunch,
   prompt: string,
-  { shared, output }: { shared: Record<string, string>; output?: AgentOutput | undefined },
+  {
+    shared,
+    output,
+    deadlineMs,
+  }: { shared: Record<string, string>; output?: AgentOutput | undefined; deadlineMs?: number | undefined },
 ) {
   return runAgent(launch.command, launch.args, {
     cwd: root,
     env: { ...process.env, ...shared, ...launch.env },
     input: prompt,
     ...(output === undefined ? {} : { output }),
+    ...(deadlineMs === undefined ? {} : { deadlineMs }),
   });
 }
 
@@ -209,6 +238,9 @@ export async function repairExamples(root: string, options: Options): Promise<vo
 export interface RepairSeam {
   priorRoot?: string;
   output?: AgentOutput;
+
+  // An agent still running after this many milliseconds has stalled, and is killed.
+  deadlineMs?: number;
 }
 
 export interface RepairOutcome {
@@ -261,11 +293,12 @@ export async function repair(root: string, options: Options, seam: RepairSeam = 
   const agent = await runHarness(root, launch, prompt, {
     shared: { CHROME_PATH: browser, TMPDIR: scratch },
     output: seam.output,
+    deadlineMs: seam.deadlineMs,
   });
   const wallS = Math.round(performance.now() - started) / 1000;
 
-  // A cancelled run ends without post-checks, so it restores first.
-  if (agent.cancelled ?? agent.signal) {
+  // A cancelled or stalled run ends without post-checks, so it restores first.
+  if (agent.cancelled ?? agent.signal ?? agent.stalled) {
     await restoreSelected(root, run, kept);
 
     return { agent, report: null, run, wallS };

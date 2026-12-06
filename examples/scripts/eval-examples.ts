@@ -19,10 +19,13 @@ async function main(): Promise<void> {
     return;
   }
 
-  process.exitCode = passed === rows.length ? 0 : 1;
+  process.exit(passed === rows.length ? 0 : 1);
 }
 
+// The Shell exits as soon as it is done. S5 printed its error, then sat idle
+// for two hours with no open file, child or browser left; whatever Bun was
+// still holding, a finished Shell does not wait on it.
 main().catch((error: Error) => {
   console.error(error.message);
-  process.exitCode = 1;
+  process.exit(1);
 });

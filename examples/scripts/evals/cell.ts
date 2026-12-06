@@ -89,6 +89,10 @@ function cellOptions(cell: Cell, context: CellContext, runDir: string): Options 
   };
 }
 
+// A Cell's agent normally finishes in 2 to 4 minutes; one still running after
+// 20 has stalled, and is killed so the Shell moves on.
+const AGENT_DEADLINE_MS = 20 * 60_000;
+
 export async function runCell(checkout: string, cell: Cell, context: CellContext): Promise<RunRow> {
   const id = cellId(cell);
   const dir = join(cellsDir(checkout), id, context.stamp);
@@ -104,7 +108,11 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
   const log = await open(join(dir, "agent.log"), "wx");
 
   try {
-    const outcome = await context.repair(root, options, { priorRoot: checkout, output: log.fd });
+    const outcome = await context.repair(root, options, {
+      priorRoot: checkout,
+      output: log.fd,
+      deadlineMs: AGENT_DEADLINE_MS,
+    });
 
     await keepEvidence(root, cell.example, outcome, join(dir, "evidence"));
 
@@ -139,9 +147,9 @@ export async function runCell(checkout: string, cell: Cell, context: CellContext
 // agent left and the post-check report. An agent that did not finish had its
 // comparison restored, so its repair is the attempt the run directory kept.
 async function keepEvidence(root: string, example: string, outcome: RepairOutcome, evidence: string): Promise<void> {
-  const { code, signal, cancelled } = outcome.agent;
+  const { code, signal, cancelled, stalled } = outcome.agent;
   const repaired =
-    (cancelled ?? signal ?? code !== 0)
+    (cancelled ?? signal ?? stalled ?? code !== 0)
       ? join(outcome.run, "attempt", example, "diagram-fixed.md")
       : join(diagramDir(root, example), "diagram-fixed.md");
 

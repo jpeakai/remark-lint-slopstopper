@@ -79,6 +79,33 @@ const stampOf = (date: Date): string =>
     .replace(/[-:]/g, "")
     .replace(/\.\d+Z$/, "Z");
 
+// A Shell prints a heartbeat each minute while it runs, so a watcher can tell
+// a slow Cell from a hung Shell: a hung Shell stops printing.
+const HEARTBEAT_MS = 60_000;
+
+// A stalled agent fails its own Cell; only a cancellation stops the Shell.
+const cancellation = (row: RunRow): NodeJS.Signals | null =>
+  (row.agent.stalled ? null : (row.agent.cancelled ?? row.agent.signal)) as NodeJS.Signals | null;
+
+const outcomeWord = (row: RunRow): string => (row.agent.stalled ? "stalled" : row.passed ? "passed" : "failed");
+
+const elapsed = (since: number): string => {
+  const seconds = Math.round((performance.now() - since) / 1000);
+
+  return `${Math.floor(seconds / 60)}m${String(seconds % 60).padStart(2, "0")}s`;
+};
+
+export function heartbeatLine(
+  shell: string,
+  run: ShellRun,
+  running: ReadonlyMap<string, number>,
+  queue: readonly Cell[],
+): string {
+  const cells = [...running].map(([id, since]) => `${id} ${elapsed(since)}`).join(", ");
+
+  return `Shell ${shell}: ${run.rows.length} done, ${queue.length} queued, running ${cells || "none"}`;
+}
+
 export async function runShell(checkout: string, options: ShellOptions, repair: RepairFn): Promise<ShellRun> {
   const cells = selectCells(
     options.shell,
@@ -106,27 +133,39 @@ export async function runShell(checkout: string, options: ShellOptions, repair: 
   console.error(`Shell ${options.shell}: ${cells.length} Cells, ${jobs} at a time`);
 
   const errors: unknown[] = [];
+  const running = new Map<string, number>();
+  const heartbeat = setInterval(() => console.error(heartbeatLine(options.shell, run, running, queue)), HEARTBEAT_MS);
+
+  heartbeat.unref();
 
   // Each worker takes the next Cell until the queue empties, a Cell is
   // cancelled or a Cell cannot run at all; Cells already running finish.
   const worker = async () => {
     for (let cell = queue.shift(); cell && !run.cancelled && !errors.length; cell = queue.shift()) {
       console.error(`Cell ${cellId(cell)}: started`);
+      running.set(cellId(cell), performance.now());
 
       try {
         const row = await runCell(checkout, cell, context);
 
         await appendHistory(historyPath(checkout), row);
         run.rows.push(row);
-        run.cancelled ??= (row.agent.cancelled ?? row.agent.signal) as NodeJS.Signals | null;
-        console.error(`Cell ${row.cell_id}: ${row.passed ? "passed" : "failed"} in ${row.wall_s}s, ${row.dir}`);
+
+        run.cancelled ??= cancellation(row);
+        console.error(`Cell ${row.cell_id}: ${outcomeWord(row)} in ${row.wall_s}s, ${row.dir}`);
       } catch (error) {
         errors.push(error);
+      } finally {
+        running.delete(cellId(cell));
       }
     }
   };
 
-  await Promise.all(Array.from({ length: Math.min(jobs, cells.length) }, worker));
+  try {
+    await Promise.all(Array.from({ length: Math.min(jobs, cells.length) }, worker));
+  } finally {
+    clearInterval(heartbeat);
+  }
 
   if (errors.length) {
     throw errors[0];
