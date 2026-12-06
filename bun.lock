@@ -54,6 +54,7 @@
         "mermaid": "12.4.0",
         "playwright": "1.65.0",
         "remark-parse": "11.0.0",
+        "smol-toml": "1.9.1",
         "unified": "11.0.5",
         "vfile": "6.0.3",
         "yaml": "2.9.1",

@@ -1,5 +1,6 @@
 import { prepareClaude } from "./claude-agent.ts";
 import { prepareCodex } from "./codex-agent.ts";
+import type { SessionSource } from "./evals/sessions/capture.ts";
 import type { Harness, Options } from "./options.ts";
 
 // How one agent CLI is prepared and launched. Everything else about a repair,
@@ -24,6 +25,9 @@ export interface AgentRequest {
 export interface PreparedAgent {
   skills: string[];
   launch: AgentLaunch;
+
+  // Where the agent will write its session log.
+  sessions: SessionSource;
 }
 
 export const HARNESSES: Readonly<Record<Harness, (request: AgentRequest) => Promise<PreparedAgent>>> = {

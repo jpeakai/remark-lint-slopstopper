@@ -90,5 +90,5 @@ export async function prepareCodex(request: AgentRequest): Promise<PreparedAgent
 
   verifyAuthentication(request.root, home);
 
-  return { skills, launch: codexLaunch({ ...request, home }) };
+  return { skills, launch: codexLaunch({ ...request, home }), sessions: { harness: "codex", home } };
 }

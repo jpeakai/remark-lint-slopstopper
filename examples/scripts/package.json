@@ -10,7 +10,7 @@
     "render": "node render-examples.ts",
     "accept": "node accept-examples.ts",
     "validate": "node validate-examples.ts",
-    "test": "node --test *.test.ts evals/*.test.ts",
+    "test": "node --test *.test.ts evals/*.test.ts evals/sessions/*.test.ts",
     "test:render": "node browser/parallel.ts",
     "typecheck": "tsc --project tsconfig.json",
     "format": "biome format --write . && eslint --fix . --max-warnings 0",
@@ -24,6 +24,7 @@
     "mermaid": "12.4.0",
     "playwright": "1.65.0",
     "remark-parse": "11.0.0",
+    "smol-toml": "1.9.1",
     "unified": "11.0.5",
     "vfile": "6.0.3",
     "yaml": "2.9.1"

@@ -1,0 +1,115 @@
+# The price of every model the eval catalogue names, in USD per million tokens.
+#
+# A local snapshot, never fetched at run time, so a row's cost depends only on
+# its tokens and this file. A thread is priced at its own model's rates, and a
+# model with no row here stops the run; it is never priced as zero.
+#
+# A `long_context` table is the rate a call is billed at, in full, once its
+# prompt (input plus cached input plus cache writes) exceeds `above_prompt_tokens`.
+#
+# Source: the first-party rows of LiteLLM's model_prices_and_context_window.json,
+# fetched 2026-12-05: anthropic for [claude], openai for [codex].
+# OpenAI publishes no 1-hour cache-write rate, so each [codex] cache_write_1h
+# repeats its cache_write.
+fetched = 2026-12-05
+
+[claude."claude-haiku-5-5"]
+input          = 0.10
+output         = 0.50
+cache_read     = 0.01
+cache_write    = 0.125
+cache_write_1h = 0.20
+
+[claude."claude-haiku-5-5".long_context]
+above_prompt_tokens = 100000
+input          = 0.50
+output         = 2.50
+cache_read     = 0.05
+cache_write    = 0.625
+cache_write_1h = 1.00
+
+[claude."claude-sonnet-5-5"]
+input          = 2.00
+output         = 10.00
+cache_read     = 0.10
+cache_write    = 2.50
+cache_write_1h = 4.00
+
+[claude."claude-opus-5-5"]
+input          = 4.00
+output         = 20.00
+cache_read     = 0.20
+cache_write    = 5.00
+cache_write_1h = 8.00
+
+[claude."claude-fable-5-2"]
+input          = 8.00
+output         = 40.00
+cache_read     = 0.20
+cache_write    = 10.00
+cache_write_1h = 16.00
+
+[codex."gpt-6-luna"]
+input          = 0.10
+output         = 0.50
+cache_read     = 0.01
+cache_write    = 0.125
+cache_write_1h = 0.125
+
+[codex."gpt-6-luna".long_context]
+above_prompt_tokens = 272000
+input          = 0.20
+output         = 0.75
+cache_read     = 0.02
+cache_write    = 0.25
+cache_write_1h = 0.25
+
+[codex."gpt-6.1-terra"]
+input          = 1.00
+output         = 5.00
+cache_read     = 0.05
+cache_write    = 1.25
+cache_write_1h = 1.25
+
+[codex."gpt-6.1-terra".long_context]
+above_prompt_tokens = 272000
+input          = 2.00
+output         = 7.50
+cache_read     = 0.10
+cache_write    = 2.50
+cache_write_1h = 2.50
+
+[codex."gpt-6.2-sol"]
+input          = 2.00
+output         = 10.00
+cache_read     = 0.10
+cache_write    = 2.50
+cache_write_1h = 2.50
+
+[codex."gpt-6.2-sol".long_context]
+above_prompt_tokens = 272000
+input          = 4.00
+output         = 15.00
+cache_read     = 0.20
+cache_write    = 5.00
+cache_write_1h = 5.00
+
+[codex."gpt-6.2-astra"]
+input          = 8.00
+output         = 40.00
+cache_read     = 0.40
+cache_write    = 10.00
+cache_write_1h = 10.00
+
+[codex."gpt-6.2-astra".long_context]
+above_prompt_tokens = 272000
+input          = 16.00
+output         = 60.00
+cache_read     = 0.80
+cache_write    = 20.00
+cache_write_1h = 20.00
+
+# Models whose calls are never billed, with the reason. A reviewer thread on a
+# model listed here costs nothing; a reviewer on any other model stops the run.
+[unbilled.codex]
+"codex-auto-review" = "Codex's automatic approval reviewer, which is not billed"

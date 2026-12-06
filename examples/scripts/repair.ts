@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Writable } from "node:stream";
+import type { SessionSource } from "./evals/sessions/capture.ts";
 import { type AgentLaunch, HARNESSES } from "./harness.ts";
 import type { Harness, Options } from "./options.ts";
 import { assertOwnedLocation, diagramDir } from "./paths.ts";
@@ -250,6 +251,9 @@ export interface RepairOutcome {
   report: RepairReport | null;
   run: string;
 
+  // Where the agent wrote its session log.
+  sessions: SessionSource;
+
   // Wall-clock seconds the agent process ran.
   wallS: number;
 }
@@ -276,7 +280,7 @@ export async function repair(root: string, options: Options, seam: RepairSeam = 
   }
 
   const labels = labelsOf(options);
-  const { skills, launch, browser, run, scratch } = await prepareRun(root, options, labels);
+  const { skills, launch, sessions, browser, run, scratch } = await prepareRun(root, options, labels);
 
   // Read before the Agent starts: a run whose profile cannot be read never resets a repair.
   const profile = runProfile(root, skills, options);
@@ -301,7 +305,7 @@ export async function repair(root: string, options: Options, seam: RepairSeam = 
   if (agent.cancelled ?? agent.signal ?? agent.stalled) {
     await restoreSelected(root, run, kept);
 
-    return { agent, report: null, run, wallS };
+    return { agent, report: null, run, sessions, wallS };
   }
 
   try {
@@ -317,7 +321,7 @@ export async function repair(root: string, options: Options, seam: RepairSeam = 
       render: options.render,
     });
 
-    return { agent, report, run, wallS };
+    return { agent, report, run, sessions, wallS };
   } finally {
     if (agent.code !== 0) {
       await restoreSelected(root, run, kept);

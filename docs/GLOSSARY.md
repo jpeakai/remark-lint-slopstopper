@@ -42,6 +42,8 @@ flowchart LR
     MTR["Model Tier"]:::rule
     EVH["Eval History"]:::record
     ANN["Annotation"]:::record
+    SSM["Session Metrics"]:::record
+    THR["Thread"]:::info
     ACR["Acceptance Record"]:::record
     RDF["Rule Definition"]:::rule
     RRG["Rule Registry"]:::record
@@ -91,6 +93,8 @@ flowchart LR
     HST -- picks --> VPR
     CEL -- appends to --> EVH
     ANN -- is appended to --> EVH
+    SSM -- fills a row of --> EVH
+    THR -- is rolled into --> SSM
     ACR -- applies --> FBG
     RRG -- lists --> RDF
     RDF -- declares --> POL
@@ -220,7 +224,7 @@ It is created by [`createDocument`](../src/document/context.ts).
 
 The append-only `tmp/examples/evals/history.jsonl`, one row per Cell run, passed or failed, and one per Annotation.
 Every row names its kind, `run` or `annotation`.
-A row records the Cell's parameters, revisions, post-check results, `passed` and `wall_s`.
+A row records the Cell's parameters, revisions, post-check results, `passed`, `wall_s` and its Session Metrics.
 It is written by [`history.ts`](../examples/scripts/evals/history.ts).
 
 ## Face
@@ -375,6 +379,13 @@ A Ribbon is painted over the node labels it crosses, so text contrast measures t
 Natively it multiplies the colour channels under it at half opacity, and by default its colour runs as a gradient from its source node's colour to its target's.
 Ribbons are not Connectors.
 
+## Session Metrics
+
+A run row's `session` field: tokens, cost, turns and tool calls over the agent's Threads, each Thread on its own, and every Automatic Approval decision.
+Every figure is read from the session log the Cell keeps in its evidence.
+A row written before them has no `session`, which reads as unknown, never as zero.
+See [SLOP-0061](adrs/dev/0061-eval-rows-read-session-metrics-from-the-session-log.md).
+
 ## Shell
 
 A named set of Cells, `<scope>-<tier>-<flavour>-<host>-<harness>`, where `*` stands for every value of a part.
@@ -407,6 +418,12 @@ It is run by `bun run validate:examples` and by the repair runner, from [`strict
 The theme-by-theme list of text surfaces Mermaid paints in one diagram, with each foreground, background and source line.
 Styling it cannot model is listed explicitly instead of guessed.
 Mermaid policies read it and own their thresholds; [`analyzeSurfaces`](../src/mermaid/contrast/analysis.ts) builds it.
+
+## Thread
+
+One agent's part of a session: the root agent, a subagent it spawned, or the Harness's automatic reviewer.
+Each Thread has its own model, model calls and tool calls, and every subagent is paired with the spawn that started it.
+It is defined in [`threads.ts`](../examples/scripts/evals/sessions/threads.ts).
 
 ## Venn Region
 
