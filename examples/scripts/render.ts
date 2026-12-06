@@ -92,6 +92,10 @@ export interface RenderOptions {
   out: string;
   executablePath?: string;
   matrix?: Matrix;
+
+  // Rendering still running after this many milliseconds has stalled: its
+  // browser is killed and the render fails.
+  deadlineMs?: number;
 }
 
 const sha256 = (value: string | Uint8Array): string => createHash("sha256").update(value).digest("hex");
@@ -331,15 +335,40 @@ export const browserArgs = (value = process.env.CHROME_ARGS): string[] =>
 // Playwright does not expose a launched browser's process, and connecting to a
 // browser server hangs under Bun, which runs the Shell. So launches take turns,
 // and the one new browser child of this process is that launch's browser.
-export async function launchBrowser(executablePath?: string): Promise<Browser> {
+//
+// A launch can hang too: S6 waited 28 minutes on one, and every later launch
+// queued behind it. A launch past its deadline kills what it started.
+export async function launchBrowser(
+  executablePath?: string,
+  deadlineMs: number = LAUNCH_DEADLINE_MS,
+): Promise<Browser> {
   const turn = launches.then(async () => {
     const before = new Set(browserChildren());
-    const browser = await chromium.launch({
+    const launching = chromium.launch({
       ...(executablePath ? { executablePath } : {}),
       args: browserArgs(),
       handleSIGINT: false,
       handleSIGTERM: false,
       handleSIGHUP: false,
+    });
+    const killStarted = () => {
+      for (const pid of browserChildren().filter((each) => !before.has(each))) {
+        killProcess(pid);
+      }
+    };
+
+    const browser = await withinDeadline(launching, deadlineMs, "launch", killStarted).catch(async (error) => {
+      // The late launch may start its browser only after the kill, so the
+      // next launch waits for it to settle, a bounded wait, and kills again.
+      await withinDeadline(
+        launching.then((late) => late.close()),
+        LAUNCH_SETTLE_MS,
+        "late launch",
+        killStarted,
+      ).catch(() => undefined);
+      killStarted();
+
+      throw error;
     });
     const started = browserChildren().filter((pid) => !before.has(pid));
 
@@ -357,6 +386,40 @@ export async function launchBrowser(executablePath?: string): Promise<Browser> {
   launches = turn.catch(() => undefined);
 
   return turn;
+}
+
+// A launch normally takes a second or two.
+export const LAUNCH_DEADLINE_MS = 30_000;
+
+// How long a late launch has to settle once its deadline has passed.
+const LAUNCH_SETTLE_MS = 10_000;
+
+// Settle work within a deadline, calling onLate first when it runs over.
+async function withinDeadline<T>(work: Promise<T>, deadlineMs: number, what: string, onLate: () => void): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      onLate();
+      reject(new Error(`the ${what} did not finish within ${deadlineMs / 1000}s`));
+    }, deadlineMs);
+  });
+
+  try {
+    return await Promise.race([work, deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// SIGKILL a process that may already be gone.
+function killProcess(pid: number): void {
+  try {
+    process.kill(pid, "SIGKILL");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ESRCH") {
+      throw error;
+    }
+  }
 }
 
 const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
@@ -388,25 +451,30 @@ function watchBrowser(browser: Browser, pid: number): void {
   }
 
   openBrowsers.set(browser, pid);
-  browser.on("disconnected", () => {
-    openBrowsers.delete(browser);
+  browser.on("disconnected", () => forgetBrowser(browser));
+}
 
-    if (!openBrowsers.size) {
-      for (const signal of SIGNALS) {
-        process.removeListener(signal, killOpenBrowsers);
-      }
+function forgetBrowser(browser: Browser): void {
+  openBrowsers.delete(browser);
+
+  if (!openBrowsers.size) {
+    for (const signal of SIGNALS) {
+      process.removeListener(signal, killOpenBrowsers);
     }
-  });
+  }
 }
 
 // Kill one browser's process without asking it to close, since an
-// unresponsive browser never answers.
+// unresponsive browser never answers. Under Bun a killed browser may never
+// report its disconnect, so it is forgotten here.
 export function killBrowser(browser: Browser): void {
   const pid = openBrowsers.get(browser);
 
   if (pid !== undefined) {
-    process.kill(pid, "SIGKILL");
+    killProcess(pid);
   }
+
+  forgetBrowser(browser);
 }
 
 function killOpenBrowsers(signal: NodeJS.Signals): void {
@@ -436,13 +504,11 @@ export async function verifyRenderer(
   executablePath: string,
   deadlineMs: number = PREFLIGHT_DEADLINE_MS,
 ): Promise<Dimensions> {
-  const launching = launchBrowser(executablePath);
-  let timer: NodeJS.Timeout | undefined;
-  const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`it did not finish within ${deadlineMs / 1000}s`)), deadlineMs);
+  const browser = await launchBrowser(executablePath).catch((error: Error) => {
+    throw new Error(`The renderer could not draw a test diagram with ${executablePath}: ${message(error)}`);
   });
   const draw = async () => {
-    const page = await newStage(await launching, join(MERMAID_SITE, "dist", "mermaid.min.js"));
+    const page = await newStage(browser, join(MERMAID_SITE, "dist", "mermaid.min.js"));
     const rendered = await renderScenario(page, PREFLIGHT, "light", "white");
 
     svgDimensions(rendered.svg);
@@ -453,14 +519,16 @@ export async function verifyRenderer(
   let late = false;
 
   try {
-    return await Promise.race([draw(), deadline]);
+    return await withinDeadline(draw(), deadlineMs, "test render", () => {
+      late = true;
+      killBrowser(browser);
+    });
   } catch (error) {
-    late = error instanceof Error && error.message.startsWith("it did not finish within");
-
     throw new Error(`The renderer could not draw a test diagram with ${executablePath}: ${message(error)}`);
   } finally {
-    clearTimeout(timer);
-    await launching.then((browser) => (late ? killBrowser(browser) : browser.close()));
+    if (!late) {
+      await browser.close();
+    }
   }
 }
 
@@ -483,7 +551,8 @@ export async function renderExamples(root: string, options: RenderOptions): Prom
     failures: [],
   };
 
-  try {
+  let late = false;
+  const work = async () => {
     const page = await newStage(browser, mermaidScript);
 
     for (const example of names) {
@@ -506,8 +575,19 @@ export async function renderExamples(root: string, options: RenderOptions): Prom
 
       await renderFile({ page, out, manifest }, sources, expected);
     }
+  };
+
+  try {
+    await (options.deadlineMs === undefined
+      ? work()
+      : withinDeadline(work(), options.deadlineMs, "render", () => {
+          late = true;
+          killBrowser(browser);
+        }));
   } finally {
-    await browser.close();
+    if (!late) {
+      await browser.close();
+    }
   }
 
   const accounted = accountedScenarios(manifest);

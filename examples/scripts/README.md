@@ -133,6 +133,8 @@ A Shell watches for stalls in three places:
 - **Heartbeat:** each minute it prints its progress and how long each running Cell has run, so a silent Shell has hung
 - **Agent deadline:** an agent still running after 20 minutes is killed, and its row is marked `stalled` with no checks; the other Cells still run
 - **Preflight deadline:** a test render past 60 seconds fails its Cell, which stops the Shell, since the browser is not working
+- **Browser deadlines:** a browser launch past 30 seconds is killed, and a comparison's renders past 10 minutes fail the renders check
+- **Errors at once:** a Cell that cannot run prints why as soon as it happens
 
 ## Annotate a run
 

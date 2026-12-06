@@ -87,6 +87,8 @@ const HEARTBEAT_MS = 60_000;
 const cancellation = (row: RunRow): NodeJS.Signals | null =>
   (row.agent.stalled ? null : (row.agent.cancelled ?? row.agent.signal)) as NodeJS.Signals | null;
 
+const reason = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
 const outcomeWord = (row: RunRow): string => (row.agent.stalled ? "stalled" : row.passed ? "passed" : "failed");
 
 const elapsed = (since: number): string => {
@@ -154,6 +156,8 @@ export async function runShell(checkout: string, options: ShellOptions, repair: 
         run.cancelled ??= cancellation(row);
         console.error(`Cell ${row.cell_id}: ${outcomeWord(row)} in ${row.wall_s}s, ${row.dir}`);
       } catch (error) {
+        // Said now, so a watcher sees it while the other Cells finish.
+        console.error(`Cell ${cellId(cell)}: could not run: ${reason(error)}`);
         errors.push(error);
       } finally {
         running.delete(cellId(cell));
