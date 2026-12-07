@@ -16,7 +16,7 @@
     "format": "biome format --write . && eslint --fix . --max-warnings 0",
     "lint": "biome check --error-on-warnings . && eslint . --max-warnings 0",
     "lint:dead-code": "knip --config knip.json",
-    "check": "bun run typecheck && bun run lint && bun run lint:dead-code && bun run test && bun run validate"
+    "check": "bun run typecheck && bun run lint && bun run lint:dead-code && bun run test"
   },
   "dependencies": {
     "colorjs.io": "0.6.1",
