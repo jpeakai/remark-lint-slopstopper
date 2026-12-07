@@ -1,9 +1,21 @@
 # Unreadable label
 
-Dark text on a lavender fill keeps the label legible in both viewer themes.
+The label now takes the host theme's text colour on a light violet tint, so it reads in both themes.
 
 ```mermaid
+---
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
+---
 flowchart LR
   A[Unreadable label]
-  style A fill:#c3affd,color:#1c1a20,stroke:#7d68a4,stroke-width:2px
+  classDef label fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  class A label
 ```

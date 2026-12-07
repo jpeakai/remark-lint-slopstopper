@@ -4,7 +4,14 @@ Family detector: `architecture`.
 
 ```mermaid
 ---
-config: {"themeVariables":{"archEdgeColor":"#898788","archEdgeArrowColor":"#898788","lineColor":"#898788","archGroupBorderColor":"#7d68a4"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
 ---
 architecture-beta
   group edge(cloud)[Public edge]

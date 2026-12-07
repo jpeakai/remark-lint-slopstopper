@@ -4,12 +4,7 @@ Family detector: `journey`.
 
 ```mermaid
 ---
-config:
-  journey:
-    textPlacement: fo
-  themeVariables:
-    fillType0: '#c3affd29'
-    fillType1: '#e9b26a29'
+config: {"themeVariables":{"dropShadow":"none","nodeShadow":false,"useGradient":false},"look":"neo","layout":"elk","fontFamily":"\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"}
 ---
 journey
   section Request

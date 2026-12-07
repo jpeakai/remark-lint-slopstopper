@@ -4,35 +4,38 @@ Family detector: `classDiagram`.
 
 ```mermaid
 ---
-config:
-  look: classic
-  class:
-    defaultRenderer: dagre-wrapper
-  themeVariables:
-    lineColor: "#7d68a4"
+config: {
+  "themeVariables": {
+    "dropShadow": "none",
+    "nodeShadow": false,
+    "useGradient": false
+  },
+  "look": "neo",
+  "layout": "elk",
+  "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+}
 ---
 classDiagram
-  class Order {
+  class Order:::order {
     +string orderId
     +decimal total
     +confirm()
   }
-  class OrderLine {
+  class OrderLine:::order {
     +string sku
     +int quantity
   }
-  class Payment {
+  class Payment:::payment {
     +string reference
     +authorize()
   }
-  class Customer {
+  class Customer:::customer {
     +string email
   }
   Customer "1" --> "0..*" Order : places
   Order "1" *-- "1..*" OrderLine : contains
   Order "1" --> "1" Payment : charges
-  style Order fill:#c3affd,stroke:#7d68a4,color:#1c1a20
-  style OrderLine fill:#c3affd,stroke:#7d68a4,color:#1c1a20
-  style Payment fill:#e9b26a,stroke:#946c2d,color:#1c1a20
-  style Customer fill:#58d1e5,stroke:#148396,color:#1c1a20
+  classDef order fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  classDef customer fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  classDef payment fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
 ```

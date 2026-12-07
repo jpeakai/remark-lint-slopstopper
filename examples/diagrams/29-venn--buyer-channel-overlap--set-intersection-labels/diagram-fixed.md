@@ -4,7 +4,14 @@ Family detector: `venn`.
 
 ```mermaid
 ---
-config: {"themeVariables":{"vennSetTextColor":"#1c1a20","venn1":"#c3affd","venn2":"#e9b26a","venn3":"#58d1e5"}}
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
 ---
 venn-beta
 set Mobile: 70
@@ -14,7 +21,7 @@ union Mobile,Web: 25
 union Mobile,Store: 12
 union Web,Store: 10
 union Mobile,Web,Store: 5
-  style Mobile fill:#c3affd,stroke:#7d68a4,fill-opacity:0.82,color:#1c1a20,stroke-width:2
-  style Web fill:#e9b26a,stroke:#946c2d,fill-opacity:0.82,color:#1c1a20,stroke-width:2
-  style Store fill:#58d1e5,stroke:#148396,fill-opacity:0.82,color:#1c1a20,stroke-width:2
+style Mobile fill:#c3affd,stroke:#c3affd,stroke-width:2
+style Web fill:#9bbeff,stroke:#9bbeff,stroke-width:2
+style Store fill:#58d1e5,stroke:#58d1e5,stroke-width:2
 ```
