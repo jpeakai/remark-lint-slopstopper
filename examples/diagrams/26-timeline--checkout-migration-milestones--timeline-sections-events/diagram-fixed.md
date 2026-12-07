@@ -4,7 +4,17 @@ Family detector: `timeline`.
 
 ```mermaid
 ---
-config: {"themeVariables":{"cScale0":"#c3affd","cScale1":"#e9b26a","cScaleLabel0":"#1c1a20","cScaleLabel1":"#1c1a20"}}
+config:
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 timeline
   section Foundation

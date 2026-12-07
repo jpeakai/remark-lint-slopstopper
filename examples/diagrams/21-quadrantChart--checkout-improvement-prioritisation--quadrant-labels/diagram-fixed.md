@@ -4,7 +4,7 @@ Family detector: `quadrantChart`.
 
 ```mermaid
 ---
-config: {"themeVariables":{"quadrant1Fill":"#c3affd","quadrant2Fill":"#e9b26a","quadrant3Fill":"#58d1e5","quadrant4Fill":"#f2a0cb","quadrant1TextFill":"#1c1a20","quadrant2TextFill":"#1c1a20","quadrant3TextFill":"#1c1a20","quadrant4TextFill":"#1c1a20","quadrantPointTextFill":"#1c1a20","quadrantPointFill":"#1c1a20"}}
+config: {"themeVariables":{"dropShadow":"none","nodeShadow":false,"useGradient":false},"look":"neo","layout":"elk","fontFamily":"\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"}
 ---
 quadrantChart
   x-axis Low effort --> High effort

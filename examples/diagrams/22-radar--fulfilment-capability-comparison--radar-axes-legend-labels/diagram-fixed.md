@@ -4,7 +4,17 @@ Family detector: `radar`.
 
 ```mermaid
 ---
-config: {"themeVariables":{"cScale0":"#c3affd","cScale1":"#58d1e5","radar":{"axisColor":"#898788","axisStrokeColor":"#898788","graticuleStrokeColor":"#898788"}}}
+config:
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 radar-beta
   axis speed["Speed"], reliability["Reliability"], coverage["Coverage"], cost["Cost"]

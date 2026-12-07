@@ -2,33 +2,42 @@
 
 Family detector: `er`.
 
-The ledger has sixteen entities in five groups.
-The overview shows every entity and every relationship without attribute rows.
-Each detail view then lists the full rows for one group.
-A dashed outline marks a stub: an entity from another group, shown by name only.
+The model is split into one overview and five detail views.
+The overview keeps all sixteen entities and all twenty relationships without their rows.
+Each detail adds the rows for one group and draws entities from other groups as name-only stubs.
 
-| Group | Entities |
-|---|---|
-| Customer and cart | CUSTOMER, ADDRESS, CART, CART_LINE |
-| Catalogue and stock | PRODUCT, INVENTORY, RESERVATION |
-| Orders | ORDER, ORDER_LINE, AUDIT_EVENT |
-| Payments | PAYMENT, PAYMENT_ATTEMPT, REFUND |
-| Fulfilment and returns | SHIPMENT, SHIPMENT_ITEM, RETURN |
-
-## Overview of all entities and relationships
+## Overview of all entity groups
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+config: {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 erDiagram
+  CUSTOMER
+  ADDRESS
+  CART
+  CART_LINE
+  PRODUCT
+  INVENTORY
+  RESERVATION
+  ORDER
+  ORDER_LINE
+  PAYMENT
+  PAYMENT_ATTEMPT
+  REFUND
+  SHIPMENT
+  SHIPMENT_ITEM
+  RETURN
+  AUDIT_EVENT
   CUSTOMER ||--o{ ADDRESS : has
   CUSTOMER ||--o{ CART : opens
   CART ||--|{ CART_LINE : contains
@@ -49,45 +58,45 @@ erDiagram
   ORDER_LINE ||--o{ RETURN : returned
   RETURN ||--o| REFUND : settles
   ORDER ||--o{ AUDIT_EVENT : audits
-  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style CART fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style CART_LINE fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style INVENTORY fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style RESERVATION fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style AUDIT_EVENT fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style PAYMENT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style PAYMENT_ATTEMPT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style REFUND fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style SHIPMENT fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style SHIPMENT_ITEM fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
+  style CUSTOMER fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  style ADDRESS fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  style CART fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style CART_LINE fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style PRODUCT fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style INVENTORY fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style RESERVATION fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style ORDER fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  style ORDER_LINE fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  style PAYMENT fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style PAYMENT_ATTEMPT fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style REFUND fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style SHIPMENT fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style SHIPMENT_ITEM fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style RETURN fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style AUDIT_EVENT fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
 ```
 
-## Customer and cart detail
+## Customer and address
+
+This view holds the rows for these entities:
+
+- `CUSTOMER`
+- `ADDRESS`
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+config: {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 erDiagram
-  CUSTOMER ||--o{ ADDRESS : has
-  CUSTOMER ||--o{ CART : opens
-  CART ||--|{ CART_LINE : contains
-  PRODUCT ||--o{ CART_LINE : selected
-  CART_LINE ||--o{ RESERVATION : holds
-  CUSTOMER ||--o{ ORDER : places
-  ADDRESS ||--o{ ORDER : ships_to
   CUSTOMER {
     string customer_id PK
     string email UK
@@ -112,6 +121,43 @@ erDiagram
     boolean default_shipping
     datetime verified_at
   }
+  CART
+  ORDER
+  CUSTOMER ||--o{ ADDRESS : has
+  CUSTOMER ||--o{ CART : opens
+  CUSTOMER ||--o{ ORDER : places
+  ADDRESS ||--o{ ORDER : ships_to
+  style CUSTOMER fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  style ADDRESS fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  style CART fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style ORDER fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+```
+
+## Cart, product and stock
+
+This view holds the rows for these entities:
+
+- `CART`
+- `CART_LINE`
+- `PRODUCT`
+- `INVENTORY`
+- `RESERVATION`
+
+```mermaid
+---
+config: {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
+---
+erDiagram
+  CUSTOMER
   CART {
     string cart_id PK
     string customer_id FK
@@ -136,34 +182,6 @@ erDiagram
     datetime added_at
     datetime updated_at
   }
-  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style CART fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style CART_LINE fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
-  style RESERVATION fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
-```
-
-## Catalogue and stock detail
-
-```mermaid
----
-config:
-  themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
----
-erDiagram
-  PRODUCT ||--o{ INVENTORY : stocked
-  INVENTORY ||--o{ RESERVATION : allocates
-  PRODUCT ||--o{ CART_LINE : selected
-  CART_LINE ||--o{ RESERVATION : holds
-  PRODUCT ||--o{ ORDER_LINE : identifies
   PRODUCT {
     string sku PK
     string product_name
@@ -200,36 +218,48 @@ erDiagram
     datetime released_at
     string status
   }
-  style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style INVENTORY fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style RESERVATION fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  style CART_LINE fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
-  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
+  ORDER_LINE
+  CUSTOMER ||--o{ CART : opens
+  CART ||--|{ CART_LINE : contains
+  PRODUCT ||--o{ CART_LINE : selected
+  PRODUCT ||--o{ INVENTORY : stocked
+  CART_LINE ||--o{ RESERVATION : holds
+  INVENTORY ||--o{ RESERVATION : allocates
+  PRODUCT ||--o{ ORDER_LINE : identifies
+  style CUSTOMER fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  style CART fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style CART_LINE fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style PRODUCT fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style INVENTORY fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style RESERVATION fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style ORDER_LINE fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
 ```
 
-## Orders detail
+## Order, lines and audit
+
+This view holds the rows for these entities:
+
+- `ORDER`
+- `ORDER_LINE`
+- `AUDIT_EVENT`
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+config: {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 erDiagram
-  ORDER ||--|{ ORDER_LINE : contains
-  ORDER ||--o{ AUDIT_EVENT : audits
-  CUSTOMER ||--o{ ORDER : places
-  ADDRESS ||--o{ ORDER : ships_to
-  PRODUCT ||--o{ ORDER_LINE : identifies
-  ORDER ||--o{ PAYMENT : records
-  ORDER ||--o{ SHIPMENT : dispatches
-  ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
-  ORDER_LINE ||--o{ RETURN : returned
+  CUSTOMER
+  ADDRESS
+  PRODUCT
   ORDER {
     string order_id PK
     string customer_id FK
@@ -254,6 +284,10 @@ erDiagram
     datetime promised_at
     datetime fulfilled_at
   }
+  PAYMENT
+  SHIPMENT
+  SHIPMENT_ITEM
+  RETURN
   AUDIT_EVENT {
     string audit_event_id PK
     string order_id FK
@@ -266,36 +300,50 @@ erDiagram
     datetime occurred_at
     datetime recorded_at
   }
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style AUDIT_EVENT fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  style CUSTOMER fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
-  style ADDRESS fill:#ffc00029,stroke:#ffc000,stroke-width:2px,stroke-dasharray:4
-  style PRODUCT fill:#70dcff29,stroke:#70dcff,stroke-width:2px,stroke-dasharray:4
-  style PAYMENT fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
-  style SHIPMENT fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
-  style SHIPMENT_ITEM fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
-  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
+  CUSTOMER ||--o{ ORDER : places
+  ADDRESS ||--o{ ORDER : ships_to
+  ORDER ||--|{ ORDER_LINE : contains
+  PRODUCT ||--o{ ORDER_LINE : identifies
+  ORDER ||--o{ PAYMENT : records
+  ORDER ||--o{ SHIPMENT : dispatches
+  ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
+  ORDER_LINE ||--o{ RETURN : returned
+  ORDER ||--o{ AUDIT_EVENT : audits
+  style CUSTOMER fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  style ADDRESS fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  style PRODUCT fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  style ORDER fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  style ORDER_LINE fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  style PAYMENT fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style SHIPMENT fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style SHIPMENT_ITEM fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style RETURN fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style AUDIT_EVENT fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
 ```
 
-## Payments detail
+## Payment, attempts and refunds
+
+This view holds the rows for these entities:
+
+- `PAYMENT`
+- `PAYMENT_ATTEMPT`
+- `REFUND`
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+config: {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 erDiagram
-  PAYMENT ||--|{ PAYMENT_ATTEMPT : attempts
-  PAYMENT ||--o{ REFUND : refunds
-  ORDER ||--o{ PAYMENT : records
-  RETURN ||--o| REFUND : settles
+  ORDER
   PAYMENT {
     string payment_id PK
     string order_id FK
@@ -332,32 +380,43 @@ erDiagram
     datetime requested_at
     datetime completed_at
   }
-  style PAYMENT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style PAYMENT_ATTEMPT fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style REFUND fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
-  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px,stroke-dasharray:4
+  RETURN
+  ORDER ||--o{ PAYMENT : records
+  PAYMENT ||--|{ PAYMENT_ATTEMPT : attempts
+  PAYMENT ||--o{ REFUND : refunds
+  RETURN ||--o| REFUND : settles
+  style ORDER fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  style PAYMENT fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style PAYMENT_ATTEMPT fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style REFUND fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style RETURN fill:#adca7b29,stroke:#adca7b,stroke-width:2px
 ```
 
-## Fulfilment and returns detail
+## Shipment and returns
+
+This view holds the rows for these entities:
+
+- `SHIPMENT`
+- `SHIPMENT_ITEM`
+- `RETURN`
 
 ```mermaid
 ---
-config:
-  themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: "\"Outfit\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif"
+config: {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 erDiagram
-  SHIPMENT ||--|{ SHIPMENT_ITEM : contains
-  ORDER ||--o{ SHIPMENT : dispatches
-  ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
-  ORDER_LINE ||--o{ RETURN : returned
-  RETURN ||--o| REFUND : settles
+  ORDER
+  ORDER_LINE
+  REFUND
   SHIPMENT {
     string shipment_id PK
     string order_id FK
@@ -394,10 +453,15 @@ erDiagram
     datetime received_at
     datetime inspected_at
   }
-  style SHIPMENT fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style SHIPMENT_ITEM fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style RETURN fill:#bbc8ff29,stroke:#bbc8ff,stroke-width:2px
-  style ORDER fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
-  style ORDER_LINE fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px,stroke-dasharray:4
-  style REFUND fill:#92e56f29,stroke:#92e56f,stroke-width:2px,stroke-dasharray:4
+  ORDER ||--o{ SHIPMENT : dispatches
+  SHIPMENT ||--|{ SHIPMENT_ITEM : contains
+  ORDER_LINE ||--o{ SHIPMENT_ITEM : fulfils
+  ORDER_LINE ||--o{ RETURN : returned
+  RETURN ||--o| REFUND : settles
+  style ORDER fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  style ORDER_LINE fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  style REFUND fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  style SHIPMENT fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style SHIPMENT_ITEM fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  style RETURN fill:#adca7b29,stroke:#adca7b,stroke-width:2px
 ```

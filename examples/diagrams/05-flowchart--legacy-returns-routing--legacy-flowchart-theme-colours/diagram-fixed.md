@@ -4,18 +4,7 @@ Family detector: `flowchart`.
 
 ```mermaid
 ---
-config:
-  theme: base
-  themeVariables:
-    primaryColor: "#c3affd"
-    mainBkg: "#c3affd"
-    primaryBorderColor: "#7d68a4"
-    primaryTextColor: "#1c1a20"
-    textColor: "#1c1a20"
-    edgeLabelBackground: "#faf8f9"
-    lineColor: "#898788"
-  flowchart:
-    defaultRenderer: dagre-d3
+config: {"themeVariables":{"dropShadow":"none","nodeShadow":false,"useGradient":false},"look":"neo","layout":"elk","fontFamily":"\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif","htmlLabels":false}
 ---
 graph LR
   Customer[Customer] --> Portal[Returns portal]
@@ -25,4 +14,11 @@ graph LR
   Label --> Warehouse[Warehouse inspection]
   Review --> Warehouse
   Warehouse --> Refund[Refund original payment]
+
+  classDef customer fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  classDef returnsDesk fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  classDef warehouse fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  class Customer customer
+  class Portal,Eligibility,Label,Review returnsDesk
+  class Warehouse,Refund warehouse
 ```

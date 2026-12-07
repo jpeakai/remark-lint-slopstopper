@@ -4,13 +4,19 @@ Family detector: `sequence`.
 
 ```mermaid
 ---
-config: {"themeVariables":{"actorTextColor":"#1c1a20","actorBkg":"#c3affd","actorBorder":"#7d68a4","actorLineColor":"#898788","signalColor":"#898788","labelBoxBkgColor":"#f1ecfa","labelTextColor":"#1c1a20"}}
+config: {"themeVariables":{"dropShadow":"none","nodeShadow":false,"useGradient":false},"look":"neo","layout":"elk","fontFamily":"\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"}
 ---
 sequenceDiagram
-  participant Buyer
-  participant Checkout
-  participant Stock
-  participant Payment
+  box rgba(195, 175, 253, 0.16) Customer side
+    actor Buyer
+  end
+  box rgba(233, 178, 106, 0.16) Order services
+    participant Checkout@{ "type": "control" }
+    participant Stock@{ "type": "database" }
+  end
+  box rgba(88, 209, 229, 0.16) Payment services
+    participant Payment@{ "type": "boundary" }
+  end
   Buyer->>Checkout: Confirm basket
   Checkout->>Stock: Reserve items
   Stock-->>Checkout: Reservation token

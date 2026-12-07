@@ -4,7 +4,17 @@ Family detector: `gantt`.
 
 ```mermaid
 ---
-config: {"themeVariables":{"taskTextColor":"#1c1a20","taskBkgColor":"#c3affd","taskBorderColor":"#7d68a4","sectionBkgColor":"#c3affd","altSectionBkgColor":"#e9b26a"}}
+config:
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 gantt
   dateFormat YYYY-MM-DD

@@ -1,12 +1,16 @@
 # Shop architecture
 
 Expected VCS: 62.7 from 29 nodes, 32 edges and four author subgraphs.
-The single diagram is split into an overview and one detail view per subgraph.
-Each subgraph keeps its colour in every view, and dashed nodes are boundary stubs that point outside the detail.
 
-## Overview of the shop
+The diagram is split into one overview and one detail per group.
+The four author subgraphs keep their names: Web, Orders, Billing and Shipping.
 
-The overview folds each subgraph into one node and keeps every relationship that crosses a subgraph boundary.
+The overview folds each group to one node and keeps every link between groups.
+Each detail keeps every node and link inside its group.
+Dashed nodes are stubs: they name a node that belongs to another group.
+Data stores and external services have no internal links, so they appear only as stubs.
+
+## Overview of the shop groups
 
 ```mermaid
 ---
@@ -17,68 +21,85 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
   htmlLabels: false
 ---
 flowchart TD
-  CUST[Customer]
-  ADMIN[Administrator]
-  CDN[Content cache]
-  WAF[Web firewall]
-  WEB[["Web: 3 nodes"]]
-  ORD[["Orders: 3 nodes"]]
-  BIL[["Billing: 3 nodes"]]
-  SHP[["Shipping: 3 nodes"]]
-  SS[Stock service]
-  WH[Warehouse feed]
-  RES[Reservation service]
-  DB[(Orders DB)]
-  PDB[(Payments DB)]
-  SDB[(Stock DB)]
-  CACHE[(Session cache)]
-  MAIL[Email]
-  SMS[Text message]
-  PUSH[Push alert]
-  PSP[Card processor]
-  CAR[Carrier]
-  LOG[Audit log]
+  edge["Edge"]
+  web["Web"]
+  orders["Orders"]
+  billing["Billing"]
+  shipping["Shipping"]
+  stock["Stock"]
+  ext["External services"]
+  data["Data stores"]
+  edge --> web
+  web --> data
+  web --> orders
+  orders --> billing
+  orders --> stock
+  orders --> data
+  billing --> data
+  billing --> ext
+  web --> billing
+  orders --> shipping
+  shipping --> ext
+  ext --> shipping
+  classDef group01 fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  classDef group02 fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  classDef group03 fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  classDef group04 fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  classDef group05 fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  classDef group06 fill:#9bbeff29,stroke:#9bbeff,stroke-width:2px
+  classDef group07 fill:#fba58729,stroke:#fba587,stroke-width:2px
+  classDef group08 fill:#63d5bd29,stroke:#63d5bd,stroke-width:2px
+  class edge group01
+  class web group02
+  class orders group03
+  class billing group04
+  class shipping group05
+  class stock group06
+  class ext group07
+  class data group08
+```
+
+## Edge detail
+
+```mermaid
+---
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
+---
+flowchart TD
+  subgraph edge ["Edge"]
+    CUST[Customer]
+    ADMIN[Administrator]
+    CDN[Content cache]
+    WAF[Web firewall]
+  end
+  UI[Storefront]
+  ADM[Admin console]
   CUST --> CDN
   CDN --> WAF
-  WAF --> WEB
-  ADMIN --> WEB
-  WEB --> CACHE
-  WEB --> ORD
-  WEB --> BIL
-  ORD --> BIL
-  ORD --> RES
-  ORD --> DB
-  ORD --> SHP
-  ORD --> LOG
-  BIL --> PDB
-  BIL --> PSP
-  BIL --> MAIL
-  BIL --> LOG
-  RES --> SS
-  SS --> SDB
-  WH --> SS
-  SHP --> CAR
-  CAR --> SHP
-  SHP --> SMS
-  SHP --> PUSH
-  classDef web fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  classDef orders fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef billing fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  classDef shipping fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  class WEB web
-  class ORD orders
-  class BIL billing
-  class SHP shipping
+  WAF --> UI
+  ADMIN --> ADM
+  classDef group01 fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  classDef group02 fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  classDef stub stroke-dasharray:4 3
+  class edge group01
+  class UI,ADM group02
+  class UI,ADM stub
 ```
 
 ## Web detail
 
-The Web subgraph holds the storefront, the admin console and the API gateway.
-
 ```mermaid
 ---
 config:
@@ -88,20 +109,20 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
   htmlLabels: false
 ---
 flowchart TD
-  WAF([Web firewall])
-  ADMIN([Administrator])
-  subgraph web [Web]
+  subgraph web ["Web"]
     UI[Storefront]
     ADM[Admin console]
     API[API gateway]
   end
-  CACHE([Session cache])
-  OS([Order service])
-  REF([Refund service])
+  WAF[Web firewall]
+  ADMIN[Administrator]
+  CACHE[(Session cache)]
+  OS[Order service]
+  REF[Refund service]
   WAF --> UI
   ADMIN --> ADM
   UI --> API
@@ -109,19 +130,21 @@ flowchart TD
   API --> CACHE
   API --> OS
   ADM --> REF
-  classDef web fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  classDef orders fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef billing fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  classDef stub stroke-dasharray:4
-  class web web
-  class OS orders
-  class REF billing
+  classDef group01 fill:#c3affd29,stroke:#c3affd,stroke-width:2px
+  classDef group02 fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  classDef group03 fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  classDef group04 fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  classDef group08 fill:#63d5bd29,stroke:#63d5bd,stroke-width:2px
+  classDef stub stroke-dasharray:4 3
+  class web group02
+  class WAF,ADMIN group01
+  class OS group03
+  class REF group04
+  class CACHE group08
   class WAF,ADMIN,CACHE,OS,REF stub
 ```
 
 ## Orders detail
-
-The Orders subgraph holds the order service, the order queue and the order worker.
 
 ```mermaid
 ---
@@ -132,21 +155,21 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
   htmlLabels: false
 ---
 flowchart TD
-  API([API gateway])
-  subgraph orders [Orders]
+  subgraph orders ["Orders"]
     OS[Order service]
     OQ[Order queue]
     OW[Order worker]
   end
-  DB([Orders DB])
-  LOG([Audit log])
-  PS([Payment service])
-  RES([Reservation service])
-  SHS([Shipping service])
+  API[API gateway]
+  PS[Payment service]
+  RES[Reservation service]
+  DB[(Orders DB)]
+  SHS[Shipping service]
+  LOG[Audit log]
   API --> OS
   OS --> OQ
   OQ --> OW
@@ -155,21 +178,23 @@ flowchart TD
   OS --> DB
   OW --> SHS
   OS --> LOG
-  classDef web fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  classDef orders fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef billing fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  classDef shipping fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  classDef stub stroke-dasharray:4
-  class API web
-  class orders orders
-  class PS billing
-  class SHS shipping
-  class API,DB,LOG,PS,RES,SHS stub
+  classDef group02 fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  classDef group03 fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  classDef group04 fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  classDef group05 fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  classDef group06 fill:#9bbeff29,stroke:#9bbeff,stroke-width:2px
+  classDef group08 fill:#63d5bd29,stroke:#63d5bd,stroke-width:2px
+  classDef stub stroke-dasharray:4 3
+  class orders group03
+  class API group02
+  class PS group04
+  class SHS group05
+  class RES group06
+  class DB,LOG group08
+  class API,PS,RES,DB,SHS,LOG stub
 ```
 
 ## Billing detail
-
-The Billing subgraph holds the payment service, the invoice service and the refund service.
 
 ```mermaid
 ---
@@ -180,21 +205,21 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
   htmlLabels: false
 ---
 flowchart TD
-  OW([Order worker])
-  ADM([Admin console])
-  subgraph billing [Billing]
+  subgraph billing ["Billing"]
     PS[Payment service]
     INV[Invoice service]
     REF[Refund service]
   end
-  PDB([Payments DB])
-  PSP([Card processor])
-  MAIL([Email])
-  LOG([Audit log])
+  OW[Order worker]
+  PDB[(Payments DB)]
+  PSP[Card processor]
+  ADM[Admin console]
+  MAIL[Email]
+  LOG[Audit log]
   OW --> PS
   PS --> PDB
   PS --> PSP
@@ -204,19 +229,21 @@ flowchart TD
   INV --> MAIL
   PS --> LOG
   REF --> LOG
-  classDef web fill:#ffc00029,stroke:#ffc000,stroke-width:2px
-  classDef orders fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef billing fill:#ffb2c929,stroke:#ffb2c9,stroke-width:2px
-  classDef stub stroke-dasharray:4
-  class ADM web
-  class OW orders
-  class billing billing
-  class OW,ADM,PDB,PSP,MAIL,LOG stub
+  classDef group02 fill:#e9b26a29,stroke:#e9b26a,stroke-width:2px
+  classDef group03 fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  classDef group04 fill:#f2a0cb29,stroke:#f2a0cb,stroke-width:2px
+  classDef group07 fill:#fba58729,stroke:#fba587,stroke-width:2px
+  classDef group08 fill:#63d5bd29,stroke:#63d5bd,stroke-width:2px
+  classDef stub stroke-dasharray:4 3
+  class billing group04
+  class ADM group02
+  class OW group03
+  class PSP,MAIL group07
+  class PDB,LOG group08
+  class OW,PDB,PSP,ADM,MAIL,LOG stub
 ```
 
 ## Shipping detail
-
-The Shipping subgraph holds the shipping service, the label printer and the tracking feed.
 
 ```mermaid
 ---
@@ -227,19 +254,19 @@ config:
     useGradient: false
   look: neo
   layout: elk
-  fontFamily: '"Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
   htmlLabels: false
 ---
-flowchart LR
-  OW([Order worker])
-  subgraph shipping [Shipping]
+flowchart TD
+  subgraph shipping ["Shipping"]
     SHS[Shipping service]
     LBL[Label printer]
     TRK[Tracking feed]
   end
-  CAR([Carrier])
-  SMS([Text message])
-  PUSH([Push alert])
+  OW[Order worker]
+  CAR[Carrier]
+  SMS[Text message]
+  PUSH[Push alert]
   OW --> SHS
   SHS --> LBL
   SHS --> CAR
@@ -247,10 +274,46 @@ flowchart LR
   TRK --> SHS
   SHS --> SMS
   SHS --> PUSH
-  classDef orders fill:#70dcff29,stroke:#70dcff,stroke-width:2px
-  classDef shipping fill:#92e56f29,stroke:#92e56f,stroke-width:2px
-  classDef stub stroke-dasharray:4
-  class OW orders
-  class shipping shipping
+  classDef group03 fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  classDef group05 fill:#adca7b29,stroke:#adca7b,stroke-width:2px
+  classDef group07 fill:#fba58729,stroke:#fba587,stroke-width:2px
+  classDef stub stroke-dasharray:4 3
+  class shipping group05
+  class OW group03
+  class CAR,SMS,PUSH group07
   class OW,CAR,SMS,PUSH stub
+```
+
+## Stock detail
+
+```mermaid
+---
+config:
+  themeVariables:
+    dropShadow: none
+    nodeShadow: false
+    useGradient: false
+  look: neo
+  layout: elk
+  fontFamily: '"Fira Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+  htmlLabels: false
+---
+flowchart TD
+  subgraph stock ["Stock"]
+    SS[Stock service]
+    WH[Warehouse feed]
+    RES[Reservation service]
+    SDB[(Stock DB)]
+  end
+  OW[Order worker]
+  OW --> RES
+  RES --> SS
+  SS --> SDB
+  WH --> SS
+  classDef group03 fill:#58d1e529,stroke:#58d1e5,stroke-width:2px
+  classDef group06 fill:#9bbeff29,stroke:#9bbeff,stroke-width:2px
+  classDef stub stroke-dasharray:4 3
+  class stock group06
+  class OW group03
+  class OW stub
 ```
