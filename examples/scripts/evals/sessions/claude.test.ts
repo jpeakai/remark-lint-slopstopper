@@ -108,7 +108,8 @@ test("a subagent transcript no spawn names stops the parse", async (t) => {
   await assert.rejects(parseClaude(dir, "s"), /Subagent a1 is named by 0 spawn records/);
 });
 
-test("a reviewer decision the parser does not know stops the parse", async (t) => {
+// A session whose one command asked to leave the sandbox and got this decision.
+async function escalation(t: { after: (fn: () => Promise<void>) => void }, decision: string): Promise<string> {
   const dir = await scratch(t);
   const use = {
     type: "tool_use",
@@ -119,11 +120,26 @@ test("a reviewer decision the parser does not know stops the parse", async (t) =
   const result = {
     type: "user",
     timestamp: "2026-12-06T09:00:01.000Z",
-    permissionDecision: { decision: "something-new", reasonType: "classifier" },
-    message: { content: [{ type: "tool_result", tool_use_id: "toolu_1" }] },
+    permissionDecision: { decision, reasonType: "classifier" },
+    message: { content: [{ type: "tool_result", tool_use_id: "toolu_1", is_error: true }] },
   };
 
   await writeFile(join(dir, "s.jsonl"), lines([assistant("m1", 3, [use]), result]));
 
-  await assert.rejects(parseClaude(dir, "s"), /Unknown reviewer decision "something-new"/);
+  return dir;
+}
+
+test("a command the reviewer rejected is a refused decision", async (t) => {
+  // As recorded by Claude Code 2.1.337 in a live eval Cell.
+  const [root] = await parseClaude(await escalation(t, "reject"), "s");
+
+  assert.deepEqual(root?.approvals, [{ thread: "s", command: "ls", decision: "refused" }]);
+});
+
+test("a reviewer decision the parser does not know stops the parse", async (t) => {
+  await assert.rejects(
+    parseClaude(await escalation(t, "something-new"), "s"),
+    /Unknown reviewer decision "something-new"/,
+  );
+  await assert.rejects(parseClaude(await escalation(t, "toString"), "s"), /Unknown reviewer decision "toString"/);
 });
