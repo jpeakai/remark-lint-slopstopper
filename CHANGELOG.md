@@ -7,6 +7,19 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-07
+
+### Changed
+
+- A Host Default Surface passes contrast within 5% of its target (SLOP-0054).
+  That is a label whose colours come from the viewer's theme, with no fence styling to correct them in both modes.
+  A label the fence colours is still held to the full target.
+  A sequence note counts as a Host Default Surface unless the fence states a theme colour.
+- A split plan's detail diagrams bring back each group, stub, labelled edge and row exactly once.
+  Recovery reports a relationship or row that no diagram draws, because a split plan never drops detail.
+- Storage row diagrams keep each neighbourhood with its relationships and name stubs, whatever the statement order.
+  An entity too large even alone keeps every row, in a row diagram of its own over the target.
+
 ## 0.3.0 - 2026-12-03
 
 ### Breaking
