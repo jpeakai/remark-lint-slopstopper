@@ -60,8 +60,7 @@ const limited = loadBudgets(LIMITED_BUDGETS);
 const limitedFindings = await analyzeMermaid(LIMITED, MERMAID_ONLY);
 const radar = () => ({ markdown: LIMITED, found: limitedFindings });
 
-// Skipped until #108: the refreshed repairs carry contrast findings.
-test("every comparison stays within its finding budget", { skip: "until #108" }, async () => {
+test("every comparison stays within its finding budget", async () => {
   const problems: string[] = [];
 
   for (const [name, markdown] of comparisons) {

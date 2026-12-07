@@ -6,18 +6,21 @@ Measured with the `mkdocs-material` viewer profile, using this site's palettes.
 ```mermaid
 ---
 config:
+  look: classic
   themeVariables:
-    dropShadow: none
-    nodeShadow: false
-    useGradient: false
-  look: neo
-  layout: elk
-  fontFamily: "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+    actorBorder: '#1c8778'
+    dropShadow: 'none'
+    actorLineColor: '#1c8778'
+    signalColor: '#1c8778'
 ---
 sequenceDiagram
-  participant Picker
-  participant Scanner
-  participant Stock as Stock service
+  box rgba(195,175,253,0.16) Warehouse floor
+    actor Picker
+    participant Scanner@{"type":"boundary"}
+  end
+  box rgba(233,178,106,0.16) Inventory
+    participant Stock@{"type":"control"} as Stock service
+  end
   Picker->>Scanner: Scan shelf label
   Scanner->>Stock: Reserve item
   Stock-->>Scanner: Reservation confirmed
