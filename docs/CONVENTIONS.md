@@ -46,6 +46,7 @@ Lines marked *(defaulted)* come from the `standard` flavour rather than from wha
 | `docs/CONVENTIONS.md` | This dialect declaration | Both | A documentation convention changes |
 | `docs/documentation-site.md` | How to build, preview and edit the documentation site | Contributors | The documentation workflow changes |
 | `docs/cli.md` | Standalone CLI flags, inputs, output and exit codes | Consumers | The CLI contract changes |
+| `docs/presenting-diagram-changes.md` | How to present a diagram change for review as a richdocs before and after page | Contributors and Agents | The review page changes |
 | `docs-site/docs/` | Site landing page, task guides and API summaries | Consumers | A user workflow or public contract changes |
 | `docs-site/docs/examples/` | The examples index and the prose example pages, grouped as `RULES.md` groups the prose policies, holding every worked before-and-after prose case | Consumers | A prose policy's detection or edit changes |
 | `docs-site/mkdocs.yml`, `docs-site/hooks.py` | Site navigation and inclusion of canonical repository documents | Contributors | The reading surface changes |
