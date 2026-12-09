@@ -1,7 +1,7 @@
 # Presenting a diagram change
 
 A reviewer approves a diagram change from one richdocs page that shows the change as it renders and as it is written.
-Use it whenever a pull request changes a Mermaid diagram, such as an example's `diagram-fixed.md`.
+Use it when requested to evidence and explain a pull request change of a Mermaid diagram, such as an example's `diagram-fixed.md`.
 
 ## The page
 
