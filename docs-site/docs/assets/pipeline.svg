@@ -37,6 +37,7 @@
 <rect class="chip" x="233.5" y="359" width="75" height="27" rx="5"/><text class="mono" x="271" y="378" text-anchor="middle">remark</text>
 
 <!-- Mermaid lane -->
+<g transform="translate(0 205)">
 <rect class="card" x="382" y="20" width="168" height="170" rx="14" style="stroke:#2b4f7a"/><rect x="382" y="20" width="168" height="10" rx="5" style="fill:#2b4f7a"/>
 <g transform="translate(0 -2)"><rect x="434" y="48" width="64" height="56" rx="7" style="fill:#2b4f7a;fill-opacity:0.1;stroke:#2b4f7a;stroke-width:2.5"/><line x1="442" y1="54" x2="445" y2="61" style="stroke:#2b4f7a;stroke-width:3;stroke-linecap:round"/><line x1="450" y1="54" x2="453" y2="61" style="stroke:#2b4f7a;stroke-width:3;stroke-linecap:round"/><line x1="458" y1="54" x2="461" y2="61" style="stroke:#2b4f7a;stroke-width:3;stroke-linecap:round"/><line x1="446" y1="73" x2="484" y2="73" style="stroke:#2b4f7a;stroke-width:3.5;stroke-linecap:round"/><line x1="446" y1="83" x2="472" y2="83" style="stroke:#2b4f7a;stroke-width:3.5;stroke-linecap:round"/><line x1="442" y1="92" x2="445" y2="99" style="stroke:#2b4f7a;stroke-width:3;stroke-linecap:round"/><line x1="450" y1="92" x2="453" y2="99" style="stroke:#2b4f7a;stroke-width:3;stroke-linecap:round"/><line x1="458" y1="92" x2="461" y2="99" style="stroke:#2b4f7a;stroke-width:3;stroke-linecap:round"/></g>
 <text class="title" x="466" y="140" style="fill:#2b4f7a">Code fence</text>
@@ -56,7 +57,9 @@
 <text class="title" x="1036" y="132" style="fill:#2b4f7a">VCS</text>
 <text class="sub" x="1036" y="155">Visual Complexity</text><text class="sub" x="1036" y="175">Score</text>
 
+</g>
 <!-- Contrast branch -->
+<g transform="translate(0 -205)">
 <rect class="card" x="762" y="225" width="168" height="170" rx="14" style="stroke:#6b4a7a"/><rect x="762" y="225" width="168" height="10" rx="5" style="fill:#6b4a7a"/>
 <rect x="814" y="254" width="40" height="40" rx="7" style="fill:#fffdf8;stroke:#6b4a7a;stroke-width:2.5"/>
 <rect x="838" y="270" width="40" height="40" rx="7" style="fill:#6b4a7a;stroke:#6b4a7a;stroke-width:2.5"/>
@@ -67,6 +70,7 @@
 <text class="title" x="1036" y="345" style="fill:#6b4a7a;font-size:20px">WCAG contrast</text>
 <rect class="chip" x="976.8" y="359" width="118.4" height="27" rx="5"/><text class="mono" x="1036" y="378" text-anchor="middle">colorjs.io</text>
 
+</g>
 <!-- Prose lane -->
 <rect class="card" x="382" y="430" width="168" height="170" rx="14" style="stroke:#2f6f6a"/><rect x="382" y="430" width="168" height="10" rx="5" style="fill:#2f6f6a"/>
 <g transform="translate(0 18)"><line x1="448" y1="444" x2="496" y2="444" style="stroke:#2f6f6a;stroke-width:4;stroke-linecap:round"/><line x1="436" y1="456" x2="496" y2="456" style="stroke:#2f6f6a;stroke-width:4;stroke-linecap:round"/><line x1="436" y1="468" x2="496" y2="468" style="stroke:#2f6f6a;stroke-width:4;stroke-linecap:round"/><line x1="436" y1="480" x2="496" y2="480" style="stroke:#2f6f6a;stroke-width:4;stroke-linecap:round"/><line x1="436" y1="492" x2="470" y2="492" style="stroke:#2f6f6a;stroke-width:4;stroke-linecap:round"/></g>
@@ -99,17 +103,17 @@
 <!-- Edges -->
 <path d="M164 560 C230 560 240 625 300 625 H636 C650 625 656 618 656 608" style="stroke:#8a6a1f;stroke-width:4;fill:none" marker-end="url(#head-8a6a1f)"/>
 <path d="M164 310 H190" style="stroke:#8a6a1f;stroke-width:4;fill:none" marker-end="url(#head-8a6a1f)"/>
-<path d="M346 270 C361 270 361 105 376 105" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
+<path d="M346 310 H376" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
 <path d="M346 350 C361 350 361 515 376 515" style="stroke:#2f6f6a;stroke-width:4;fill:none" marker-end="url(#head-2f6f6a)"/>
-<path d="M550 105 H566" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
-<path d="M740 105 H756" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
-<path d="M930 105 H946" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
-<path d="M656 190 C656 260 700 310 756 310" style="stroke:#6b4a7a;stroke-width:4;fill:none" marker-end="url(#head-6b4a7a)"/>
-<path d="M930 310 H946" style="stroke:#6b4a7a;stroke-width:4;fill:none" marker-end="url(#head-6b4a7a)"/>
+<path d="M550 310 H566" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
+<path d="M740 310 H756" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
+<path d="M930 310 H946" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
+<path d="M656 225 C656 155 700 105 756 105" style="stroke:#6b4a7a;stroke-width:4;fill:none" marker-end="url(#head-6b4a7a)"/>
+<path d="M930 105 H946" style="stroke:#6b4a7a;stroke-width:4;fill:none" marker-end="url(#head-6b4a7a)"/>
 <path d="M550 515 H566" style="stroke:#2f6f6a;stroke-width:4;fill:none" marker-end="url(#head-2f6f6a)"/>
 <path d="M740 515 H756" style="stroke:#2f6f6a;stroke-width:4;fill:none" marker-end="url(#head-2f6f6a)"/>
 <path d="M930 515 H946" style="stroke:#2f6f6a;stroke-width:4;fill:none" marker-end="url(#head-2f6f6a)"/>
-<path d="M1120 105 C1137 105 1137 153 1154 153" style="stroke:#9c3f27;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
+<path d="M1120 105 C1137 105 1137 141 1154 141" style="stroke:#9c3f27;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
 <path d="M1120 310 H1154" style="stroke:#9c3f27;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
 <path d="M1120 515 C1137 515 1137 493 1154 493" style="stroke:#9c3f27;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
 
@@ -119,6 +123,7 @@
 <text x="1374" y="50" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:28px;font-weight:700;fill:#fffdf8">Lint finding</text>
 <text x="1374" y="80" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:21px;font-weight:600;font-style:italic;fill:#fffdf8">a micro prompt for an agent</text>
 
+<g transform="translate(0 157)">
 <rect x="1172" y="106" width="404" height="94" rx="10" style="fill:#fffdf8;stroke:#2b4f7a;stroke-width:2.5"/>
 <rect x="1180" y="119" width="68" height="68" rx="9" style="fill:#2b4f7a;fill-opacity:0.12"/>
 <rect x="1186" y="127" width="56" height="52" rx="6" style="fill:none;stroke:#2b4f7a;stroke-width:2;stroke-dasharray:5 3"/><line x1="1196" y1="137" x2="1232" y2="169" style="stroke:#2b4f7a;stroke-width:2.5;stroke-linecap:round"/><line x1="1232" y1="137" x2="1196" y2="169" style="stroke:#2b4f7a;stroke-width:2.5;stroke-linecap:round"/><line x1="1196" y1="137" x2="1232" y2="137" style="stroke:#2b4f7a;stroke-width:2.5;stroke-linecap:round"/><line x1="1196" y1="169" x2="1232" y2="169" style="stroke:#2b4f7a;stroke-width:2.5;stroke-linecap:round"/><line x1="1196" y1="137" x2="1196" y2="169" style="stroke:#2b4f7a;stroke-width:2.5;stroke-linecap:round"/><line x1="1232" y1="137" x2="1232" y2="169" style="stroke:#2b4f7a;stroke-width:2.5;stroke-linecap:round"/><circle cx="1196" cy="137" r="5" style="fill:#2b4f7a"/><circle cx="1232" cy="137" r="5" style="fill:#2b4f7a"/><circle cx="1196" cy="169" r="5" style="fill:#2b4f7a"/><circle cx="1232" cy="169" r="5" style="fill:#2b4f7a"/><circle cx="1214" cy="151" r="5" style="fill:#2b4f7a"/>
@@ -126,13 +131,16 @@
 <rect class="chip" x="1256" y="146" width="255.6" height="50" rx="5"/>
 <text class="rule" x="1261" y="164">complexity-visual-score-</text>
 <text class="rule" x="1261" y="188">acceptable-exceeded</text>
+</g>
 
+<g transform="translate(0 -169)">
 <rect x="1172" y="275" width="404" height="70" rx="10" style="fill:#fffdf8;stroke:#6b4a7a;stroke-width:2.5"/>
 <rect x="1180" y="276" width="68" height="68" rx="9" style="fill:#6b4a7a;fill-opacity:0.12"/>
 <circle cx="1214" cy="310" r="22" style="fill:#fffdf8;stroke:#6b4a7a;stroke-width:3"/><path d="M1214 288 A22 22 0 0 0 1214 332 z" style="fill:#6b4a7a"/><text x="1203" y="316" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:17px;font-weight:700;fill:#fffdf8">A</text><text x="1225" y="316" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:17px;font-weight:700;fill:#6b4a7a">a</text>
 <text class="ftitle" x="1256" y="305" style="fill:#6b4a7a">Contrast</text>
 <rect class="chip" x="1256" y="315" width="235.2" height="26" rx="5"/>
 <text class="rule" x="1261" y="333">contrast-text-below-aa</text>
+</g>
 
 <rect x="1172" y="425" width="404" height="136" rx="10" style="fill:#fffdf8;stroke:#2f6f6a;stroke-width:2.5"/>
 <rect x="1180" y="459" width="68" height="68" rx="9" style="fill:#2f6f6a;fill-opacity:0.12"/>
