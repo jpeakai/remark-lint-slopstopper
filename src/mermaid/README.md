@@ -79,21 +79,29 @@ config:
     "themeVariables": {
       "dropShadow": "none",
       "nodeShadow": false,
-      "useGradient": false
+      "useGradient": false,
+      "actorBorder": "#1c8778",
+      "actorLineColor": "#1c8778",
+      "signalColor": "#1c8778"
     },
     "look": "neo",
-    "layout": "elk",
     "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
   }
 ---
 sequenceDiagram
-    participant A as Remark adapter
-    participant M as Mermaid queue
-    participant D as DocumentContext
-    participant P as Official parsers
-    participant R as Selected policy
+    box rgba(195, 175, 253, 0.16) Input
+        participant A@{ "type": "boundary" } as Remark adapter
+        participant D@{ "type": "entity" } as DocumentContext
+    end
+    box rgba(233, 178, 106, 0.16) Logic
+        participant M@{ "type": "control" } as Mermaid queue
+        participant R@{ "type": "control" } as Selected policy
+    end
+    box rgba(242, 160, 203, 0.16) External
+        participant P@{ "type": "boundary" } as Official parsers
+    end
     A->>M: Analyse one enabled Mermaid policy
-    Note over M: Await earlier jobs
+    M->>M: Await earlier jobs
     M->>D: Select actual Mermaid code nodes
     D-->>M: Fence sources and offsets
     loop Each fence in document order
@@ -127,18 +135,26 @@ config:
     "themeVariables": {
       "dropShadow": "none",
       "nodeShadow": false,
-      "useGradient": false
+      "useGradient": false,
+      "actorBorder": "#1c8778",
+      "actorLineColor": "#1c8778",
+      "signalColor": "#1c8778"
     },
     "look": "neo",
-    "layout": "elk",
     "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
   }
 ---
 sequenceDiagram
-    participant C as Contrast policy
-    participant P as Mermaid runtime
-    participant S as Style and surface models
-    participant W as Color.js
+    box rgba(233, 178, 106, 0.16) Logic
+        participant C@{ "type": "control" } as Contrast policy
+    end
+    box rgba(88, 209, 229, 0.16) Data
+        participant S@{ "type": "entity" } as Style and surface models
+    end
+    box rgba(242, 160, 203, 0.16) External
+        participant P@{ "type": "boundary" } as Mermaid runtime
+        participant W@{ "type": "boundary" } as Color.js
+    end
     C->>P: Parse source and resolve database
     C->>S: Read supported style declarations
     C->>P: Resolve both themes and restore configuration
@@ -150,7 +166,7 @@ sequenceDiagram
         W-->>C: Ratio
         C->>C: Report ratios below 4.5 to 1
     end
-    Note over C: Unsupported styling reports an error
+    C->>C: Report unsupported styling as an error
 ```
 
 Surface adapters account for supported node styles, text backgrounds, translucent fills and the configured page canvas.
