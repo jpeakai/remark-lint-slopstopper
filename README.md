@@ -28,10 +28,7 @@ All I am asking for is:
 > **Nope**._
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs-site/docs/assets/pipeline.svg">
-    <img src="docs-site/docs/assets/pipeline-light.svg" alt="Slopstopper lint pipeline: Markdown is parsed once into a shared DocumentContext, prose and Mermaid policies report Diagnostics, and fix mode applies verified prose edits until stable">
-  </picture>
+  <img src="docs-site/docs/assets/pipeline.svg" alt="How Slopstopper lints Markdown: remark parses it once into an mdast tree, Mermaid fences flow through Mermaid's own parsers to a Visual Complexity Score, prose flows through compromise NLP to topic groups and budgets, and both lanes end in a lint finding that acts as a micro prompt for an agent">
 </p>
 
 ## Install
