@@ -10,9 +10,7 @@
 
 </div>
 
-| Package Index | Published Version | Downloads | Node | CI | Docs | License |
-|---|---|---|---|---|---|---|
-| npm | [![npm](https://img.shields.io/npm/v/@jpeakai/remark-lint-slopstopper.svg)](https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper) | [![npm Downloads](https://img.shields.io/npm/dm/@jpeakai/remark-lint-slopstopper.svg)](https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper) | [![Node](https://img.shields.io/node/v/@jpeakai/remark-lint-slopstopper.svg)](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/package.json) | [![CI](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml) | [![Docs](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/docs.yml/badge.svg)](https://jpeakai.github.io/remark-lint-slopstopper/) | [![License](https://img.shields.io/npm/l/@jpeakai/remark-lint-slopstopper.svg)](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/LICENSE) |
+| [![npm](https://img.shields.io/npm/v/@jpeakai/remark-lint-slopstopper.svg)](https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper) | [![npm Downloads](https://img.shields.io/npm/dm/@jpeakai/remark-lint-slopstopper.svg)](https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper) | [![Node](https://img.shields.io/node/v/@jpeakai/remark-lint-slopstopper.svg)](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/package.json) | [![CI](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml) | [![Docs](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/docs.yml/badge.svg)](https://jpeakai.github.io/remark-lint-slopstopper/) | [![License](https://img.shields.io/npm/l/@jpeakai/remark-lint-slopstopper.svg)](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/LICENSE) |
 
 ## Choose your checks
 
