@@ -123,6 +123,6 @@ nav:
       - Document API: reference/document-api.md
   - Internals:
       - internals/index.md
-      - Write a rule: src/rules/README.md
-      - Mermaid analysis: src/mermaid/README.md
-      - Split planning: src/mermaid/splitting/README.md
+      - Write a rule: internals/write-a-rule.md
+      - Mermaid analysis: internals/mermaid.md
+      - Split planning: internals/split-planning.md
