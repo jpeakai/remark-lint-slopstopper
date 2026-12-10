@@ -21,8 +21,8 @@ One stop anti-slop shop.
 I hate walls of text.
 All I am asking for is:
 
-- Writing that is Readable.
-- Diagrams without Clutter.
+- _**Writing**_ that is _**Readable**_.
+- _**Diagrams**_ without _**Clutter**_.
 
 > _Is that too much to ask for?
 > **Nope**._
