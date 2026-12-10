@@ -18,6 +18,8 @@
 </p>
 
 One stop anti-slop shop.
+I hate walls of text.
+All I am asking for is:
 
 - Writing that is Readable.
 - Diagrams without Clutter.
