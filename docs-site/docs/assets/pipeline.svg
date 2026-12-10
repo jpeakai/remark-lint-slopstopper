@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1808 652" width="1808" height="652">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1756 652" width="1756" height="652">
 <title>How Slopstopper lints Markdown</title>
 <desc>remark parses Markdown once into an mdast tree. Mermaid code fences go through Mermaid's own parsers, graph statistics (cytoscape and @statelyai/graph) and a Visual Complexity Score. The Mermaid AST also feeds theme colour resolution and WCAG contrast checks computed with colorjs.io. Paragraph and text nodes go through the compromise NLP library, which the project Concepts File (CONCEPTS.md) beside the source document docs.md teaches its domain terms, then topic groups and length budgets. Each lane ends in a lint finding, a micro prompt for an agent: visual complexity, contrast, or sentence and paragraph length budgets.</desc>
 <defs>
@@ -140,17 +140,17 @@
 <path d="M1076 515 H1130" style="stroke:#32857f;stroke-width:4;fill:none" marker-end="url(#head-2f6f6a)"/>
 <path d="M1304 105 C1324 105 1322 141 1342 141 H1358" style="stroke:#ca5233;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
 <path d="M1304 310 H1358" style="stroke:#ca5233;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
-<path d="M1304 515 C1324 515 1322 493 1342 493 H1358" style="stroke:#ca5233;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
+<path d="M1304 515 C1324 515 1322 505 1342 505 H1358" style="stroke:#ca5233;stroke-width:4;fill:none" marker-end="url(#head-9c3f27)"/>
 
 <!-- Lint finding -->
 <g transform="translate(204 0)">
-<rect x="1160" y="12" width="428" height="561" rx="16" style="fill:#ca5233;fill-opacity:0.05;stroke:#ca5233;stroke-width:4"/>
-<path d="M1160 96 V28 a16 16 0 0 1 16 -16 H1572 a16 16 0 0 1 16 16 V96 z" style="fill:#ca5233"/>
-<text x="1374" y="50" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:28px;font-weight:700;fill:#fffdf8">Lint finding</text>
-<text x="1374" y="80" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:21px;font-weight:600;font-style:italic;fill:#fffdf8">a micro prompt for an agent</text>
+<rect x="1160" y="12" width="376" height="585" rx="16" style="fill:#ca5233;fill-opacity:0.05;stroke:#ca5233;stroke-width:4"/>
+<path d="M1160 96 V28 a16 16 0 0 1 16 -16 H1520 a16 16 0 0 1 16 16 V96 z" style="fill:#ca5233"/>
+<text x="1348" y="50" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:28px;font-weight:700;fill:#fffdf8">Lint finding</text>
+<text x="1348" y="80" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:21px;font-weight:600;font-style:italic;fill:#fffdf8">a micro prompt for an agent</text>
 
 <g transform="translate(0 157)">
-<rect x="1172" y="106" width="404" height="94" rx="10" style="fill:#2e7ace;fill-opacity:0.05;stroke:#2e7ace;stroke-width:2.5"/>
+<rect x="1172" y="106" width="352" height="94" rx="10" style="fill:#2e7ace;fill-opacity:0.05;stroke:#2e7ace;stroke-width:2.5"/>
 <rect x="1180" y="119" width="68" height="68" rx="9" style="fill:#2e7ace;fill-opacity:0.12"/>
 <rect x="1186" y="127" width="56" height="52" rx="6" style="fill:none;stroke:#2e7ace;stroke-width:2;stroke-dasharray:5 3"/><line x1="1196" y1="137" x2="1232" y2="169" style="stroke:#2e7ace;stroke-width:2.5;stroke-linecap:round"/><line x1="1232" y1="137" x2="1196" y2="169" style="stroke:#2e7ace;stroke-width:2.5;stroke-linecap:round"/><line x1="1196" y1="137" x2="1232" y2="137" style="stroke:#2e7ace;stroke-width:2.5;stroke-linecap:round"/><line x1="1196" y1="169" x2="1232" y2="169" style="stroke:#2e7ace;stroke-width:2.5;stroke-linecap:round"/><line x1="1196" y1="137" x2="1196" y2="169" style="stroke:#2e7ace;stroke-width:2.5;stroke-linecap:round"/><line x1="1232" y1="137" x2="1232" y2="169" style="stroke:#2e7ace;stroke-width:2.5;stroke-linecap:round"/><circle cx="1196" cy="137" r="5" style="fill:#2e7ace"/><circle cx="1232" cy="137" r="5" style="fill:#2e7ace"/><circle cx="1196" cy="169" r="5" style="fill:#2e7ace"/><circle cx="1232" cy="169" r="5" style="fill:#2e7ace"/><circle cx="1214" cy="151" r="5" style="fill:#2e7ace"/>
 <text class="ftitle" x="1256" y="136" style="fill:#2e7ace">Visual complexity</text>
@@ -160,7 +160,7 @@
 </g>
 
 <g transform="translate(0 -169)">
-<rect x="1172" y="275" width="404" height="70" rx="10" style="fill:#a656c7;fill-opacity:0.05;stroke:#a656c7;stroke-width:2.5"/>
+<rect x="1172" y="275" width="352" height="70" rx="10" style="fill:#a656c7;fill-opacity:0.05;stroke:#a656c7;stroke-width:2.5"/>
 <rect x="1180" y="276" width="68" height="68" rx="9" style="fill:#a656c7;fill-opacity:0.12"/>
 <circle cx="1214" cy="310" r="22" style="fill:#fffdf8;stroke:#a656c7;stroke-width:3"/><path d="M1214 288 A22 22 0 0 0 1214 332 z" style="fill:#a656c7"/><text x="1203" y="316" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:17px;font-weight:700;fill:#fffdf8">A</text><text x="1225" y="316" text-anchor="middle" style="font-family:'Avenir Next', 'Helvetica Neue', Arial, sans-serif;font-size:17px;font-weight:700;fill:#a656c7">a</text>
 <text class="ftitle" x="1256" y="305" style="fill:#a656c7">Contrast</text>
@@ -168,14 +168,14 @@
 <text class="rule" x="1261" y="333">contrast-text-below-aa</text>
 </g>
 
-<rect x="1172" y="425" width="404" height="136" rx="10" style="fill:#32857f;fill-opacity:0.05;stroke:#32857f;stroke-width:2.5"/>
-<rect x="1180" y="459" width="68" height="68" rx="9" style="fill:#32857f;fill-opacity:0.12"/>
-<g transform="translate(0 146.4)"><rect x="1186" y="348.6" width="56" height="16" rx="3" style="fill:#32857f;fill-opacity:0.15;stroke:#32857f;stroke-width:2.5"/><line x1="1193" y1="348.6" x2="1193" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1200" y1="348.6" x2="1200" y2="354.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1207" y1="348.6" x2="1207" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1214" y1="348.6" x2="1214" y2="354.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1221" y1="348.6" x2="1221" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1228" y1="348.6" x2="1228" y2="354.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1235" y1="348.6" x2="1235" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><path d="M1186 338.6 v-8 h56 v8" style="fill:none;stroke:#32857f;stroke-width:2.5"/><line x1="1214" y1="330.6" x2="1214" y2="324.6" style="stroke:#32857f;stroke-width:2.5;stroke-linecap:round"/></g>
+<rect x="1172" y="425" width="352" height="160" rx="10" style="fill:#32857f;fill-opacity:0.05;stroke:#32857f;stroke-width:2.5"/>
+<rect x="1180" y="471" width="68" height="68" rx="9" style="fill:#32857f;fill-opacity:0.12"/>
+<g transform="translate(0 158.4)"><rect x="1186" y="348.6" width="56" height="16" rx="3" style="fill:#32857f;fill-opacity:0.15;stroke:#32857f;stroke-width:2.5"/><line x1="1193" y1="348.6" x2="1193" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1200" y1="348.6" x2="1200" y2="354.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1207" y1="348.6" x2="1207" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1214" y1="348.6" x2="1214" y2="354.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1221" y1="348.6" x2="1221" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1228" y1="348.6" x2="1228" y2="354.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><line x1="1235" y1="348.6" x2="1235" y2="358.6" style="stroke:#32857f;stroke-width:2;stroke-linecap:round"/><path d="M1186 338.6 v-8 h56 v8" style="fill:none;stroke:#32857f;stroke-width:2.5"/><line x1="1214" y1="330.6" x2="1214" y2="324.6" style="stroke:#32857f;stroke-width:2.5;stroke-linecap:round"/></g>
 <text class="ftitle" x="1256" y="455" style="fill:#32857f">Length budgets</text>
-<rect class="chip" x="1256" y="465" width="306.8" height="26" rx="5"/>
-<text class="rule" x="1261" y="483">sentence-word-budget-exceeded</text>
-<rect class="chip" x="1256" y="499" width="276.1" height="50" rx="5"/>
-<text class="rule" x="1261" y="517">paragraph-sentence-budget-</text>
-<text class="rule" x="1261" y="541">exceeded</text>
+<rect class="chip" x="1256" y="465" width="222.2" height="50" rx="5"/>
+<text class="rule" x="1261" y="483">sentence-word-budget-</text><text class="rule" x="1261" y="507">exceeded</text>
+<rect class="chip" x="1256" y="523" width="201.8" height="50" rx="5"/>
+<text class="rule" x="1261" y="541">paragraph-sentence-</text>
+<text class="rule" x="1261" y="565">budget-exceeded</text>
 </g>
 </svg>
