@@ -28,7 +28,7 @@ All I am asking for is:
 > **Nope**._
 
 <p align="center">
-  <img src="docs-site/docs/assets/pipeline.svg" alt="How Slopstopper lints Markdown: remark parses it once into an mdast tree, Mermaid fences flow through Mermaid's own parsers to a Visual Complexity Score, prose flows through compromise NLP to topic groups and budgets, and both lanes end in a lint finding that acts as a micro prompt for an agent">
+  <img src="docs-site/docs/assets/pipeline.svg" alt="How Slopstopper lints Markdown: remark parses it once into an mdast tree, Mermaid fences flow through Mermaid's own parsers to a Visual Complexity Score, Mermaid colours go through WCAG contrast checks, prose flows through compromise NLP to topic groups and budgets, and every lane ends in a lint finding that acts as a micro prompt for an agent such as Claude Code, Codex, Cursor or Kiro, which edits the Markdown to close the loop">
 </p>
 
 ## Install
