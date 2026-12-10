@@ -27,6 +27,13 @@ All I am asking for is:
 > _Is that too much to ask for?
 > **Nope**._
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs-site/docs/assets/pipeline.svg">
+    <img src="docs-site/docs/assets/pipeline-light.svg" alt="Slopstopper lint pipeline: Markdown is parsed once into a shared DocumentContext, prose and Mermaid policies report Diagnostics, and fix mode applies verified prose edits until stable">
+  </picture>
+</p>
+
 ## Install
 
 Add the package to the project you want to lint:

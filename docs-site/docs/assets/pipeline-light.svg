@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 24 960 372" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Slopstopper lint pipeline</title>
+  <desc>Markdown from the CLI or a remark pipeline is parsed once into a shared DocumentContext. Prose and Mermaid policies read it in parallel and report Diagnostics. Fix mode applies verified prose edits one policy per round and reparses until stable.</desc>
+  <style>
+    .box { fill: #f0ecf4; stroke-width: 2; }
+    .ingress { stroke: #0f766e; }
+    .analysis { stroke: #664096; }
+    .output { stroke: #005e7d; }
+    .title { fill: #24202c; font-size: 15px; font-weight: 700; }
+    .detail { fill: #62596f; font-size: 12.5px; }
+    .edge { fill: none; stroke: #746b80; stroke-width: 1.6; }
+    .head { fill: #746b80; }
+    .label { fill: #62596f; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 0 10 5 0 10Z"/>
+    </marker>
+  </defs>
+
+  <!-- Edges -->
+  <path class="edge" d="M156 170H194" marker-end="url(#arrow)"/>
+  <path class="edge" d="M346 170H384" marker-end="url(#arrow)"/>
+  <path class="edge" d="M556 170C580 170 576 88 598 88" marker-end="url(#arrow)"/>
+  <path class="edge" d="M556 170C580 170 576 252 598 252" marker-end="url(#arrow)"/>
+  <path class="edge" d="M810 88C832 88 826 170 844 170" marker-end="url(#arrow)"/>
+  <path class="edge" d="M810 252C832 252 826 170 844 170" marker-end="url(#arrow)"/>
+  <path class="edge" d="M898 208V354H812" marker-end="url(#arrow)"/>
+  <path class="edge" d="M386 354H271V210" marker-end="url(#arrow)"/>
+  <text class="label" x="906" y="284">--fix</text>
+
+  <!-- Input -->
+  <rect class="box ingress" x="16" y="132" width="140" height="76" rx="10"/>
+  <text class="title" x="86" y="164" text-anchor="middle">Markdown</text>
+  <text class="detail" x="86" y="186" text-anchor="middle">CLI or remark</text>
+
+  <rect class="box ingress" x="196" y="132" width="150" height="76" rx="10"/>
+  <text class="title" x="271" y="160" text-anchor="middle">Parse</text>
+  <text class="detail" x="271" y="181" text-anchor="middle">remark, GFM,</text>
+  <text class="detail" x="271" y="198" text-anchor="middle">frontmatter</text>
+
+  <!-- Shared model -->
+  <rect class="box analysis" x="386" y="132" width="170" height="76" rx="10"/>
+  <text class="title" x="471" y="164" text-anchor="middle">DocumentContext</text>
+  <text class="detail" x="471" y="186" text-anchor="middle">shared lazy views</text>
+
+  <!-- Policy lanes -->
+  <rect class="box analysis" x="600" y="40" width="210" height="96" rx="10"/>
+  <text class="title" x="705" y="66" text-anchor="middle">Prose</text>
+  <text class="detail" x="705" y="88" text-anchor="middle">Compromise sentences</text>
+  <text class="detail" x="705" y="106" text-anchor="middle">12 policies: layout, budgets,</text>
+  <text class="detail" x="705" y="123" text-anchor="middle">lists, punctuation</text>
+
+  <rect class="box analysis" x="600" y="204" width="210" height="96" rx="10"/>
+  <text class="title" x="705" y="230" text-anchor="middle">Mermaid</text>
+  <text class="detail" x="705" y="252" text-anchor="middle">Parser and Surface Analysis</text>
+  <text class="detail" x="705" y="270" text-anchor="middle">3 policies: text contrast,</text>
+  <text class="detail" x="705" y="287" text-anchor="middle">connector contrast, complexity</text>
+
+  <!-- Output -->
+  <rect class="box output" x="846" y="132" width="104" height="76" rx="10"/>
+  <text class="title" x="898" y="160" text-anchor="middle">Diagnostics</text>
+  <text class="detail" x="898" y="181" text-anchor="middle">lint comments</text>
+  <text class="detail" x="898" y="198" text-anchor="middle">suppress</text>
+
+  <rect class="box output" x="386" y="326" width="424" height="56" rx="10"/>
+  <text class="title" x="598" y="349" text-anchor="middle">Verified fixes</text>
+  <text class="detail" x="598" y="369" text-anchor="middle">Prose edits, one policy per round, until stable</text>
+</svg>
