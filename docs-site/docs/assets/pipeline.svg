@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 612" width="1600" height="612">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 812" width="1600" height="812">
 <title>How Slopstopper lints Markdown</title>
-<desc>remark parses Markdown once into an mdast tree. Mermaid code fences go through Mermaid's own parsers, graph statistics and a Visual Complexity Score. The Mermaid AST also feeds theme colour resolution and WCAG contrast checks computed with colorjs.io. Paragraph and text nodes go through the compromise NLP library, topic groups and length budgets. Each lane ends in a lint finding, a micro prompt for an agent: visual complexity, contrast, or sentence and paragraph length budgets.</desc>
+<desc>remark parses Markdown once into an mdast tree. Mermaid code fences go through Mermaid's own parsers, graph statistics and a Visual Complexity Score. The Mermaid AST also feeds theme colour resolution and WCAG contrast checks computed with colorjs.io. Paragraph and text nodes go through the compromise NLP library, which the project's Concepts File (CONCEPTS.md) teaches its domain terms, then topic groups and length budgets. Each lane ends in a lint finding, a micro prompt for an agent: visual complexity, contrast, or sentence and paragraph length budgets.</desc>
 <defs>
 <marker id="head-8a6a1f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" style="fill:#8a6a1f"/></marker>
 <marker id="head-2b4f7a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" style="fill:#2b4f7a"/></marker>
@@ -31,7 +31,7 @@
 <g transform="translate(0 5)">
 <line x1="271" y1="252" x2="253" y2="274" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="271" y1="252" x2="289" y2="274" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="253" y1="274" x2="243" y2="298" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="253" y1="274" x2="261" y2="298" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="289" y1="274" x2="281" y2="298" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="289" y1="274" x2="299" y2="298" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><circle cx="271" cy="252" r="8" style="fill:#8a6a1f;stroke:#8a6a1f;stroke-width:2.5"/><circle cx="253" cy="274" r="7" style="fill:#8a6a1f;stroke:#8a6a1f;stroke-width:2.5"/><circle cx="289" cy="274" r="7" style="fill:#8a6a1f;stroke:#8a6a1f;stroke-width:2.5"/><circle cx="243" cy="298" r="5.5" style="fill:#fffdf8;stroke:#8a6a1f;stroke-width:2.5"/><circle cx="261" cy="298" r="5.5" style="fill:#fffdf8;stroke:#8a6a1f;stroke-width:2.5"/><circle cx="281" cy="298" r="5.5" style="fill:#fffdf8;stroke:#8a6a1f;stroke-width:2.5"/><circle cx="299" cy="298" r="5.5" style="fill:#fffdf8;stroke:#8a6a1f;stroke-width:2.5"/>
 </g>
-<text class="title" x="271" y="345" style="fill:#8a6a1f">AST</text>
+<text class="title" x="271" y="345" style="fill:#8a6a1f">MD AST</text>
 <rect class="chip" x="233.5" y="359" width="75" height="27" rx="5"/><text class="mono" x="271" y="378" text-anchor="middle">remark</text>
 
 <!-- Mermaid lane -->
@@ -81,7 +81,17 @@
 <g transform="translate(0 18)"><rect x="1004" y="457" width="64" height="18" rx="4" style="fill:#fffdf8;stroke:#2f6f6a;stroke-width:2.5"/><rect x="1006" y="459" width="42" height="14" rx="2" style="fill:#2f6f6a"/><rect x="1048" y="459" width="14" height="14" rx="2" style="fill:#9c3f27"/><line x1="1048" y1="444" x2="1048" y2="488" style="stroke:#3a2a1e;stroke-width:3;stroke-linecap:round"/><line x1="1006" y1="480" x2="1006" y2="486" style="stroke:#2f6f6a;stroke-width:2;stroke-linecap:round"/><line x1="1020" y1="480" x2="1020" y2="486" style="stroke:#2f6f6a;stroke-width:2;stroke-linecap:round"/><line x1="1034" y1="480" x2="1034" y2="486" style="stroke:#2f6f6a;stroke-width:2;stroke-linecap:round"/><line x1="1048" y1="480" x2="1048" y2="486" style="stroke:#2f6f6a;stroke-width:2;stroke-linecap:round"/></g>
 <text class="title" x="1036" y="550" style="fill:#2f6f6a">Budgets</text>
 
+<!-- Concepts File (input) -->
+<rect class="card" x="572" y="635" width="168" height="170" rx="14" style="stroke:#8a6a1f"/><rect x="572" y="635" width="168" height="10" rx="5" style="fill:#8a6a1f"/>
+<path d="M656 668 C646 662 636 662 626 664 V708 C636 706 646 706 656 712 Z" style="fill:#8a6a1f;fill-opacity:0.15;stroke:#8a6a1f;stroke-width:2.5;stroke-linejoin:round"/>
+<path d="M656 668 C666 662 676 662 686 664 V708 C676 706 666 706 656 712 Z" style="fill:#8a6a1f;fill-opacity:0.15;stroke:#8a6a1f;stroke-width:2.5;stroke-linejoin:round"/>
+<line x1="633" y1="676" x2="649" y2="678" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="633" y1="686" x2="649" y2="688" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="633" y1="696" x2="645" y2="697" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/>
+<line x1="663" y1="678" x2="679" y2="676" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="663" y1="688" x2="679" y2="686" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/><line x1="663" y1="698" x2="675" y2="697" style="stroke:#8a6a1f;stroke-width:2.5;stroke-linecap:round"/>
+<text class="title" x="656" y="755" style="fill:#8a6a1f;font-size:20px">Concepts File</text>
+<rect class="chip" x="591.4" y="769" width="129.2" height="27" rx="5"/><text class="mono" x="656" y="788" text-anchor="middle">CONCEPTS.md</text>
+
 <!-- Edges -->
+<path d="M656 635 V606" style="stroke:#8a6a1f;stroke-width:4;fill:none" marker-end="url(#head-8a6a1f)"/>
 <path d="M164 310 H190" style="stroke:#8a6a1f;stroke-width:4;fill:none" marker-end="url(#head-8a6a1f)"/>
 <path d="M346 270 C361 270 361 105 376 105" style="stroke:#2b4f7a;stroke-width:4;fill:none" marker-end="url(#head-2b4f7a)"/>
 <path d="M346 350 C361 350 361 515 376 515" style="stroke:#2f6f6a;stroke-width:4;fill:none" marker-end="url(#head-2f6f6a)"/>
