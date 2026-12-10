@@ -10,7 +10,21 @@
 
 </div>
 
-| [![npm](https://img.shields.io/npm/v/@jpeakai/remark-lint-slopstopper.svg)](https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper) | [![npm Downloads](https://img.shields.io/npm/dm/@jpeakai/remark-lint-slopstopper.svg)](https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper) | [![Node](https://img.shields.io/node/v/@jpeakai/remark-lint-slopstopper.svg)](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/package.json) | [![CI](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml) | [![Docs](https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/docs.yml/badge.svg)](https://jpeakai.github.io/remark-lint-slopstopper/) | [![License](https://img.shields.io/npm/l/@jpeakai/remark-lint-slopstopper.svg)](https://github.com/jpeakai/remark-lint-slopstopper/blob/main/LICENSE) |
+<p align="center">
+    <!-- CICD / Publishing Health -->
+    <a href="https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml"><img src="https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml/badge.svg?branch=main" alt="CI"></a>
+    <a href="https://jpeakai.github.io/remark-lint-slopstopper/"><img src="https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+</p>
+<p align="center">
+    <!-- Package -->
+    <a href="https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper"><img src="https://img.shields.io/npm/v/@jpeakai/remark-lint-slopstopper.svg" alt="npm"></a>
+    <a href="https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper"><img src="https://img.shields.io/npm/dm/@jpeakai/remark-lint-slopstopper.svg" alt="npm Downloads"></a>
+    <a href="https://github.com/jpeakai/remark-lint-slopstopper/blob/main/package.json"><img src="https://img.shields.io/node/v/@jpeakai/remark-lint-slopstopper.svg" alt="Node"></a>
+</p>
+<p align="center">
+    <!-- License -->
+    <a href="https://github.com/jpeakai/remark-lint-slopstopper/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@jpeakai/remark-lint-slopstopper.svg" alt="License"></a>
+</p>
 
 ## Choose your checks
 
