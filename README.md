@@ -31,18 +31,10 @@ All I am asking for is:
   <img src="docs-site/docs/assets/pipeline.svg" alt="How Slopstopper lints Markdown: remark parses it once into an mdast tree, Mermaid fences flow through Mermaid's own parsers to a Visual Complexity Score, Mermaid colours go through WCAG contrast checks, prose flows through compromise NLP to topic groups and budgets, and every lane ends in a lint finding that acts as a micro prompt for an agent such as Claude Code, Codex, Cursor or Kiro, which edits the Markdown to close the loop">
 </p>
 
-## Install
-
-Add the package to the project you want to lint:
-
-```sh
-npm install --save-dev @jpeakai/remark-lint-slopstopper
-bun add --dev @jpeakai/remark-lint-slopstopper
-```
-
 ## Run the standalone CLI
 
-The standalone CLI enables the recommended Markdown rules and all Custom Policies without a config:
+The standalone CLI enables the recommended Markdown rules and all Custom Policies without a config.
+These commands use the package added in [Install](#install):
 
 ```sh
 npx remark-lint-slopstopper docs/
@@ -59,6 +51,15 @@ npx @jpeakai/remark-lint-slopstopper --help
 
 See [the CLI reference](docs/cli.md) for flags, configuration precedence, input discovery and exit codes.
 The plugin entry points below remain available for an existing remark pipeline.
+
+## Install
+
+Add the package to the project you want to lint:
+
+```sh
+npm install --save-dev @jpeakai/remark-lint-slopstopper
+bun add --dev @jpeakai/remark-lint-slopstopper
+```
 
 ## Use the preset
 
