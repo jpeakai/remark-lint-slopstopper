@@ -5,28 +5,36 @@
   </picture>
 </p>
 
-# remark-lint-slopstopper
+<p align="center">
+    <!-- CICD / Publishing Health -->
+    <a href="https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml"><img src="https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/check.yml/badge.svg?branch=main" alt="CI"></a>
+    <a href="https://jpeakai.github.io/remark-lint-slopstopper/"><img src="https://github.com/jpeakai/remark-lint-slopstopper/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+    <!-- Package -->
+    <a href="https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper"><img src="https://img.shields.io/npm/v/@jpeakai/remark-lint-slopstopper.svg" alt="npm"></a>
+    <a href="https://www.npmjs.com/package/@jpeakai/remark-lint-slopstopper"><img src="https://img.shields.io/npm/dm/@jpeakai/remark-lint-slopstopper.svg" alt="npm Downloads"></a>
+    <a href="https://github.com/jpeakai/remark-lint-slopstopper/blob/main/package.json"><img src="https://img.shields.io/node/v/@jpeakai/remark-lint-slopstopper.svg" alt="Node"></a>
+    <!-- License -->
+    <a href="https://github.com/jpeakai/remark-lint-slopstopper/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@jpeakai/remark-lint-slopstopper.svg" alt="License"></a>
+</p>
 
 One stop anti-slop shop.
+I hate walls of text.
+All I am asking for is:
 
-- Writing that is Readable.
-- Diagrams without Clutter.
+- _**Writing**_ that is _**Readable**_.
+- _**Diagrams**_ without _**Clutter**_.
 
 > _Is that too much to ask for?
 > **Nope**._
 
-## Install
-
-Add the package to the project you want to lint:
-
-```sh
-npm install --save-dev @jpeakai/remark-lint-slopstopper
-bun add --dev @jpeakai/remark-lint-slopstopper
-```
+<p align="center">
+  <img src="docs-site/docs/assets/pipeline.svg" alt="How Slopstopper lints Markdown: remark parses it once into an mdast tree, Mermaid fences flow through Mermaid's own parsers to a Visual Complexity Score, Mermaid colours go through WCAG contrast checks, prose flows through compromise NLP to topic groups and budgets, and every lane ends in a lint finding that acts as a micro prompt for an agent such as Claude Code, Codex, Cursor or Kiro, which edits the Markdown to close the loop">
+</p>
 
 ## Run the standalone CLI
 
-The standalone CLI enables the recommended Markdown rules and all Custom Policies without a config:
+The standalone CLI enables the recommended Markdown rules and all Custom Policies without a config.
+These commands use the package added in [Install](#install):
 
 ```sh
 npx remark-lint-slopstopper docs/
@@ -43,6 +51,15 @@ npx @jpeakai/remark-lint-slopstopper --help
 
 See [the CLI reference](docs/cli.md) for flags, configuration precedence, input discovery and exit codes.
 The plugin entry points below remain available for an existing remark pipeline.
+
+## Install
+
+Add the package to the project you want to lint:
+
+```sh
+npm install --save-dev @jpeakai/remark-lint-slopstopper
+bun add --dev @jpeakai/remark-lint-slopstopper
+```
 
 ## Use the preset
 

@@ -91,6 +91,21 @@ An issue is **ready** when every issue it is blocked by is CLOSED.
 To choose the next piece of work, take the ready issues in dependency order (topological order of the DAG).
 Among ready issues, prefer the one blocking the most open work, then `[bug]` before `[feat]`, then the highest demand, then the lowest issue number.
 
+## Where the work happens
+
+The maintainer chooses between the current working directory and git worktrees.
+An agent never picks worktrees on its own.
+
+| The maintainer's request | Work happens |
+|---|---|
+| Says nothing about where | One issue at a time, in the current working directory |
+| Says "one by one" or "one at a time" | One issue at a time, in the current working directory |
+| Says "working dir" | In the current working directory |
+| Says "worktrees" | In git worktrees, one per issue, beside the main checkout |
+
+- **Worktrees suit small, well-scoped tasks:** several can run in parallel when each is easy to review.
+- **The working directory suits complex or critical work:** one issue at a time keeps the maintainer steering.
+
 ## Works In Progress (WIP)
 
 Work in progress passes through these stages:
@@ -108,7 +123,7 @@ The PR title is named:
 
 The PR body mentions the related GH Issue as `Closes #{issue_number}`.
 
-Work on an open issue ideally happens in a new git worktree named `RLSS-{issue_number}-{4 words description in kebab-case}`.
+When the maintainer asks for [worktrees](#where-the-work-happens), each one is named `RLSS-{issue_number}-{4 words description in kebab-case}`.
 
 Worktrees are sibling directories of the main checkout, never inside it.
 

@@ -16,9 +16,16 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 DIAGRAMS = ROOT / "examples" / "diagrams"
 REPOSITORY = "https://github.com/jpeakai/remark-lint-slopstopper"
-ROOT_PAGES = (
-    "README.md", "RULES.md", "src/rules/README.md", "src/mermaid/README.md", "src/mermaid/splitting/README.md",
-)
+# Each canonical repository document and the site page it is published as.
+ROOT_PAGES = {
+    "README.md": "README.md",
+    "RULES.md": "RULES.md",
+    "src/rules/README.md": "internals/write-a-rule.md",
+    "src/mermaid/README.md": "internals/mermaid.md",
+    "src/mermaid/splitting/README.md": "internals/split-planning.md",
+}
+# The repository document behind each published page, to resolve its relative links.
+REPOSITORY_SOURCES = {page: source for source, page in ROOT_PAGES.items()}
 
 # Navigation label for each diagram family, in the order the groups appear.
 FAMILIES = {
@@ -41,6 +48,8 @@ PROSE = (
 
 def site_page(relative):
     """The site page a repository path is published as, if any."""
+    if relative in ROOT_PAGES:
+        return ROOT_PAGES[relative]
     if relative.startswith("docs-site/docs/"):
         return relative.removeprefix("docs-site/docs/")
     parts = PurePosixPath(relative).parts
@@ -49,8 +58,10 @@ def site_page(relative):
     return None
 
 
-def source_links(markdown, source, published):
-    """Keep published relative links and route other repo files to the source."""
+def source_links(markdown, page_uri, published):
+    """Point links at published pages locally and route other repo files to the source."""
+    source = REPOSITORY_SOURCES.get(page_uri, page_uri)
+
     def replace(match):
         target = match.group(1)
         parsed = urlsplit(target)
@@ -61,12 +72,10 @@ def source_links(markdown, source, published):
             relative = absolute.relative_to(ROOT).as_posix()
         except ValueError:
             raise ValueError(f"Link leaves the repository: {source}: {target}")
-        if relative in published:
-            return match.group(0)
         suffix = f"#{parsed.fragment}" if parsed.fragment else ""
-        page = site_page(relative)
-        if page is not None and page in published:
-            return f"]({posixpath.relpath(page, posixpath.dirname(source) or '.')}{suffix})"
+        page = site_page(relative) or relative
+        if page in published:
+            return f"]({posixpath.relpath(page, posixpath.dirname(page_uri) or '.')}{suffix})"
         if not absolute.exists():
             raise ValueError(f"Missing link target: {source}: {target}")
         kind = "tree" if absolute.is_dir() else "blob"
@@ -76,8 +85,12 @@ def source_links(markdown, source, published):
 
 
 def on_files(files, config):
-    for source in ROOT_PAGES:
-        files.append(File.generated(config, source, content=(ROOT / source).read_text()))
+    for source, page in ROOT_PAGES.items():
+        files.append(File.generated(config, page, content=(ROOT / source).read_text()))
+    # The subsystem pages were first published at their repository paths.
+    for page, retired in (("write-a-rule", "src/rules"), ("mermaid", "src/mermaid"), ("split-planning", "src/mermaid/splitting")):
+        target = "../" * (retired.count("/") + 1) + f"internals/{page}/"
+        files.append(File.generated(config, f"{retired}/index.html", content=redirect(target, "Internals")))
     add_examples(files, config)
     for asset in sorted((ROOT / "tmp/site-assets").iterdir()):
         files.append(File.generated(config, f"assets/{asset.name}", content=asset.read_bytes()))
@@ -180,9 +193,9 @@ def add_examples(files, config):
     examples[:] = ["examples/index.md", {"Prose": [{label: path} for label, path in PROSE]}, *groups]
 
 
-def redirect(target):
+def redirect(target, label="Examples"):
     return (f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={target}">'
-            f'<title>Examples</title><a href="{target}">Open examples</a>')
+            f'<title>{label}</title><a href="{target}">Open {label.lower()}</a>')
 
 
 PICTURE = re.compile(

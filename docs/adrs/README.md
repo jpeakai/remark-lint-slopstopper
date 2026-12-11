@@ -25,6 +25,7 @@ How this project is built, tested, documented and released.
 | [SLOP-0060](dev/0060-raw-cells-have-no-profile-check.md) | A raw eval Cell stages no skill, names none in its prompt and has no profile check |
 | [SLOP-0061](dev/0061-eval-rows-read-session-metrics-from-the-session-log.md) | An eval row reads its tokens, cost, threads and reviewer decisions from the Harness's session log, and stops on anything it cannot account for |
 | [SLOP-0061](dev/0061-eval-rows-read-session-metrics-from-the-session-log.md) | An eval row reads its tokens, cost, threads and reviewer decisions from the Harness's session log, and stops on anything it cannot account for |
+| [SLOP-0062](dev/0062-included-subsystem-documents-publish-under-internals.md) | Included subsystem documents publish at reader-facing routes under internals |
 
 ## Prose
 

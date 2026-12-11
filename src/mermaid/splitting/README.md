@@ -66,23 +66,33 @@ config:
     "themeVariables": {
       "dropShadow": "none",
       "nodeShadow": false,
-      "useGradient": false
+      "useGradient": false,
+      "actorBorder": "#1c8778",
+      "actorLineColor": "#1c8778",
+      "signalColor": "#1c8778"
     },
     "look": "neo",
-    "layout": "elk",
     "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
   }
 ---
 sequenceDiagram
-    participant C as Complexity policy
-    participant I as Split coordinator
-    participant P as Parsers and work graph
-    participant S as Planner and emitter
-    participant V as Contract verifier
+    participant C@{ "type": "boundary" } as Complexity policy
+    box rgba(195, 175, 253, 0.16) Input
+        participant I@{ "type": "control" } as Split coordinator
+    end
+    box rgba(88, 209, 229, 0.16) Data
+        participant P@{ "type": "entity" } as Parsers and work graph
+    end
+    box rgba(233, 178, 106, 0.16) Logic
+        participant S@{ "type": "control" } as Planner and emitter
+    end
+    box rgba(242, 160, 203, 0.16) Verify
+        participant V@{ "type": "control" } as Contract verifier
+    end
     C->>I: splitOutcome with source and targets
     I->>P: Extract statistics and eligible graph
     P-->>I: Canonical facts and measurements
-    Note over I: Reject ineligible or already-small inputs
+    I->>I: Reject ineligible or already-small inputs
     loop Candidate ladders until a plan passes
         I->>S: planWork with strategy order
         S->>S: Rank groups and measure folded projections
@@ -138,18 +148,26 @@ config:
     "themeVariables": {
       "dropShadow": "none",
       "nodeShadow": false,
-      "useGradient": false
+      "useGradient": false,
+      "actorBorder": "#1c8778",
+      "actorLineColor": "#1c8778",
+      "signalColor": "#1c8778"
     },
     "look": "neo",
-    "layout": "elk",
     "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
   }
 ---
 sequenceDiagram
-    participant I as Split coordinator
-    participant V as Contract verifier
-    participant O as Original work graph
-    participant P as Official parsers
+    box rgba(195, 175, 253, 0.16) Input
+        participant I@{ "type": "control" } as Split coordinator
+    end
+    box rgba(242, 160, 203, 0.16) Verify
+        participant V@{ "type": "control" } as Contract verifier
+    end
+    box rgba(88, 209, 229, 0.16) Data
+        participant O@{ "type": "entity" } as Original work graph
+        participant P@{ "type": "boundary" } as Official parsers
+    end
     I->>V: Build with plan, covers and snapshots
     V->>O: Derive expected membership and original facts
     O-->>V: Nodes, edges, rows, regions and markers

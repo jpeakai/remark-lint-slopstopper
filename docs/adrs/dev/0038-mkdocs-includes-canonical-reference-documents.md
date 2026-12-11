@@ -5,7 +5,7 @@
 | **Status** | Accepted, 2026-10-26 |
 | **Summary** | Task guides live in docs-site, while a build hook exposes the existing reference documents without duplicate sources |
 | **Tags** | documentation, tooling |
-| **Relates to** | See also [SLOP-0043](0043-release-deploys-skip-repeat-browser-checks.md) (the strict MkDocs build that validates links stays in every run) |
+| **Relates to** | See also [SLOP-0043](0043-release-deploys-skip-repeat-browser-checks.md) (the strict MkDocs build that validates links stays in every run)<br>Extended by [SLOP-0062](0062-included-subsystem-documents-publish-under-internals.md) (the route each included document publishes at) |
 | **Enforced in** | docs-site/mkdocs.yml, which defines the reading order and strict link validation<br>docs-site/hooks.py, which exposes canonical repository documents as build-time files<br>pyproject.toml and uv.lock, which resolve the documentation and decision-rendering dependencies<br>the site and site-serve targets in Makefile |
 
 ## Decision

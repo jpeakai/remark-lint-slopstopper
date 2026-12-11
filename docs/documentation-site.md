@@ -68,7 +68,8 @@ A manual deploy runs every browser check before it deploys.
 | Example navigation groups | `FAMILIES` in `docs-site/hooks.py` |
 | Diagram rendering and zoom controls | `docs-site/diagrams.js` |
 
-The `docs-site/hooks.py` hook exposes canonical pages as build-time files while preserving their relative paths.
+The `docs-site/hooks.py` hook exposes canonical pages as build-time files.
+`README.md` and `RULES.md` keep their paths, and each subsystem README publishes under `internals/`, as `ROOT_PAGES` lists.
 Links to other published documents stay local.
 Links to implementation files go to the repository browser.
 The site never publishes `docs/`, including the decision records under `docs/adrs/`, so links to them open on GitHub.
