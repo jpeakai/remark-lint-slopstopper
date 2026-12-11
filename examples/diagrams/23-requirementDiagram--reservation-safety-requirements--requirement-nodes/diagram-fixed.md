@@ -5,17 +5,28 @@ Family detector: `requirement`.
 ```mermaid
 ---
 config:
-  theme: base
-  look: classic
-  htmlLabels: false
-  themeVariables:
-    requirementTextColor: '#1c1a20'
-    nodeTextColor: '#1c1a20'
-    requirementBackground: '#c3affd'
-    requirementBorderColor: '#7d68a4'
-    relationColor: '#898788'
-    edgeLabelBackground: '#faf8f9'
-    relationLabelColor: '#1c1a20'
+  {
+    "themeVariables": {
+      "dropShadow": "none",
+      "nodeShadow": false,
+      "useGradient": false,
+      "mainBkg": "#c3affd",
+      "requirementBackground": "#c3affd",
+      "requirementBorderColor": "#7d68a4",
+      "requirementTextColor": "#1c1a20",
+      "nodeBorder": "#7d68a4",
+      "nodeTextColor": "#1c1a20",
+      "relationColor": "#7c7a7b",
+      "lineColor": "#7c7a7b",
+      "relationLabelColor": "#1c1a20",
+      "textColor": "#1c1a20",
+      "edgeLabelBackground": "#faf8f9",
+      "requirementEdgeLabelBackground": "#faf8f9"
+    },
+    "look": "neo",
+    "layout": "elk",
+    "fontFamily": "\"Fira Sans\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif"
+  }
 ---
 requirementDiagram
   requirement reservation_expiry {
@@ -40,8 +51,4 @@ requirementDiagram
   }
   checkout_service - satisfies -> refund_audit
   expiry_worker - satisfies -> reservation_expiry
-  style reservation_expiry fill:#c3affd,stroke:#7d68a4,color:#1c1a20
-  style refund_audit fill:#c3affd,stroke:#7d68a4,color:#1c1a20
-  style checkout_service fill:#e9b26a,stroke:#946c2d,color:#1c1a20
-  style expiry_worker fill:#e9b26a,stroke:#946c2d,color:#1c1a20
 ```

@@ -10,8 +10,17 @@ const base = {
 
 // As mermaid-config --diagram prints it: SVG labels for flowchart and state (DT-025).
 const expected: ProfileExpectation = {
-  config: (diagram) => (["flowchart", "stateDiagram-v2"].includes(diagram) ? { ...base, htmlLabels: false } : base),
+  config: (diagram) => {
+    if (["flowchart", "stateDiagram-v2"].includes(diagram)) {
+      return { ...base, htmlLabels: false };
+    }
+
+    // The skill prints a text outline for C4 and tree view.
+    return diagram === "C4Context" ? { ...base, themeCSS: "text { stroke: #ffffff; }" } : base;
+  },
   colours: new Set(["#ffc000", "#ffc00029", "rgba(255,192,0,0.16)"]),
+  bodyStyles: (body) =>
+    [...body.matchAll(/^\s*Person\((\w+)/gm)].map((m) => `UpdateElementStyle(${m[1]}, $fontColor="#1c1a20")`),
 };
 
 const flowchartConfig = expected.config("flowchart");
@@ -97,5 +106,40 @@ test("labels follow the diagram type: SVG for flowchart, HTML for ER, never set 
   assert.match(
     fenceProblems(`${frontmatter(base)}${flowchart}`, expected).join("\n"),
     /config\.htmlLabels differs from design_profile\.ts mermaid-config --diagram flowchart/,
+  );
+});
+
+test("themeCSS passes only where mermaid-config prints it", () => {
+  const c4 = `${frontmatter(expected.config("C4Context"))}C4Context
+  Person(a, "A")
+  UpdateElementStyle(a, $fontColor="#1c1a20")`;
+
+  assert.deepEqual(fenceProblems(c4, expected), []);
+  assert.match(
+    fenceProblems(
+      `${frontmatter({ ...flowchartConfig, themeCSS: "text { stroke: #ffffff; }" })}${flowchart}`,
+      expected,
+    ).join("\n"),
+    /sets themeCSS, which mermaid-config --diagram flowchart does not print/,
+  );
+});
+
+test("a C4 fence carries exactly the lines body-styles prints for its body", () => {
+  const head = `${frontmatter(expected.config("C4Context"))}C4Context
+  Person(a, "A")
+  Person(b, "B")`;
+  const missing = fenceProblems(`${head}\n  UpdateElementStyle(a, $fontColor="#1c1a20")`, expected).join("\n");
+
+  assert.match(missing, /lacks body-styles line: UpdateElementStyle\(b/);
+
+  const extra = fenceProblems(
+    `${head}\n  UpdateElementStyle(a, $fontColor="#1c1a20")\n  UpdateElementStyle(b, $fontColor="#1c1a20")\n  UpdateRelStyle(a, b, $textColor="red")`,
+    expected,
+  ).join("\n");
+
+  assert.match(extra, /has a line body-styles does not print: UpdateRelStyle/);
+  assert.match(
+    fenceProblems(`${flowchart}\n  UpdateElementStyle(a, $fontColor="#1c1a20")`, expected).join("\n"),
+    /style statement body-styles does not print for this type/,
   );
 });

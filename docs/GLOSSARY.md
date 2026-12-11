@@ -64,6 +64,9 @@ flowchart LR
     RDX["Redux Theme"]:::info
     CVR["Cover"]:::info
     FCE["Face"]:::info
+    DPF["Design Profile"]:::record
+    TPF["Taste Preference"]:::people
+    RDE["Reasonable Default"]:::info
 
     MNT -- states --> REQ
     REQ -- binds --> AGT
@@ -116,6 +119,10 @@ flowchart LR
     APP -- may name --> RDX
     CVR -- tints --> LOV
     FCE -- bounds --> LOV
+    TPF -- overrides --> RDE
+    TPF -- shapes --> DPF
+    RDE -- completes --> DPF
+    FLV -- stages --> DPF
 
     linkStyle default color:#0f172a
 
@@ -205,6 +212,12 @@ It is never rewritten, and a later Decision Record supersedes it, with the relat
 The lane Mermaid 12.4 adds to a swimlane diagram for the nodes declared outside every lane.
 It is declared after the other lanes, so it is drawn first, and it is filled from the next palette slot; it has no title.
 [`rendered.ts`](../src/mermaid/contrast/rendered.ts) adds it before measuring, as `withDefaultLane`.
+
+## Design Profile
+
+The complete visual definition a design-profiles skill build produces: how text, backgrounds, borders and fills are drawn, in light and dark mode.
+It is each Taste Preference from its `seed.css`, with a Reasonable Default for every role left unstated.
+The mermaidjs-diagrams skill applies it to every diagram type; see [component roles](component-roles.md).
 
 ## Diagnostic
 
@@ -346,6 +359,11 @@ Text a Venn diagram attaches to a set or an overlap with a `text` statement, suc
 Mermaid draws it after every area, centred in a cell over the area of those sets.
 A long word may overflow into a neighbouring Venn Region.
 
+## Reasonable Default
+
+A value design-profiles generates for a role that no Taste Preference states.
+It must pass every check; a Reasonable Default that fails is a fault in design-profiles, never a reason to bend the check.
+
 ## Redux Theme
 
 One of Mermaid 12's `redux`, `redux-dark`, `redux-color` and `redux-dark-color` themes.
@@ -418,6 +436,11 @@ It is run by `bun run validate:examples` and by the repair runner, from [`strict
 The theme-by-theme list of text surfaces Mermaid paints in one diagram, with each foreground, background and source line.
 Styling it cannot model is listed explicitly instead of guessed.
 Mermaid policies read it and own their thresholds; [`analyzeSurfaces`](../src/mermaid/contrast/analysis.ts) builds it.
+
+## Taste Preference
+
+A value a design profile's `seed.css` states.
+It is someone's chosen taste and always wins: no Reasonable Default, skill or check overrides it.
 
 ## Thread
 

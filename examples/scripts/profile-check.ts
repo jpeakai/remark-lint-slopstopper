@@ -8,8 +8,9 @@ import { diagramSources } from "./render.ts";
 
 // The profile post-check. A Markdown fence is drawn in the host's light or dark
 // mode, so the mermaidjs-diagrams skill's fence contract has each fence carry
-// exactly two printed profile outputs: mermaid-config as its frontmatter, and
-// every colour from group-styles. A repair that skips either step fails here.
+// the skill's printed profile outputs: mermaid-config as its frontmatter, every
+// colour from group-styles, and for C4 the body-styles lines. The printed output
+// is the allow-list: a key or statement passes exactly when the skill printed it.
 
 export interface ProfileExpectation {
   // The frontmatter config a fence of this diagram type carries, as
@@ -18,10 +19,14 @@ export interface ProfileExpectation {
 
   // Every colour a fence may use: each shared root, its tint and its rgba() form.
   colours: ReadonlySet<string>;
+
+  // The style statements body-styles prints for a fence body.
+  bodyStyles: (body: string) => string[];
 }
 
 const SKILL = "mermaidjs-diagrams";
 const FORBIDDEN = ["theme", "themeCSS"];
+const BODY_STYLE = /^\s*(UpdateElementStyle|UpdateRelStyle)\b/;
 const STYLED = /^\s*(classDef|style|linkStyle)\s+\S+\s+(.*)$/;
 const SEQUENCE = /^\s*(box|rect)\b(.*)$/;
 const COLOUR = /#[\da-f]{3,8}\b|rgba?\([^)]*\)/gi;
@@ -40,8 +45,8 @@ function reader(skills: readonly string[]): string {
   return join(dirname(skill), "scripts", "design_profile.ts");
 }
 
-function printed(root: string, script: string, args: readonly string[]): string {
-  const result = spawnSync("bun", [script, ...args], { cwd: root, encoding: "utf8" });
+function printed(root: string, script: string, args: readonly string[], input = ""): string {
+  const result = spawnSync("bun", [script, ...args], { cwd: root, encoding: "utf8", input });
 
   if (result.error) {
     throw result.error;
@@ -81,6 +86,10 @@ export function profileExpectation(
   return {
     config,
     colours: new Set(lines.flatMap((line) => (line.match(COLOUR) ?? []).map(normal))),
+    bodyStyles: (body) =>
+      printed(root, script, ["body-styles", ...profile], body)
+        .trim()
+        .split("\n"),
   };
 }
 
@@ -103,8 +112,8 @@ function configProblems(source: string, expected: ProfileExpectation): string[] 
 
   const config = ((parse(match[1] ?? "") ?? {}) as { config?: Record<string, unknown> }).config ?? {};
   const want = expected.config(diagram);
-  const problems = FORBIDDEN.filter((key) => key in config).map(
-    (key) => `sets ${key}; the host's theme draws a fence, so the profile pins none`,
+  const problems = FORBIDDEN.filter((key) => key in config && !(key in want)).map(
+    (key) => `sets ${key}, which mermaid-config --diagram ${diagram} does not print`,
   );
 
   // Labels are the profile's choice per diagram type (DT-025): no other htmlLabels.
@@ -156,10 +165,28 @@ function lineProblems(line: string, expected: ProfileExpectation): string[] {
 const colourProblems = (source: string, expected: ProfileExpectation): string[] =>
   source.split("\n").flatMap((line) => lineProblems(line, expected));
 
+// A C4 fence's style statements: exactly the lines body-styles prints for its body.
+function bodyStyleProblems(source: string, expected: ProfileExpectation): string[] {
+  const lines = source.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n");
+  const have = lines.filter((line) => BODY_STYLE.test(line)).map((line) => line.trim());
+
+  if (!diagramType(source).startsWith("C4")) {
+    return have.map((line) => `has a style statement body-styles does not print for this type: ${line}`);
+  }
+
+  const want = expected.bodyStyles(lines.filter((line) => !BODY_STYLE.test(line)).join("\n"));
+
+  return [
+    ...want.filter((line) => !have.includes(line)).map((line) => `lacks body-styles line: ${line}`),
+    ...have.filter((line) => !want.includes(line)).map((line) => `has a line body-styles does not print: ${line}`),
+  ];
+}
+
 // One fence's departures from the profile outputs.
 export const fenceProblems = (source: string, expected: ProfileExpectation): string[] => [
   ...configProblems(source, expected),
   ...colourProblems(source, expected),
+  ...bodyStyleProblems(source, expected),
 ];
 
 export async function profileProblems(
