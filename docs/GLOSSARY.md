@@ -266,7 +266,8 @@ The repair runner gives each run its own run directory and the same prompt, post
 ## Profile Post-Check
 
 The post-check that holds every repaired fence to the staged skill's design profile outputs.
-A fence's frontmatter must be `design_profile.ts mermaid-config --diagram TYPE` output for its own diagram type, and each of its colours must come from `group-styles`, with no text colour.
+A fence's frontmatter must carry the `design_profile.ts mermaid-config --diagram TYPE` output for its own diagram type, and its group colours must come from `group-styles`.
+A fence may add theme colours from the profile's `palette` output where Mermaid's own colours fail the lint, but never `theme`.
 A `raw` Cell has no profile, so the check does not apply to it.
 It is defined in [`profile-check.ts`](../examples/scripts/profile-check.ts).
 

@@ -72,7 +72,7 @@ After the agent finishes, the runner runs its post-checks, each to completion, s
 - **family:** each comparison keeps its original diagram family
 - **fresh:** no selected `diagram-fixed.md` is an earlier repair restored from the working tree or the last commit
 - **lint:** strict lint, as `bun run validate:examples` runs it, reports zero Diagnostics
-- **profile:** every fence carries the staged skill's `design_profile.ts mermaid-config` output as its frontmatter, and takes every colour from its `group-styles`, with no text colour
+- **profile:** every fence carries the staged skill's `design_profile.ts mermaid-config` output in its frontmatter and takes its group colours from `group-styles`; any theme colour it adds comes from `palette`, and it never sets `theme`
 - **renders:** the selected comparisons render into `renders/` inside the run directory, as described below
 - **scope:** every unselected example's `diagram-fixed.md` is unchanged
 
