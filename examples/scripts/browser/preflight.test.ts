@@ -53,23 +53,44 @@ test("a killed browser is forgotten, so its signal listeners go with it", async 
   killBrowser(browser);
 });
 
-test("a render past its deadline fails and kills its browser", async (t) => {
+test("each example has its own render deadline, and one past it fails alone", async (t) => {
   const out = await mkdtemp(join(REAL, "tmp", "render-deadline-"));
   const listeners = process.listenerCount("SIGTERM");
 
   t.after(() => rm(out, { recursive: true, force: true }));
 
-  await assert.rejects(
+  const examples = [
+    "01-flowchart--shop-architecture--overview-detail-splitting",
+    "03-flowchart--unreadable-label--text-against-node-fills",
+  ];
+  const render = (name: string, deadlineMs?: number) =>
     renderExamples(REAL, {
       set: "comparison",
-      examples: ["01-flowchart--shop-architecture--overview-detail-splitting"],
-      out,
+      examples,
+      out: join(out, name),
       executablePath,
-      deadlineMs: 1,
-    }),
-    /the render did not finish within 0.001s/,
-  );
-  assert.equal(process.listenerCount("SIGTERM"), listeners, "the late render's browser was killed and forgotten");
+      ...(deadlineMs === undefined ? {} : { deadlineMs }),
+    });
+  const late = await render("late", 1);
+
+  // Both examples ran: the first one's deadline did not end the second.
+  assert.equal(late.files.length, 2);
+  assert.equal(late.artifacts.length, 0);
+  assert.equal(late.failures.length, late.expected);
+
+  for (const example of examples) {
+    const mine = late.failures.filter(({ scenario }) => scenario.startsWith(example));
+
+    assert.ok(mine.length > 0);
+    assert.ok(mine.every(({ reason }) => /the render did not finish within 0.001s/.test(reason)));
+  }
+
+  assert.equal(process.listenerCount("SIGTERM"), listeners, "each late render's browser was killed and forgotten");
+
+  const whole = await render("whole");
+
+  assert.deepEqual(whole.failures, []);
+  assert.equal(whole.artifacts.length, whole.expected);
 });
 
 test("a preflight that does not finish within its deadline fails, naming the deadline", async () => {

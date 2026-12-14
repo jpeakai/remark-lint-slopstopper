@@ -93,10 +93,15 @@ export interface RenderOptions {
   executablePath?: string;
   matrix?: Matrix;
 
-  // Rendering still running after this many milliseconds has stalled: its
-  // browser is killed and the render fails.
+  // Each example has its own quota of this many milliseconds. One that runs
+  // over has stalled: its browser is killed, its scenarios fail, and the next
+  // example starts in a new browser.
   deadlineMs?: number;
 }
+
+// All 25 examples rendered alone in 1.1 to 4.9 seconds each. The renders that
+// ran longer in eval Cells never finished, even after 10 minutes.
+const EXAMPLE_DEADLINE_MS = 30_000;
 
 const sha256 = (value: string | Uint8Array): string => createHash("sha256").update(value).digest("hex");
 
@@ -539,7 +544,9 @@ export async function renderExamples(root: string, options: RenderOptions): Prom
   const { version: mermaid } = JSON.parse(await readFile(join(MERMAID_SITE, "package.json"), "utf8")) as {
     version: string;
   };
-  const browser = await launchBrowser(options.executablePath);
+  const deadlineMs = options.deadlineMs ?? EXAMPLE_DEADLINE_MS;
+  let browser: Browser | undefined = await launchBrowser(options.executablePath);
+  let page: Page | undefined;
   const manifest: Manifest = {
     set: options.set,
     matrix: options.matrix ?? "full",
@@ -551,45 +558,94 @@ export async function renderExamples(root: string, options: RenderOptions): Prom
     failures: [],
   };
 
-  let late = false;
-  const work = async () => {
-    const page = await newStage(browser, mermaidScript);
-
-    for (const example of names) {
-      const path = join(diagramDir(root, example), SET_FILES[options.set]);
-      const markdown = await readFile(path, "utf8");
-      const sources = diagramSources(markdown);
-      const expected = scenarios(example, sources, manifest.matrix);
-
-      manifest.files.push({
-        example,
-        path: relative(root, path),
-        sha256: sha256(markdown),
-        fences: sources.map(({ source: _, ...record }) => record),
-      });
-      manifest.expected += expected.length;
-
-      if (!sources.length) {
-        manifest.failures.push({ scenario: example, reason: `${relative(root, path)} has no Mermaid fences` });
-      }
-
-      await renderFile({ page, out, manifest }, sources, expected);
-    }
-  };
-
   try {
-    await (options.deadlineMs === undefined
-      ? work()
-      : withinDeadline(work(), options.deadlineMs, "render", () => {
-          late = true;
-          killBrowser(browser);
-        }));
-  } finally {
-    if (!late) {
-      await browser.close();
+    for (const example of names) {
+      const { sources, expected } = await readExample(root, example, manifest);
+
+      // A late render may still record outcomes, so each example keeps its own
+      // until it has finished.
+      const drawn: Manifest = { ...manifest, artifacts: [], renderErrors: [], failures: [] };
+
+      browser ??= await launchBrowser(options.executablePath);
+
+      const open = browser;
+      const draw = async () => {
+        const stage = page ?? (await newStage(open, mermaidScript));
+
+        await renderFile({ page: stage, out, manifest: drawn }, sources, expected);
+
+        return stage;
+      };
+
+      const { done, late } = await drawInTime(draw(), deadlineMs, open);
+
+      page = done;
+
+      if (late) {
+        // Its browser was killed, so the next example starts in a new one.
+        browser = undefined;
+        manifest.failures.push(...expected.map(({ id }) => ({ scenario: id, reason: late })));
+      } else {
+        manifest.artifacts.push(...drawn.artifacts);
+        manifest.renderErrors.push(...drawn.renderErrors);
+        manifest.failures.push(...drawn.failures);
+      }
     }
+  } finally {
+    await browser?.close();
   }
 
+  return finishManifest(manifest, out);
+}
+
+// Wait for one example's render. Past its deadline its browser is killed and
+// the reason returned; any other error is thrown.
+async function drawInTime(
+  work: Promise<Page>,
+  deadlineMs: number,
+  browser: Browser,
+): Promise<{ done?: Page; late?: string }> {
+  let killed = false;
+
+  try {
+    return {
+      done: await withinDeadline(work, deadlineMs, "render", () => {
+        killed = true;
+        killBrowser(browser);
+      }),
+    };
+  } catch (error) {
+    if (killed) {
+      return { late: message(error) };
+    }
+
+    throw error;
+  }
+}
+
+// Record an example's file in the manifest and list the scenarios it needs.
+async function readExample(root: string, example: string, manifest: Manifest) {
+  const path = join(diagramDir(root, example), SET_FILES[manifest.set]);
+  const markdown = await readFile(path, "utf8");
+  const sources = diagramSources(markdown);
+  const expected = scenarios(example, sources, manifest.matrix);
+
+  manifest.files.push({
+    example,
+    path: relative(root, path),
+    sha256: sha256(markdown),
+    fences: sources.map(({ source: _, ...record }) => record),
+  });
+  manifest.expected += expected.length;
+
+  if (!sources.length) {
+    manifest.failures.push({ scenario: example, reason: `${relative(root, path)} has no Mermaid fences` });
+  }
+
+  return { sources, expected };
+}
+
+async function finishManifest(manifest: Manifest, out: string): Promise<Manifest> {
   const accounted = accountedScenarios(manifest);
 
   if (accounted !== manifest.expected) {

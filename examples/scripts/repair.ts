@@ -404,9 +404,6 @@ interface RenderTarget {
 
 // Render each selected comparison and list every missing, empty or invalid
 // artifact; the manifest stays in the run directory as evidence.
-// One comparison's renders normally take under a minute.
-const RENDER_DEADLINE_MS = 10 * 60_000;
-
 export async function renderProblems(root: string, names: readonly string[], render: RenderTarget): Promise<string[]> {
   const manifest = await renderExamples(root, {
     set: "comparison",
@@ -414,7 +411,6 @@ export async function renderProblems(root: string, names: readonly string[], ren
     out: render.out,
     executablePath: render.executablePath,
     matrix: render.matrix ?? "full",
-    deadlineMs: RENDER_DEADLINE_MS,
   });
 
   console.error(`Render manifest: ${join(render.out, "comparison", "manifest.json")}`);
