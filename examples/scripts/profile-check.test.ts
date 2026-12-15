@@ -46,7 +46,7 @@ test("a fence without the profile frontmatter, or pinning a theme, fails", () =>
 
   assert.match(
     fenceProblems(`${frontmatter(extra)}${flowchart}`, expected).join("\n"),
-    /themeVariables\.lineColor is #878787, not a palette colour/,
+    /themeVariables\.lineColor is #878787, not a palette or group-styles colour/,
   );
 
   const shadow = { ...flowchartConfig, themeVariables: { ...variables, nodeShadow: true } };
@@ -57,7 +57,7 @@ test("a fence without the profile frontmatter, or pinning a theme, fails", () =>
   );
 });
 
-test("a fence may add theme colours, each from the profile's palette", () => {
+test("a fence may add theme colours, each from the palette or group-styles", () => {
   const treeView = (labelColor: string) => {
     const config = {
       ...base,
@@ -69,6 +69,7 @@ test("a fence may add theme colours, each from the profile's palette", () => {
   };
 
   assert.deepEqual(fenceProblems(treeView("#1a1818"), expected), []);
+  assert.deepEqual(fenceProblems(treeView("#ffc00029"), expected), []);
   assert.match(fenceProblems(treeView("black"), expected).join("\n"), /labelColor is black/);
 
   const c4 = `${frontmatter({ ...base, c4: { person_bg_color: "#eeeeee" } })}C4Context\n  Person(a, "A")`;
@@ -81,7 +82,7 @@ test("a C4 style statement takes palette colours", () => {
     `${frontmatter(base)}C4Context\n  Person(a, "A")\n  UpdateElementStyle(a, $fontColor="${colour}")`;
 
   assert.deepEqual(fenceProblems(c4("#1a1818"), expected), []);
-  assert.match(fenceProblems(c4("red"), expected).join("\n"), /red is not a palette colour/);
+  assert.match(fenceProblems(c4("red"), expected).join("\n"), /red is not a palette or group-styles colour/);
 });
 
 test("every colour comes from group-styles, and no text colour is set", () => {

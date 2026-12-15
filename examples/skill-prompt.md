@@ -16,7 +16,8 @@ This overrides the contract's ban on `themeCSS` and other `themeVariables`.
 - Give each section or group its own categorical colour, with text that reads directly on it.
   Outline only text drawn straight on the page.
 - Keep every printed `mermaid-config` value unchanged, and never set `theme`.
-- Take each added colour from `design_profile.ts palette`, in either mode, as hex; a `themeCSS` outline takes the white the lint audits.
+- Take each added colour from `design_profile.ts palette`, in either mode, as hex, or from `group-styles`; a `themeCSS` outline takes the white the lint audits.
+- Behind text the host colours, use a `group-styles` tint, which lets the canvas show through in either mode.
 - Add colours through `themeVariables`, the diagram's own config block, `themeCSS`, or C4's `UpdateElementStyle` and `UpdateRelStyle`.
 
 This package's lint replaces the lint gate the skill names.

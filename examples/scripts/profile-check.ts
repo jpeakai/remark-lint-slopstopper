@@ -10,7 +10,7 @@ import { diagramSources } from "./render.ts";
 // mode, so the mermaidjs-diagrams skill's fence contract has each fence carry
 // two printed profile outputs: mermaid-config as its frontmatter, and group
 // colours from group-styles. Where Mermaid's own colours fail the lint, a fence
-// may add theme colours, each one the skill's palette command prints.
+// may add theme colours, each one the skill's palette or group-styles command prints.
 
 export interface ProfileExpectation {
   // The frontmatter config a fence of this diagram type carries, as
@@ -21,7 +21,7 @@ export interface ProfileExpectation {
   colours: ReadonlySet<string>;
 
   // Every colour the palette command prints, in either mode. The colours a fence
-  // adds in its frontmatter or a C4 style statement come from here.
+  // adds in its frontmatter or a C4 style statement come from here or from colours.
   palette: ReadonlySet<string>;
 }
 
@@ -104,10 +104,15 @@ export const diagramType = (source: string): string =>
     .find((line) => line && !line.startsWith("%%"))
     ?.split(/\s/)[0] ?? "";
 
+// An added theme colour is a palette colour or a group colour, such as a tint
+// that lets the canvas show through in either mode.
+const themeColours = (expected: ProfileExpectation): ReadonlySet<string> =>
+  new Set([...expected.palette, ...expected.colours]);
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-// Every theme variable the fence adds to the printed ones is a palette colour.
+// Every theme variable the fence adds to the printed ones is a theme colour.
 // Tree view nests its variables one level down.
 function addedVariables(
   have: Record<string, unknown>,
@@ -120,14 +125,14 @@ function addedVariables(
     if (isRecord(value)) {
       problems.push(...addedVariables(value, {}, palette));
     } else if (!(key in want || palette.has(normal(String(value))))) {
-      problems.push(`themeVariables.${key} is ${String(value)}, not a palette colour`);
+      problems.push(`themeVariables.${key} is ${String(value)}, not a palette or group-styles colour`);
     }
   }
 
   return problems;
 }
 
-// Printed theme variables stay as printed; added ones take palette colours.
+// Printed theme variables stay as printed; added ones take theme colours.
 function variableProblems(have: unknown, want: unknown, diagram: string, palette: ReadonlySet<string>): string[] {
   const stated = isRecord(have) ? have : {};
   const base = isRecord(want) ? want : {};
@@ -149,7 +154,7 @@ const settingProblems = (config: Record<string, unknown>, palette: ReadonlySet<s
     .flatMap(([key, value]) =>
       (JSON.stringify(value).match(COLOUR) ?? [])
         .filter((colour) => !palette.has(normal(colour)))
-        .map((colour) => `config.${key} uses ${colour}, which is not a palette colour`),
+        .map((colour) => `config.${key} uses ${colour}, which is not a palette or group-styles colour`),
     );
 
 // Labels are the profile's choice per diagram type (DT-025): no other htmlLabels.
@@ -180,8 +185,8 @@ function configProblems(source: string, expected: ProfileExpectation): string[] 
   const problems = "theme" in config ? ["sets theme; the host's theme draws a fence, so the profile pins none"] : [];
 
   problems.push(...labelProblems(config, want, diagram));
-  problems.push(...variableProblems(config.themeVariables, want.themeVariables, diagram, expected.palette));
-  problems.push(...settingProblems(config, expected.palette));
+  problems.push(...variableProblems(config.themeVariables, want.themeVariables, diagram, themeColours(expected)));
+  problems.push(...settingProblems(config, themeColours(expected)));
 
   for (const [key, value] of Object.entries(want)) {
     if (key !== "themeVariables" && !isDeepStrictEqual(config[key], value)) {
@@ -211,7 +216,11 @@ function lineProblems(line: string, expected: ProfileExpectation): string[] {
   const sequence = SEQUENCE.exec(line)?.[2]?.match(COLOUR) ?? [];
   const c4 = C4_STYLE.test(line) ? [...line.matchAll(C4_COLOUR)].map((match) => match[1] ?? "") : [];
 
-  problems.push(...c4.filter((c) => !expected.palette.has(normal(c))).map((c) => `${c} is not a palette colour`));
+  problems.push(
+    ...c4
+      .filter((c) => !themeColours(expected).has(normal(c)))
+      .map((c) => `${c} is not a palette or group-styles colour`),
+  );
   problems.push(...properties.flatMap((property) => propertyProblem(property, expected) ?? []));
   problems.push(
     ...sequence
