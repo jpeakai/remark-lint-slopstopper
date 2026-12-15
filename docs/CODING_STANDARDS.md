@@ -48,6 +48,8 @@ ESLint owns only blank-line placement, with no general-purpose preset or competi
 Its configuration requires blank lines before returns and throws, around completed control flow, between functions and methods, and before section comments.
 Related variable declarations, type definitions, imports and class fields can remain grouped.
 Comments stay with the code they explain, with space before a section comment rather than between it and the following code.
+A comment that justifies a value states the bound it rests on, never a count or measurement of today's data, which goes stale as the data grows.
+Put the measurements in the pull request.
 
 Separate test setup, awaited actions and the first assertion in a group.
 Consecutive assertions remain together.

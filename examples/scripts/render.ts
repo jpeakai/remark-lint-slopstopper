@@ -99,8 +99,8 @@ export interface RenderOptions {
   deadlineMs?: number;
 }
 
-// All 25 examples rendered alone in 1.1 to 4.9 seconds each. The renders that
-// ran longer in eval Cells never finished, even after 10 minutes.
+// All examples rendered alone in <5 seconds each.
+// The renders that ran longer in eval Cells never finished, even after 10 minutes.
 const EXAMPLE_DEADLINE_MS = 30_000;
 
 const sha256 = (value: string | Uint8Array): string => createHash("sha256").update(value).digest("hex");
