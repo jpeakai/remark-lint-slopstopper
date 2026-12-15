@@ -36,3 +36,5 @@ When a new domain term enters the code or the conversation, add it to the glossa
 - [CODING_STANDARDS.md](docs/CODING_STANDARDS.md) for how code is written.
 - [CONTRIBUTING.md](docs/CONTRIBUTING.md) for how to add a policy.
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the package is laid out.
+- [component-roles.md](docs/component-roles.md) for how the design profile, the skills, the lint and the post-checks rank when they disagree.
+  Read it before asking where a fault lies.

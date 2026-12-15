@@ -12,6 +12,7 @@ const base = {
 const expected: ProfileExpectation = {
   config: (diagram) => (["flowchart", "stateDiagram-v2"].includes(diagram) ? { ...base, htmlLabels: false } : base),
   colours: new Set(["#ffc000", "#ffc00029", "rgba(255,192,0,0.16)"]),
+  palette: new Set(["#ffc000", "#1a1818"]),
 };
 
 const flowchartConfig = expected.config("flowchart");
@@ -45,8 +46,43 @@ test("a fence without the profile frontmatter, or pinning a theme, fails", () =>
 
   assert.match(
     fenceProblems(`${frontmatter(extra)}${flowchart}`, expected).join("\n"),
-    /config\.themeVariables differs/,
+    /themeVariables\.lineColor is #878787, not a palette or group-styles colour/,
   );
+
+  const shadow = { ...flowchartConfig, themeVariables: { ...variables, nodeShadow: true } };
+
+  assert.match(
+    fenceProblems(`${frontmatter(shadow)}${flowchart}`, expected).join("\n"),
+    /config\.themeVariables\.nodeShadow differs/,
+  );
+});
+
+test("a fence may add theme colours, each from the palette or group-styles", () => {
+  const treeView = (labelColor: string) => {
+    const config = {
+      ...base,
+      themeVariables: { ...base.themeVariables, treeView: { labelColor } },
+      themeCSS: ".treeView-node-label { stroke: #ffffff; }",
+    };
+
+    return `${frontmatter(config)}treeView-beta\n  root`;
+  };
+
+  assert.deepEqual(fenceProblems(treeView("#1a1818"), expected), []);
+  assert.deepEqual(fenceProblems(treeView("#ffc00029"), expected), []);
+  assert.match(fenceProblems(treeView("black"), expected).join("\n"), /labelColor is black/);
+
+  const c4 = `${frontmatter({ ...base, c4: { person_bg_color: "#eeeeee" } })}C4Context\n  Person(a, "A")`;
+
+  assert.match(fenceProblems(c4, expected).join("\n"), /config\.c4 uses #eeeeee/);
+});
+
+test("a C4 style statement takes palette colours", () => {
+  const c4 = (colour: string) =>
+    `${frontmatter(base)}C4Context\n  Person(a, "A")\n  UpdateElementStyle(a, $fontColor="${colour}")`;
+
+  assert.deepEqual(fenceProblems(c4("#1a1818"), expected), []);
+  assert.match(fenceProblems(c4("red"), expected).join("\n"), /red is not a palette or group-styles colour/);
 });
 
 test("every colour comes from group-styles, and no text colour is set", () => {
