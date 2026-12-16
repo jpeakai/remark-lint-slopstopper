@@ -7,6 +7,13 @@ Anything under `Unreleased` is on `main` but not yet released.
 
 ## Unreleased
 
+## 0.4.1 - 2026-12-17
+
+### Changed
+
+- The README on npm shows npm and CI badges and the animated pipeline diagram.
+  The linter itself is unchanged from 0.4.0.
+
 ## 0.4.0 - 2026-12-07
 
 ### Changed
