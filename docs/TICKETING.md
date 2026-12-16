@@ -141,3 +141,9 @@ When a PR is CLOSED, the related GH Issue stays OPEN.
 
 When an Issue is CLOSED, any related git worktrees can be cleaned up.
 When an Issue is CLOSED, any related branches can be cleaned up.
+
+### Approve the cleanup plan
+
+An agent prints the full cleanup plan to the screen, then stops and waits for the maintainer to confirm in chat.
+It never asks for approval with the `AskUserQuestion` tool.
+Each command runs only after the maintainer approves it in a chat message.
